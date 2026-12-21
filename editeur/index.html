@@ -822,6 +822,20 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     el.setAttribute(attr,'1');
     return replacements;
   }
+  // Le trait et la fiche ont déjà une marge. Ne jamais franchir du texte,
+  // une illustration ou une balise porteuse d'une mise en forme de l'arbitre.
+  function compactAfterRule(block){
+    const breaks=[];
+    let node=block.previousSibling;
+    while(node){
+      if(line(node)&&!node.attributes.length)breaks.push(node);
+      else if(node.nodeType!==8 && !(node.nodeType===3&&!node.data.trim()))break;
+      node=node.previousSibling;
+    }
+    if(breaks.length>=2&&is(node,'hr')&&!node.closest(excluded)){
+      for(const br of breaks)decorate(br,'data-fdc-gap');
+    }
+  }
   function decorateTitle(el){
     if(el.hidden||el.closest(excluded)||el.closest('[hidden],[inert]')||
        !combatTitle.test(el.textContent)||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
@@ -908,6 +922,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
       fresh.push(banner(root,[e],true,null,match));
     }
     for(const card of cards){
+      compactAfterRule(card);
       const prior=step(card,'previousSibling');
       if(prior?.nodeType===3 && (line(prior.previousSibling)||!prior.previousSibling)){
         const plain=prior.textContent.trim().match(plainTeam);
@@ -929,6 +944,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     }
     // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.
     for(const b of fresh){
+      compactAfterRule(b);
       const r=compare(b),s=originals.get(b);
       if(!r.automatic)continue;
       if(r.total===null||s.value.children.length){
@@ -941,7 +957,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     return cards.length;
   }
   function restore(root){
-    root.querySelectorAll('[data-fdc-title],[data-fdc-lame]').forEach(el=>{
+    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap]').forEach(el=>{
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);
