@@ -264,6 +264,7 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
   #publishDialog .dialogActions button{font-size:12px;padding-inline:9px}
   .mast nav{width:100%;display:grid;grid-template-columns:repeat(4,auto);gap:7px}
   .mast nav a{font-size:11px;margin:0;text-align:center}
+  .mast nav .maintenance{grid-column:1/-1;padding:3px}
   .mast nav button,.mast #publish{padding:6px 3px;font-size:11px}
   .mast nav button svg{display:none}
 }
@@ -463,13 +464,14 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.3</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.5</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
 <a href="../joueurs/" target="_blank" rel="noopener">Joueurs ↗</a>
 <a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
 <a href="../renforts/" target="_blank" rel="noopener">Renforts ↗</a>
+<a href="../maintenance/" class="maintenance" target="_blank" rel="noopener">Suivi du registre ↗</a>
 <button id="reloadSite">Recharger le site</button><button id="importer"><svg><use href="#upload"/></svg>Importer</button>
 <button id="exporter"><svg><use href="#download"/></svg>Exporter</button>
 <button id="publish" class="primary" disabled><svg><use href="#upload"/></svg>Publier</button>
@@ -4366,7 +4368,19 @@ async function start(){
   if(!store.available){temporary=true;warn('Stockage local bloqué. Exporte ta sauvegarde JSON avant de quitter.')}
   await pending;
   compareRegistry();
-  select(new URLSearchParams(global.location?.search||'').get('portrait'));lock(false);
+  const query=new URLSearchParams(global.location?.search||'');
+  const target=query.get('portrait'),kind=query.get('nouveau'),name=query.get('nom')?.trim();
+  select(target);lock(false);
+  // Le lien de suivi est une invitation à relire le formulaire. L’utilisateur valide la création.
+  if(target&&draft?.id!==target)warn('Cette fiche est absente de ta copie locale. Vérifie le registre avant toute retouche.');
+  if(!target&&reference&&['joueur','bestiaire'].includes(kind)&&name&&name.length<=150&&!/[\x00-\x1f]/.test(name)){
+    const account=query.get('profil'),family=query.get('famille');
+    profile(true);
+    $('name').value=name;$('category').value=kind;
+    if(kind==='joueur'&&/^[1-9]\d{0,8}$/.test(account))$('playerId').value=account;
+    if(kind==='bestiaire'&&family&&family.length<=80)$('race').value=family;
+    profileHelp();
+  }
   global.addEventListener('beforeunload',event=>{
     if(unsaved()||temporary||publication.sending()){event.preventDefault();event.returnValue=true}
   });

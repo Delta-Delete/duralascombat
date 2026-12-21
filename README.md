@@ -1,10 +1,23 @@
-# Dùralas · HUD de combat V4.3
+# Dùralas · HUD de combat V4.5
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
 La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
 
 **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+
+## Vérifier le registre
+
+Ouvre le [suivi du registre](https://delta-delete.github.io/duralascombat/maintenance/) depuis l’accueil ou l’atelier. La page consulte le forum à l’ouverture. **Vérifier le forum** relance la comparaison. Le contrôle fonctionne sans jeton et sans connexion au forum. Il se limite aux données publiques.
+
+- **Joueurs** compare les noms, numéros de compte et adresses des avatars. Le suivi recherche les joueurs classés par race actifs depuis 2026 et vérifie aussi les anciens comptes déjà référencés. Un changement de nom peut indiquer une réattribution du numéro. Un compte introuvable reste à vérifier.
+- **Bestiaire** repère les nouvelles cartes et compare les noms, familles, statistiques, capacités et illustrations avec le relevé d’origine. Les descriptions sont comparées au texte intégral du forum, avant les résumés utilisés pour les aperçus du HUD.
+- **À examiner** réunit les différences. Ouvre le détail pour comparer les valeurs et consulter la source. **Atelier** ouvre le portrait existant. **Préparer la fiche** préremplit une nouvelle identité à vérifier. Aucune retouche n’est enregistrée ni publiée automatiquement.
+- **Marquer comme vu** classe un écart dans **Vus** sur ce navigateur. Clique sur **Rouvrir** pour le réexaminer. Une nouvelle différence réapparaît automatiquement. **Toutes les fiches** donne aussi accès aux portraits sans signalement.
+
+Les joueurs et le bestiaire sont contrôlés séparément. Si une source est incomplète, le suivi indique la lecture partielle et suspend ses alertes d’absence. Les changements d’images sont détectés par leur adresse. Les images rotatives et les remplacements à URL constante peuvent passer inaperçus. Vahresh utilise un portrait indépendant de son avatar. Les neuf invocations sans portrait restent hors de ce contrôle.
+
+Le relevé du 21 décembre 2026 contient les adresses de référence de 124 avatars et les 212 cartes du bestiaire. Une retouche dans l’atelier modifie le portrait lors de sa publication. Le relevé du forum reste indépendant de cette retouche. Le fichier source `diffusion/releve.json` permet de renouveler la référence lors d’une mise à jour de la page.
 
 ## Retoucher un portrait
 
@@ -223,7 +236,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.3.0` à `4.3.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.5.0` à `4.5.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -256,6 +269,9 @@ node diffusion/test-duel.mjs
 node diffusion/test-archives.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
+node diffusion/test-annuaire.mjs
+node diffusion/test-creatures.mjs
+node diffusion/test-maintenance.mjs
 node v3/test-historique.mjs
 node v3/test-avatar.mjs
 node v3/test-retouches.mjs
