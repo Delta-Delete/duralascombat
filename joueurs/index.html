@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dùralas · Portraits des joueurs</title>
+<style>
+:root{color-scheme:dark;--serif:Georgia,serif;--gold:#e4c487;--line:#665235;--paper:#f5e6ca}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 63% 0%,#31291966,transparent 58%) fixed,#101113;color:#dfd7c6;font:14px/1.45 'Segoe UI',sans-serif}
+main{width:min(962px,95%);margin:auto;padding:16px 0 32px}
+header,nav,.tools,.group,.buttons,.search,.paging,footer{display:flex;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;gap:13px;flex-wrap:wrap}
+header>div{margin-right:auto}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header svg{color:var(--gold);width:40px;height:46px;stroke-width:1.3}
+small{font-size:10px;font-weight:600;letter-spacing:.21em;color:var(--gold);text-transform:uppercase}
+h1{font:400 clamp(24px,4vw,31px)/1.15 var(--serif);margin:2px 0 0;color:var(--paper)}
+a,button,select{font:500 13px/1.3 'Segoe UI',sans-serif;color:#e8d1a9;border:1px solid #554832;background:#24211d;border-radius:4px;padding:8px 12px;text-decoration:none;cursor:pointer}
+nav a:first-child{background:linear-gradient(#e9cf9c,#bf965b);color:#24190e;border-color:#e4bf79}
+a:hover,button:enabled:hover,select:hover{border-color:var(--gold);filter:brightness(1.13)}
+a:focus-visible,button:focus-visible,select:focus-visible,.search:focus-within{outline:2px solid #ffdc97;outline-offset:2px;z-index:1}
+.tools{position:sticky;top:0;z-index:3;gap:12px 20px;flex-wrap:wrap;padding:12px 0;margin:0 0 8px;min-width:0;background:#141517fa;border:0;border-bottom:1px solid #554832}
+.tools:disabled{opacity:.6}
+.search{min-width:0;flex:1;background:#0d0e10;border:1px solid #4f4538;border-radius:4px;padding-inline:10px;gap:7px;color:var(--gold)}
+#race{min-height:36px;width:158px;padding-inline:8px}
+.search input{padding:7px 0;min-height:34px;background:none;border:0;outline:0;color:#efe7d9;font:inherit;width:100%;min-width:0}
+.search input::placeholder{color:#aba497}
+.group,.buttons{color:#c6bba6;font-size:13px}
+.buttons{gap:0;isolation:isolate}
+.buttons button{background:#1b1b1b;color:#c9c1b3;border-color:#4b4030;border-radius:0;min-width:36px;min-height:36px;margin-left:-1px;padding:7px 11px}
+.buttons button:first-child{border-radius:4px 0 0 4px;margin-left:0}
+.buttons button:last-child{border-radius:0 4px 4px 0}
+.buttons button[aria-pressed=true]{color:#ffdc95;background:#403425;border-color:#927243;z-index:1}
+.buttons button:hover{color:var(--paper);border-color:#b09565;z-index:2}
+.buttons button:focus-visible{z-index:3}
+output{color:#dbbf8f;font-size:13px}
+.paging{justify-content:space-between;margin:9px auto;flex-wrap:wrap}
+.paging nav{margin-left:auto;gap:5px;width:auto}
+.paging button,.paging select{padding:4px 7px;min-height:33px}
+.paging button{min-width:35px;font:21px/1 var(--serif)}
+.paging button:disabled{opacity:.42;cursor:default}
+.info{margin:0 0 10px;color:#b8ae99;font-size:13px}
+#freshness,.references .source{color:var(--gold)}
+.references .source.live{color:#bbd7b4}
+.references .source.error{color:#ffc49c}
+.references .race{font:italic 15px var(--serif);color:var(--paper)}
+.references button{padding:5px 10px}
+.references button[aria-disabled=true]{opacity:.66;cursor:progress}
+.references .source{margin-right:auto}
+.references .source:not(.error){font-variant-numeric:tabular-nums}
+header nav{flex-wrap:wrap}
+#notice{text-align:center;color:#e5ca9b;font:18px/1.5 var(--serif);margin:44px auto}
+#cards{margin:auto;position:relative;background:linear-gradient(115deg,#171517,#0f0f11 65%);border:1px solid var(--line);box-shadow:inset 0 0 22px #0006}
+#cards.mobile{max-width:390px}
+#cards:before,#cards:after{content:'';position:absolute;z-index:1;pointer-events:none;border:solid #c59445;width:38px;height:25px}
+#cards:before{top:5px;left:5px;border-width:1px 0 0 1px}
+#cards:after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+article{position:relative}
+article:not([hidden])~article:before{display:block;position:absolute;content:'';height:1px;left:2%;right:2%;top:0;background:linear-gradient(90deg,transparent,#756141 9%,#51463280 65%,transparent)}
+.references{margin:0 30px;padding:0 0 16px;display:flex;flex-wrap:wrap;gap:7px 19px;align-items:center;color:#b8ae99;font-size:13px;overflow-wrap:anywhere}
+.mobile .references{margin-inline:17px}
+.references p{margin:0;flex-basis:100%}
+.references a{padding:3px 0;border:none;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8f7448}
+.references a:hover{color:#fff3d4}
+.postbody{padding:18px 30px 4px;color:#dbcca8;font:15px/1.5 'Philosopher',Arial,sans-serif;overflow-wrap:anywhere}
+.mobile .postbody{padding-inline:17px}
+.postbody+.postbody{position:relative}
+.postbody+.postbody:before{content:'';position:absolute;left:3%;top:0;width:72%;border-top:1px dashed #74613f66}
+.postbody .joueur{color:#dfb980}
+.postbody .humain{color:#ff4238}
+.postbody .géant{color:#d9d923}
+.postbody .thérianthrope{color:#ddac70}
+.postbody .djöllfulin{color:#fa6547}
+.postbody .elfe{color:#91d894}
+.postbody .abyssal{color:#85c1ee}
+.postbody .nain{color:#eaa15a}
+.postbody .vampire{color:#e77789}
+.postbody .hybride{color:#dbadf0}
+.postbody .orc{color:#b4ca77}
+.postbody .stryge{color:#ebd6c3}
+.postbody .vitalité{color:#40be70}
+.postbody .vitesse{color:#fc0}
+.postbody .dégâts{color:#ff4238}
+.postbody ul{margin:.5em 0;padding-left:22px}
+.postbody [data-fdc]>span.bestiaire-champ:has(+ul),.postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
+.postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
+.postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
+.postbody [data-fdc] li.capacité_spéciale{padding-block:6px!important}
+.postbody [data-fdc] li.capacité_spéciale:before{margin-top:2px!important}
+footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13px}
+@media(max-width:900px){
+  .tools{gap:8px 12px}
+  .search{flex-basis:calc(100% - 170px)}
+  .group{margin-right:auto}
+}
+@media(max-width:600px){
+  main{padding-block:12px}
+  header{gap:10px}
+  nav{width:100%;gap:8px}
+  nav a{padding:7px 10px}
+  .tools{padding-block:8px;gap:7px}
+  .search{flex-basis:calc(100% - 158px);padding-inline:7px}
+  #race{width:151px}
+  .group>span{display:none}
+  .buttons button{padding:7px 9px;min-width:33px}
+  .postbody{padding-inline:17px}
+  .references{margin-inline:17px}
+}
+@media(max-width:400px){
+  .buttons button{padding-inline:6px;min-width:29px;font-size:12px}
+  .search svg{display:none}
+  .search input,output,#race,.paging select{font-size:12px}
+  .paging{gap:5px}
+  .paging nav{gap:3px}
+  .paging button,.paging select{padding-inline:4px}
+  .paging button{min-width:31px}
+}
+@media(max-height:460px){.tools{position:static}}
+</style>
+</head>
+<body>
+<main id="haut">
+<header>
+<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
+<div><small>Dùralas · Combat</small><h1>Portraits des joueurs</h1></div>
+<nav><a href="../editeur/">Atelier des portraits</a><a href="../bestiaire/">Bestiaire</a><a href="../">Voir le duel</a></nav>
+</header>
+<fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
+  <label class="search">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="search" autocomplete="off" placeholder="Nom ou alias…" aria-label="Rechercher un joueur par nom ou alias">
+  </label>
+  <select id="race" aria-label="Filtrer par race"></select>
+  <div class="group"><span>Capacités</span>
+    <div id="amount" class="buttons" role="group" aria-label="Capacités de la fiche ou nombre d’exemples">
+      <button type="button" data-count="fiche" aria-pressed="true">Fiche</button>
+      <button type="button" data-count="0" aria-label="0 capacité" aria-pressed="false">0</button>
+      <button type="button" data-count="4" aria-label="4 capacités" aria-pressed="false">4</button>
+      <button type="button" data-count="12" aria-label="12 capacités" aria-pressed="false">12</button>
+      <button type="button" data-count="compare" aria-label="Comparer les fiches avec 0 et 4 capacités" aria-pressed="false">0 et 4</button>
+    </div>
+  </div>
+  <div class="buttons" id="width" role="group" aria-label="Largeur des fiches">
+    <button type="button" data-width="large" aria-pressed="true">Large</button>
+    <button type="button" data-width="mobile" aria-pressed="false">Mobile</button>
+  </div>
+</fieldset>
+<p class="info" id="hint"><span id="freshness" role="status"></span> <span id="details"></span></p>
+<div class="paging" id="pages" hidden>
+  <output id="count" for="search race"></output>
+  <nav aria-label="Pages des joueurs">
+    <button type="button" aria-label="Page précédente">‹</button>
+    <select aria-label="Numéro de page"></select>
+    <button type="button" aria-label="Page suivante">›</button>
+  </nav>
+</div>
+<noscript>Active JavaScript pour afficher les portraits.</noscript>
+<p id="notice" role="status">Chargement des portraits…</p>
+<section id="cards" aria-label="Fiches de combat" hidden></section>
+<div class="paging" id="endPages" hidden></div>
+<footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
+</main>
+<script>/* Lecture seule. Aucun nœud importé ne rejoint le document de l’atelier. */
+(function (global) {
+  'use strict';
+  const maxBytes = 8 * 1024 * 1024;
+  const compact = s => String(s || '').replace(/\s+/g,' ').trim();
+  const key = s => compact(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
+  const fold = s => key(s).normalize('NFD').replace(/\p{M}/gu,'');
+  const die = msg => {throw new Error(msg)};
+  const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
+  const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
+  const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
+  const matches = (s,m) => names(m).includes(key(s));
+  const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
+  function fragment(html) {
+    // Le contenu d’un template est inerte, y compris les médias et les scripts.
+    const template=global.document.createElement('template');
+    template.innerHTML=html;
+    return template.content;
+  }
+  function words(el,markItems=false) {
+    const parts=[];
+    function collect(n,depth) {
+      if(depth>175)die('Fiche trop imbriquée.');
+      if(n.nodeType===3){parts.push(n.data);return}
+      const tag=n.localName;
+      if(/^(?:script|style|title|noscript|template|svg|math|iframe|object|embed|audio|video|img|link|base|head)$/.test(tag))return;
+      if(tag==='br'){parts.push('\n');return}
+      if(tag==='textarea'){parts.push(n.value || n.textContent || '');return}
+      const block=/^(?:li|ul|ol|div|p|article|section|h[1-6]|tr|table|hr)$/.test(tag);
+      if(block)parts.push('\n');
+      if(markItems&&tag==='li')parts.push('• ');
+      for(const child of n.childNodes)collect(child,depth+1);
+      if(block)parts.push('\n');
+      if(tag==='td'||tag==='th')parts.push(' ');
+    }
+    if(el)collect(el,0);
+    return parts.join('').split(/\r?\n/).map(compact).filter(Boolean).join('\n');
+  }
+  const states=['imblocable','utilisée','bloquée','volée','inactive','active'];
+  function trait(text,li) {
+    let value=compact(text).replace(/^(?:[•×*-]|x)\s+/i,'');
+    const flag=/\[(imblo(?:c|qu)able|utilis[ée]e|bloqu[ée]e|vol[ée]e|inactive|active)\]|\{imblo(?:c|qu)able\}|\(imblo(?:c|qu)able\)/i;
+    const marker=flag.exec(value);
+    const state=states.find(s=>li?.classList.contains(s)) ||
+      (marker&&/imblo/i.test(marker[0])?'imblocable':states.find(s=>marker&&fold(s)===fold(marker[1]))) ||
+      (li?.querySelector('del,strike,s')?'utilisée':'active');
+    value=compact(value.replace(flag,''));
+    const split=value.indexOf(':');
+    let title=split>0?compact(value.slice(0,split)):value;
+    let desc=split>0?compact(value.slice(split+1)):'';
+    const em=li?.querySelector('em');
+    if(em&&value.startsWith(compact(words(em)))){
+      title=compact(words(em)).replace(/\s*:$/,'');
+      desc=compact(value.slice(title.length).replace(/^\s*[:–—-]?\s*/,''));
+    }
+    if(!title||title.length>155||desc.length>5000)die('Une capacité est illisible. Vérifie son nom et son effet.');
+    return [title,desc,state];
+  }
+  function creatureTraits(raw) {
+    const groups=[];
+    for(let line of raw.split(/\n+/)){
+      line=compact(line);
+      if(!line||empty(line))continue;
+      const dieLabel=/^utilise le d[ée]\s*[-–—]\s*([^.:\[\]]{1,40})\.?$/i.exec(line);
+      if(dieLabel)line=dieLabel[1]+' : '+line;
+      // Paragraphes et listes de détails, notamment les postures et le cycle du Beholder.
+      const subline=line.indexOf(':')>70||/^(?:[•\[–—-]|(?:les )?postures?\b|\d+(?:er|e|ème) tour\b)/i.test(line);
+      const title=/^[^:]{1,155}\s*:/.test(line);
+      if(groups.length&&(subline||!title))groups[groups.length-1]+=' '+line;
+      else groups.push(!title&&line.length>155?'Effet : '+line:line);
+    }
+    if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
+    return groups.map(s=>trait(s));
+  }
+  function abilities(raw,m,container) {
+    if(raw===undefined)return (m.traits||[]).map(t=>t.slice());
+    if(!compact(raw)||empty(raw))return [];
+    const list=container?[...container.querySelectorAll('li')].filter(n=>!n.parentElement?.closest('li')):[];
+    if(container?.matches('.data-abilities')){
+      if(!list.length)return creatureTraits(raw);
+      if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,true));
+    }
+    if(list.length)return list.map(n=>trait(words(n),n));
+    // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
+    const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
+    const marked=bullets.test(raw);
+    const lines=marked?raw.split(/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu):raw.split(/\n+/);
+    const groups=[];
+    for(let line of lines){
+      line=compact(line);
+      if(!line||empty(line))continue;
+      if(!marked&&groups.length&&!/^[^:]{1,155}\s*:/.test(line))groups[groups.length-1]+=' '+line;
+      else groups.push(line);
+    }
+    if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
+    return groups.map(s=>trait(s));
+  }
+  function finish(values,traits,m,creature=false) {
+    let perHead=false,rate='',fixed=false;
+    const notes=[];
+    const stats=values.map((v,i)=>{
+      let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
+      if(!s||s.length>128)incomplete();
+      if(creature){
+        if(s==='-')return '-';
+        if(/^\d{1,3}\s*%$/.test(s))return s.replace(/\s/g,'');
+        if(i===0){
+          const aura=/^(\d[\d ]*)\s+aura exaltée\s*:\s*(\d[\d ]*)$/i.exec(s);
+          if(aura){
+            notes.push('Aura exaltée de '+aura[2]+' points.');
+            s=aura[1].trim();
+          }
+          const level=/^niveau des joueurs\s*[*x×]\s*(\d{1,4})$/i.exec(s);
+          if(level){
+            notes.push('La vitalité est égale au niveau des joueurs multiplié par '+level[1]+'.');
+            return 'Niv. × '+level[1];
+          }
+          if(/^\d+ tours?$/i.test(s))return s.toLowerCase();
+          const capture=/^(.+?)\s*(\/|\(ou\s+)\s*taux (de vitalit[ée]|d['’]apprivoisement)\s*:?\s*(\d{1,3})\s*%(\)?)$/i.exec(s);
+          if(capture){
+            const enclosed=capture[2].startsWith('(');
+            if(enclosed!==Boolean(capture[5])||Number(capture[4])>100)incomplete();
+            rate='Taux '+key(capture[3]).replace("'","’")+' '+capture[4]+' %.';
+            s=capture[1].replace(/^(\d+)\s*\{(vies?)\}$/i,'$1 $2').trim();
+          }
+        }
+        if(i===1&&/^(?:(?:vitesse )?des joueurs|égale à celle du joueur\/groupe)\s*\+\s*1$/i.test(s)){
+          notes.push('La vitesse dépasse de 1 celle du joueur ou du groupe.');
+          return 'Vit. +1';
+        }
+      }
+      const pool=/^\(?\s*(\d[\d ]*)\s*\/\s*(\d[\d ]*)\s*\)?$/.exec(s);
+      if(pool&&i===0){
+        const [a,b]=pool.slice(1).map(x=>Number(x.replace(/\s/g,'')));
+        if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))incomplete();
+        return a===b?a:a+'/'+b;
+      }
+      if(i===0){
+        const lives=/^\{\s*(\d+)\s+(vies?)\s*\}(?:\s*\/\s*taux de vitalit[ée]\s*:\s*(\d{1,3})\s*%)?$/i.exec(s);
+        if(lives){
+          if(Number(lives[3])>100)incomplete();
+          if(lives[3])rate='Taux de vitalité '+lives[3]+' %.';
+          return lives[1]+' '+lives[2].toLowerCase();
+        }
+      }
+      if(/\(stats? fixes?\)$/i.test(s)||creature&&/\(statistiques? fixes?\)$/i.test(s)){
+        fixed=true;
+        s=s.replace(/\s*\(stat(?:istique)?s? fixes?\)$/i,'');
+      }
+      if(/(?:\bpar\s+|\/\s*)t[êe]te\b/i.test(s)){
+        perHead=true;
+        s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
+      }
+      if(/^\d[\d ]*$/.test(s)){
+        const n=Number(s.replace(/\s/g,''));
+        if(!Number.isSafeInteger(n))incomplete();
+        return n;
+      }
+      if(i===0&&/^k\.?o\.?$/i.test(s))return 'K.O';
+      if(/^\d[\d ]*(?:vies?|(?:[({\[][^<>{}()\[\]]{1,72}[)}\]]|[+−-]\s*\d+(?:[.,]\d+)?%?)(?:\s*\/\s*t)?)+$/i.test(s))return s;
+      incomplete();
+    });
+    const result={stats,traits};
+    if(perHead)notes.push(/hydre/i.test(m.name+' '+m.sourceName)?'Valeurs par tête. Trois têtes au début du combat.':'Valeurs par tête.');
+    if(fixed)notes.push('Statistiques fixes.');
+    if(rate)notes.push(rate);
+    if(notes.length)result.note=notes.join(' ');
+    return result;
+  }
+  // Ne réduire les trois lignes à une valeur par tête que si elles concordent.
+  function headStats(body) {
+    if(!/(?:vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*\d/i.test(body))return body;
+    const heads=[new Map(),new Map()];
+    const rows=[];
+    for(const line of body.split('\n')){
+      const parts=/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*([1-3])\s*:\s*(\d[\d ]*)\s*$/i.exec(line);
+      if(!parts){
+        if(/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s*(?:t[êe]te|:)/i.test(line))incomplete();
+        rows.push(line);
+        continue;
+      }
+      const set=heads[/^v/i.test(parts[1])?0:1];
+      const n=parts[3].replace(/ /g,'');
+      if(set.has(parts[2]))die('Une tête est indiquée plusieurs fois. Vérifie la fiche.');
+      if(!set.size)rows.push(parts[1]+' : '+n+' par tête');
+      set.set(parts[2],n);
+    }
+    if(heads.some(set=>set.size!==3))die('La vitalité et les dégâts des trois têtes sont nécessaires.');
+    if(heads.some(set=>new Set(set.values()).size!==1))die('Les têtes ont des valeurs différentes. Impossible de les résumer en une seule ligne.');
+    return rows.join('\n');
+  }
+  function checkName(text,m) {
+    const found=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/i.exec(text);
+    if(found&&!matches(found[1],m))mismatch();
+  }
+  function plain(text,m) {
+    const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
+    checkName(cleaned,m);
+    const cap=/\bcapacit[ée]s?(?:\s+sp[ée]ciales?)?\s*:/im.exec(cleaned);
+    const body=headStats(cap?cleaned.slice(0,cap.index):cleaned);
+    const raw=cap?cleaned.slice(cap.index+cap[0].length).split(/(?:^|\n)\s*(?:malus|sp[ée]cialisation|comp[ée]tence raciale)\s*:/i)[0].trim():undefined;
+    const hp=/(?:^|[\s;|])(?:vitalit[ée]|pv)\s*[:=]\s*/i.exec(body);
+    const sp=/(?:^|[\s;|])vitesse\s*[:=]\s*/i.exec(body);
+    const dm=/(?:^|[\s;|])d[ée]g[âa]ts?\s*[:=]\s*/i.exec(body);
+    if(!sp||!dm||sp.index>=dm.index||hp&&hp.index>=sp.index)incomplete();
+    let health=body.slice(hp?hp.index+hp[0].length:0,sp.index).trim();
+    if(!hp){
+      const combat=/^([^\n:]+)\s*:\s*(.+)$/s.exec(health);
+      if(!combat)incomplete();
+      if(!matches(combat[1],m))mismatch();
+      health=combat[2];
+    }else{
+      const pre=body.slice(0,hp.index).trim();
+      if(pre&&!pre.includes('\n')&&!pre.includes(':')&&!/^stats\s*(?:&|et)|^statistiques(?: de combat)?$/i.test(pre)&&!matches(pre,m))mismatch();
+    }
+    const speed=body.slice(sp.index+sp[0].length,dm.index).trim();
+    const damage=body.slice(dm.index+dm[0].length).split(/\n\s*(?:inventaire d.armes|niveau|statistiques de combat|[ée]quipement|malus|esquive|d[ée]fense)\s*:/i)[0].trim();
+    if(/\n/.test(damage)&&!cap){
+      const extra=damage.slice(damage.indexOf('\n')).trim();
+      const anotherSheet=/(?:^|\n)\s*(?:vitalit[ée]|pv|vitesse|d[ée]g[âa]ts?)\s*:/i.test(extra);
+      if(empty(extra)||(!anotherSheet&&/^[^:\n]{1,155}\s*:/i.test(extra)))
+        return finish([health,speed,damage.split('\n')[0]],abilities(extra,m),m);
+    }
+    return finish([health,speed,damage],abilities(raw,m),m);
+  }
+  function selectCreature(index,m) {
+    const category=key(m.sourceCategory);
+    const candidates=name=>!name?[]:(index.get(key(name))||[]).filter(card=>
+      !category||key(card.getAttribute('data-category'))===category);
+    // Le nom de la source est prioritaire. Les alias ne servent qu’en dernier recours.
+    let hits=candidates(m.sourceName);
+    if(!hits.length)hits=candidates(m.name);
+    if(!hits.length)hits=(m.aliases||[]).flatMap(candidates);
+    if(!hits.length)mismatch();
+    if(hits.length===1)return hits[0];
+    const signatures=hits.map(card=>JSON.stringify([
+      key(words(card.querySelector('.creature-name'))),
+      words(card.querySelector('.data-stats')),
+      words(card.querySelector('.data-abilities')),
+      card.querySelector('img.creature-img')?.getAttribute('src')
+    ]));
+    if(new Set(signatures).size>1)die('Plusieurs fiches portent ce nom. Colle la fiche voulue.');
+    return hits[0];
+  }
+  function creature(card,m) {
+    const stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
+    if(!stats)incomplete();
+    const data=headStats(words(stats));
+    if(data.length>768)incomplete();
+    const traits=abilities(caps?words(caps):undefined,m,caps);
+    const fire=/^barre d['’]incendie\s*:\s*(\d{1,3})\s*%$/i.exec(data);
+    if(fire&&Number(fire[1])<=100)return {stats:['-','-','-'],traits,note:'Barre d’incendie à '+fire[1]+' %.'};
+    const fields=/^vitalit[ée]\s*:\s*(.+?)\s+vitesse\s*:\s*(.+?)\s+d[ée]g[âa]ts?\s*:\s*(.+)$/is.exec(data);
+    if(!fields)incomplete();
+    return finish(fields.slice(1),traits,m,true);
+  }
+  function fromHtml(doc,index,m) {
+    if(index.size)return creature(selectCreature(index,m),m);
+    const rows=new Map();
+    for(const tr of doc.querySelectorAll('tr')){
+      const cells=[...tr.children].filter(x=>x.matches('td,th'));
+      if(cells.length<2||cells[0].querySelector('tr'))continue;
+      const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
+      if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      rows.set(name,cells[1]);
+    }
+    if(rows.has('vitalite')){
+      checkName(words(doc),m);
+      const caps=rows.get('capacites speciales');
+      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+    }
+    const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
+    if(health.length>1)die('Colle une seule fiche de combat à la fois.');
+    if(health.length){
+      const hp=health[0],name=hp.previousElementSibling;
+      if(name?.matches('strong')&&!matches(words(name),m))mismatch();
+      const speed=doc.querySelector('strong.vitesse,span.vitesse'),damage=doc.querySelector('strong.dégâts,span.dégâts');
+      if(!speed||!damage)incomplete();
+      const list=doc.querySelector('ul,ol');
+      const label=[...doc.querySelectorAll('.bestiaire-champ')].find(x=>fold(words(x)).includes('capacite'));
+      const raw=list?words(list):label?words(doc).split(/capacit[ée]s? sp[ée]ciales?\s*:?/i).pop().trim():undefined;
+      return finish([words(hp),words(speed),words(damage)],abilities(raw,m,list),m);
+    }
+    return plain(words(doc),m);
+  }
+  function parsePage(text) {
+    if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    const doc=/<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fragment(text):null;
+    const index=new Map();
+    if(doc)for(const card of doc.querySelectorAll('article.creature-card')){
+      const name=key(words(card.querySelector('.creature-name')));
+      if(!index.has(name))index.set(name,[]);
+      index.get(name).push(card);
+    }
+    return Object.freeze({parse(m){
+      if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
+      return doc?fromHtml(doc,index,m):plain(text,m);
+    }});
+  }
+  const parse=(text,m)=>parsePage(text).parse(m);
+  async function readPage(source) {
+    if(typeof source!=='string'||!/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(source))
+      die('Cette adresse ne correspond pas à une fiche publique de Dùralas.');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),9000);
+    let body;
+    try{
+      const response=await global.fetch(source.split('#')[0],{mode:'cors',credentials:'omit',
+        referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal});
+      if(!response.ok||Number(response.headers?.get('content-length'))>maxBytes)throw Error();
+      if(response.arrayBuffer){
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength>maxBytes)throw Error();
+        const type=response.headers?.get('content-type')||'';
+        const encoding=/charset\s*=\s*["']?(?:iso-8859-1|windows-1252)/i.test(type)?'windows-1252':'utf-8';
+        body=new TextDecoder(encoding).decode(bytes);
+      }else body=await response.text();
+    }catch{
+      die('Lecture directe indisponible. Ouvre la fiche sur le forum puis colle son contenu ici.');
+    }finally{clearTimeout(timeout)}
+    if(!body.trim()||body.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    return body;
+  }
+  async function refresh(model) {
+    return parse(await readPage(model?.url),model);
+  }
+  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage});
+})(window);
+</script>
+<script>
+(async function(){
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const cards=el('cards'),tools=el('tools'),notice=el('notice');
+  const root=new URL('../',location.href).href;
+  const rows=[],race=el('race'),pageSize=12;
+  const races=new Map(),initial=new URL(location.href).searchParams.get('portrait');
+  const forum='https://www.lemondededuralas.org/';
+  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
+  const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
+  const tones=new Set(['humain','géant','thérianthrope','djöllfulin','elfe','abyssal','nain','vampire','hybride','orc','stryge']);
+  let matches=[],shown=[],pageNumber=1,focus=null,ready=false;
+  let count='fiche',date='',autoTimer;
+  const examples=[
+    ['active','Garde','Réduit les dégâts du premier coup reçu pendant le tour.'],
+    ['imblocable','Ténacité','Permet de résister à une entrave.'],
+    ['utilisée','Riposte','Cette action a déjà été utilisée.'],
+    ['inactive','Élan','La vitesse augmente au prochain tour.'],
+    ['active','Précision','Améliore les chances de toucher la cible.'],
+    ['bloquée','Parade','La protection est suspendue ce tour-ci.'],
+    ['imblocable','Instinct','Détecte un adversaire dissimulé.'],
+    ['active','Endurance','Restaure une partie de la vitalité perdue.'],
+    ['inactive','Fureur','Se déclenche à mi-vie.'],
+    ['utilisée','Esquive','La première attaque a été évitée.'],
+    ['volée','Renfort','L’adversaire bénéficie de cet effet.'],
+    ['active','Dernier souffle','La puissance augmente au dernier tour.']
+  ];
+  function add(parent,tag,css,text){
+    const n=document.createElement(tag);
+    if(css)n.className=css;
+    if(text!=null)n.textContent=String(text);
+    parent.append(n);
+    return n;
+  }
+  function readSheet(raw){
+    if(!raw||(!Array.isArray(raw.stats)&&!Array.isArray(raw.traits)))return null;
+    const stats=[0,1,2].map(i=>{
+      const value=Array.isArray(raw.stats)?raw.stats[i]:null;
+      return Number.isFinite(value)||typeof value==='string'&&value.trim()&&!/^[-–—]$/.test(value.trim())?value:'—';
+    });
+    const states=['active','imblocable','utilisée','bloquée','volée','inactive'];
+    const traits=Array.isArray(raw.traits)?raw.traits.filter(t=>Array.isArray(t)&&typeof t[0]==='string'&&t[0].trim()):[];
+    return {
+      stats,
+      traits:traits.map(([title,text,state])=>[states.includes(state)?state:'active',title,typeof text==='string'?text:'']),
+      note:typeof raw.note==='string'?raw.note:''
+    };
+  }
+  function message(row,traits){
+    const {box:parent,name,sheet}=row;
+    const n=traits.length;
+    const post=add(parent,'div','postbody');
+    post.setAttribute('aria-label',name+' · '+n+(n>1?' capacités':' capacité'));
+    add(post,'span','titre','Combat').hidden=true;
+    add(post,'strong',row.tone,name);
+    post.append(' : ');
+    const [hp,speed,damage]=sheet?.stats||['—','—','—'];
+    add(post,'strong','vitalité',hp);
+    for(const [label,value] of [['Vitesse',speed],['Dégâts',damage]]){
+      add(post,'br');
+      add(post,'span','bestiaire-champ',label);
+      post.append(' : ');
+      add(post,'strong',label.toLowerCase(),value);
+    }
+    if(n){
+      add(post,'br');
+      add(post,'span','bestiaire-champ','Capacités spéciales');
+      post.append(' : ');
+      const ul=add(post,'ul');
+      for(const [state,title,text] of traits){
+        const li=add(ul,'li','capacité_spéciale '+state);
+        add(li,'em','',title);
+        if(text)li.append(' : '+text);
+      }
+    }
+    if(window.DuralasHUD)window.DuralasHUD.enhance(post);
+  }
+  function updateStatus(row){
+    if(!row.box)return;
+    const label=row.box.querySelector('.source');
+    const btn=row.box.querySelector('button.refresh');
+    if(btn){
+      btn.setAttribute('aria-disabled',String(row.pending));
+      btn.textContent=row.pending?'Lecture…':'Actualiser';
+    }
+    const source=row.time?'Forum à '+row.time+' (Paris)':
+      row.sheet?'Relevé'+(date?' du '+date:''):'Aucun relevé';
+    label.className='source'+(row.error?' error':row.time?' live':'');
+    label.textContent=row.pending?'Lecture de la fiche en cours…':
+      row.error?'Lecture impossible · '+source:source;
+  }
+  function references(row){
+    const bar=add(row.box,'div','references');
+    if(row.sheet?.note)add(bar,'p','',row.sheet.note);
+    add(bar,'span','race',row.race);
+    add(bar,'span','source').setAttribute('role','status');
+    if(row.model.url){
+      const refresh=add(bar,'button','refresh','Actualiser');
+      refresh.type='button';
+      refresh.setAttribute('aria-label','Actualiser la fiche de '+row.name);
+      refresh.onclick=()=>refreshSheet(row);
+      const source=add(bar,'a','forum','Fiche du forum ↗');
+      source.href=row.model.url;
+      source.target='_blank';
+      source.rel='noopener noreferrer';
+    }
+    const edit=add(bar,'a','edit','Ajuster le portrait');
+    edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
+    updateStatus(row);
+  }
+  function renderRow(row){
+    row.box.replaceChildren();
+    if(count==='fiche')message(row,row.sheet?.traits||[]);
+    else for(const n of count==='compare'?[0,4]:[Number(count)])message(row,examples.slice(0,n));
+    references(row);
+  }
+  function hints(){
+    const incomplete=shown.some(row=>!row.sheet||row.sheet.stats.includes('—'));
+    el('freshness').textContent=count==='fiche'?
+      'Une recherche qui donne un seul résultat actualise sa fiche. Tu peux aussi cliquer sur « Actualiser ».':
+      count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
+      count==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.';
+    el('details').textContent=incomplete?'Un tiret indique une valeur manquante.':'';
+  }
+  function render(){
+    for(const row of shown)renderRow(row);
+    hints();
+  }
+  async function refreshSheet(row){
+    if(row.pending||!row.model.url)return;
+    row.attempted=true;
+    row.pending=true;
+    row.error=false;
+    updateStatus(row);
+    try{
+      const data=await window.DuralasSources.refresh(row.model);
+      const next=readSheet(data);
+      if(!next||next.stats.includes('—'))throw Error();
+      row.sheet=next;
+      row.time=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
+    }catch{
+      // Une panne de lecture ne doit ni effacer le dernier résultat ni modifier les autres fiches.
+      row.error=true;
+    }finally{
+      row.pending=false;
+      if(row.box){
+        if(row.error)updateStatus(row);
+        else{
+          const anchor=visibleRow();
+          const top=anchor?.box.getBoundingClientRect().top;
+          const active=row.box.contains(document.activeElement)?document.activeElement?.className:'';
+          renderRow(row);
+          if(['refresh','edit','forum'].includes(active))row.box.querySelector('.'+active)?.focus({preventScroll:true});
+          if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-top);
+          hints();
+        }
+      }
+    }
+  }
+  function readIfUnique(){
+    clearTimeout(autoTimer);
+    const row=matches.length===1?matches[0]:null;
+    if(!ready||!row?.model.url||row.attempted||!focus&&!fold(el('search').value))return;
+    if(focus)void refreshSheet(row);
+    else autoTimer=setTimeout(()=>{if(!row.attempted)void refreshSheet(row)},450);
+  }
+  function showPage(number,scroll=true){
+    const total=matches.length,pages=Math.ceil(total/pageSize);
+    pageNumber=Math.max(1,Math.min(pages,number));
+    const start=(pageNumber-1)*pageSize;
+    const next=matches.slice(start,start+pageSize);
+    if(shown.length!==next.length||shown.some((r,i)=>next[i]!==r)){
+      for(const row of shown)row.box=null;
+      cards.replaceChildren();
+      shown=next;
+      for(const row of shown){
+        row.box=add(cards,'article');
+        row.box.setAttribute('aria-label',row.name);
+      }
+      render();
+    }
+    const range=pages>1?(start+1)+'–'+(start+shown.length)+' sur ':'';
+    el('count').textContent=range+total+(total===1?' joueur':' joueurs');
+    for(const nav of document.querySelectorAll('.paging nav')){
+      nav.hidden=pages<=1;
+      const [prev,next]=nav.querySelectorAll('button');
+      prev.disabled=pageNumber===1;
+      next.disabled=pageNumber>=pages;
+      const select=nav.querySelector('select');
+      select.replaceChildren();
+      for(let i=1;i<=pages;i++){
+        const opt=add(select,'option','','Page '+i+' sur '+pages);
+        opt.value=String(i);
+        if(i===pageNumber)opt.selected=true;
+      }
+    }
+    el('endPages').hidden=pages<=1;
+    cards.hidden=!total;
+    notice.hidden=!!total;
+    notice.textContent=total?'':'Aucun joueur trouvé.';
+    if(scroll&&window.scrollY>0)el('haut').scrollIntoView();
+  }
+  function filter(scroll=true){
+    const q=fold(el('search').value),selected=race.value;
+    const found=rows.filter(row=>row.keys.some(k=>k.includes(q)));
+    matches=focus?[focus]:selected?found.filter(row=>row.group===selected):found;
+    const counts=new Map([['',found.length]]);
+    for(const row of found)counts.set(row.group,(counts.get(row.group)||0)+1);
+    for(const opt of race.options){
+      opt.textContent=(races.get(opt.value)||'Toutes les races')+' ('+(counts.get(opt.value)||0)+')';
+    }
+    showPage(1,scroll);
+    readIfUnique();
+    if(!matches.length&&found.length){
+      notice.textContent='Aucun résultat dans cette race. ';
+      const all=add(notice,'button','','Voir les autres races ('+found.length+')');
+      all.type='button';
+      all.onclick=()=>{race.options[0].selected=true;race.onchange()};
+    }
+  }
+  function setupPages(){
+    for(const [id,title] of [['','Toutes les races'],...[...races].sort((a,b)=>a[1].localeCompare(b[1],'fr'))]){
+      const opt=add(race,'option','',title);
+      opt.value=id;
+    }
+    focus=rows.find(p=>p.id===initial)||null;
+    if(focus)el('search').value=focus.name;
+    const bottom=el('pages').querySelector('nav').cloneNode(true);
+    bottom.setAttribute('aria-label','Pages en bas de la galerie');
+    el('endPages').append(bottom);
+    for(const nav of document.querySelectorAll('.paging nav')){
+      const [prev,next]=nav.querySelectorAll('button');
+      prev.onclick=()=>showPage(pageNumber-1);
+      next.onclick=()=>showPage(pageNumber+1);
+      const select=nav.querySelector('select');
+      select.onchange=()=>showPage(Number(select.value));
+    }
+    filter(false);
+  }
+  function visibleRow(){
+    if(!(window.scrollY>0))return;
+    const rect=tools.getBoundingClientRect();
+    if(rect.top<=1)return shown.find(r=>r.box.getBoundingClientRect().bottom>rect.bottom+6);
+  }
+  function switcher(id,action){
+    const buttons=el(id).querySelectorAll('button');
+    for(const chosen of buttons)chosen.onclick=()=>{
+      if(chosen.getAttribute('aria-pressed')==='true')return;
+      const anchor=visibleRow();
+      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
+      action(chosen.dataset);
+      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
+    };
+  }
+  async function json(url){
+    const response=await fetch(url,{cache:'no-cache',credentials:'omit'});
+    if(!response.ok)throw Error();
+    return response.json();
+  }
+  try{
+    const cfg=await json('../config.json');
+    if(cfg.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
+    const [registry,source]=await Promise.all([
+      json('../data/portraits.json?v='+cfg.revision),
+      json('../data/fiches.json?v='+cfg.revision).catch(()=>null)
+    ]);
+    if(registry.version!==1||!Array.isArray(registry.portraits))throw Error();
+    const fiches=source?.version===1&&source.fiches&&typeof source.fiches==='object'?source.fiches:{};
+    date=typeof source?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(source.date)?source.date.split('-').reverse().join('/'):'';
+    for(const p of registry.portraits){
+      if(p.category!=='joueur'||typeof p.name!=='string'||!p.name.trim())continue;
+      const aliases=Array.isArray(p.aliases)?p.aliases.filter(a=>typeof a==='string'):[];
+      const raw=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
+      const id=/^[1-9]\d{0,8}$/.test(p.forumId)?String(p.forumId):'';
+      const url=id?forum+'u'+id+'rpgsheet':'';
+      const saved=/^https:\/\/www\.lemondededuralas\.org\/u[1-9]\d{0,8}rpgsheet$/.test(raw?.url)?raw.url:'';
+      // Ne pas substituer une fiche d'un autre personnage après une réaffectation d'identifiant.
+      const linked=(!raw?.name||[p.name,...aliases].some(n=>key(n)===key(raw.name)))&&(!url||!saved||saved===url);
+      const sheet=linked?readSheet(raw):null;
+      const model={name:p.name,aliases,url:url||(linked?saved:''),traits:linked&&Array.isArray(raw?.traits)?raw.traits:[]};
+      const keys=[p.name,...aliases].map(fold);
+      const label=typeof p.race==='string'&&p.race.trim()?p.race.trim():'Race non précisée';
+      const group=key(label);
+      races.set(group,label);
+      const tone=tones.has(group)?group:'joueur';
+      rows.push({id:p.id,name:p.name,sheet,model,keys,race:label,group,tone,attempted:false,pending:false});
+    }
+    if(!rows.length){notice.textContent='La galerie ne contient encore aucun joueur.';return}
+    rows.sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
+    setupPages();
+    cards.hidden=el('endPages').hidden=true;
+    notice.hidden=false;
+    notice.textContent='Chargement des portraits…';
+    const script=document.createElement('script');
+    script.src='../hud.js?v='+cfg.revision;
+    await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)});
+    if(!await script.duralasStart(root,cfg.revision))throw Error();
+    cards.hidden=false;
+    notice.hidden=true;
+    notice.textContent='';
+    el('pages').hidden=false;
+    el('endPages').hidden=matches.length<=pageSize;
+    tools.disabled=false;
+    switcher('amount',choice=>{count=choice.count;render()});
+    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
+    function update(){
+      if(initial&&focus){
+        const url=new URL(location.href);
+        url.searchParams.delete('portrait');
+        window.history?.replaceState(null,'',url);
+      }
+      focus=null;
+      filter();
+    }
+    el('search').oninput=race.onchange=update;
+    ready=true;
+    readIfUnique();
+  }catch{
+    cards.hidden=true;
+    el('pages').hidden=el('endPages').hidden=true;
+    notice.hidden=false;
+    notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';
+  }
+})();
+</script>
+</body>
+</html>
