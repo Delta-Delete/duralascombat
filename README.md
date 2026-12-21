@@ -244,7 +244,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.6.0` à `4.6.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.6.1` à `4.6.2`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 

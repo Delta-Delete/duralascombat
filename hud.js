@@ -222,7 +222,7 @@
   const line=n=>is(n,'br');
   const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
   const trim=s=>key(s).replace(/\s*:\s*$/,'');
-  const ko=s=>/^(?:k\s*\.?\s*o\.?|mort(?:e)?)$/i.test(s.trim());
+  const ko=s=>/^(?:k\s*\.?\s*o\.?(?:\s*\([+\-−]\s*\d+\s*\/\s*t(?:our)?\))?|mort(?:e)?)$/i.test(s.trim());
   const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
   const bad='[data-fdc-ignore],[contenteditable]:not([contenteditable="false"]),form,script,style,template,.signature,[data-fdc],.FdCBase,.FdCVahresh,.CV56';
   const vital='strong.vitalité,span.vitalité', fast='strong.vitesse,span.vitesse';
@@ -270,16 +270,23 @@
       name=start=start.previousElementSibling;
       if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
     }else if(step(start)!==hp)return;
+    // Dans certaines batailles, des invocations n'ont pas de classe de race.
+    // Exiger un nom simple et le contexte d'une bataille à camps nommés.
+    const plain=!role&&is(name,'strong')&&!name.attributes.length&&!name.children.length&&
+      name.textContent.trim().length>0&&name.textContent.length<=100&&
+      name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
+      name.parentElement.querySelectorAll('div.titrerace').length>=2&&
+      Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent));
     const out=ko(effective(hp));
     const parents=[];
-    if(!role&&!bareName(name)){
+    if(!role&&!plain&&!bareName(name)){
       if(!out)return;
       while(is(name,'span,strike,s,del') && name.children.length===1 &&
           Array.from(name.childNodes).every(n=>n.nodeType===1||blank(n))){
         parents.push(name);name=name.firstElementChild;
       }
     }
-    if((!role&&!bareName(name))||name.closest(excluded))return;
+    if((!role&&!plain&&!bareName(name))||name.closest(excluded))return;
     const crossed=start.parentElement;
     if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&
        !crossed.parentElement.attributes.length&&crossed.parentElement!==root&&
@@ -384,12 +391,23 @@
   }
   function abilities(label,prior){
     if(!is(label,header)){
+      // Une liste de bonus sans titre suit parfois les dégâts. N'accepter
+      // que des effets « intitulé : description » après un gain par tour.
+      if(is(label,'ul')&&!label.attributes.length&&label.children.length&&
+         Array.from(label.childNodes).every(n=>blank(n)||line(n)||(is(n,'li')&&
+           simpleTitle(n.firstChild)&&description(n.firstChild.nextSibling)))&&
+         !label.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')){
+        return {last:label,list:label,implicit:true};
+      }
       if(is(label,'ul,ol,li')||stat(label))return;
       return {last:prior,none:true};
     }
     const title=trim(label.textContent);
     if(!/^(?:capacités? spéciales?|bonus)$/.test(title))return;
     const first=step(label);
+    if(is(first,'div.combat-séparation,div.titre2,div.bestiaire-séparation')&&simpleRule(first)&&
+       (versus(first.textContent)||!first.textContent.trim())&&range(label,first).some(line))
+      return {last:first.previousSibling,none:true,emptyBefore:first};
     const old=oldList(label,first,title);
     if(old)return old;
     if(legacyTag(first))
@@ -430,6 +448,12 @@
     let prior=head.end===hp?health.end:head.end;
     const fields=[];
     let label=step(prior);
+    if(is(label,'strong.aura,span.aura')&&stat(label)==='aura'&&/^\d[\d\s]*$/.test(label.textContent.trim())&&
+       !label.children.length&&label.previousSibling?.nodeType===3&&!label.previousSibling.data.trim()&&
+       label.previousSibling.previousSibling===prior){
+      const field=readField(label,label.ownerDocument.createTextNode('Aura'),'aura');
+      fields.push(field);prior=field.end;label=step(prior);
+    }
     if(label?.nodeType===3 && /^\s*[-–—]?\s*(?:aura(?: exaltée)?|absorption)\s*:\s*$/i.test(label.data)){
       const val=step(label),kind=stat(val);
       if(!['aura','absorption'].includes(kind)||!key(label.data).includes(kind))return;
@@ -447,6 +471,11 @@
     if(core.length!==2||core[0].kind!=='vitesse')return;
     const tail=abilities(label,prior);
     if(!tail)return;
+    if(tail.implicit){
+      if(![health,...fields].some(f=>f.after.some(n=>is(n,'span.récompense'))))return;
+      tail.label=hp.ownerDocument.createElement('span');
+      tail.label.className='bestiaire-champ';tail.label.textContent='Bonus';
+    }
     let nodes=range(head.start,tail.last);
     if(!nodes.length||unsafe(nodes))return;
     if(head.crossed){
@@ -493,6 +522,7 @@
     const doc=name.ownerDocument,id=key(name.textContent),profile=getProfile(id);
     const icons=insignia(nodes[0]);
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
+    if(card.emptyBefore)originals.get(wrap).emptyBefore=card.emptyBefore;
     function reading(f){
       const v=f.val;
       const both=v.classList.contains('all');
@@ -967,6 +997,10 @@
       }
       const count=render(root);
       if((count&&incomplete(root))||rules.some(n=>!ornaments.has(n)))return reject(root);
+      for(const card of root.querySelectorAll('[data-fdc]')){
+        const divider=originals.get(card)?.emptyBefore;
+        if(divider&&!ornaments.has(divider))return reject(root);
+      }
       if(rules.length){
         let members=0;
         for(const n of root.querySelectorAll('[data-fdc],.bestiaire-séparation')){
