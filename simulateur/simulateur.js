@@ -508,7 +508,7 @@
       note('Sans portrait · '+list+'. Le nom et les statistiques sont conservés.');
     }
     const parts=[plural(cards.length,'fiche'),plural(found,'portrait')];
-    if(teams.length)parts.push(plural(teams.length,'bandeau')+' de vitesse');
+    if(teams.length)parts.push(format(teams.length)+(teams.length>1?' bandeaux':' bandeau')+' de vitesse');
     if(ko)parts.push(ko+' K.O.');
     $('counts').textContent=parts.join('  ·  ');
     detail.classList.toggle('warn',!messages.hidden);
