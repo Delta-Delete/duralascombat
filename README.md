@@ -1,10 +1,22 @@
-# Dùralas · HUD de combat V3.7
+# Dùralas · HUD de combat V3.8
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
 La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
 
 **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+
+## Retoucher un portrait
+
+Ouvre par exemple [l’Hydre des mers maudites](https://delta-delete.github.io/duralascombat/editeur/?portrait=hydre-mers-maudites). Le portrait du site est la référence chargée à l’ouverture. L’atelier travaille sur une copie dans le navigateur.
+
+1. Place la cible sur l’image source ou active **Déplacer le portrait** sous l’aperçu. Fais glisser l’image dans le cadre. Les flèches du clavier permettent un ajustement fin. Maintiens Maj pour aller plus vite et appuie sur Échap pour terminer.
+2. Compare le résultat sur **Mobile** et **Large**, avec la **Fiche** du personnage ou avec 0, 4 et 12 capacités. **Voir l’original** montre le portrait du site avec le même texte et les mêmes statistiques. **Voir ma version** revient au cadrage local.
+3. Les deux flèches de cadrage annulent et rétablissent jusqu’à 40 réglages sur l’image en cours. Un glissement compte pour un geste. Les raccourcis Ctrl ou Cmd + Z, Maj + Ctrl ou Cmd + Z et Ctrl ou Cmd + Y sont disponibles hors des champs de texte. **Tout annuler** revient à la dernière fiche enregistrée ici. **Reprendre la fiche du site** prépare le retour à l’identité, à l’image et aux réglages du site pour cette seule fiche. Vérifie le résultat avant de l’enregistrer.
+4. **Enregistrer ici** (Ctrl ou Cmd + S) conserve la fiche dans ce navigateur. Les flèches à droite parcourent la liste filtrée. Si une retouche est en attente, **Enregistrer et continuer** la garde avant de changer de fiche.
+5. Coche **Retouches locales** pour retrouver les fiches ajoutées ou modifiées. **Exporter** récapitule aussi les suppressions et inclut le brouillon en cours, même pendant la comparaison. Le JSON et le ZIP contiennent tout le registre. Aucun de ces boutons ne publie sur GitHub.
+
+Si la référence du site ne charge pas, une sauvegarde locale reste utilisable. La comparaison et son filtre sont alors indisponibles. **Recharger le site** remplace le registre local entier après confirmation.
 
 ## Essais sur dix combats
 
@@ -157,10 +169,10 @@ Le script préserve les signatures, les citations, les extraits de code, les fic
 
 Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du site. À l’ouverture ou à l’importation d’une sauvegarde, l’atelier reconnaît les anciennes images officielles par leur adresse exacte ou, pour les 24 créatures historiques intégrées au JSON, par leur empreinte. Seule leur adresse change. Les images personnalisées sont conservées. Les WebP officiels restent liés au site et demandent une connexion pour être chargés. La commande **Recharger le site** remplace la copie locale après confirmation. Avant de l’utiliser pour récupérer les retouches d’un autre MJ, exporter une sauvegarde JSON de son travail.
 
-1. Ouvrir le portrait, déplacer la cible, vérifier le rendu en mode **Fiche** puis avec 0, 4 et 12 capacités, et enregistrer.
+1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.7.0` à `3.7.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.8.0` à `3.8.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
 
@@ -192,6 +204,8 @@ node diffusion/test-renforts.mjs
 node diffusion/test-duel.mjs
 node diffusion/test-archives.mjs
 node diffusion/test-sujets.mjs
+node diffusion/test-atelier.mjs
+node v3/test-retouches.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
