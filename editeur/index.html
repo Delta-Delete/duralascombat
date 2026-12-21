@@ -81,7 +81,7 @@ details[open] summary:after{transform:rotate(225deg) translate(-2px,-1px)}
 #current{font-size:clamp(24px,2.3vw,32px)}
 .actions{margin-left:auto;gap:8px}
 .workbench{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(315px,1fr);overflow:hidden}
-.original{min-width:0;display:flex;flex-direction:column;border-right:1px solid #3b3832}
+.original{min-width:0;display:flex;flex-direction:column;border-right:1px solid #3b3832;container-type:inline-size}
 .studio{flex:1;min-height:261px;isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:15px 18px;background:radial-gradient(ellipse at 50% 45%,#353330,#191b1d 56%,#101214 96%)}
 .studio:before,.studio:after{content:'';position:absolute;width:20px;height:20px;z-index:-1;border:1px solid #887049}
 .studio:before{border-width:1px 0 0 1px;left:11px;top:11px}
@@ -117,12 +117,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:0;backg
 .seg button{background:#161719;color:var(--muted);border:none;min-height:31px;border-radius:0;min-width:33px;padding:6px 10px;gap:6px}
 .seg button:focus-visible{outline-offset:-3px}
 .seg button[aria-pressed=true]{color:#f1d39a;background:#403525}
-#scene{position:relative;max-width:962px;margin:auto;padding:15px clamp(17px,3vw,30px);box-shadow:inset 0 0 14px #0006;background:linear-gradient(130deg,#171517,#0f0f11 65%);border:1px solid #665034;overflow-wrap:anywhere}
+#scene,.portraitDialog .sample{position:relative;max-width:962px;margin:auto;padding:15px clamp(17px,3vw,30px);box-shadow:inset 0 0 14px #0006;background:linear-gradient(130deg,#171517,#0f0f11 65%);border:1px solid #665034;overflow-wrap:anywhere}
 #scene:before,#scene:after{content:"";position:absolute;pointer-events:none;border:solid #ba9355;width:41px;height:25px}
 #scene:before{top:5px;left:5px;border-width:1px 0 0 1px}
 #scene:after{bottom:5px;right:5px;border-width:0 1px 1px 0}
 #scene.mobile{max-width:390px;padding-inline:17px}
-#preview{max-width:900px;color:#dbcca8;font:15px/1.5 Arial,sans-serif;margin:auto}
+#preview,.portraitDialog .postbody{max-width:900px;color:#dbcca8;font:15px/1.5 Arial,sans-serif;margin:auto}
 .postbody .humain,.postbody .dégâts{color:#ff4238}
 .postbody .géant{color:#d9d923}
 .postbody .thérianthrope{color:#ddac70}
@@ -280,8 +280,9 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
 #versionState[data-mode=local]:before,.entry[data-edited] b:after{background:#95d7bd}
 .entry[data-edited] b:after{content:'';display:inline-block;width:6px;height:6px;margin:0 2px 3px 9px;transform:rotate(45deg)}
 .only{padding:10px 1px}
-.retouched{padding-top:0}
+.retouched,.customOnly{padding-top:0}
 #changesCount{margin-left:auto;color:#95d7bd;font-variant-numeric:tabular-nums}
+#customCount{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
 .browse button,.adjust button:not(.subtle){min-height:32px;min-width:32px;color:#e3c18a;padding:6px}
 .browse button+button{border-left:1px solid var(--rim)}
 #previousCard svg,#forwardStep svg{transform:scaleX(-1)}
@@ -358,14 +359,15 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
   .actions{gap:4px}
 }
 @media(max-width:934px){
-  .shelf{grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) auto auto}
-  .only{padding:6px 0;gap:7px}
-  #changesCount,#missingCount{margin-left:0}
+  .shelf{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .search,#filter{grid-column:span 3}
+  .only{grid-column:span 2;padding:6px 0;gap:7px;justify-content:center}
+  #changesCount,#missingCount,#customCount{margin-left:0}
 }
 @media(max-width:740px){
   .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .search,#filter{grid-column:1/-1}
-  .only{font-size:12px;justify-content:center;gap:5px}
+  .only{grid-column:auto;font-size:12px;gap:5px}
+  .search,#filter,.customOnly{grid-column:1/-1}
   .toolbar h3{width:auto}
   .toolbar .compare{margin-left:auto}
 }
@@ -385,6 +387,51 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
   .mast nav button{padding-inline:7px;font-size:12px;gap:5px}
   nav a{font-size:12px}
   #scene{padding-inline:17px}
+}
+/* Cadrages publiés et comparaison avec l’avatar du forum. */
+.cropHead,.historyChoice,.avatarLinks,#keepCropLabel{display:flex;align-items:center;gap:8px}
+.cropHead{justify-content:space-between;margin:5px 0 7px}
+.cropHead .hint{margin:0}
+#history{color:var(--gold);gap:5px;flex:none}
+#history svg{width:15px;height:15px}
+@container (max-width:440px){
+  .tools:has(#loadAvatar:not([hidden])){display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+  .tools button{padding-inline:5px;gap:5px;font-size:12px}
+}
+.portraitDialog{max-width:min(760px,calc(100% - 24px));max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.portraitDialog,.portraitDialog .sample{scrollbar-width:thin;scrollbar-color:#776042 transparent}
+.portraitDialog h2{margin-bottom:12px}
+.portraitDialog .sample{margin-top:11px;max-height:clamp(170px,33dvh,310px);overflow:auto;padding:16px 19px}
+.portraitDialog .dialogActions{margin-top:16px;padding-top:14px;border-top:1px solid var(--rim)}
+.portraitDialog .sourceMessage:not(:empty){margin:10px 0 7px;font-size:13px;color:#d9c7aa}
+.portraitDialog a{font-size:13px;color:var(--gold);text-decoration-color:#776042;text-underline-offset:3px}
+.portraitDialog a:hover{color:#fff3d4}
+.historyChoice{margin-top:13px}
+#historySelect{margin:0;text-overflow:ellipsis;cursor:pointer}
+#historyMore{flex:none;padding-inline:9px}
+#historyPanel .seg{width:fit-content;margin:11px auto 0}
+#historyDetail{margin:9px 0 4px;color:#d5c7ae;font-size:13px;font-variant-numeric:tabular-nums}
+.avatarPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.avatarPair figure{margin:0;border:1px solid var(--rim);border-radius:5px;background:var(--shade);overflow:hidden;text-align:center}
+.avatarPair figcaption{padding:6px 2px;color:#e6d7bd;background:#252320;border-bottom:1px solid var(--rim);font:16px/1.3 var(--serif)}
+.avatarPair figure>div{height:clamp(100px,20dvh,185px);display:flex;align-items:center;justify-content:center;padding:6px;background:radial-gradient(ellipse,#383530,#121314 85%);color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.avatarPair img{display:block;max-height:100%;max-width:100%;object-fit:contain}
+.avatarLinks{flex-wrap:wrap;column-gap:18px}
+#keepCropLabel{margin:11px 0 0;cursor:pointer}
+#avatarFile{margin-right:auto;color:var(--gold)}
+@media(max-width:530px){
+  .portraitDialog{padding:15px}
+  .portraitDialog h2{font-size:22px}
+  .portraitDialog p,#historySelect{font-size:13px}
+  .portraitDialog .sample{padding-inline:12px}
+  .portraitDialog .dialogActions{margin-top:12px;padding-top:10px;gap:5px}
+  .portraitDialog .dialogActions button{font-size:12px;padding-inline:9px}
+  #avatarFile{flex-basis:100%}
+  .avatarPair{gap:7px}
+  .avatarPair figcaption{font-size:14px}
+  .avatarPair figure>div{height:clamp(92px,16dvh,140px)}
+  .historyChoice{flex-wrap:wrap}
+  #historyMore{margin-left:auto}
 }
 
 nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
@@ -408,13 +455,15 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <symbol id="turnBack" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></symbol>
 <symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6"/><path d="m3 15 4-5 2 2m6 0 2-2 4 5"/></symbol>
 <symbol id="opacityIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+<symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></symbol>
+<symbol id="avatarIcon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0M3 7V3h4m10 0h4v4"/></symbol>
 <symbol id="moveIcon" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M5 9l-3 3 3 3m4 4 3 3 3-3m4-10 3 3-3 3"/></symbol>
 <symbol id="arrowIcon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.2</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.3</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
@@ -436,6 +485,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <select id="filter" aria-label="Filtrer par catégorie"><option value="">Toutes les catégories</option></select>
 <label class="only"><input type="checkbox" id="missing"> Sans image <span id="missingCount"></span></label>
 <label class="only retouched"><input type="checkbox" id="onlyChanges" disabled> Retouches locales <span id="changesCount">…</span></label>
+<label class="only customOnly"><input type="checkbox" id="onlyCustom"> Opacité personnalisée <span id="customCount">…</span></label>
 <div id="list"></div>
 <button id="add"><svg><use href="#plus"/></svg>Nouvelle fiche</button>
 </div>
@@ -459,6 +509,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="tools">
 <button id="loadFile"><svg><use href="#photo"/></svg>Fichier</button>
 <button id="loadLink"><svg><use href="#link"/></svg>Lien HTTPS</button>
+<button id="loadAvatar" hidden><svg><use href="#avatarIcon"/></svg>Avatar du forum</button>
 <button class="subtle" id="clearImage">Retirer</button>
 </div>
 </section>
@@ -466,7 +517,8 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="sectionHead"><h3><svg><use href="#focus"/></svg>Cadrage</h3>
 <div class="adjust"><button id="backStep" aria-label="Annuler le dernier réglage" disabled><svg><use href="#turnBack"/></svg></button><button id="forwardStep" aria-label="Rétablir le dernier réglage" disabled><svg><use href="#turnBack"/></svg></button>
 <button class="small subtle" id="reset"><svg><use href="#resetIcon"/></svg>Recentrer</button></div></div>
-<p class="hint" id="cropHint">Place la cible sur le détail à garder visible.</p>
+<div class="cropHead"><p class="hint" id="cropHint">Place la cible sur le détail à garder visible.</p>
+<button class="small subtle" id="history"><svg><use href="#historyIcon"/></svg>Historique</button></div>
 <fieldset id="sliders">
 <label>Zoom <input id="zoom" type="range" min="45" max="230" step="1"><output id="zoomVal" for="zoom"></output></label>
 <label>Horizontal <input id="x" type="range" min="0" max="100" step="0.5"><output id="xVal" for="x"></output></label>
@@ -526,6 +578,37 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 </div>
 <input type="file" id="pickBackup" accept=".json,application/json" hidden>
 <input type="file" id="pickImage" accept="image/png,image/webp,image/jpeg" hidden>
+<dialog id="historyDialog" class="portraitDialog" aria-labelledby="historyTitle">
+<div class="kicker" id="historyName"></div>
+<h2 id="historyTitle">Historique du cadrage</h2>
+<p>Essaie un cadrage publié sur l’image actuelle. L’opacité et les autres fiches restent intactes.</p>
+<div class="historyChoice">
+<select id="historySelect" aria-label="Cadrages publiés"></select>
+<button class="small" id="historyMore" hidden>Plus anciens</button>
+</div>
+<p id="historyStatus" class="sourceMessage" role="status"></p>
+<div id="historyPanel" hidden>
+<div class="seg" role="group" aria-label="Comparer les cadrages"><button id="showCurrent" aria-pressed="false">Actuel</button><button id="showHistory" aria-pressed="true">Cadrage choisi</button></div>
+<div class="sample"><div class="postbody" id="historyPreview"></div></div>
+<p id="historyDetail"></p>
+<a id="historyCommit" target="_blank" rel="noopener noreferrer">Publication sur GitHub ↗</a>
+</div>
+<div class="dialogActions"><button data-close>Annuler</button><button id="restoreCrop" class="primary" disabled>Reprendre ce cadrage</button></div>
+</dialog>
+<dialog id="avatarDialog" class="portraitDialog" aria-labelledby="avatarTitle">
+<div class="kicker" id="avatarName"></div>
+<h2 id="avatarTitle">Avatar du forum</h2>
+<div class="avatarPair">
+<figure><figcaption>Portrait actuel</figcaption><div><img id="avatarBefore" alt="Portrait actuel" referrerpolicy="no-referrer"><span id="avatarEmpty" hidden>Sans image</span></div></figure>
+<figure><figcaption>Avatar du profil</figcaption><div><img id="avatarAfter" alt="Nouvel avatar" referrerpolicy="no-referrer" hidden><span id="avatarWaiting">Recherche…</span></div></figure>
+</div>
+<p id="avatarStatus" class="sourceMessage" role="status"></p>
+<div class="avatarLinks"><a id="avatarProfile" target="_blank" rel="noopener noreferrer">Voir le profil ↗</a><a id="avatarImage" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’avatar ↗</a></div>
+<label id="keepCropLabel" hidden><input type="checkbox" id="keepCrop" checked> Conserver le cadrage actuel</label>
+<div class="sample" id="avatarSample" hidden><div class="postbody" id="avatarPreview"></div></div>
+<div class="dialogActions"><button id="avatarFile" class="subtle" hidden>Choisir un fichier</button><button data-close>Annuler</button><button id="useAvatar" class="primary" disabled>Utiliser cet avatar</button></div>
+<input type="file" id="pickAvatar" accept="image/png,image/webp,image/jpeg" hidden>
+</dialog>
 <dialog id="sheetDialog" aria-labelledby="sheetHeading">
 <form id="pasteForm">
 <h2 id="sheetHeading">Coller une fiche</h2>
@@ -2388,6 +2471,449 @@ window.lireSite=async function(mergeOnly=false){
   global.DuralasRetouches=Object.freeze({changes,compare,history});
 })(window);
 
+window.HUDCadrages=[{"sha": "3f3c3f775345d8c96608b1b687b5908ceeffa052", "date": "2026-12-21T04:00:14Z", "message": "V3.5.1 • Affiner les quatre cadrages au format bannière et corriger le pluriel des bandeaux", "frames": [["anor", "Anor", "familier", "", 64, 55, 147, true, false, true], ["lyllith-von-driss", "Lyllith Von Driss", "compagnon", "", 52, 50, 154, false, false, true], ["zu-kun-gal", "Zu'kun Gal", "compagnon", "", 48, 42, 151, false, false, true], ["ki-gar", "Ki-Gar", "compagnon", "", 50, 55, 155, false, false, true]]}, {"sha": "35204d465161ceb2fbe7afd99224572577d936c6", "date": "2026-12-21T03:57:21Z", "message": "V3.5 • Ajouter 41 fiches de renforts, Dougal Keane et les alias des combats archivés", "frames": [["dougal-keane", "Dougal Keane", "joueur", "9", 58, 39, 81, false, false, true], ["adepte-du-dragon-tour-noire", "Adepte du Dragon (Tour Noire)", "pnj", "", 60, 34, 132, true, false, true], ["assassin-de-la-confrerie-noire", "Assassin de la Confrérie Noire", "pnj", "", 27, 24, 108, false, false, true], ["executeur", "Exécuteur", "pnj", "", 62, 24, 134, false, false, true], ["zephalia", "Zéphalia, la Matriarche Noire", "pnj", "", 40, 36, 169, false, false, true], ["pillard-swen-jah", "Pillard Swen'jah", "pnj", "", 49, 23, 169, false, false, true], ["cavalier-swen-jah", "Cavalier Swen'jah", "pnj", "", 52, 30, 209, false, false, true], ["elephant-de-guerre-swen-jah", "Éléphant de guerre Swen’jah", "pnj", "", 33, 27, 178, false, false, true], ["seigneur-de-guerre-swen-jah", "Seigneur de guerre Swen’jah", "pnj", "", 49, 32, 175, false, false, true], ["adepte-du-dragon-tour-blanche", "Adepte du Dragon (Tour Blanche)", "pnj", "", 47, 17, 172, false, false, true], ["entache-pardonne", "Entaché pardonné", "pnj", "", 61, 40, 198, false, false, true], ["purificateur", "Purificateur", "pnj", "", 54, 37, 206, false, false, true], ["kalheb", "Kalheb, le Patriarche Blanc", "pnj", "", 34, 21, 139, true, false, true], ["paysan-nordien", "Paysan nordien", "pnj", "", 41, 49, 222, false, false, true], ["halvor-wilhelm", "Halvor Wilhelm ou l’un de ses compagnons d’arme", "pnj", "", 38, 31, 151, true, false, true], ["eivind-forsberg", "Eivind Forsberg", "pnj", "", 49, 18, 137, false, false, true], ["kjeld-odegard", "Kjeld Ødegård", "pnj", "", 48, 36, 99, false, false, true], ["groa", "Gróa, la Völva", "pnj", "", 49, 35, 147, false, false, true], ["gunvor-skeggadottir", "Gunvor Skeggadóttir", "pnj", "", 50, 29, 100, true, false, true], ["uwe-nystrom", "Uwe Nyström", "pnj", "", 47, 34, 141, false, false, true], ["kaalv-volundarson-lofgren", "Kaalv Volundarson Löfgren", "pnj", "", 44, 29, 105, false, false, true], ["eydis-volundardottir-lofgren", "Eydis Volundardóttir Löfgren", "pnj", "", 59, 42, 90, false, false, true], ["volundr-lofgren", "Volundr Löfgren", "pnj", "", 49, 47, 114, false, false, true], ["dara", "Dara", "pnj", "", 67, 34, 96, true, false, true], ["chenglei-fuhua", "Chenglei Fuhua", "pnj", "", 45, 46, 160, false, false, true], ["chanveasna-punlok", "Chanveasna Punlok", "pnj", "", 34, 29, 147, true, false, true], ["isamu", "Isamu", "pnj", "", 40, 18, 137, true, false, true], ["eui-gan", "Euî'Gan", "pnj", "", 60, 26, 94, false, false, true], ["circaen", "Circaën", "pnj", "", 46, 25, 116, false, false, true], ["anor", "Anor", "familier", "", 64, 46, 215, true, false, true], ["lyllith-von-driss", "Lyllith Von Driss", "compagnon", "", 52, 52, 194, false, false, true], ["zu-kun-gal", "Zu'kun Gal", "compagnon", "", 52, 43, 199, false, false, true], ["ki-gar", "Ki-Gar", "compagnon", "", 51, 55, 195, false, false, true]]}, {"sha": "d1256f0e68f6b9fb2f9ce2023636b81e3ba05273", "date": "2026-12-21T03:13:06Z", "message": "V3.3 · Intégrer les 124 joueurs, les portraits légers et leurs fiches de combat", "frames": [["dilon", "Dilon Deraborne", "joueur", "1", 36, 20, 126, false, false, true], ["urion-fordrannoir", "Urion Fordrannoir", "joueur", "919", 49, 30, 112, false, false, true], ["eyara-kilab", "Eyara Kilab", "joueur", "775", 55, 40, 72, false, false, true], ["baldwin-nuussian", "Baldwin Nuussian", "joueur", "400", 62, 21, 145, true, false, true], ["alba", "Alba", "joueur", "859", 49, 15.5, 109, false, false, true], ["nymeris", "Nymeris", "joueur", "896", 54, 46, 99, false, false, true], ["raziel", "Raziel", "joueur", "907", 46, 20, 128, false, false, true], ["jenaelynn", "Jenaelynn", "joueur", "937", 49, 27, 100, false, false, true], ["zev", "Zev", "joueur", "880", 52, 17.5, 132, false, false, true], ["urua", "Urua", "joueur", "536", 55, 31, 93, true, false, true], ["jack-moinow", "Jack Moinow", "joueur", "781", 44, 15, 112, false, false, true], ["gealbhan", "Gealbhan", "joueur", "879", 48, 22, 103, true, false, true], ["gig-gal-nam-kal", "Gig'gal Nam'kal", "joueur", "877", 53, 35, 102, false, false, true], ["melhyndil", "Melhyndil", "joueur", "819", 31, 18, 92, false, false, true], ["shelzee", "Shelzee", "joueur", "881", 42, 35, 95, false, false, true], ["kin", "Kin", "joueur", "941", 53, 28, 74, false, false, true], ["hilda-alfdottir", "Hilda Alfdóttir", "joueur", "804", 55, 23, 120, true, false, true], ["noxya", "Noxya", "joueur", "928", 37, 19, 129, false, false, true], ["castielle", "Castielle", "joueur", "876", 43, 31, 91, false, false, true], ["shae-elendris", "Shae Elendris", "joueur", "836", 39, 23, 70, false, false, true], ["gaspard", "Gaspard", "joueur", "948", 54, 25, 118, false, false, true], ["vladimir", "Vladimir Caladan", "joueur", "926", 56, 35, 63, true, false, true], ["ehawee", "Ehawee", "joueur", "556", 55, 22, 150, false, false, true], ["rowtag", "Rowtag", "joueur", "624", 63, 20, 152, true, false, true], ["lariela", "Lariela", "joueur", "478", 50, 20, 167, false, false, true], ["sslozmek-hann", "Sslozmek Hann", "joueur", "746", 29, 38, 102, false, false, true], ["ragnor-lupusanghren", "Ragnör Lüpusànghrën", "joueur", "133", 49, 29, 59, false, false, true], ["kahunaruku", "Kahunaruku", "joueur", "910", 51, 23, 105, false, false, true], ["constantin-von-darken", "Constantïn Von Darken", "joueur", "875", 54, 13.6, 141, false, false, true], ["doebroksh", "Doebroksh", "joueur", "487", 44, 32, 145, false, false, true], ["holith", "Holith", "joueur", "933", 56, 15, 139, true, false, true], ["mia", "Mia", "joueur", "955", 37, 24.5, 83, false, false, true], ["eressea-calenardhon", "Eressëa Calenardhón", "joueur", "417", 39, 30, 78, false, false, true], ["fyr-olafsson", "Fýr Olafsson", "joueur", "310", 26, 12, 134, false, false, true], ["nirlakh", "Nirlakh", "joueur", "962", 29, 15.4, 139, false, false, true], ["k-illa", "K'illa", "joueur", "726", 55, 43, 78, false, false, true], ["doemino", "Doemino", "joueur", "620", 44, 35, 131, false, false, true], ["lashgob", "Lashgob", "joueur", "557", 41, 30, 129, true, false, true], ["myhv-trenheth", "Myhv Trenheth", "joueur", "895", 64, 15, 137, false, false, true], ["ingvar", "Ingvar", "joueur", "491", 46, 25, 138, false, false, true], ["toz", "Toz", "joueur", "621", 47, 19, 91, false, false, true], ["elenar", "Elenar", "joueur", "732", 45, 10, 154, true, false, true], ["samy", "Samy", "joueur", "870", 40, 24, 83, false, false, true], ["ashaisha", "Ashaisha", "joueur", "843", 57, 31, 124, true, false, true], ["oralia", "Oralia", "joueur", "927", 52, 28, 114, false, false, true], ["mayar-dal-salan", "Mayar Dal Salan", "joueur", "943", 54, 22, 124, false, false, true], ["yor", "Yọr", "joueur", "698", 49, 35, 69, false, false, true], ["asmodeum", "Asmodeum", "joueur", "899", 72, 21.5, 175, false, false, true], ["garzvorgh-dit-kalevala", "Garzvorgh dit Kalevala", "joueur", "56", 60, 12, 120, true, false, true], ["serina-cendrelame", "Sérina Cendrelame", "joueur", "960", 48, 41, 109, false, false, true], ["sobek-e-grey", "Sobek E. Grey", "joueur", "463", 41, 23, 115, false, false, true], ["elijah-arturson", "Elijah Arturson", "joueur", "677", 50, 21, 97, false, false, true], ["carmina-von-darken", "Carmina Von Darken", "joueur", "833", 52, 26, 84, true, false, true], ["alyena-ombrenuit", "Alyena Ombrenuit", "joueur", "758", 53, 24, 165, false, false, true], ["mon", "Mön", "joueur", "934", 41, 20, 150, false, false, true], ["tamel-alona", "Tamel Alona", "joueur", "658", 30, 20, 148, false, false, true], ["ludmilla", "Ludmilla", "joueur", "666", 56, 14, 140, true, false, true], ["grumdir-marteau-d-argent", "Grùmdir Marteau-d'Argent", "joueur", "178", 43, 22, 157, true, false, true], ["selsya-asa", "Selsya Åsa", "joueur", "130", 53, 31, 64, false, false, true], ["mohana-dharitri", "Mohana Dharitri", "joueur", "79", 43, 47, 87, false, false, true], ["redaka", "Redaka", "joueur", "745", 51, 11.6, 110, false, false, true], ["holy", "Holy", "joueur", "406", 35, 40, 128, false, false, true], ["kli-cti", "Kli-Cti", "joueur", "874", 52, 32, 116, false, false, true], ["esprit-de-kahan", "Esprit de Kähan", "joueur", "361", 53, 50, 154, false, false, true], ["menexthan", "Menexthan", "joueur", "446", 47, 30, 137, false, false, true], ["moradund-marteau-de-fer", "Moradund Marteau-de-Fer", "joueur", "12", 59, 29, 129, false, false, true], ["sylhsilscesth", "Sylhsilscesth", "joueur", "741", 37, 17, 150, false, false, true], ["cthonyak-chathoth", "Cthonyak Chathoth", "joueur", "601", 42, 33, 100, false, false, true], ["khenty-imentyou", "Khenty Imentyou", "joueur", "883", 50, 21, 153, false, false, true], ["azriel", "Azriel", "joueur", "511", 46, 38, 86, false, false, true], ["shakti-vhahweyar", "Shakti Vhahweyar", "joueur", "159", 50, 15, 88, false, false, true], ["fynn", "Fynn", "joueur", "925", 56, 27, 90, false, false, true], ["cyrus", "Cyrus", "joueur", "851", 40, 28, 95, false, false, true], ["feanor", "Fëanor", "joueur", "842", 44, 42, 61, false, false, true], ["kromek-cric-et-chaine", "Kromek Cric-et-Chaîne", "joueur", "950", 47, 32, 107, false, false, true], ["adraxya", "Adraxya", "joueur", "433", 37, 65, 100, false, false, true], ["baalumeth", "Baalumeth", "joueur", "839", 47, 43, 71, true, false, true], ["arhiann", "Arhiann", "joueur", "479", 32, 39, 98, false, false, true], ["thalwe-ithrildor", "Thalwë Ithrildor", "joueur", "866", 44, 18, 138, false, false, true], ["kael", "Kael", "joueur", "730", 47, 18, 133, false, false, true], ["ariette", "Ariette", "joueur", "903", 51, 31, 104, true, false, true], ["mainea", "Maïnea", "joueur", "939", 49, 31, 145, false, false, true], ["eilathan", "Eilathan", "joueur", "954", 43, 27, 103, false, false, true], ["axe", "Axe", "joueur", "291", 49, 26, 99, false, false, true], ["klohpin", "Klohpin", "joueur", "929", 58, 29, 77, true, false, true], ["melo", "Mélo", "joueur", "938", 42, 26, 106, true, false, true], ["svetlanna-czerwenka", "Svetlanna Czerwenka", "joueur", "858", 40, 31, 105, false, false, true], ["volk-urivius", "Volk Urivius", "joueur", "513", 51, 23, 97, true, false, true], ["valkor", "Valkor", "joueur", "951", 62, 15, 151, false, false, true], ["philyros", "Philyros", "joueur", "688", 49, 21, 135, true, false, true], ["niobe", "Niobē", "joueur", "466", 22, 33, 111, false, false, true], ["caelan", "Caelan", "joueur", "825", 57, 45, 65, true, false, true], ["aube-kel-il", "Aube Kel'il", "joueur", "853", 38, 26, 85, true, false, true], ["chen", "Chen", "joueur", "551", 68, 28, 96, true, false, true], ["aeden", "Aeden", "joueur", "662", 22, 35, 86, false, false, true], ["zegion", "Zegion", "joueur", "949", 53, 29, 123, false, false, true], ["adiel-van-cullen", "Adiel Van Cullen", "joueur", "706", 55, 25, 94, false, false, true], ["lewiss", "Lewiss", "joueur", "684", 50, 25, 68, false, false, true], ["veronia-pyraethus", "Veronia Pyraethus", "joueur", "296", 32, 11, 155, false, false, true], ["keel", "Keel", "joueur", "192", 38, 11, 151, false, false, true], ["singalia", "Singalia", "joueur", "628", 56, 17, 156, false, false, true], ["xeris", "Xeris", "joueur", "935", 81, 21, 128, true, false, true], ["asriel-otenshi", "Asriel Otenshi", "joueur", "865", 66, 36, 105, true, false, true], ["dame-ara", "Dame Ara", "joueur", "682", 50, 22, 123, false, false, true], ["charlotte-roseline-iii", "Charlotte Roseline III", "joueur", "578", 53, 40, 82, false, false, true], ["azrash", "Azrash", "joueur", "835", 52, 15, 162, false, false, true], ["elizabeth-pot-en-beurre", "Elizabeth Pot-en-Beurre", "joueur", "632", 52, 20, 150, true, false, true], ["eithur-heilun", "Eithur Heïlun", "joueur", "274", 62, 23, 102, true, false, true], ["marania", "Marania", "joueur", "709", 49, 29, 83, false, false, true], ["devlin-mieszko", "Devlin Mieszko", "joueur", "942", 53, 39, 69, true, false, true], ["qo-o", "Qo'o", "joueur", "873", 56, 20, 110, false, false, true], ["hecate-selene", "Hécate Selene", "joueur", "886", 48, 34, 94, false, false, true], ["khaon-vesh", "Khaon'Vesh", "joueur", "940", 44, 34, 105, false, false, true], ["liora-naarn", "Liora Naarn", "joueur", "916", 63, 38, 110, true, false, true], ["cylicia-condoris", "Cylicia Condoris", "joueur", "454", 68, 16, 130, true, false, true], ["jorun-tete-de-pioche", "Jorün Tête-de-Pioche", "joueur", "871", 49, 29, 91, true, false, true], ["ceinwynn", "Ceinwynn", "joueur", "821", 56, 16, 144, true, false, true], ["evelynne-lagrace", "Evelynne Lagrâce", "joueur", "931", 66, 39, 161, false, false, true], ["gwyaralda-marteau-de-fer", "Gwyaralda Marteau-de-Fer", "joueur", "902", 58, 30, 128, false, false, true], ["doppel", "Doppel", "joueur", "553", 61, 37, 138, false, false, true], ["circe-andirral", "Circë Andirral", "joueur", "646", 39, 36, 97, false, false, true], ["ekyo", "Ekyo", "joueur", "324", 36, 38, 77, false, false, true], ["silver-nazumi", "Silver Nazumi", "joueur", "923", 36, 23, 107, false, false, true]]}, {"sha": "b78fdc2f7cd854c6052ef03f0e89da9ed2543fdb", "date": "2026-12-21T02:47:44Z", "message": "V3.2 · Alléger les 212 portraits du bestiaire en WebP et différer leur chargement en conservant les originaux et les cadrages", "frames": []}, {"sha": "40eb008dced03906ee5726688076dfeed60e8a2b", "date": "2026-12-21T02:32:55Z", "message": "V3.1 · Intégrer les 188 portraits restants, les fiches du bestiaire et la navigation par lots", "frames": [["korrigan", "Korrigan", "bestiaire", "", 45, 39, 115, false, false, true], ["renard", "Renard", "bestiaire", "", 74, 52, 96, true, false, true], ["sanglier", "Sanglier", "bestiaire", "", 70, 48, 124, true, false, true], ["essaim-d-abeilles", "Essaim d'abeilles", "bestiaire", "", 59, 27, 114, false, true, true], ["mouss-queterre", "Mouss'Queterre", "bestiaire", "", 46, 27, 91, true, false, true], ["licorne", "Licorne", "bestiaire", "", 57, 34, 190, false, false, true], ["fee", "Fée", "bestiaire", "", 32, 34.5, 120, true, false, true], ["nuckelavee", "Nuckelavee", "bestiaire", "", 39, 16, 180, true, false, true], ["corbeau", "Corbeau", "bestiaire", "", 51, 24.5, 109, true, false, true], ["sombral", "Sombral", "bestiaire", "", 32.5, 40, 170, false, false, true], ["coureur", "Coureur", "bestiaire", "", 54, 47, 218, false, false, true], ["mortuata", "Mortuata", "bestiaire", "", 55, 31, 130, true, false, true], ["kirin", "Kirin", "bestiaire", "", 33, 46, 145, false, false, true], ["cerf-royal", "Cerf royal", "bestiaire", "", 43, 45, 144, false, false, true], ["esprit-protecteur", "Esprit protecteur", "bestiaire", "", 62, 37, 81, false, false, true], ["les-dames-etoilees", "Les Dames Étoilées", "bestiaire", "", 51, 35, 108, false, false, true], ["troll-des-forets", "Troll des forêts", "bestiaire", "", 38, 22, 157, false, false, true], ["pandursen", "Pandürsen", "bestiaire", "", 68, 31, 119, false, false, true], ["affen-d-osakaima", "Äffen d'Osakaïma", "bestiaire", "", 45, 18, 159, true, false, true], ["razmautte-guetteur", "Razmaütte (Guetteur)", "bestiaire", "", 60, 29, 159, true, false, true], ["spriggan", "Spriggan", "bestiaire", "", 66, 23, 163, false, false, true], ["elementaire-originel", "Élémentaire originel", "bestiaire", "", 31, 33, 133, false, false, true], ["pabilsag-um-silvae", "Pabilsag Ûm Silvaë", "bestiaire", "", 61, 19, 195, true, false, true], ["pabilsag-um-silvae-divinite", "Pabilsag Ûm Silvaë (divinité)", "bestiaire", "", 47, 20, 203, false, false, true], ["dragon-vert-ancestral", "Dragon vert ancestral", "bestiaire", "", 70, 35, 191, true, false, true], ["phenix-vert-ancestral", "Phénix vert ancestral", "bestiaire", "", 49, 37, 161, false, false, true], ["renard-nordique", "Renard nordique", "bestiaire", "", 46, 37, 115, false, false, true], ["okapal", "Okapal", "bestiaire", "", 65, 34, 175, true, false, true], ["chichiga", "Chichiga", "bestiaire", "", 66, 27, 116, false, false, true], ["alfe-marbre", "Alfe marbré", "bestiaire", "", 44, 43, 114, false, false, true], ["alfe-lumineux", "Alfe lumineux", "bestiaire", "", 69, 61, 163, false, false, true], ["fee-nordique", "Fée nordique", "bestiaire", "", 47, 22.5, 145, false, false, true], ["manegarm-fleur", "Manegarm fleur", "bestiaire", "", 33, 24, 118, true, false, true], ["manegarm-de-cristal", "Manegarm de cristal", "bestiaire", "", 79, 17, 90, true, false, true], ["manegarm-maudit", "Manegarm maudit", "bestiaire", "", 54, 54, 211, false, false, true], ["manegarm-scarificateur", "Manegarm scarificateur", "bestiaire", "", 49, 44, 175, true, false, true], ["licorne-nordique", "Licorne nordique", "bestiaire", "", 34, 39, 135, false, false, true], ["demon-de-glace", "Démon de glace", "bestiaire", "", 59, 56, 172, true, false, true], ["ours-blanc", "Ours blanc", "bestiaire", "", 56, 47, 152, false, false, true], ["panthere-des-neiges", "Panthère des neiges", "bestiaire", "", 56, 64, 120, false, false, true], ["krkonose", "Krkonoše", "bestiaire", "", 44, 51, 132, false, false, true], ["kirin-nordique", "Kirin nordique", "bestiaire", "", 42, 34, 143, false, false, true], ["rhinoceros-laineux", "Rhinocéros laineux", "bestiaire", "", 49, 54, 143, true, false, true], ["voltigeur-des-glaces", "Voltigeur des glaces", "bestiaire", "", 66, 41, 131, false, false, true], ["yeti", "Yéti", "bestiaire", "", 59, 25, 218, false, false, true], ["troll-des-glaces", "Troll des glaces", "bestiaire", "", 56, 25, 216, false, false, true], ["creuse-neige", "Creuse-neige", "bestiaire", "", 52, 50, 90, false, false, true], ["soldat-revenant-de-givre", "Soldat revenant de givre", "bestiaire", "", 53, 27, 195, true, false, true], ["momir", "Mømir", "bestiaire", "", 53, 37, 139, true, false, true], ["goule-revenante-de-givre", "Goule revenante de givre", "bestiaire", "", 61, 60, 101, false, false, true], ["sorcier-revenant-de-givre", "Sorcier revenant de givre", "bestiaire", "", 52, 15, 213, false, false, true], ["chef-de-guerre-revenant-de-givre", "Chef de guerre revenant de givre", "bestiaire", "", 54, 22, 139, false, false, true], ["progeniture-de-fragor", "Progéniture de Fragor", "bestiaire", "", 50, 28, 95, false, false, true], ["sven", "Sven", "bestiaire", "", 45, 34, 154, false, false, true], ["grendel", "Grendel", "bestiaire", "", 32, 28, 116, false, true, true], ["zmei", "Zmeï", "bestiaire", "", 79, 51, 156, false, false, true], ["la-fille-du-houx", "La Fille du Houx", "bestiaire", "", 54, 29, 85, true, false, true], ["dortmund-guetteur", "Dörtmund (Guetteur)", "bestiaire", "", 57, 13, 183, true, false, true], ["phenix-rouge-ancestral", "Phénix rouge ancestral", "bestiaire", "", 49, 30, 157, false, false, true], ["singe-volant", "Singe volant", "bestiaire", "", 36, 40, 120, false, true, true], ["ahlik", "Ahlik", "bestiaire", "", 52, 41, 185, false, false, true], ["talos", "Talos", "bestiaire", "", 16, 33, 153, false, true, true], ["archeopteryx", "Archéoptéryx", "bestiaire", "", 75, 31, 136, true, false, true], ["tigre-des-cavernes", "Tigre des cavernes", "bestiaire", "", 61, 39, 99, false, false, true], ["smilodon", "Smilodon", "bestiaire", "", 16, 39, 157, false, true, true], ["perroquet", "Perroquet", "bestiaire", "", 32, 44, 185, false, false, true], ["utahraptor", "Utahraptor", "bestiaire", "", 55, 17, 141, false, false, true], ["barde-maudit", "Barde maudit", "bestiaire", "", 52, 17, 192, true, false, true], ["arlequine-maudite", "Arlequine maudite", "bestiaire", "", 70, 24, 179, false, false, true], ["akaton", "Akaton", "bestiaire", "", 43, 35, 123, false, false, true], ["sectaire-de-tsara-stangarheltopek", "Sectaire de Tsara'stangarheltopek", "bestiaire", "", 50, 18, 126, false, false, true], ["umber-hulk", "Umber-Hulk", "bestiaire", "", 46, 37, 124, false, true, true], ["ankylosaure", "Ankylosaure", "bestiaire", "", 83, 58, 154, true, true, true], ["stegosaure", "Stégosaure", "bestiaire", "", 32, 40, 95, false, false, true], ["elephant-de-wysteria", "Éléphant de Wystéria", "bestiaire", "", 49, 39, 112, true, false, true], ["wyverne", "Wyverne", "bestiaire", "", 29, 85, 162, false, false, true], ["accromentule", "Accromentule", "bestiaire", "", 52, 53, 131, false, false, true], ["quetzacoatlus", "Quetzacoatlus", "bestiaire", "", 61, 15, 144, true, false, true], ["golem-asstek", "Golem Asstèk", "bestiaire", "", 57, 29, 186, false, false, true], ["brachiosaure", "Brachiosaure", "bestiaire", "", 73, 17, 162, false, false, true], ["spinosaure", "Spinosaure", "bestiaire", "", 29, 25, 112, false, false, true], ["troll-de-wysteria", "Troll de Wystéria", "bestiaire", "", 39, 42, 141, true, false, true], ["diplodocus", "Diplodocus", "bestiaire", "", 36, 25, 196, false, false, true], ["amphicoelias", "Amphicoelias", "bestiaire", "", 88, 61, 184, true, false, true], ["gargoulue", "Gargoulue", "bestiaire", "", 54, 48, 113, true, false, true], ["paresseux-demoniaque", "Paresseux démoniaque", "bestiaire", "", 55, 13, 121, false, false, true], ["vynotyx", "Vynotyx", "bestiaire", "", 53, 34, 172, false, false, true], ["hurleur-des-lonnes", "Hurleur des Lonnes", "bestiaire", "", 54, 29, 139, false, false, true], ["tsara-stangarheltopek", "Tsara'stangarheltopek", "bestiaire", "", 50, 51, 98, true, false, true], ["vynotyx-primaire", "Vynotyx primaire", "bestiaire", "", 41, 61, 192, false, false, true], ["emy-nona-guetteur", "Emy Nona (Guetteur)", "bestiaire", "", 34, 15, 132, false, false, true], ["phenix-marron-ancestral", "Phénix marron ancestral", "bestiaire", "", 42, 27, 146, false, false, true], ["phenix-d-ether-ancestral", "Phénix d'éther ancestral", "bestiaire", "", 65, 34, 136, true, false, true], ["larva", "Larva", "bestiaire", "", 46, 72, 93, false, false, true], ["dartique", "Dartique", "bestiaire", "", 45, 44, 100, false, false, true], ["pitiponk", "Pitiponk", "bestiaire", "", 35, 77, 230, false, false, true], ["reine-dartique", "Reine dartique", "bestiaire", "", 22, 45.5, 112, false, true, true], ["vyakaran", "Vyakaran", "bestiaire", "", 44, 32.5, 124, true, true, true], ["seigneur-des-marais", "Seigneur des marais", "bestiaire", "", 60, 27.5, 109, true, false, true], ["vergil", "Vergil", "bestiaire", "", 50.5, 8.5, 153, false, false, true], ["le-joueur-de-sen", "Le joueur de Sen", "bestiaire", "", 50, 18.5, 186, false, false, true], ["croqueur", "Croqueur", "bestiaire", "", 30, 32, 157, false, false, true], ["devoreur", "Dévoreur", "bestiaire", "", 74, 19.5, 141, true, false, true], ["golem-oublie", "Golem oublié", "bestiaire", "", 30, 34.5, 149, false, false, true], ["troll-des-marais", "Troll des marais", "bestiaire", "", 49.5, 14.5, 112, false, false, true], ["keyruek", "Keyruek", "bestiaire", "", 39, 19, 170, false, false, true], ["demon-de-la-rose", "Démon de la rose", "bestiaire", "", 43, 38.5, 117, false, false, true], ["gardien-du-coeur", "Gardien du Cœur", "bestiaire", "", 63, 23.5, 138, false, false, true], ["anaconda-feroce", "Anaconda féroce", "bestiaire", "", 41.5, 37.5, 173, false, false, true], ["beholder", "Beholder", "bestiaire", "", 43, 49, 97, false, false, true], ["srathen", "Srathen", "bestiaire", "", 48, 17.5, 106, false, false, true], ["asgoth", "Asgoth", "bestiaire", "", 47, 19, 157, false, false, true], ["coeur-du-marais", "Cœur du Marais", "bestiaire", "", 60, 66, 103, false, false, true], ["shelob-reine-des-arachnides", "Shelob, Reine des arachnides", "bestiaire", "", 40.5, 35, 200, false, false, true], ["ssaspachio", "Ssaspaçhio", "bestiaire", "", 50.5, 12, 152, true, false, true], ["dragon-violet-ancestral", "Dragon violet ancestral", "bestiaire", "", 46.5, 52, 121, true, false, true], ["phenix-violet-ancestral", "Phénix violet ancestral", "bestiaire", "", 56.5, 36.5, 170, true, false, true], ["blango", "Blango", "bestiaire", "", 32.5, 59.5, 126, false, true, true], ["chevelure-d-argent", "Chevelure d'argent", "bestiaire", "", 69.5, 42.5, 151, true, false, true], ["monopode", "Monopode", "bestiaire", "", 50.5, 25, 156, false, true, true], ["guigny-porte-poisse", "Guignÿ Porte-Poisse", "bestiaire", "", 37.5, 50, 112, true, false, true], ["pierre-carnivore", "Pierre carnivore", "bestiaire", "", 31, 64.5, 155, false, true, true], ["loup-prehistorique-des-montagnes", "Loup préhistorique des montagnes", "bestiaire", "", 42, 46.5, 92, false, false, true], ["dahut", "Dahut", "bestiaire", "", 52.5, 28.5, 143, true, false, true], ["elementaire-d-eau-douce", "Élémentaire d'eau douce", "bestiaire", "", 53, 65.5, 113, false, false, true], ["aigle", "Aigle", "bestiaire", "", 83.5, 48, 157, true, true, true], ["manegarm-sombre", "Manegarm sombre", "bestiaire", "", 18, 33.5, 163, false, true, true], ["pegase", "Pégase", "bestiaire", "", 58, 46.5, 91, true, false, true], ["griffon", "Griffon", "bestiaire", "", 35, 49.5, 201, false, false, true], ["fee-des-glaces", "Fée des glaces", "bestiaire", "", 49, 60, 150, false, false, true], ["cherubin", "Chérubin", "bestiaire", "", 41, 28, 133, true, false, true], ["serrubin", "Serrubin", "bestiaire", "", 57, 26, 100, true, false, true], ["duergar", "Duergar", "bestiaire", "", 25.5, 25, 155, false, false, true], ["grizzly", "Grizzly", "bestiaire", "", 48, 27, 102, true, false, true], ["ours", "Ours", "bestiaire", "", 51, 45.5, 110, false, false, true], ["peryton", "Peryton", "bestiaire", "", 43, 40, 187, false, false, true], ["dugril", "Dùgril", "bestiaire", "", 38, 29, 148, true, false, true], ["troll-des-montagnes", "Troll des montagnes", "bestiaire", "", 54.5, 32.5, 190, false, false, true], ["grouiiaaaks-le-sanglier-furax", "Grouiiaaaks, le sanglier furax", "bestiaire", "", 44, 46, 84, false, false, true], ["la-dame-du-lac-fresha", "La Dame du Lac Fresha", "bestiaire", "", 64, 29.5, 140, false, false, true], ["demi-balrog", "Demi-Balrog", "bestiaire", "", 64, 56, 159, true, false, true], ["ilmatar-renegat", "Ilmatar renégat", "bestiaire", "", 43, 23, 147, false, false, true], ["in-iffuge-le-dernier-maitre-de-l-incendie", "In'Iffuge, le dernier Maître de l'Incendie", "bestiaire", "", 47, 17.5, 137, false, false, true], ["phenix-bleu-ancestral", "Phénix bleu ancestral", "bestiaire", "", 60, 32.5, 209, true, false, true], ["rongeurs-d-os", "Rongeurs d'os", "bestiaire", "", 49, 40.5, 97, false, false, true], ["requin-renard", "Requin renard", "bestiaire", "", 22.5, 57, 115, false, false, true], ["basilic-abyssal", "Basilic abyssal", "bestiaire", "", 70.5, 60.5, 204, false, false, true], ["sitlanteen-pnj", "Sitlantéen (PNJ)", "bestiaire", "", 60, 29.5, 182, true, false, true], ["kana-honuz", "Kana'Honuz", "bestiaire", "", 45.5, 28.5, 155, true, false, true], ["mana-o", "Mana'O", "bestiaire", "", 69.5, 30.5, 113, true, false, true], ["sirene-et-triton", "Sirène et triton", "bestiaire", "", 43.5, 22.5, 186, false, false, true], ["blergh", "Blergh", "bestiaire", "", 36, 47.5, 150, false, true, true], ["martyagr", "Martyagr", "bestiaire", "", 48, 24, 145, false, false, true], ["elementaire-d-eau", "Élémentaire d'eau", "bestiaire", "", 48.5, 12.5, 214, false, true, true], ["kelpi-des-mers", "Kelpi des mers", "bestiaire", "", 69.5, 35, 101, true, false, true], ["isonade", "Isonade", "bestiaire", "", 49, 54, 84, true, false, true], ["teeban", "Teeban", "bestiaire", "", 60, 39.5, 82, true, false, true], ["raie-manta-volante", "Raie manta volante", "bestiaire", "", 35, 35, 100, false, false, true], ["raie-manta-geante", "Raie manta géante", "bestiaire", "", 45, 39.5, 75, false, false, true], ["octonchire", "Octonchire", "bestiaire", "", 28, 57, 88, false, false, false], ["requin-de-sang", "Requin de sang", "bestiaire", "", 29.5, 47.5, 120, false, false, true], ["requin-d-agwae", "Requin d'Agwaë", "bestiaire", "", 52, 45, 87, false, false, true], ["hippocampe-geant", "Hippocampe géant", "bestiaire", "", 14, 19, 228, false, false, true], ["reine-blergh", "Reine Blergh", "bestiaire", "", 53, 60.5, 98, true, false, true], ["megalodon", "Mégalodon", "bestiaire", "", 63, 22, 104, true, false, true], ["kahan-le-porteur-de-draupnir", "Kähan, le porteur de Draupnir", "bestiaire", "", 51, 51, 142, false, false, true], ["melpomena-la-muse", "Melpoména (La Muse)", "bestiaire", "", 49, 30.5, 101, true, false, true], ["kraken-la-tempete", "Kraken (La Tempête)", "bestiaire", "", 45, 21, 91, false, false, true], ["nadsuhydr-calamite-de-l-eau-forme-offensive-pnj", "Nadsûhydr, Calamité de l’eau (forme offensive)", "bestiaire", "", 50, 28, 124, false, false, false], ["dragon-bleu-ancestral", "Dragon bleu ancestral", "bestiaire", "", 45.5, 47, 132, true, false, true], ["ma", "Ma", "bestiaire", "", 60, 21.5, 113, true, false, true], ["lunatishee", "Lunatishee", "bestiaire", "", 29, 29.5, 116, false, false, true], ["elementaire-forestier", "Élémentaire forestier", "bestiaire", "", 44, 42.5, 129, false, false, true], ["licorne-noire-du-sanctuaire", "Licorne noire du Sanctuaire", "bestiaire", "", 32.5, 35.5, 91, false, false, true], ["felonil-le-banni", "Félönil, le Banni", "bestiaire", "", 68, 20.5, 151, true, false, true], ["malfaiteur-du-desert", "Malfaiteur du désert", "bestiaire", "", 59, 20.5, 154, false, false, true], ["siffleuse-du-desert", "Siffleuse du désert", "bestiaire", "", 44.5, 33.5, 178, false, false, true], ["executeur-du-desert", "Exécuteur du désert", "bestiaire", "", 55, 13, 144, true, false, true], ["salomon", "Salomon", "bestiaire", "", 57, 16, 125, false, false, true], ["mimics", "Mimics", "bestiaire", "", 43, 41, 65, false, true, true], ["lindworm", "Lindworm", "bestiaire", "", 56, 20, 85, true, true, true], ["gardien-de-la-ruche", "Gardien de la Ruche", "bestiaire", "", 25, 25.5, 216, false, false, true], ["brotleksia-reine-de-la-ruche", "Brötleksia, Reine de la Ruche", "bestiaire", "", 48, 18, 123, true, false, true], ["chevalier-d-heishvaldd", "Chevalier d'Heishvaldd", "bestiaire", "", 63, 17, 85, true, false, true], ["fleau-d-heishvaldd", "Fléau d'Heishvaldd", "bestiaire", "", 57, 14.5, 125, false, false, true], ["evisceratrice-d-heishvaldd", "Éviscératrice d’Heishvaldd", "bestiaire", "", 49, 18, 118, false, false, true], ["hallebardier-d-heishvaldd", "Hallebardier d'Heishvaldd", "bestiaire", "", 62, 15, 130, false, false, true], ["heldrik-seigneur-de-l-ordre-d-heishvaldd", "Heldrik, Seigneur de l'Ordre d'Heishvaldd", "bestiaire", "", 51, 19.5, 116, true, false, true]]}, {"sha": "d43a913a06e8301063aa81c0bab2811223d60a35", "date": "2026-12-21T02:09:41Z", "message": "Lire les fiches publiques à l’ouverture, prendre en charge les profils et les formats spéciaux du bestiaire", "frames": [["farfadet", "Farfadet", "bestiaire", "", 51, 42.5, 124, false, false, true], ["guepes-geantes", "Guêpes Géantes", "bestiaire", "", 22, 36, 106, false, false, false], ["arbre-ensorcele", "Arbre ensorcelé", "bestiaire", "", 45.5, 19, 180, false, false, true], ["banshee", "Banshee", "bestiaire", "", 49, 37, 111, false, false, true], ["mammouth", "Mammouth", "bestiaire", "", 38, 31, 132, true, false, true], ["tyrannosaure", "Tyrannosaure", "bestiaire", "", 46, 22, 95, true, false, true], ["fantome-barbe-grise", "Fantôme de Barbe Grise", "bestiaire", "", 54, 33, 162, false, false, false], ["wyrm", "Wyrm", "bestiaire", "", 37, 37, 115, false, false, false], ["hydre-mers-maudites", "Hydre des mers maudites", "bestiaire", "", 43, 37, 75, true, false, true]]}, {"sha": "e74e2834d26a0057125f426b8a6bdf25aee088e0", "date": "2026-12-21T02:03:49Z", "message": "V3 · Aperçu des fiches de combat, galerie et cadrages de vingt créatures", "frames": [["farfadet", "Farfadet", "bestiaire", "", 51, 42.5, 145, false, false, true], ["guepes-geantes", "Guêpes Géantes", "bestiaire", "", 22, 36, 137, false, false, false], ["renard-neuf-queues", "Renard à neuf queues", "bestiaire", "", 49.5, 24.5, 142, false, false, true], ["arbre-ensorcele", "Arbre ensorcelé", "bestiaire", "", 45.5, 20, 208, false, false, true], ["hibours", "Hibours", "bestiaire", "", 54.5, 29, 116, false, false, false], ["banshee", "Banshee", "bestiaire", "", 49, 41, 134, false, false, true], ["golem-racine", "Golem racine", "bestiaire", "", 49, 40, 162, false, false, true], ["lynx-des-neiges", "Lynx des neiges", "bestiaire", "", 84.5, 30.5, 174, false, false, false], ["mammouth", "Mammouth", "bestiaire", "", 35.5, 26, 180, true, false, true], ["wyverne-albinos", "Wyverne Albinos", "bestiaire", "", 41, 56.5, 142, false, false, true], ["tigre", "Tigre", "bestiaire", "", 53, 17, 85, false, false, true], ["triceratops", "Tricératops", "bestiaire", "", 22, 42, 123, false, false, true], ["tyrannosaure", "Tyrannosaure", "bestiaire", "", 46, 26, 95, true, false, true], ["fantome-barbe-grise", "Fantôme de Barbe Grise", "bestiaire", "", 54, 35.5, 150, false, false, false], ["cryomentule", "Cryomentule", "bestiaire", "", 51, 47, 172, false, false, true], ["wyrm", "Wyrm", "bestiaire", "", 37, 44.5, 126, false, false, false], ["balrog", "Balrog", "bestiaire", "", 45, 31, 143, false, false, true], ["cyclope", "Cyclope", "bestiaire", "", 45, 21.5, 112, false, false, true], ["requin-abyssal", "Requin abyssal", "bestiaire", "", 65, 45, 103, true, true, true], ["hydre-mers-maudites", "Hydre des mers maudites", "bestiaire", "", 51, 31, 81, false, false, true]]}, {"sha": "c61cba46245d8c68268eb944e66783ccfe70b37c", "date": "2026-12-21T01:35:22Z", "message": "Publier le HUD de combat v2.6, l’atelier des portraits et le lanceur Forumactif en mode essai", "frames": [["vahresh", "Vahresh", "joueur", "", 34, 26.5, 97, false, false, false], ["dilon", "Dilon Deraborne", "joueur", "", 35, 19, 106, false, false, false], ["holith", "Holith", "joueur", "", 56, 16, 98, true, false, false], ["vladimir", "Vladimir Caladan", "joueur", "", 53, 36, 68, true, false, false], ["loup", "Loup du Nord", "bestiaire", "", 45, 23, 127, false, false, false], ["oeil", "Œil volant", "bestiaire", "", 52.5, 72, 122, false, true, false], ["reine", "Reine des guêpes géantes", "bestiaire", "", 52, 23, 120, false, false, false], ["dragon", "Dragon indigo ancestral", "bestiaire", "", 88.5, 35.5, 153, true, false, false]]}];
+/* Registre public de gh-pages. Une seule révision lue à la demande, sans jeton. */
+(function(global){
+  'use strict';
+  const repo='Delta-Delete/duralascombat',path='data/portraits.json';
+  const api='https://api.github.com/repos/'+repo+'/commits';
+  const raw='https://raw.githubusercontent.com/'+repo+'/';
+  const pages=new Map(),registries=new Map(),pageSize=10;
+  const invalid='Cette version du registre est illisible ou incompatible.';
+  const mismatch='L’identité de cette fiche a changé. Choisis une autre version.';
+  const validSHA=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
+  const ensure=(ok,message=invalid)=>{if(!ok)throw Error(message)};
+  function cancelled(signal){
+    if(signal?.aborted)throw new DOMException('Lecture annulée.','AbortError');
+  }
+  function cache(map,key,value){
+    if(!map.has(key)&&map.size>=8)map.delete(map.keys().next().value);
+    map.set(key,value);
+  }
+  async function get(url,signal){
+    cancelled(signal);
+    const controller=new AbortController(),abort=()=>controller.abort();
+    const timeout=setTimeout(abort,12000);
+    signal?.addEventListener('abort',abort,{once:true});
+    try{
+      let response,data;
+      try{
+        response=await global.fetch(url,{method:'GET',mode:'cors',credentials:'omit',
+          redirect:'error',referrerPolicy:'no-referrer',cache:'no-cache',signal:controller.signal});
+        if(response.ok){
+          const bytes=Number(response.headers?.get?.('content-length'));
+          if(!(bytes>8*1024*1024))data=await response.json();
+        }
+      }catch(e){
+        cancelled(signal);
+        if(controller.signal.aborted)throw Error('GitHub met trop de temps à répondre. Réessaie dans un instant.');
+        throw Error(e instanceof SyntaxError?invalid:'Historique inaccessible. Vérifie ta connexion et réessaie.');
+      }
+      cancelled(signal);
+      if(response.status===429||response.status===403)
+        throw Error('Accès à l’historique limité par GitHub. Réessaie plus tard.');
+      if(response.status===404)throw Error('Cette version est introuvable sur GitHub.');
+      ensure(response.ok,'Historique indisponible sur GitHub. Réessaie plus tard.');
+      ensure(data!=null);
+      return {data,link:response.headers?.get?.('link')};
+    }finally{
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort',abort);
+    }
+  }
+  function item(row){
+    const sha=row?.sha,date=row?.commit?.committer?.date,message=row?.commit?.message;
+    ensure(validSHA(sha)&&typeof date==='string'&&Number.isFinite(Date.parse(date))&&typeof message==='string');
+    const title=message.split(/[\r\n]/,1)[0].trim().slice(0,160);
+    return Object.freeze({sha,date:new Date(date).toISOString(),message:title||'Publication du registre'});
+  }
+  async function list(signal,page=1){
+    cancelled(signal);
+    ensure(Number.isSafeInteger(page)&&page>=1,'Page d’historique invalide.');
+    const prior=pages.get(page);
+    if(prior&&Date.now()-prior.time<60000)return prior.result;
+    const query=new URLSearchParams({sha:'gh-pages',path,per_page:pageSize,page});
+    const {data,link}=await get(api+'?'+query,signal);
+    ensure(Array.isArray(data)&&data.length<=pageSize);
+    const items=data.map(item);
+    ensure(new Set(items.map(v=>v.sha)).size===items.length);
+    // Le lien de pagination indique seulement s’il reste des résultats, jamais la destination.
+    const more=link?/rel="next"/.test(link):items.length===pageSize;
+    const result=Object.freeze({items:Object.freeze(items),more});
+    cache(pages,page,{time:Date.now(),result});
+    return result;
+  }
+  function snapshot(registry){
+    ensure(registry.version===1&&Array.isArray(registry.portraits)&&registry.portraits.length<=5000);
+    const ids=new Map();
+    for(const p of registry.portraits){
+      ensure(typeof p?.id==='string'&&/^[a-z0-9_-]{1,80}$/i.test(p.id)&&!ids.has(p.id.toLowerCase()));
+      // Aucun lien, alias, champ d’opacité ni contenu de fichier ne passe dans le brouillon.
+      const {id,name,category,forumId,x,y,zoom,mirror,paper,overflow}=p;
+      ids.set(id.toLowerCase(),{id,name,category,forumId,image:typeof p.src==='string'&&!!p.src.trim(),
+        frame:{x,y,zoom,mirror,paper,overflow}});
+    }
+    return ids;
+  }
+  async function read(version,portrait,signal){
+    cancelled(signal);
+    const sha=version?.sha;
+    ensure(validSHA(sha),'Choisis une version de l’historique.');
+    ensure(typeof portrait?.id==='string'&&/^[a-z0-9_-]{1,80}$/i.test(portrait.id),mismatch);
+    if(!registries.has(sha)){
+      const {data}=await get(raw+sha+'/'+path,signal);
+      cache(registries,sha,snapshot(data));
+    }
+    return checked(registries.get(sha).get(portrait.id.toLowerCase()),portrait);
+  }
+  function checked(old,portrait){
+    const R=global.Registre;
+    ensure(old,'Cette fiche n’existait pas encore dans cette version.');
+    ensure(old.id===portrait.id&&Object.hasOwn(R.categories,old.category)&&old.category===portrait.category&&
+      typeof old.name==='string'&&old.name.trim()&&typeof portrait.name==='string'&&
+      R.key(old.name)===R.key(portrait.name),mismatch);
+    // Les premiers registres n’indiquaient pas les numéros de compte.
+    const previous=R.playerId(old.forumId),current=R.playerId(portrait.forumId);
+    ensure(!previous||!current||previous===current,mismatch);
+    ensure(old.image,'Cette fiche était sans image dans cette version.');
+    const f=old.frame;
+    const between=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+    ensure(between(f.x,0,100)&&between(f.y,0,100)&&between(f.zoom,45,230)&&
+      [f.mirror,f.paper,f.overflow].every(v=>typeof v==='boolean'),'Ce cadrage historique est invalide.');
+    return {...f};
+  }
+  // Le relevé livré avec l’éditeur ne contient que les changements, sans les images.
+  function archive(p){
+    const result=[];
+    for(const {frames,...version} of global.HUDCadrages||[]){
+      const row=frames.find(r=>r[0]===p.id);
+      if(!row||!validSHA(version.sha))continue;
+      const [id,name,category,forumId,x,y,zoom,mirror,paper,overflow]=row;
+      try{
+        const frame=checked({id,name,category,forumId,image:true,frame:{x,y,zoom,mirror,paper,overflow}},p);
+        result.push({version,frame});
+      }catch{} // Ignorer les anciennes identités.
+    }
+    return result;
+  }
+  // Seule la liste varie après publication. Le contenu d’un commit reste immuable.
+  global.DuralasHistorique=Object.freeze({list,read,archive,clear:()=>pages.clear()});
+})(window);
+
+/* Lecture explicite du profil public. Aucun média n’est chargé par ce module. */
+(function(global){
+  'use strict';
+  const forum='https://www.lemondededuralas.org/',limit=8*1024*1024;
+  const compact=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
+  const key=s=>compact(s).replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
+  function fail(message){throw Error(message)}
+  function player(p){
+    if(p?.category!=='joueur'||!compact(p.name)||!/^[1-9]\d{0,8}$/.test(String(p.forumId)))
+      fail('Renseigne le nom et le numéro de profil du joueur dans « Identité ».');
+    return {name:compact(p.name),id:String(p.forumId),url:forum+'u'+p.forumId};
+  }
+  function imageURL(raw,id){
+    const invalid='Adresse de l’avatar inutilisable. Choisis un fichier ou un lien HTTPS direct.';
+    if(!raw||raw.length>2048||!/^(?:https:\/\/|\/\/)/i.test(raw)||/[\s\\\u0000-\u001f\u007f]/.test(raw))fail(invalid);
+    let url;
+    try{url=new URL(raw,forum)}catch{fail(invalid)}
+    if(url.protocol!=='https:'||url.port||url.username||url.password||url.href.length>2048||
+       !/^[a-z0-9.-]+\.[a-z][a-z0-9-]*$/i.test(url.hostname)||
+       /\.(?:local|localhost|internal|lan|home|invalid|test)$/i.test(url.hostname))fail(invalid);
+    // Pour les images stockées par Forumactif, le chemin comporte lui aussi le numéro de compte.
+    const hosted=url.hostname==='2img.net'&&/\/avatars\/(\d+)-/.exec(url.pathname);
+    if(hosted&&hosted[1]!==id)fail('Le numéro de l’avatar ne correspond pas au profil demandé.');
+    url.hash='';
+    return url.href;
+  }
+  function parse(html,p){
+    const {name,id,url}=player(p);
+    if(typeof html!=='string'||!html.trim()||html.length>limit)fail('Page de profil vide ou trop volumineuse.');
+    const template=global.document.createElement('template');
+    template.innerHTML=html;
+    const doc=template.content;
+    const titles=[...doc.querySelectorAll('title')].filter(el=>!el.closest('svg,math,template'));
+    const profile=titles.length===1&&/^Profil\s*-\s*(.+)$/i.exec(compact(titles[0].textContent));
+    if(!profile)fail('Profil public introuvable. Vérifie le numéro du joueur.');
+    // Un numéro peut avoir été réattribué. Un alias ne valide jamais le titulaire actuel.
+    const current=compact(profile[1]);
+    if(key(current)!==key(name))fail('Le profil n° '+id+' appartient à « '+current.slice(0,150)+' ». Vérifie l’identité avant de changer le portrait.');
+    const tab=new RegExp('^(?:/|https://www\\.lemondededuralas\\.org/)u'+id+'(?:wall|attachments|friends|awards|contact|rpg)/?$');
+    if(![...doc.querySelectorAll('a[href]')].some(a=>tab.test(a.getAttribute('href'))))
+      fail('Le numéro de ce profil n’a pas pu être confirmé.');
+    const images=doc.querySelectorAll('table.forumline td.row1.gensmall[align="center" i] > img:first-child');
+    if(images.length!==1)fail('Impossible d’identifier un avatar unique. Vérifie le profil ou importe un fichier.');
+    const img=images[0],label=img.closest('table.forumline').querySelector('.catLeft .module-title');
+    if(key(img.getAttribute('alt'))!==key(current)||label&&key(label.textContent)!==key(current))
+      fail('Le nom affiché sur l’avatar diffère de celui du profil. Vérifie l’identité du joueur.');
+    return {name:current,url,src:imageURL(img.getAttribute('src'),id)};
+  }
+  async function read(p,signal){
+    const {url}=player(p);
+    const controller=new AbortController(),cancel=()=>controller.abort();
+    const cancelled='Lecture de l’avatar annulée.';
+    if(signal?.aborted)fail(cancelled);
+    signal?.addEventListener('abort',cancel,{once:true});
+    const timeout=setTimeout(cancel,10000);
+    let html;
+    try{
+      const response=await global.fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',
+        redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+      if(!response.ok||response.redirected||response.url&&response.url!==url||
+         Number(response.headers?.get('content-length'))>limit)throw Error();
+      if(response.arrayBuffer){
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength>limit)throw Error();
+        const type=response.headers?.get('content-type')||'';
+        const encoding=/charset\s*=\s*["']?(?:iso-8859-1|windows-1252)/i.test(type)?'windows-1252':'utf-8';
+        html=new TextDecoder(encoding).decode(bytes);
+      }else html=await response.text();
+      if(controller.signal.aborted)throw Error();
+    }catch{
+      if(signal?.aborted)fail(cancelled);
+      if(controller.signal.aborted)fail('Le forum met trop de temps à répondre. Réessaie dans un instant.');
+      fail('Profil public inaccessible. Réessaie ou importe l’avatar depuis un fichier ou un lien HTTPS.');
+    }finally{
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort',cancel);
+    }
+    return parse(html,p);
+  }
+  global.DuralasAvatar=Object.freeze({read,parse});
+})(window);
+
+/* Comparaisons à la demande. Seuls les boutons de validation modifient le brouillon. */
+(function(global){
+'use strict';
+const $=id=>document.getElementById(id);
+const fields=['x','y','zoom','mirror','paper','overflow'];
+const signature=p=>JSON.stringify(fields.map(key=>p[key]));
+const format=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+const commitURL='https://github.com/Delta-Delete/duralascombat/commit/';
+function install({current,forumId,sample,crop,image,inspect,localImage}){
+  const H=global.DuralasHistorique,R=global.Registre;
+  const history=$('historyDialog'),select=$('historySelect'),more=$('historyMore');
+  const bundled=new Set((global.HUDCadrages||[]).map(v=>v.sha));
+  let session;
+  const valid=s=>s===session&&history.open&&s.p===current()&&!s.controller.signal.aborted;
+  function compare(old=true){
+    if(!valid(session))return;
+    const s=session,choice=s.options.get(select.value);
+    s.old=old;
+    $('historyPanel').hidden=!choice;
+    $('restoreCrop').disabled=!choice||!old;
+    if(!choice)return;
+    $('showCurrent').setAttribute('aria-pressed',String(!old));
+    $('showHistory').setAttribute('aria-pressed',String(old));
+    const p=old?{...s.p,...choice.frame}:s.p;
+    sample($('historyPreview'),p);
+    $('historyDetail').textContent=['Zoom '+p.zoom+' %','Horizontal '+p.x+' %','Vertical '+p.y+' %',
+      p.mirror&&'Miroir',p.paper&&'Fond inversé',p.overflow&&'Débordement'].filter(Boolean).join(' · ');
+    $('historyCommit').href=commitURL+choice.version.sha;
+  }
+  function choices(s,note){
+    const was=select.value,seen=new Set([signature(s.p)]);
+    s.options.clear();select.replaceChildren();
+    for(const entry of [...s.live,...s.cached]){
+      const {version,frame}=entry,key=signature(frame);
+      if(seen.has(key))continue;
+      seen.add(key);s.options.set(version.sha,entry);
+      const option=document.createElement('option');
+      option.value=version.sha;
+      option.textContent=format.format(new Date(version.date))+' · Zoom '+frame.zoom+' % · '+version.sha.slice(0,7);
+      select.append(option);
+    }
+    const size=s.options.size,retain=s.interacted&&s.options.has(was);
+    if(size)select.value=retain?was:s.options.keys().next().value;
+    select.hidden=!size;
+    $('historyStatus').textContent=[size?'':s.loading?'':'Aucun autre cadrage publié pour cette fiche.',note].filter(Boolean).join(' ');
+    compare(retain?s.old:true);
+  }
+  async function recent(s){
+    if(!valid(s)||s.loading)return;
+    s.loading=true;
+    more.hidden=true;
+    choices(s,'Vérification des dernières publications…');
+    const signal=s.controller.signal;
+    let note='';
+    try{
+      const data=await H.list(signal,s.page);
+      if(!valid(s))return;
+      // Les versions antérieures à l’atelier sont déjà disponibles hors ligne.
+      const end=data.items.findIndex(v=>bundled.has(v.sha));
+      const items=end<0?data.items:data.items.slice(0,end);
+      let missed=false;
+      for(const version of items){
+        if(!valid(s))return;
+        try{
+          const frame=await H.read(version,s.p,signal);
+          s.live.push({version,frame});
+        }catch(e){
+          if(!valid(s))return;
+          if(!/n’existait pas|identité|sans image/.test(e.message))missed=true;
+        }
+      }
+      if(!valid(s))return;
+      s.page++;
+      more.hidden=!data.more||end>=0;
+      if(missed)note='Certaines publications n’ont pas pu être lues.';
+    }catch{
+      note='GitHub indisponible. Seules les versions déjà chargées sont visibles.';
+    }
+    if(!valid(s))return;
+    s.loading=false;choices(s,note);
+  }
+  $('history').onclick=()=>{
+    const p=current();
+    if(!p?.src||history.open)return;
+    session?.controller.abort();
+    session={p,controller:new AbortController(),live:[],cached:H.archive(p),options:new Map(),page:1,old:true};
+    $('historyName').textContent=p.name;
+    select.replaceChildren();$('historyPanel').hidden=true;$('restoreCrop').disabled=true;
+    history.showModal();recent(session);
+  };
+  select.onchange=()=>{session.interacted=true;compare()};
+  more.onclick=()=>recent(session);
+  $('showCurrent').onclick=()=>{session.interacted=true;compare(false)};
+  $('showHistory').onclick=()=>{session.interacted=true;compare()};
+  $('restoreCrop').onclick=()=>{
+    if(!valid(session)||!session.old)return;
+    const choice=session.options.get(select.value);
+    if(choice){history.close();crop(choice.frame)}
+  };
+  history.addEventListener('close',()=>{
+    if(history.open)return;
+    session?.controller.abort();session=null;
+    $('historyPreview').replaceChildren();
+  });
+  const modal=$('avatarDialog'),keep=$('keepCrop'),choose=$('avatarFile'),picker=$('pickAvatar');
+  const message=text=>$('avatarStatus').textContent=text;
+  let active;
+  const alive=s=>s===active&&modal.open&&s.p===current()&&!s.controller.signal.aborted;
+  function showSource(id,src){
+    const img=$(id);
+    img.hidden=!src;
+    if(src)img.src=src;else img.removeAttribute('src');
+  }
+  function wait(text){
+    $('avatarWaiting').hidden=!text;
+    $('avatarWaiting').textContent=text;
+    $('useAvatar').disabled=!!text;
+    $('avatarSample').hidden=$('keepCropLabel').hidden=!!text;
+    if(text)showSource('avatarAfter','');
+  }
+  function proposal(s){
+    const reset={x:50,y:50,zoom:100,mirror:false,paper:false,overflow:false};
+    return {...s.p,...(keep.checked?{}:reset),...s.photo};
+  }
+  function paintAvatar(){
+    if(!alive(active)||!active.photo)return;
+    sample($('avatarPreview'),proposal(active));
+  }
+  keep.onchange=paintAvatar;
+  async function prepare(s,file){
+    const signal=s.controller.signal;
+    let src,note;
+    if(file){
+      src=R.source(await localImage(file));note='Fichier local. Vérifie le résultat avant de l’utiliser.';
+    }else{
+      const answer=await global.DuralasAvatar.read({...s.p,forumId:forumId(s.p)},signal);
+      if(!alive(s))return;
+      const link=R.url(answer.src);
+      $('avatarImage').href=link;$('avatarImage').hidden=false;
+      try{
+        src=R.source(await copy(link,signal,R.maxBytes));
+        note='Copie fixe de l’avatar. Un changement sur le forum ne modifiera pas ce portrait.';
+      }catch{
+        if(!alive(s))return;
+        src=link;
+        note='L’hébergeur ne permet pas la copie automatique. Le lien peut changer. Pour figer le portrait, ouvre l’avatar, enregistre-le puis choisis le fichier.';
+      }
+    }
+    if(!alive(s))return;
+    const ratio=await inspect(src,signal);
+    if(!alive(s))return;
+    s.photo={src,ratio};
+    showSource('avatarAfter',src);wait('');message(note);
+    paintAvatar();
+  }
+  function load(p,file){
+    active?.controller.abort();
+    const s=active={p,controller:new AbortController()};
+    choose.hidden=true;wait('Chargement…');
+    message(file?'Vérification du fichier…':'Lecture du profil public…');
+    prepare(s,file).catch(e=>{
+      if(!alive(s))return;
+      s.photo=null;wait('Indisponible');message(e.message);
+    }).finally(()=>{if(alive(s))choose.hidden=false});
+  }
+  $('loadAvatar').onclick=()=>{
+    const p=current();
+    if(p?.category!=='joueur'||modal.open)return;
+    const id=forumId(p),profile=$('avatarProfile');
+    profile.hidden=!id;
+    if(id)profile.href='https://www.lemondededuralas.org/u'+id;else profile.removeAttribute('href');
+    $('avatarName').textContent=p.name;
+    $('avatarImage').hidden=true;$('avatarImage').removeAttribute('href');
+    $('avatarEmpty').hidden=!!p.src;
+    showSource('avatarBefore',p.src);
+    keep.checked=true;
+    modal.showModal();load(p);
+  };
+  choose.onclick=()=>picker.click();
+  picker.onchange=()=>{
+    const file=picker.files[0];picker.value='';
+    if(file&&alive(active))load(active.p,file);
+  };
+  $('useAvatar').onclick=()=>{
+    if(!alive(active)||!active.photo)return;
+    const p=proposal(active);
+    modal.close();image(p);
+  };
+  modal.addEventListener('close',()=>{
+    if(modal.open)return;
+    active?.controller.abort();active=null;
+    showSource('avatarBefore','');showSource('avatarAfter','');
+    $('avatarPreview').replaceChildren();
+  });
+}
+// La copie reste dans le navigateur. Les hébergeurs qui refusent la lecture
+// depuis l’atelier peuvent encore autoriser l’affichage direct de l’image.
+async function copy(src,signal,max){
+  if(!global.createImageBitmap)throw Error();
+  const controller=new AbortController(),cancel=()=>controller.abort();
+  const timer=setTimeout(cancel,9000);
+  signal.addEventListener('abort',cancel,{once:true});
+  let bitmap;
+  try{
+    const response=await global.fetch(src,{mode:'cors',credentials:'omit',cache:'no-store',
+      referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!response.ok||Number(response.headers.get('content-length'))>max||
+      !/^image\/(?:png|webp|jpeg|gif)(?:;|$)/i.test(response.headers.get('content-type')))throw Error();
+    const reader=response.body.getReader(),chunks=[];
+    let size=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      if(size>max){cancel();throw Error()}
+      chunks.push(value);
+    }
+    bitmap=await global.createImageBitmap(new Blob(chunks));
+    if(controller.signal.aborted)throw Error();
+    const canvas=global.document.createElement('canvas'),scale=Math.min(1,768/bitmap.width,1024/bitmap.height);
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/webp',.88);
+  }finally{
+    bitmap?.close();clearTimeout(timer);
+    signal.removeEventListener('abort',cancel);
+  }
+}
+global.DuralasOutils=Object.freeze({install});
+})(window);
+
 /* Client REST de l'atelier. Une seule destination, deux branches, aucune écriture forcée. */
 (function(global){
   'use strict';
@@ -3152,7 +3678,7 @@ async function commit(next,id,resetFilters=false,marks){
   return !temporary;
 }
 function clearFilters(){
-  $('filter').value='';$('missing').checked=false;$('onlyChanges').checked=false;$('searchBox').value='';
+  $('filter').value='';$('missing').checked=false;$('onlyChanges').checked=false;$('onlyCustom').checked=false;$('searchBox').value='';
 }
 function thumb(p){
   const holder=node('span');holder.className='portrait';holder.setAttribute('aria-hidden','true');
@@ -3176,18 +3702,23 @@ function markOpacity(button,p){
   }
   mark.textContent=' · Opacité '+p.portraitOpacity+' %';
 }
+const custom=p=>p?.portraitOpacity!==undefined;
+function listFilter(){
+  const term=R.search($('searchBox').value),cat=$('filter').value;
+  const local=$('onlyChanges').checked&&reference,exceptions=$('onlyCustom').checked,unavailable=$('missing').checked;
+  return p=>(!cat||cat===p.category)&&(!unavailable||missing(p))&&(!local||hasChange(p.id))&&
+    (!exceptions||custom(p))&&(!term||R.search([p.name,p.race,R.categories[p.category],...p.aliases].join(' ')).includes(term));
+}
 function renderList(){
-  const target=$('list'),term=R.search($('searchBox').value),cat=$('filter').value;
-  const local=$('onlyChanges').checked&&reference;
-  const pool=local&&dirty?(data.portraits.some(p=>p.id===draft.id)?data.portraits.map(p=>p.id===draft.id?draft:p):[...data.portraits,draft]):data.portraits;
-  const list=pool.filter(p=>(!cat||cat===p.category)&&(!$('missing').checked||missing(p))&&(!local||hasChange(p.id))&&
-    R.search([p.name,p.race,R.categories[p.category],...p.aliases].join(' ')).includes(term));
+  const target=$('list'),local=$('onlyChanges').checked&&reference,exceptions=$('onlyCustom').checked;
+  const pool=(local||exceptions)&&dirty?(data.portraits.some(p=>p.id===draft.id)?data.portraits.map(p=>p.id===draft.id?draft:p):[...data.portraits,draft]):data.portraits;
+  const list=pool.filter(listFilter());
   filtered=list.map(p=>p.id);
   browseState();
   $('tally').textContent=String(list.length)+(list.length===data.portraits.length?'':' / '+data.portraits.length);
   $('missingCount').textContent=data.portraits.filter(missing).length;
   target.replaceChildren();
-  if(!list.length){const none=node('p');none.textContent=local?'Aucune retouche dans cette sélection.':'Aucune fiche trouvée.';target.append(none)}
+  if(!list.length){const none=node('p');none.textContent=exceptions?'Aucune opacité personnalisée dans cette sélection.':local?'Aucune retouche dans cette sélection.':'Aucune fiche trouvée.';target.append(none)}
   for(const p of list){
     const button=node('button'),words=node('span'),name=node('b'),detail=node('small');
     button.className='entry';button.dataset.id=p.id;
@@ -3298,11 +3829,15 @@ function refreshControls(){
   const before=originalOf(draft),different=hasChange(draft?.id);
   const count=[...deltas.values()].filter(d=>d.kind!=='removed'&&d.id!==draft?.id).length+Number(different);
   $('changesCount').textContent=reference?String(count):'—';
+  $('customCount').textContent=String(data.portraits.filter(p=>p.id!==draft?.id&&custom(p)).length+Number(custom(draft)));
   $('onlyChanges').disabled=!reference;
   if(!draft)return;
+  $('loadAvatar').hidden=draft.category!=='joueur';
+  $('loadAvatar').disabled=viewingSite;
+  $('history').disabled=viewingSite||missing(draft);
   refreshOpacity();
   const row=$('list').querySelector('[aria-current=true]');
-  if($('onlyChanges').checked&&!!row!==different)renderList();
+  if(($('onlyChanges').checked||$('onlyCustom').checked)&&!!row!==listFilter()(draft))renderList();
   else if(row){row.toggleAttribute('data-edited',different);markOpacity(row,draft)}
   const badge=$('versionState');
   badge.textContent=dirty?'Brouillon':temporary?'Temporaire':!reference?'Site indisponible':different?'Copie locale':'Identique au site';
@@ -3458,11 +3993,13 @@ $('pasteForm').onsubmit=e=>{
   }catch(err){$('pasteError').textContent=err.message}
 };
 function preview(){
-  const box=$('preview'),p=draft;
-  const portrait=visiblePortrait();
+  hud=renderCombat($('preview'),visiblePortrait(),visibleOpacity());
+}
+function renderCombat(box,portrait,opacity){
+  const p=draft;
   const example=shown[p.id]||{};
   const base=sheetFor(p),current=sessions.get(sheetKey(p)),sheet=current||base;
-  describe(p,base,current);
+  if(box===$('preview'))describe(p,base,current);
   const row=sheet?[example.stats?.[0]||'créature',...sheet.stats]:['créature',1000,250,250];
   const tones={humain:'humain','géant':'géant','thérianthrope':'thérianthrope',dragon:'dragon',chevalier:'chevalier'};
   const tone=Object.hasOwn(tones,R.key(p.race))?tones[R.key(p.race)]:(canRefresh(p)?row[0]:p.category);
@@ -3484,7 +4021,8 @@ function preview(){
     }
   }
   // Le même tour et les mêmes capacités permettent une comparaison à taille égale.
-  hud=global.createHUD([portrait===p?p:{...portrait,name:p.name,aliases:[]}],visibleOpacity());hud.enhance(box);
+  const engine=global.createHUD([portrait===p?p:{...portrait,name:p.name,aliases:[]}],opacity);
+  engine.enhance(box);return engine;
 }
 function clearSteps(){
   gesture=null;drag=null;rangeOwner=null;steps.reset();
@@ -3649,7 +4187,7 @@ $('save').onclick=()=>{
   try{return commit(working(),draft.id)}catch(e){warn(e.message)}
 };
 $('undo').onclick=()=>{opacityDraft=undefined;warn();select(selected?.id)};
-$('filter').onchange=$('missing').onchange=$('onlyChanges').onchange=$('searchBox').oninput=renderList;
+$('filter').onchange=$('missing').onchange=$('onlyChanges').onchange=$('onlyCustom').onchange=$('searchBox').oninput=renderList;
 function localImage(file){
   return new Promise((resolve,reject)=>{
     if(!file||file.size>R.maxBytes||!/^image\/(?:png|jpeg|webp)$/.test(file.type))
@@ -3839,9 +4377,18 @@ const publication=global.DuralasEnvoi.install({
     return {reference,local,id,dirty,origins:unsaved()?tracked(local,id):origins};
   },
   async done(lot,id){
+    global.DuralasHistorique.clear();
     rememberSite(lot.reference);
     return commit(lot.local,id,true,lot.origins);
   }
+});
+global.DuralasOutils.install({
+  current:()=>draft,
+  forumId:p=>p.forumId||sourceURL(p).match(/\/u([1-9]\d{0,8})rpgsheet$/)?.[1],
+  crop:changes=>{placing=false;gesture=null;tune(changes)},
+  sample:(target,p)=>renderCombat(target,p,currentOpacity()),
+  image:p=>{clearSteps();viewingSite=false;placing=false;draft=p;paint();changed();warn()},
+  inspect,localImage
 });
 global.AtelierPret=start().catch(e=>{warn('Ouverture impossible. '+e.message);throw e});
 })(window);

@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4.2
+# Dùralas · HUD de combat V4.3
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -18,7 +18,23 @@ Ouvre par exemple [l’Hydre des mers maudites](https://delta-delete.github.io/d
 
 Si la référence du site ne charge pas, une sauvegarde locale reste utilisable. La comparaison et son filtre sont alors indisponibles. **Recharger le site** remplace le registre local entier après confirmation.
 
+## Retrouver un ancien cadrage
+
+Dans **Cadrage → Historique**, choisis une publication. Bascule entre **Actuel** et **Cadrage choisi** pour les comparer en combat. Le menu regroupe les réglages identiques et masque le cadrage en cours. Si le portrait n’a jamais eu d’autre cadrage, la liste est vide.
+
+**Reprendre ce cadrage** applique la position, le zoom, le miroir, l’inversion du fond et le débordement à l’image actuelle. Le nom, l’image, l’opacité et les autres fiches restent intacts. Une seule annulation suffit pour revenir en arrière. Vérifie le résultat, puis enregistre ici ou publie quand tu le souhaites.
+
+L’atelier contient les cadrages des huit premières révisions du registre. À l’ouverture de l’historique, il cherche aussi les publications suivantes sur GitHub, sans jeton. Si GitHub est indisponible, les cadrages déjà chargés restent consultables.
+
+## Mettre à jour un avatar
+
+Sur une fiche joueur comme [Holith](https://delta-delete.github.io/duralascombat/editeur/?portrait=holith), clique sur **Avatar du forum** sous l’image. L’atelier vérifie le nom et le numéro du profil public. Compare les deux images et le rendu en combat. Décoche **Conserver le cadrage actuel** pour recentrer la nouvelle image. **Utiliser cet avatar** prépare un brouillon et préserve l’opacité choisie. **Tout annuler** revient au dernier enregistrement local.
+
+Quand l’hébergeur le permet, l’atelier crée une copie fixe de l’avatar. S’il propose un lien externe, l’image à cette adresse peut changer. Pour figer le portrait, enregistre l’image depuis **Ouvrir l’avatar**, puis sélectionne **Choisir un fichier**. Si la lecture automatique du profil échoue, utilise **Voir le profil** pour vérifier l’identité et récupérer le fichier manuellement.
+
 ## Régler l’opacité des portraits
+
+Coche **Opacité personnalisée** dans le registre pour afficher les exceptions, y compris les brouillons, les valeurs à 0 % et celles qui coïncident avec la valeur globale. Combine ce filtre avec une catégorie, une recherche ou **Retouches locales**.
 
 Dans **Aperçu en combat**, le curseur **Opacité globale** règle tous les portraits qui suivent la valeur par défaut. À 0 %, le portrait disparaît. À 100 %, il atteint son intensité maximale, avec le fondu sur les bords. Sur les petites fiches, le HUD atténue encore le portrait pour préserver la lisibilité. Les noms, les capacités et les statistiques gardent leur apparence.
 
@@ -207,7 +223,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.2.0` à `4.2.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.3.0` à `4.3.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -240,6 +256,8 @@ node diffusion/test-duel.mjs
 node diffusion/test-archives.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
+node v3/test-historique.mjs
+node v3/test-avatar.mjs
 node v3/test-retouches.mjs
 node v3/test-publication.mjs
 node v3/test-github.mjs
