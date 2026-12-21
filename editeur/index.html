@@ -239,7 +239,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.1</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.2</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
@@ -360,7 +360,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <h2 id="exportHeader">Exporter le registre</h2>
 <p id="exportSummary"></p>
 <button class="choice" id="backup"><svg><use href="#download"/></svg><span><b>Sauvegarde JSON</b><small>À réimporter dans l’atelier. Inclut les fichiers locaux et les liens distants.</small></span></button>
-<button class="choice" id="bundle"><svg><use href="#download"/></svg><span><b>Paquet pour le forum · ZIP</b><small>Contient le registre et les images importées. Ajoute-le au site en conservant les illustrations existantes du dossier art/.</small></span></button>
+<button class="choice" id="bundle"><svg><use href="#download"/></svg><span><b>Paquet pour le forum · ZIP</b><small>Contient le registre et les images importées. Ajoute-le au site en conservant les illustrations existantes des dossiers art/, webp/ et uploads/.</small></span></button>
 <div class="dialogActions"><button data-close>Fermer</button></div>
 </dialog>
 <dialog id="confirmation" aria-labelledby="question">
@@ -419,6 +419,11 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     img.setAttribute('alt','');
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
+    if(p.category==='bestiaire'){
+      // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
+      img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);
+      img.setAttribute('loading','lazy');
+    }
     img.onerror=()=>art.remove();
     img.src=p.src;
     displayArt(art,p);
@@ -849,7 +854,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     if(!id) return;
     if(url && !/^(?:blob:[^"()\s]+|https:\/\/[^"()\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(url)) return;
     if(!url) profiles.delete(id);
-    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100});
+    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category:presets.get(id)?.category});
   }
   global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
@@ -999,6 +1004,7 @@ return window.DuralasHUD;};
   global.AtelierLocal={open};
 })(window);
 
+window.HUDOriginaux={"loup": ["jpg", "2ed6d759de1724eacb7b6cabf0f1c513641acd749bca6916e7a51a65b6590761"], "oeil": ["png", "ae62b9945ad1e2108f5f8b08af3896448b1d2f8e63b2f5529e92b77012fcc85b"], "reine": ["png", "446c4ad8d4097b74977c4652aef3146048a3e1a3aa160f9f4952c5870b16e1dd"], "dragon": ["jpg", "cc89eb34f092b0afd65f1f080941752e7f0ff4761f341cdfa15ae953c43efc22"], "farfadet": ["jpg", "106e45cba12f98624fc313a011c4628a767c7fdb7980ceffb71e4f10f61d5b2f"], "guepes-geantes": ["jpg", "c451ec875777ca87411eed3bed312efb114ae8fd5fb2637326fd1eb621b687e5"], "renard-neuf-queues": ["jpg", "78231f6528a26a3bbf668626e25305466ba5e53a6a078a0d94e6254a0745c6f1"], "arbre-ensorcele": ["jpg", "bb3fce3628fa703db4d9ff60ff4f36dac7e2b442c30764c3e0e3acf475c0ebac"], "hibours": ["jpg", "76b1dc76efc3ae17cedb6c569e144a64a0b079a405512fcd13a4ceeae919bcc9"], "banshee": ["jpg", "9cecd19fd44538136620c63b473f4f6893676f129c299cf112f3963f6ef7a4ea"], "golem-racine": ["jpg", "a3a952700d4294ccfc6aa3c242686a706b16b1022524f54ea30b71138e61cdc2"], "lynx-des-neiges": ["jpg", "6c3a67453a1d32e3221498a21c78c12b7fd5f04118165d650b30564b1c49dbad"], "mammouth": ["jpg", "690ee0b4897a5d930b076c1542f7cafea28de0125a5bfb4801a2768467b337bf"], "wyverne-albinos": ["jpg", "7fa92ff55c25837cddfd1913b6c26583c45eebcf65690ccff38cbd4bca14f2b3"], "tigre": ["jpg", "0087db45a5b91116a6b38a26df530447fe9f43ef39082dc269d9cf12bcb36baa"], "triceratops": ["jpg", "16333b972b068dbc91cc0764edb0d3ce3edb5f8e4e09adee93b384e68ea99ad3"], "tyrannosaure": ["jpg", "7cdeec01d32a4a1b10c4c53eb449215bef6a7341c47f9db9cb20959884eec432"], "fantome-barbe-grise": ["jpg", "25f078ded2eb39420802f345222bcd51d0099d2c110d38eb48c74458c7621cd4"], "cryomentule": ["jpg", "f48765bcbb48d0f60956c97b3a46b2eff4e56e0a01a2c313173a56709559c3a6"], "wyrm": ["jpg", "6e5624f57ee31304896401eb1cc5daa5edb7dec65586f1aed4c7964d359fa65f"], "balrog": ["jpg", "b65457316e7fe5edfc30ee95f5bcbb0c04234274e5191bb9df7558d3ea536fb2"], "cyclope": ["jpg", "f25eacd1ad21345866599baf9983d9794fe627686935b185b166eb03ecf7a191"], "requin-abyssal": ["jpg", "7f1eca51d72f1b7138595056b45fe8f8b55e4707f4ca22ec3d7ee61e3c1e2a33"], "hydre-mers-maudites": ["jpg", "a2b596e7466b0f541472b624ad62e679b140f662bf32b4a227314007961d10fb"], "korrigan": ["png", ""], "renard": ["jpg", ""], "sanglier": ["jpg", ""], "essaim-d-abeilles": ["jpg", ""], "mouss-queterre": ["jpg", ""], "licorne": ["jpg", ""], "fee": ["jpg", ""], "nuckelavee": ["jpg", ""], "corbeau": ["jpg", ""], "sombral": ["jpg", ""], "coureur": ["jpg", ""], "mortuata": ["jpg", ""], "kirin": ["jpg", ""], "cerf-royal": ["jpg", ""], "esprit-protecteur": ["jpg", ""], "les-dames-etoilees": ["jpg", ""], "troll-des-forets": ["jpg", ""], "pandursen": ["jpg", ""], "affen-d-osakaima": ["jpg", ""], "razmautte-guetteur": ["jpg", ""], "spriggan": ["jpg", ""], "elementaire-originel": ["png", ""], "pabilsag-um-silvae": ["jpg", ""], "pabilsag-um-silvae-divinite": ["jpg", ""], "dragon-vert-ancestral": ["png", ""], "phenix-vert-ancestral": ["jpg", ""], "renard-nordique": ["jpg", ""], "okapal": ["jpg", ""], "chichiga": ["jpg", ""], "alfe-marbre": ["jpg", ""], "alfe-lumineux": ["jpg", ""], "fee-nordique": ["jpg", ""], "manegarm-fleur": ["jpg", ""], "manegarm-de-cristal": ["jpg", ""], "manegarm-maudit": ["jpg", ""], "manegarm-scarificateur": ["jpg", ""], "licorne-nordique": ["jpg", ""], "demon-de-glace": ["jpg", ""], "ours-blanc": ["jpg", ""], "panthere-des-neiges": ["jpg", ""], "krkonose": ["jpg", ""], "kirin-nordique": ["jpg", ""], "rhinoceros-laineux": ["jpg", ""], "voltigeur-des-glaces": ["jpg", ""], "yeti": ["jpg", ""], "troll-des-glaces": ["jpg", ""], "creuse-neige": ["jpg", ""], "soldat-revenant-de-givre": ["jpg", ""], "momir": ["jpg", ""], "goule-revenante-de-givre": ["jpg", ""], "sorcier-revenant-de-givre": ["png", ""], "chef-de-guerre-revenant-de-givre": ["jpg", ""], "progeniture-de-fragor": ["jpg", ""], "sven": ["jpg", ""], "grendel": ["jpg", ""], "zmei": ["jpg", ""], "la-fille-du-houx": ["jpg", ""], "dortmund-guetteur": ["jpg", ""], "phenix-rouge-ancestral": ["jpg", ""], "singe-volant": ["jpg", ""], "ahlik": ["jpg", ""], "talos": ["jpg", ""], "archeopteryx": ["jpg", ""], "tigre-des-cavernes": ["jpg", ""], "smilodon": ["jpg", ""], "perroquet": ["jpg", ""], "utahraptor": ["jpg", ""], "barde-maudit": ["jpg", ""], "arlequine-maudite": ["jpg", ""], "akaton": ["webp", ""], "sectaire-de-tsara-stangarheltopek": ["jpg", ""], "umber-hulk": ["jpg", ""], "ankylosaure": ["jpg", ""], "stegosaure": ["jpg", ""], "elephant-de-wysteria": ["jpg", ""], "wyverne": ["jpg", ""], "accromentule": ["jpg", ""], "quetzacoatlus": ["jpg", ""], "golem-asstek": ["jpg", ""], "brachiosaure": ["jpg", ""], "spinosaure": ["jpg", ""], "troll-de-wysteria": ["jpg", ""], "diplodocus": ["jpg", ""], "amphicoelias": ["jpg", ""], "gargoulue": ["jpg", ""], "paresseux-demoniaque": ["jpg", ""], "vynotyx": ["jpg", ""], "hurleur-des-lonnes": ["jpg", ""], "tsara-stangarheltopek": ["webp", ""], "vynotyx-primaire": ["jpg", ""], "emy-nona-guetteur": ["jpg", ""], "phenix-marron-ancestral": ["jpg", ""], "phenix-d-ether-ancestral": ["jpg", ""], "larva": ["jpg", ""], "dartique": ["jpg", ""], "pitiponk": ["jpg", ""], "reine-dartique": ["jpg", ""], "vyakaran": ["jpg", ""], "seigneur-des-marais": ["jpg", ""], "vergil": ["jpg", ""], "le-joueur-de-sen": ["jpg", ""], "croqueur": ["jpg", ""], "devoreur": ["jpg", ""], "golem-oublie": ["jpg", ""], "troll-des-marais": ["jpg", ""], "keyruek": ["jpg", ""], "demon-de-la-rose": ["jpg", ""], "gardien-du-coeur": ["jpg", ""], "anaconda-feroce": ["jpg", ""], "beholder": ["jpg", ""], "srathen": ["jpg", ""], "asgoth": ["jpg", ""], "coeur-du-marais": ["jpg", ""], "shelob-reine-des-arachnides": ["jpg", ""], "ssaspachio": ["jpg", ""], "dragon-violet-ancestral": ["png", ""], "phenix-violet-ancestral": ["webp", ""], "blango": ["jpg", ""], "chevelure-d-argent": ["jpg", ""], "monopode": ["jpg", ""], "guigny-porte-poisse": ["jpg", ""], "pierre-carnivore": ["jpg", ""], "loup-prehistorique-des-montagnes": ["jpg", ""], "dahut": ["jpg", ""], "elementaire-d-eau-douce": ["jpg", ""], "aigle": ["jpg", ""], "manegarm-sombre": ["jpg", ""], "pegase": ["jpg", ""], "griffon": ["jpg", ""], "fee-des-glaces": ["jpg", ""], "cherubin": ["png", ""], "serrubin": ["png", ""], "duergar": ["jpg", ""], "grizzly": ["jpg", ""], "ours": ["jpg", ""], "peryton": ["png", ""], "dugril": ["jpg", ""], "troll-des-montagnes": ["jpg", ""], "grouiiaaaks-le-sanglier-furax": ["jpg", ""], "la-dame-du-lac-fresha": ["jpg", ""], "demi-balrog": ["jpg", ""], "ilmatar-renegat": ["jpg", ""], "in-iffuge-le-dernier-maitre-de-l-incendie": ["jpg", ""], "phenix-bleu-ancestral": ["jpg", ""], "rongeurs-d-os": ["jpg", ""], "requin-renard": ["jpg", ""], "basilic-abyssal": ["jpg", ""], "sitlanteen-pnj": ["jpg", ""], "kana-honuz": ["jpg", ""], "mana-o": ["jpg", ""], "sirene-et-triton": ["jpg", ""], "blergh": ["jpg", ""], "martyagr": ["jpg", ""], "elementaire-d-eau": ["jpg", ""], "kelpi-des-mers": ["jpg", ""], "isonade": ["png", ""], "teeban": ["jpg", ""], "raie-manta-volante": ["jpg", ""], "raie-manta-geante": ["jpg", ""], "octonchire": ["jpg", ""], "requin-de-sang": ["jpg", ""], "requin-d-agwae": ["jpg", ""], "hippocampe-geant": ["png", ""], "reine-blergh": ["jpg", ""], "megalodon": ["jpg", ""], "kahan-le-porteur-de-draupnir": ["jpg", ""], "melpomena-la-muse": ["jpg", ""], "kraken-la-tempete": ["jpg", ""], "nadsuhydr-calamite-de-l-eau-forme-offensive-pnj": ["jpg", ""], "dragon-bleu-ancestral": ["jpg", ""], "ma": ["jpg", ""], "lunatishee": ["png", ""], "elementaire-forestier": ["png", ""], "licorne-noire-du-sanctuaire": ["png", ""], "felonil-le-banni": ["png", ""], "malfaiteur-du-desert": ["jpg", ""], "siffleuse-du-desert": ["jpg", ""], "executeur-du-desert": ["jpg", ""], "salomon": ["jpg", ""], "mimics": ["png", ""], "lindworm": ["png", ""], "gardien-de-la-ruche": ["png", ""], "brotleksia-reine-de-la-ruche": ["png", ""], "chevalier-d-heishvaldd": ["jpg", ""], "fleau-d-heishvaldd": ["jpg", ""], "evisceratrice-d-heishvaldd": ["jpg", ""], "hallebardier-d-heishvaldd": ["jpg", ""], "heldrik-seigneur-de-l-ordre-d-heishvaldd": ["jpg", ""]};
 // Export statique du registre et de ses images. ZIP standard sans recompression.
 (function (global) {
   'use strict';
@@ -1051,10 +1057,11 @@ return window.DuralasHUD;};
       if (/^https:\/\//i.test(p.src)) {
         // Le ZIP complète le site existant. Ne réécrire que son propre original,
         // sans requête ni fragment. Les liens externes restent des liens.
-        if (p.lot >= 2 && root && p.src.startsWith(root)) {
+        if (root && p.src.startsWith(root)) {
           const src = p.src.slice(root.length);
-          const path = /^art\/([a-z0-9_-]{1,80})\.(webp|jpg|png)$/i.exec(src);
-          if (path && path[1] === p.id) return {...p, src};
+          if (src === 'webp/' + p.id + '.webp' && /^[a-z0-9_-]{1,80}$/i.test(p.id)) return {...p, src};
+          const path = /^(art|uploads)\/([a-z0-9_-]{1,80})\.(webp|jpg|png)$/i.exec(src);
+          if (path && path[2] === p.id && (p.lot >= 2 || path[1] === 'uploads')) return {...p, src};
         }
         return p;
       }
@@ -1063,7 +1070,10 @@ return window.DuralasHUD;};
         throw Error('Image ou identifiant de portrait invalide.');
       }
       const format = match[1].toLowerCase();
-      const src = 'art/' + p.id + '.' + (format === 'jpeg' ? 'jpg' : format);
+      const ext = format === 'jpeg' ? 'jpg' : format;
+      const original = global.HUDOriginaux;
+      const collision = original && Object.hasOwn(original, p.id) && original[p.id][0] === ext;
+      const src = (collision ? 'uploads/' : 'art/') + p.id + '.' + ext;
       const binary = atob(p.src.slice(match[0].length));
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -1082,6 +1092,34 @@ return window.DuralasHUD;};
   }
   global.DuralasPack = Object.freeze({zip});
 })(window);
+
+// Les copies V3.1 peuvent contenir un lien du site ou une image intégrée.
+// On remplace seulement une source officielle exacte, jamais ses réglages.
+window.migrerWebp=async function(data){
+  const root=new URL('../',location.href);
+  const originals=window.HUDOriginaux;
+  if(!originals||root.protocol!=='https:')return data;
+  const portraits=[];
+  for(const p of data.portraits){
+    if(!p.src||p.category!=='bestiaire'||!Object.hasOwn(originals,p.id)){
+      portraits.push(p);
+      continue;
+    }
+    const [ext,digest]=originals[p.id];
+    let official=p.src===root.href+'art/'+p.id+'.'+ext;
+    if(digest&&window.crypto?.subtle&&p.src.startsWith('data:image/')){
+      try{
+        const binary=atob(p.src.slice(p.src.indexOf(',')+1));
+        const bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        const hash=await window.crypto.subtle.digest('SHA-256',bytes);
+        official=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')===digest;
+      }catch{ /* Une source non vérifiable reste telle quelle. */ }
+    }
+    portraits.push(official?{...p,src:root.href+'webp/'+p.id+'.webp'}:p);
+  }
+  return {...data,portraits};
+};
 
 /* Conversion du registre de lecture en sauvegarde éditable, sans écrire sur le site. */
 window.lireSite=async function(){
@@ -1107,10 +1145,13 @@ window.lireSite=async function(){
       while(index<raw.portraits.length){
         const p=raw.portraits[index++];
         if(!p.src||/^https:\/\//i.test(p.src))continue;
-        const path=/^art\/([a-z0-9_-]{1,80})\.(webp|jpg|png)$/i.exec(p.src);
+        if(p.src==='webp/'+p.id+'.webp'&&/^[a-z0-9_-]{1,80}$/i.test(p.id)){
+          p.src=new URL(p.src,root).href;
+          continue;
+        }
+        const path=/^(?:art|uploads)\/([a-z0-9_-]{1,80})\.(webp|jpg|png)$/i.exec(p.src);
         if(!path||path[1]!==p.id)throw Error('Chemin du portrait invalide.');
-        // Les 28 portraits historiques restent intégrés aux sauvegardes.
-        // Les lots suivants sont affichés à la demande depuis le site.
+        // Compatibilité avec les anciens registres et les images importées.
         if(p.lot>=2){
           p.src=new URL(p.src,root).href;
           continue;
@@ -1941,8 +1982,9 @@ $('pickBackup').onchange=async()=>{
   lock(true);warn();status('Contrôle de la sauvegarde…');
   try{
     if(file.size>R.maxBackup)throw Error('Sauvegarde trop volumineuse. Maximum 96 Mo.');
-    const next=R.validate(JSON.parse(await file.text()));
-    for(const p of next.portraits)if(p.src.startsWith('data:'))p.ratio=await inspect(p.src);
+    let next=R.validate(JSON.parse(await file.text()));
+    if(global.migrerWebp)next=await global.migrerWebp(next);
+    for(const p of next.portraits)if(p.src.startsWith('data:'))await inspect(p.src);
     const n=next.portraits.length,links=next.portraits.filter(p=>p.src.startsWith('https:')).length;
     ask('Remplacer le registre local ?',n+' fiche'+(n===1?' sera chargée':'s seront chargées')+
       ' à la place du registre actuel. Les retouches en cours seront perdues.'+
@@ -1960,7 +2002,7 @@ async function start(){
   narrow?.addEventListener?.('change',e=>$('library').open=!e.matches);
   store=await global.AtelierLocal.open();
   let saved;
-  try{saved=await store.read();if(saved)data=R.validate(saved)}
+  try{saved=await store.read();if(saved)data=await global.migrerWebp(R.validate(saved))}
   catch(e){warn('La copie locale est illisible. Le registre du site sera chargé.')}
   if(data&&Array.from({length:9},(_,i)=>i+1).some(lot=>!data.portraits.some(p=>p.lot===lot))){
     try{

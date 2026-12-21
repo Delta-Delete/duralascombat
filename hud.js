@@ -54,10 +54,11 @@
       if(p.src==='')continue;
       verifier(typeof p.src==='string'&&entre(ratio,.01,100)&&entre(x,0,100)&&entre(y,0,100)&&entre(zoom,45,230));
       verifier([mirror,paper,overflow].every(v=>typeof v==='boolean'));
-      const chemin=p.src.match(/^art\/([a-z0-9_-]+)\.(?:png|webp|jpg)$/i);
+      const chemin=p.src.match(/^(?:art|uploads)\/([a-z0-9_-]+)\.(?:png|webp|jpg)$/i) ||
+        p.src.match(/^webp\/([a-z0-9_-]+)\.webp$/i);
       if(chemin)verifier(chemin[1]===id);
       const src=chemin?fichier(base,p.src,revision):https(p.src).href;
-      portraits.push({name,aliases,src,ratio,x,y,zoom,mirror,paper,overflow});
+      portraits.push({name,aliases,src,ratio,x,y,zoom,mirror,paper,overflow,category:p.category});
     }
     return portraits;
   }
@@ -112,6 +113,11 @@
     img.setAttribute('alt','');
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
+    if(p.category==='bestiaire'){
+      // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
+      img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);
+      img.setAttribute('loading','lazy');
+    }
     img.onerror=()=>art.remove();
     img.src=p.src;
     displayArt(art,p);
@@ -542,7 +548,7 @@
     if(!id) return;
     if(url && !/^(?:blob:[^"()\s]+|https:\/\/[^"()\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(url)) return;
     if(!url) profiles.delete(id);
-    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100});
+    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category:presets.get(id)?.category});
   }
   global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);

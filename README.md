@@ -1,8 +1,14 @@
-# Dùralas · HUD de combat V3.1
+# Dùralas · HUD de combat V3.2
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-La V3.1 ajoute 188 portraits. Le registre rassemble **212 créatures et 4 joueurs**. Le relevé du 21/12/2026 couvre les 221 cartes publiques du bestiaire, dont neuf répétitions. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+La V3.2 allège les portraits des **212 créatures**. Le relevé du 21/12/2026 couvre les 221 cartes publiques du bestiaire, dont neuf répétitions. Les quatre joueurs gardent leurs images. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+
+## Les portraits en combat
+
+Les 212 fichiers de diffusion dans `webp/` pèsent **9,64 Mo au total**, contre 37,82 Mo pour les originaux. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des créatures éloignées de l’écran. Le gain varie donc selon la page et le cache du navigateur.
+
+Les originaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
 
 ## Les adresses à distinguer
 
@@ -22,7 +28,7 @@ Dans l’archive décompressée, ouvrir `duralascombat/installation/index.html` 
 
 ## Vérifier les cadrages avec les fiches du forum
 
-Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. Les illustrations du HUD sont stockées dans `art/`. L’atelier charge les nouveaux fichiers à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.
+Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. L’atelier charge les WebP à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.
 
 Deux cartes du forum portent le nom **Pabilsag Ûm Silvaë**. Dans un combat, ce nom seul désigne la forme humanoïde. Écrire **Pabilsag Ûm Silvaë (divinité)** pour l’autre forme. Les deux utilisent les balises habituelles. L’aperçu les distingue par leur catégorie sur le forum.
 
@@ -81,12 +87,12 @@ Le script préserve les signatures, les citations, les extraits de code, les fic
 
 À l’ouverture, l’atelier ajoute à une ancienne sauvegarde locale les lots entièrement absents. Les images, les alias et les cadrages déjà retouchés sont conservés. Les suppressions individuelles restent en vigueur tant qu’au moins une fiche du lot est présente. Un lot supprimé en entier réapparaît à la prochaine ouverture. Lorsqu’un nom, un alias ou un identifiant entre en conflit avec une fiche existante, le lot concerné attend la correction du conflit. Les autres lots sont disponibles normalement.
 
-Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du site. La commande **Recharger le site** remplace la copie locale après confirmation. Avant de l’utiliser pour récupérer les retouches d’un autre MJ, exporter une sauvegarde JSON de son travail.
+Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du site. À l’ouverture ou à l’importation d’une sauvegarde, l’atelier reconnaît les anciennes images officielles par leur adresse exacte ou, pour les 24 créatures historiques intégrées au JSON, par leur empreinte. Seule leur adresse change. Les images personnalisées sont conservées. Les WebP officiels restent liés au site et demandent une connexion pour être chargés. La commande **Recharger le site** remplace la copie locale après confirmation. Avant de l’utiliser pour récupérer les retouches d’un autre MJ, exporter une sauvegarde JSON de son travail.
 
 1. Ouvrir le portrait, déplacer la cible, vérifier le rendu en mode **Fiche** puis avec 0, 4 et 12 capacités, et enregistrer.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
-3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant le dossier `art/` existant. Le paquet inclut le registre et les nouvelles images importées. Les originaux des lots 2 à 9 restent sur le site. Les liens HTTPS externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.1.0` à `3.1.1`. Publier la révision en même temps que les fichiers ou en dernier.
+3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.2.0` à `3.2.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
 
@@ -94,7 +100,9 @@ L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet rés
 
 Si le HUD ne s’affiche pas, vérifier le mode, le numéro du sujet, le paramètre d’essai, les autorisations et l’absence de second script. Le site doit être accessible en HTTPS et permettre les lectures depuis le domaine du forum. Si les fichiers essentiels ne chargent pas, le message conserve sa présentation d’origine. Un portrait absent laisse la fiche sans illustration. La feuille de style doit conserver son commentaire final `/* duralas-hud:2.6 */`.
 
-Dans l’archive complète, le dossier `v3/` contient les données de l’atelier. Le fichier `bestiaire.json` réunit les coordonnées des lots 2 à 9, les liens et les résumés. Pour reconstruire le site, conserver les originaux dans `duralascombat/art/`. Les tests `test-fusion.mjs` et `test-sources.mjs` vérifient notamment la préservation des retouches et la lecture de fiches en texte ou en HTML.
+Dans l’archive complète, le dossier `v3/` contient les données de l’atelier. Le fichier `bestiaire.json` réunit les coordonnées des lots 2 à 9, les liens et les résumés. Pour reconstruire le site, conserver `duralascombat/art/` et `duralascombat/webp/`. La reconstruction réutilise les WebP déjà fournis.
+
+Pour refaire une conversion sous Windows avec PowerShell 7 et libwebp x64, exécuter au besoin `./diffusion/compresser.ps1 -LibWebP 'C:\chemin\libwebp-7.dll' -Ids 'dragon' -Rapport 'mesures.csv'` en adaptant le chemin. Omettre `-Ids` pour traiter tout le bestiaire. L’outil respecte les proportions, limite la largeur selon le zoom et compare la luminance de chaque résultat à celle de sa source à la taille du HUD.
 
 Depuis la racine de l’archive complète, avec Python 3 et Node.js 22, les commandes suivantes reconstruisent la distribution et vérifient son fonctionnement sans publier.
 
@@ -104,6 +112,7 @@ node diffusion/test-moteur.mjs
 node diffusion/test-installation.mjs
 node diffusion/test-site.mjs
 node diffusion/test-bestiaire.mjs
+node diffusion/test-webp.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
