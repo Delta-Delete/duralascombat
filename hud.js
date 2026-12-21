@@ -503,11 +503,46 @@
     }
   }
   const versus=s=>/^(contre|vs\.?)\s*:?$/i.test((s||'').trim());
+  // Ne modifier ni les liens de mention, ni les autres titres du message.
+  const ornaments=new WeakMap();
+  const combatTitle=/\b(?:combat|duel|vs|contre|tour\s*\d+|t\.?\s*\d+)\b/i;
+  function decorate(el,attr){
+    if(el.hasAttribute(attr))return;
+    const replacements=[];
+    ornaments.set(el,{attr,replacements});
+    el.setAttribute(attr,'1');
+    return replacements;
+  }
+  function decorateTitle(el){
+    if(el.hidden||el.closest(excluded)||el.closest('[hidden],[inert]')||
+       !combatTitle.test(el.textContent)||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    const saved=decorate(el,'data-fdc-title');
+    if(!saved)return;
+    const first=Array.from(el.childNodes).find(n=>n.textContent.trim());
+    const prefix=first?.nodeType===3&&first.data.match(/^\s*(combat|duel)\s*[,:\-–—]?\s*$/i);
+    for(const node of Array.from(el.childNodes)){
+      if(node.nodeType!==3)continue;
+      const top=node===first&&prefix&&el.textContent.trim()!==node.data.trim();
+      if(!top&&(!versus(node.data)||!node.previousElementSibling||!node.nextElementSibling))continue;
+      const piece=el.ownerDocument.createElement('span');
+      piece.className=top?'fdc-kicker':'fdc-versus';
+      piece.textContent=top?prefix[1]:node.data.trim().replace(/\.$/,'');
+      saved.push([piece,node]);
+      node.replaceWith(piece);
+    }
+  }
+  // Une carte de Lame juste après une fiche ne met pas fin à son équipe.
+  // Une bannière inconnue, y compris un « Contre » en image, reste une limite.
+  function blade(n){
+    return is(n,'img')&&!n.closest(excluded)&&!boundary(n)&&
+      /^https:\/\/2img\.net\/r\/hpimg\d+\/pics\/\d+Lames?(?:Carreaux?|Coeurs?|Piques?|Trefles?)\.(?:jpe?g|png|gif|webp)$/i.test(n.getAttribute('src')||'');
+  }
   const boundary=n=>is(n,'.combat-séparation,hr,[data-fdc-team],.signature,.post-signature,.signature_div') ||
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
   const skip=n=>line(n)||blank(n)||separator(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
+    (is(n,'img[data-fdc-lame]')&&ornaments.has(n))||
     (is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
   // Un bloc regroupant son bandeau et ses fiches délimite le camp.
   // Un paragraphe contenant uniquement le bandeau laisse lire les fiches suivantes.
@@ -549,6 +584,7 @@
       if(card)build(card);
     }
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el);
     const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc] + hr,.titre');
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
@@ -568,7 +604,11 @@
         const plain=prior.textContent.trim().match(plainTeam);
         if(plain&&groupLabel(plain[1],false,combat))fresh.push(banner(root,[prior],true,null,plain));
       }
-      const sep=step(card);
+      let sep=step(card);
+      while(blade(sep)){
+        decorate(sep,'data-fdc-lame');
+        sep=step(sep);
+      }
       if(!separator(sep))continue;
       const next=following(card,root);
       let neighbor;
@@ -592,6 +632,13 @@
     return cards.length;
   }
   function restore(root){
+    root.querySelectorAll('[data-fdc-title],[data-fdc-lame]').forEach(el=>{
+      const state=ornaments.get(el);
+      if(!state)return;
+      for(const [piece,node] of state.replacements)piece.replaceWith(node);
+      el.removeAttribute(state.attr);
+      ornaments.delete(el);
+    });
     root.querySelectorAll('[data-fdc],[data-fdc-team],[data-fdc-sep]').forEach(undo);
   }
   // Le lanceur sur le forum est plus strict que le banc d'essai hors ligne.
@@ -603,7 +650,7 @@
     const proof=Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe,.titre,em,i')).some(n=>{
       if(!active(n))return false;
       if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
-      if(n.matches('.titre'))return /\b(?:combat|duel|vs|contre|tour\s*\d+|t\.?\s*\d+)\b/i.test(n.textContent);
+      if(n.matches('.titre'))return combatTitle.test(n.textContent);
       return n.textContent.length<128 && official.test(trim(n.textContent.split(':')[0]));
     })||heads.some(v=>{
       const name=v.previousElementSibling;

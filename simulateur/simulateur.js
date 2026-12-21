@@ -253,13 +253,24 @@
   const bb={b:'b',i:'em',u:'u',s:'s',strike:'s',color:'font',size:'font',font:'font',
     center:'div',left:'div',right:'div',list:'ul','*':'li',quote:'blockquote',
     spoiler:'blockquote',code:'pre',url:'span'};
+  // Garder cette liste en phase avec la directive img-src de simulateur.html.
+  const hebergeurs=mots('2img.net i.servimg.com zupimages.net i.ibb.co i.imgur.com');
+  function sourceImage(valeur){
+    if(!valeur||valeur.length>1024)return '';
+    // Grammaire fermée avant même de produire du HTML pour une balise BBCode.
+    const url=valeur.trim();
+    const chemin=/^https:\/\/([a-z0-9.-]+)\/(?:[a-z0-9_~-]+(?:\.[a-z0-9_~-]+)*\/)*[a-z0-9_~-]+(?:\.[a-z0-9_~-]+)*\.(?:jpe?g|gif|png|webp)$/i.exec(url);
+    return chemin&&hebergeurs.has(chemin[1].toLowerCase())?url:'';
+  }
+  const fond=/^\s*background-color\s*:\s*(#[a-f0-9]{3}(?:[a-f0-9]{3})?)\s*;?\s*$/i;
   // Seuls des noms de balises constants sont produits. Aucune option BBCode n’est recopiée.
   function lire(document,texte){
     if(typeof texte!=='string')throw Error('Colle le texte ou le HTML d’un seul message de combat.');
     if(texte.length>100000)throw Error('Le message dépasse 100 000 caractères. Essaie un seul tour de combat.');
     const complexe='Cet extrait contient trop de balises ou de lignes. Essaie une partie du message.';
-    let ignorees=0,budget=12000,messages=0;
-    const html=texte.replace(/\[img(?:=[^\]\n]{0,255})?\][^\[\n]*\[\/img\]/gi,'<img>')
+    let ignorees=0,budget=12000,messages=0,images=0;
+    const html=texte.replace(/\[img(?:=[^\]\n]{0,255})?\]([^\[\n]*)\[\/img\]/gi,
+      (tout,valeur)=>'<img src="'+sourceImage(valeur)+'">')
       .replace(/\[(\/?)(\w+|\*)(?:=[^\]\n]{0,255})?\]/g,(tout,fin,nom)=>{
         const cle=nom.toLowerCase();
         if(!Object.hasOwn(bb,cle))return tout;
@@ -319,13 +330,26 @@
           (src.hasAttribute('contenteditable')&&src.getAttribute('contenteditable')!=='false');
         if(!exclu&&noms.includes('postbody')&&++messages>1)throw Error('Colle un seul message à la fois pour ne pas mélanger les équipes.');
         if(tag==='img'){
-          ignorees++;
           const contre=nom=>/^(?:contre|vs\.?)\s*:?$/i.test((src.getAttribute(nom)||'').trim());
+          const lien=!exclu&&images<24&&sourceImage(src.getAttribute('src'));
           if(!exclu&&(noms.includes('combat-séparation')||contre('alt')||contre('title'))){
+            ignorees++;
             const sep=ajouter(cible,document.createElement('div'));
             sep.className='combat-séparation';
             sep.textContent='Contre';
-          }else ajouter(cible,document.createElement('span')).className='image-absente';
+          }else if(lien){
+            const image=ajouter(cible,document.createElement('img'));
+            image.className='image-combat';
+            image.setAttribute('referrerpolicy','no-referrer');
+            image.setAttribute('loading','lazy');
+            image.setAttribute('alt',(src.getAttribute('alt')||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,200));
+            image.setAttribute('src',lien);
+            images++;
+            for(const a of src.attributes)if(!['alt','src'].includes(a.name))ignorees++;
+          }else{
+            ignorees++;
+            ajouter(cible,document.createElement('span')).className='image-absente';
+          }
           continue;
         }
         const forme=balises.has(tag)?tag:cadres.has(tag)?'div':'span';
@@ -334,10 +358,16 @@
         if(exclu&&!abri)dest.className='code';
         else if(!exclu){
           const autorisees=noms.filter(n=>classes.has(n));
-          if(autorisees.length)dest.className=autorisees.join(' ');
+          if((tag==='a'||tag==='span')&&noms.includes('mentiontag')&&cible.closest('.titre'))dest.className='mentiontag';
+          else if(autorisees.length)dest.className=autorisees.join(' ');
           else if(tag==='strong'&&noms.length)dest.className='personnage';
+          if(tag==='div'){
+            if(/^center$/i.test(src.getAttribute('align')||''))dest.setAttribute('align','center');
+            const couleur=fond.exec(src.getAttribute('style')||'');
+            if(couleur)dest.style.backgroundColor=couleur[1];
+          }
         }
-        for(const a of src.attributes)if(a.name!=='class')ignorees++;
+        for(const a of src.attributes)if(a.name!=='class'&&!dest.hasAttribute(a.name))ignorees++;
         enfants(src,dest,niveau+1,exclu||['pre','code','q','blockquote'].includes(forme));
       }
       lignes(cible,suite,avant,null,abri);
@@ -378,11 +408,8 @@
       card('loup','Loup du Nord 1',180,72,48,[['active','En meute','Le loup frappe deux fois si son allié est debout.']]),
       card('loup','Loup du Nord 2',165,64,52,[['utilisée','Hurlement','Les ennemis perdent 10 points de vitesse.']])
     ].join('\n'),note:'Essaie de changer la vitesse d’un loup. Le mot « auto » déclenche le calcul de la vitesse d’équipe.'},
-    {id:'duel',title:'Le duel d’Holith',html:[
-      card('géant','HOLITH','396 (+20%)','64 (+20%)','348 (+20%)'),versus,team('191'),
-      card('humain','Vladimir Caladan','168 (+20%)',89,93),
-      card('humain','Kyrn’Vjaal',115,102,'165 (+20%)')
-    ].join('\n'),note:'Kyrn’Vjaal conserve son nom dans ce duel historique. Son compte a été supprimé.'},
+    {id:'duel',title:'Le duel d’Holith',html:"\u003cdiv class=\"postbody\">\u003cdiv>\u003cdiv class=\"titre\">Combat, &nbsp;\u003ca href=\"/u933\" rel=\"nofollow\" data-id=\"933\" class=\"mentiontag tooltipstered\">@Holith\u003c/a> VS. &nbsp;\u003ca href=\"/u926\" rel=\"nofollow\" data-id=\"926\" class=\"mentiontag tooltipstered\">@Vladimir Caladan\u003c/a> et &nbsp;\u003ca href=\"/u909\" rel=\"nofollow\" data-id=\"909\" class=\"mentiontag tooltipstered\" vjaal'=\"\">@Kyrn'Vjaal\u003c/a> \u003c/div>\u003cbr>\u003cbr>\u003cdiv align=\"center\">\u003cdiv style=\"background-color:#806B00\"> \u003cem>Enchantement\u003c/em> : \u003cbr>Le terrain est rempli de glyphes enchantés ! Avant le lancement des trois premiers tours, l’Arbitre lance un dé et applique ses effets.\u003cbr>\u003col type=\"1\">\u003cli>Premier enchantement (si T1): L’Arbitre lance un dé Arlequin pour chacun des joueurs participants : ils obtiennent ce bonus dans leurs propres statistiques.\u003cbr>\u003c/li>\u003cli>Deuxième enchantement (si T2) : L’Arbitre lance un dé Soin pour chacun des joueurs participants. Les soins sont répartis équitablement sur chaque équipe.\u003cbr>\u003c/li>\u003cli>Troisième enchantement (si T3) : L’Arbitre lance un dé Mage pour chacun des joueurs participants. Les dégâts soins sont répartis équitablement sur chaque équipe.\u003cbr>\u003c/li>\u003c/ol>\u003c/div>\u003c/div>\u003cbr>\u003cstrong class=\"djöllfulin\">Kyrn'Vjaal\u003c/strong> &nbsp;et \u003cstrong class=\"humain\">Vladimir Caladan\u003c/strong> coopèrent et commence donc le combat.\u003cbr>\u003chr>\u003cbr>\u003cbr>\u003cbr>\u003cstrong class=\"géant\">HOLITH\u003c/strong> : \u003cstrong class=\"vitalité\">396 (+20%)\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Vitesse\u003c/span> : \u003cstrong class=\"vitesse\">64 (+20%)\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Dégâts\u003c/span> : \u003cstrong class=\"dégâts\">348 (+20%)\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Capacités spéciales\u003c/span> : ...\u003cbr>\u003cimg src=\"https://2img.net/r/hpimg15/pics/859530LameCarreaux.jpg\" border=\"0\" alt=\"[Duel] Holith VS Kyrn'Vjaal  et Vladimir Caladan 859530LameCarreaux\">\u003cbr>\u003cdiv class=\"combat-séparation\">Contre\u003c/div>\u003cbr>\u003cbr>\u003cem>Vitesse totale de l'équipe : \u003cstrong class=\"vitesse\">191\u003c/strong>\u003c/em>\u003cbr>\u003cbr>\u003cstrong class=\"humain\">Vladimir Caladan\u003c/strong> : \u003cstrong class=\"vitalité\">168 (+20%)\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Vitesse\u003c/span> : \u003cstrong class=\"vitesse\">89\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Dégâts\u003c/span> : \u003cstrong class=\"dégâts\">93\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Capacités spéciales\u003c/span> : ...\u003cbr>\u003cimg src=\"https://2img.net/r/hpimg15/pics/859282LamesCoeurs.jpg\" border=\"0\" alt=\"[Duel] Holith VS Kyrn'Vjaal  et Vladimir Caladan 859282LamesCoeurs\">\u003cbr>\u003cbr>[===]\u003cbr>\u003cbr>\u003cstrong class=\"djöllfulin\">Kyrn'Vjaal\u003c/strong> : \u003cstrong class=\"vitalité\">115\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Vitesse\u003c/span> : \u003cstrong class=\"vitesse\">102\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Dégâts\u003c/span> : \u003cstrong class=\"dégâts\">165 (+20%)\u003c/strong>\u003cbr>\u003cspan class=\"bestiaire-champ\">Capacités spéciales\u003c/span> : ...\u003cbr>\u003cimg src=\"https://2img.net/r/hpimg15/pics/854364LamePiques.jpg\" border=\"0\" alt=\"[Duel] Holith VS Kyrn'Vjaal  et Vladimir Caladan 854364LamePiques\">\u003c/div>\u003cdiv class=\"clear\">\u003c/div>\u003c/div>",
+      note:'Les Lames restent sous chaque fiche. Le 191 réunit Vladimir et Kyrn après « Contre ». Remplace 191 par auto pour essayer le calcul.'},
     {id:'camps',title:'Trois camps et un K.O.',html:[
       team(),card('vampire','Nymeris','5 130',441,'30%',[['imblocable','Sépulcre','La vitesse résiste aux bonus et aux malus.']],'all'),
       card('familier','Aigle (Familier)',152,79,31),versus,
@@ -522,7 +549,16 @@
     try{parsed=window.LectureCombat.lire(document,input.value)}
     catch(e){note(e.message);add(frame,'p','Aperçu indisponible pour cet extrait.','empty');return}
     const {post,ignorees}=parsed;
-    if(ignorees)note('Aperçu simplifié. Les liens, les images du message et les balises non prises en charge sont neutralisés.');
+    if(ignorees)note('Aperçu simplifié. Les liens sont inactifs et les attributs ou contenus non pris en charge sont ignorés.');
+    for(const image of post.querySelectorAll('img.image-combat')){
+      image.onerror=()=>{
+        if(!frame.contains(image))return;
+        const label=document.createElement('span');
+        label.className='image-indisponible';
+        label.textContent='Image indisponible'+(image.alt?' · '+image.alt:'');
+        image.replaceWith(label);
+      };
+    }
     if(!hud){
       note('Le HUD n’a pas pu être chargé. Le message reste disponible.');
       const retry=add(messages,'button','Réessayer');retry.onclick=load;
@@ -555,7 +591,8 @@
     undo={value:input.value,id:current};$('undo').hidden=false;
     if(!current)draft=input.value;
   }
-  let current=examples[0].id;
+  const requested=new URL(location.href).searchParams.get('exemple');
+  let current=byId.has(requested)?requested:examples[0].id;
   choice.onchange=()=>{
     remember();current=choice.value;
     edit(byId.get(current)?.html??draft,current);
@@ -621,6 +658,6 @@
     }catch{loadError=true}
     finally{clearTimeout(timer);script.remove();render()}
   }
-  edit(examples[0].html,current);
+  edit(byId.get(current).html,current);
   load();
 })(window,document);

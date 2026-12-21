@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: https://2img.net https://i.servimg.com https://zupimages.net https://i.ibb.co https://i.imgur.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dùralas · Simulateur de combat</title>
-<link rel="stylesheet" href="../hud.css?v=3.5.1">
+<link rel="stylesheet" href="../hud.css?v=3.6.0">
 <style>
 :root{color-scheme:dark;--serif:Georgia,'Times New Roman',serif;--gold:#e4c487;--paper:#f6e8cd;--muted:#b3ada3;--line:#53442f;--border:#38342e;--ink:#131316}
 *{box-sizing:border-box}
@@ -129,7 +129,13 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 .postbody .elfe{color:#8ed898}
 .postbody :is(.dragon,.bête,.loup,.animal){color:#a4bde0}
 .postbody :is(.familier,.invocation,.compagnon,.naga){color:#81d1bd}
-.postbody .titre{display:block;color:var(--gold);font:20px/1.4 var(--serif);margin-bottom:6px}
+.postbody .titre:not([data-fdc-title]){display:block;color:#dbcca8;font:20px/1.4 var(--serif);background:#0f1400;text-align:center}
+.postbody .titre:not([data-fdc-title]) .mentiontag{color:#f7e9c9}
+.postbody .image-combat{max-width:100%;height:auto}
+.postbody .image-indisponible{display:block;font:italic 13px/1.5 var(--serif);color:var(--muted)}
+.postbody [align=center]{text-align:center}
+.postbody [align=center] ol{margin:0;padding:9px 16px 9px 33px}
+.postbody [align=center] [style*="background-color"]{color:#fff}
 .postbody .utilisée:not(.bloquée,.volée,.inactive,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable){text-decoration:line-through}
 .postbody .combat-séparation{margin:8px 0}
 .postbody hr{border:0;border-top:1px solid #7e654463}
@@ -162,7 +168,7 @@ header nav{max-width:100%}
 }
 @media(forced-colors:active){#paint{display:none}.code.ready #source{color:CanvasText}}
 </style>
-<script defer src="./simulateur.js?v=3.5.1"></script>
+<script defer src="./simulateur.js?v=3.6.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -175,7 +181,7 @@ header nav{max-width:100%}
 <main>
 <header>
 <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
-<div><div class="kicker">Dùralas · V3.5</div><h1>Simulateur de combat</h1></div>
+<div><div class="kicker">Dùralas · V3.6</div><h1>Simulateur de combat</h1></div>
 <nav aria-label="Navigation"><a href="../editeur/" target="_blank" rel="noopener">Atelier</a><a href="../joueurs/" target="_blank" rel="noopener">Joueurs</a><a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire</a><a href="../renforts/" target="_blank" rel="noopener">PNJ et renforts</a><a href="../">Accueil</a></nav>
 </header>
 <noscript>Active JavaScript pour essayer un message de combat.</noscript>
@@ -191,7 +197,7 @@ header nav{max-width:100%}
       <span id="count"></span>
     </div>
   </div>
-  <div class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg><p id="privacy">Colle ton HTML à la place de l’exemple. Le message reste dans cet onglet, sans publication.</p></div>
+  <div class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg><p id="privacy">Ton texte reste dans cet onglet. Les images autorisées sont chargées depuis leur hébergeur, sans transmettre l’adresse de cette page.</p></div>
   <div class="hint" id="help" role="status"></div>
 </section>
 <section class="viewer" aria-label="Résultat">
