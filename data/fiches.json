@@ -16,6 +16,7 @@
     "dilon": {
       "name": "Dilon Deraborne",
       "url": "https://www.lemondededuralas.org/u1rpgsheet",
+      "classe": "Guerrier",
       "stats": [
         5132,
         1167,
@@ -24,27 +25,27 @@
       "traits": [
         [
           "Aura solaire",
-          "Une protection de 2 000 points absorbe les coups. Après rupture, il faut une nouvelle attaque pour blesser Dilon. Certains malus la traversent et un ensorceleur peut la réduire de moitié.",
+          "Une aura de 2 000 points absorbe les dégâts. Après sa rupture, il faut frapper à nouveau pour blesser le Gardien. Certains malus la traversent et un ensorceleur peut la réduire de moitié.",
           "active"
         ],
         [
           "Gardien-en-Chef [Écusson]",
-          "À chaque tour, les points politiques s’ajoutent aux dégâts.",
+          "Chaque tour, les points politiques s’ajoutent aux dégâts.",
           "active"
         ],
         [
           "Flamme ardente [Svërdd]",
-          "Les abominations, démons, squelettes, morts-vivants, vampires et corrompus subissent 20 % de dégâts de plus.",
+          "Inflige 20 % de dégâts en plus aux démons, abominations, vampires, squelettes, morts-vivants et corrompus.",
           "active"
         ],
         [
           "Bague de Sire Ümmen",
-          "Les ennemis disposant d’au moins deux capacités perdent 15 % de leurs statistiques par tour.",
+          "Tout ennemi doté d’au moins 2 capacités, même inactives, perd 15 % de chaque statistique par tour.",
           "active"
         ],
         [
           "Chevalier",
-          "Posséder une lance ou une épée dans son inventaire d’armes confère 25 % de dégâts supplémentaires.",
+          "Une épée ou une lance dans l’inventaire d’armes confère 25 % de dégâts supplémentaires au Guerrier.",
           "imblocable"
         ]
       ]
@@ -52,6 +53,7 @@
     "holith": {
       "name": "Holith",
       "url": "https://www.lemondededuralas.org/u933rpgsheet",
+      "classe": "Mage",
       "stats": [
         1460,
         478,
@@ -60,37 +62,37 @@
       "traits": [
         [
           "Mage",
-          "Holith utilise le dé de mage.",
+          "Les attaques se font au dé de mage.",
           "active"
         ],
         [
           "Aqua-respirateur amélioré",
-          "Les pénalités des terrains aquatiques diminuent de moitié.",
+          "En terrain aquatique, les pénalités diminuent de 50 %.",
           "active"
         ],
         [
           "Professeur des voies arcaniques",
-          "Holith peut neutraliser une capacité blocable de la cible.",
+          "Neutralise au choix une capacité blocable de l’adversaire ciblé.",
           "active"
         ],
         [
           "Carrosse",
-          "Quatre places. Les passagers gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Véhicule moyen à 10 de vitalité, 6 de vitesse, 8 de dégâts et 2 d’esquive.",
+          "Les 4 passagers gagnent chacun 200 de vitalité, 100 de vitesse et 100 de dégâts. Ce véhicule moyen a 10 de vitalité, 6 de vitesse, 8 de dégâts et 2 d’esquive.",
           "active"
         ],
         [
           "Mirage",
-          "Un double protecteur dispose de 50 % de la vitalité, jusqu’à 1 000 points ou 2 000 pour une classe magique.",
+          "Un double absorbe les attaques jusqu’à dissipation. Il a 50 % de la vitalité du porteur, avec un plafond de 1 000 ou de 2 000 pour une classe magique.",
           "active"
         ],
         [
           "Férocité",
-          "Au premier tour, les dégâts augmentent de 20 %.",
+          "Le joueur inflige 20 % de dégâts supplémentaires au tour 1.",
           "active"
         ],
         [
           "Critique V",
-          "Un coup critique inflige 25 % de dégâts supplémentaires.",
+          "Les critiques gagnent 25 % de puissance.",
           "active"
         ]
       ]
@@ -98,6 +100,7 @@
     "vladimir": {
       "name": "Vladimir Caladan",
       "url": "https://www.lemondededuralas.org/u926rpgsheet",
+      "classe": "Maître des bêtes",
       "stats": [
         305,
         129,
@@ -106,7 +109,7 @@
       "traits": [
         [
           "Critique III",
-          "Les coups critiques gagnent 15 % de dégâts.",
+          "Les critiques gagnent 15 % de puissance.",
           "active"
         ]
       ]
@@ -536,6 +539,3672 @@
       ],
       "note": "Vitalité et dégâts par tête. L’hydre commence le combat avec trois têtes.",
       "image": "https://i.servimg.com/u/f49/17/68/26/48/hydre_10.jpg"
+    },
+    "urion-fordrannoir": {
+      "name": "Urion Fordrannoir",
+      "url": "https://www.lemondededuralas.org/u919rpgsheet",
+      "classe": "Guerrier",
+      "stats": [
+        2111,
+        691,
+        1102
+      ],
+      "traits": [
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "+5 % à la vitalité de base.",
+          "active"
+        ],
+        [
+          "Résistance I",
+          "Les malus reçus perdent 5 % de leur efficacité.",
+          "active"
+        ],
+        [
+          "Critique II",
+          "Les coups critiques gagnent 10 % en puissance.",
+          "active"
+        ],
+        [
+          "Balai volant",
+          "Véhicule léger à 2 places. Chaque passager gagne 100 de vitalité, 100 de vitesse et 200 de dégâts. Dès le premier coup réussi ou critique d’un passager, la cible ne peut plus recevoir de soins ni de bonus de vitesse ou de dégâts. Le véhicule a 4 de vitalité, 9 de vitesse, 6 de dégâts et 3 d’esquive.",
+          "imblocable"
+        ]
+      ]
+    },
+    "eyara-kilab": {
+      "name": "Eyara Kilab",
+      "url": "https://www.lemondededuralas.org/u775rpgsheet",
+      "classe": "Arlequine",
+      "stats": [
+        2605,
+        1185,
+        460
+      ],
+      "traits": [
+        [
+          "Cartomancie",
+          "À chaque tentative d’attaque, lance le dé arlequin. Le symbole choisi au départ ou Royal active son bonus. ♥ +20 % de vitalité, ♣ +20 % de vitesse, ♠ +25 % de dégâts ou ♦ +15 % à toutes les stats.",
+          "active"
+        ],
+        [
+          "Deck d'invocation",
+          "L’Arlequin invoque successivement 1, 2, 3 puis 4 Sournoiseries aux tours 1 à 4. Chacune a 100 dans chaque statistique. Limitées à 10, elles disparaissent s’il tombe K.O.",
+          "active"
+        ],
+        [
+          "Tarot Toro",
+          "Le trèfle appelle un Valet à 500 par statistique. Le cœur ou le pique invoque une Dame ou un Roi (1 000/250/0) qui renforce la vitalité ou les dégâts des alliés hors invocations de 10 %, puis de 5 % par tour. Le carreau ajoute 100 par statistique et par tour, mais augmente de 10 % les dégâts reçus. Le Royal invoque une Lame par tour à 5 fois le niveau de l’Arlequin.",
+          "active"
+        ],
+        [
+          "Oracle Naturel",
+          "L’Arbre Vert apparaît avec 100 de vitalité et 10 de vitesse par niveau de l’Arlequin, sans dégâts. Il cède 20 % de sa vitalité par tour à parts égales aux alliés, jusqu’au K.O. de l’arbre ou de l’Arlequin. Royal lui donne 1 000 de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Appelle Mivian, la compagne d’Eyara, avec 75 % des stats, 50 % des effets et le dé hybride.",
+          "active"
+        ],
+        [
+          "Sceau de Dragonnier",
+          "Le terrain de Perracie n’inflige aucun malus au porteur.",
+          "active"
+        ],
+        [
+          "Artiste réputée",
+          "Avant le combat, le tirage peut augmenter de 7,5 % la vitalité (cœur), la vitesse (trèfle), les dégâts (pique) ou les trois (carreau). Le Royal augmente le tout de 15 %.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Génie de la lampe",
+          "Jusqu’à 3 vœux distincts par combat, un par tour en attaquant. Au choix, agir en premier ou frapper 33 % plus fort au prochain tour, récupérer 33 % de vitalité, doubler les récompenses de l’équipe en cas de victoire ou survivre sans perte à la prochaine attaque si elle est mortelle.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "Commence le combat avec 5 % de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Résistance III",
+          "Atténue de 15 % les effets néfastes reçus.",
+          "active"
+        ],
+        [
+          "Critique IV",
+          "Les coups critiques gagnent 20 % en puissance.",
+          "active"
+        ]
+      ]
+    },
+    "baldwin-nuussian": {
+      "name": "Baldwin Nuussian",
+      "url": "https://www.lemondededuralas.org/u400rpgsheet",
+      "classe": "Maître d'armes",
+      "stats": [
+        3259,
+        1189,
+        4005
+      ],
+      "traits": [
+        [
+          "Aura gardienne",
+          "Une aura de 2 000 points bloque les dégâts jusqu’à sa rupture. Les effets passent à travers.",
+          "active"
+        ],
+        [
+          "Ecusson royal",
+          "Chaque tour, les dégâts augmentent du nombre de points politiques.",
+          "active"
+        ],
+        [
+          "Pointes de feu",
+          "Chaque coup réussi donne 10 % de vitalité et chaque attaque reçue donne 10 % de dégâts. Un critique augmente toutes les statistiques de 15 %.",
+          "active"
+        ],
+        [
+          "Pierre de résurrection",
+          "Un coup fatal laisse le personnage à 1 point de vie jusqu’au prochain tour.",
+          "active"
+        ],
+        [
+          "Purification",
+          "Chaque critique retire 30 % des statistiques aux abominations, démons, squelettes, morts-vivants, vampires, thérianthropes, nagas, stryges noirs et corrompus. Les malus se cumulent.",
+          "active"
+        ],
+        [
+          "Bisento",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Oeuf volant de poule géante [Véhicule]",
+          "Deux joueurs gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Au premier critique du porteur, l’œuf réduit de moitié l’attaque adverse au tour suivant, en plus des autres réductions.",
+          "imblocable"
+        ],
+        [
+          "Parades parfaites",
+          "La vitalité du Maître d’armes augmente de 100 % des dégâts de son arme la plus puissante, soit 1 380 points.",
+          "active"
+        ]
+      ]
+    },
+    "alba": {
+      "name": "Alba",
+      "url": "https://www.lemondededuralas.org/u859rpgsheet",
+      "classe": "Ensorceleuse",
+      "stats": [
+        491,
+        339,
+        339
+      ],
+      "traits": [
+        [
+          "Ensorceleuse",
+          "Peut neutraliser une capacité blocable de chaque ennemi.",
+          "active"
+        ],
+        [
+          "Friandise de maïs",
+          "Au départ, gagne 666 en vitalité et 333 en dégâts, mais perd 111 en vitesse.",
+          "active"
+        ],
+        [
+          "Artiste",
+          "Tirage facultatif avant combat et lame arlequine. Cœur +5 % de vitalité, trèfle +5 % de vitesse, pique +5 % de dégâts. Carreau +5 % à tout, Royal +10 % à tout. Demi-bonus pour le compagnon.",
+          "active"
+        ],
+        [
+          "Balai volant [Véhicule volant]",
+          "Chacun des 2 passagers gagne 100 en vitalité et en vitesse, et 200 en dégâts. Leur premier coup réussi ou critique sur une cible la prive de soins et de bonus jusqu’à la fin du combat.",
+          "imblocable"
+        ],
+        [
+          "Tonfa Ninja",
+          "+25 % aux coups critiques.",
+          "active"
+        ]
+      ]
+    },
+    "nymeris": {
+      "name": "Nymeris",
+      "url": "https://www.lemondededuralas.org/u896rpgsheet",
+      "classe": "Corrompue",
+      "stats": [
+        5130,
+        441,
+        "30%"
+      ],
+      "traits": [
+        [
+          "Corrompu",
+          "Le dé de Corrompu permet d’absorber les dégâts exprimés en pourcentage.",
+          "active"
+        ],
+        [
+          "Sépulcre, cheval décédé",
+          "La vitesse reste insensible aux bonus comme aux malus.",
+          "active"
+        ],
+        [
+          "Pack Gold mini",
+          "Pendant 3 combats, double l’expérience, l’or et les ressources de RP, d’arène et de quête. Le bracelet se cumule sur le gain initial. Compteur à 0/3.",
+          "active"
+        ],
+        [
+          "Traîneau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ]
+      ]
+    },
+    "raziel": {
+      "name": "Raziel",
+      "url": "https://www.lemondededuralas.org/u907rpgsheet",
+      "classe": "Protecteur",
+      "stats": [
+        385,
+        435,
+        90
+      ],
+      "traits": [
+        [
+          "Traineau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ],
+        [
+          "Protecteur",
+          "Ne subit que la moitié des dégâts.",
+          "active"
+        ],
+        [
+          "Résistance I",
+          "Réduit de 5 % la puissance des effets néfastes reçus.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Connivence",
+          "Chaque pièce de la panoplie amplifie les gains de statistiques de 5 %.",
+          "active"
+        ]
+      ]
+    },
+    "jenaelynn": {
+      "name": "Jenaelynn",
+      "url": "https://www.lemondededuralas.org/u937rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        135,
+        130,
+        45
+      ],
+      "traits": [
+        [
+          "Guérisseuse",
+          "Donne accès au dé de soin.",
+          "active"
+        ]
+      ]
+    },
+    "zev": {
+      "name": "Zev",
+      "url": "https://www.lemondededuralas.org/u880rpgsheet",
+      "classe": "Protecteur",
+      "stats": [
+        3955,
+        456,
+        735
+      ],
+      "traits": [
+        [
+          "Protecteur",
+          "Ne subit que la moitié des dégâts.",
+          "imblocable"
+        ],
+        [
+          "Rhi Kantoné",
+          "Les protecteurs encaissent 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Pendentif hivernal",
+          "Un RP dans l’Est augmente chaque statistique de 10 %.",
+          "active"
+        ],
+        [
+          "Jet",
+          "Chaque tour, un dé de parade s’ajoute aux attaques. Si le joueur survit, il gagne en fin de tour 455 de vitalité en défense ou 455 de dégâts en attaque.",
+          "active"
+        ],
+        [
+          "Écraseur",
+          "Frapper le sol remplace l’attaque. Une réussite donne 10 % de dégâts en plus et réduit de 15 % la prochaine attaque subie. Sur un critique, ces valeurs passent à 15 % et 20 %.",
+          "active"
+        ],
+        [
+          "Carrosse",
+          "Le carrosse moyen donne à ses 4 passagers +200 en vitalité, +100 en vitesse et +100 en dégâts. Il a 10 en vitalité, 6 en vitesse, 8 en dégâts et 2 en esquive.",
+          "active"
+        ],
+        [
+          "Aqua-respirateur amélioré",
+          "En terrain aquatique, les pénalités diminuent de 50 %.",
+          "active"
+        ]
+      ]
+    },
+    "urua": {
+      "name": "Urua",
+      "url": "https://www.lemondededuralas.org/u536rpgsheet",
+      "classe": "Paladin",
+      "stats": [
+        7467,
+        560,
+        2547
+      ],
+      "traits": [
+        [
+          "Croisé",
+          "Un bouclier ou un fléau dans son inventaire d’armes augmente de 25 % la vitalité d’Urua.",
+          "imblocable"
+        ],
+        [
+          "Appeau ancestral",
+          "Le rang Dragonnier d’or renforce de 75 % les statistiques et les effets du compagnon.",
+          "imblocable"
+        ],
+        [
+          "Ronces agressives [Panoplie]",
+          "En fin de tour, les ennemis hors invocations perdent autant de points par stat que de points politiques, jusqu’à 400. L’ensorceleur peut annuler 1 ou 2 effets selon sa spécialisation. Remèdes renforcés de 50 %.",
+          "imblocable"
+        ],
+        [
+          "Compagnon",
+          "L’appeau du dragonnier d’or et le pendentif zéphyrien invoquent un compagnon hybride doté de 125 % des statistiques et de 100 % des effets.",
+          "active"
+        ],
+        [
+          "Onde de choc",
+          "Un coup critique réduit toutes les statistiques de chaque ennemi de 10 %.",
+          "active"
+        ],
+        [
+          "Niveau 44",
+          "+25 % aux coups critiques.",
+          "imblocable"
+        ],
+        [
+          "Oeuf volant de poule géante [Véhicule]",
+          "Deux joueurs gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Au premier critique du porteur, l’œuf réduit de moitié l’attaque adverse au tour suivant, en plus des autres réductions.",
+          "imblocable"
+        ],
+        [
+          "Sceau de Dragonnier",
+          "Le terrain de Perracie n’inflige aucun malus au porteur.",
+          "active"
+        ],
+        [
+          "Résistance V",
+          "Les malus reçus perdent 25 % de leur puissance.",
+          "active"
+        ],
+        [
+          "Critique V",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Vitalité V",
+          "Le porteur entame le combat avec 25 % de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Pack Gold mini (2/3)",
+          "Pendant 3 combats, les gains d’expérience, d’or et de ressources doublent en RP, en arène et en quête. Le bracelet peut s’y ajouter sur le gain de base.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Chaque combat en RP normal rapporte 1 plante supplémentaire.",
+          "active"
+        ]
+      ]
+    },
+    "jack-moinow": {
+      "name": "Jack Moinow",
+      "url": "https://www.lemondededuralas.org/u781rpgsheet",
+      "classe": "Barbare",
+      "stats": [
+        3525,
+        1003,
+        2408
+      ],
+      "traits": [
+        [
+          "Aura du Berserker",
+          "Chaque échec critique augmente les dégâts de 50 %.",
+          "active"
+        ],
+        [
+          "Pendentif estival",
+          "Un RP dans le Centre confère un bonus de 10 %.",
+          "active"
+        ],
+        [
+          "Zéphyr",
+          "Les dégâts augmentent de 5 % contre les dragons, dinosaures, reptiles, nagas et arlequins. Un coup réussi réduit chaque statistique de la cible de 5 %, un critique de 10 %.",
+          "active"
+        ],
+        [
+          "Boussole d'exploration",
+          "Un coup critique rend au porteur 25 % de sa vitalité.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Appelle Rosy, la compagne de Jack, avec 50 % des stats et des effets. Elle utilise le dé thérianthrope.",
+          "active"
+        ],
+        [
+          "Panoplie de l’Écumeur",
+          "À l’ouverture du combat, le porteur gagne 15 % de vitalité.",
+          "active"
+        ],
+        [
+          "Aura écumeuse du capitaine",
+          "À chaque tour, le pirate et ses alliés hors invocations gagnent 150 dans chaque statistique.",
+          "active"
+        ],
+        [
+          "Résistance III",
+          "Le porteur atténue de 15 % les effets néfastes reçus.",
+          "active"
+        ],
+        [
+          "Réanimation printanière",
+          "Une fois par combat, peut relever un autre joueur allié ou un compagnon tombé ce tour ou le précédent.",
+          "active"
+        ],
+        [
+          "Anticipation sauvage",
+          "Le Barbare gagne 33 % de vitalité si son inventaire d’armes contient au moins une arme à deux mains.",
+          "active"
+        ]
+      ]
+    },
+    "gealbhan": {
+      "name": "Gealbhan",
+      "url": "https://www.lemondededuralas.org/u879rpgsheet",
+      "classe": "Danselame",
+      "stats": [
+        1365,
+        1098,
+        739
+      ],
+      "traits": [
+        [
+          "Artiste réputé",
+          "Avant le combat, le tirage peut augmenter de 7,5 % la vitalité (cœur), la vitesse (trèfle), les dégâts (pique) ou les trois (carreau). Le Royal augmente le tout de 15 %.",
+          "active"
+        ],
+        [
+          "Danselame",
+          "Chaque attaque permet un jet de parade. Le Danselame peut cumuler 25 % de dégâts supplémentaires ou 25 % de réduction par jet, jusqu’à 100 % de chaque, puis les utiliser pendant son tour.",
+          "imblocable"
+        ],
+        [
+          "Kimono",
+          "Accorde 25 % de vitesse en plus et donne accès à l’attaque furtive aux classes furtives.",
+          "active"
+        ],
+        [
+          "Vitalité III",
+          "+15 % à la vitalité de base.",
+          "active"
+        ],
+        [
+          "S.N.C.F",
+          "Dès que sa vitesse atteint le double de celle de l’adversaire, le joueur peut lancer le dé de rapidité.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Incognito",
+          "En territoire de faction, le personnage reste anonyme sauf s’il se présente ou qu’un membre joue dans la même zone. Un guetteur peut l’identifier et appeler des renforts.",
+          "active"
+        ],
+        [
+          "Chouquette",
+          "Au premier tour, un pirate peut ajouter à ses attaques un dé abyssal qui inflige la moitié des dégâts habituels.",
+          "active"
+        ],
+        [
+          "Mirage",
+          "Un double encaisse les attaques avec 50 % de la vitalité du porteur, plafonnée à 1 000 ou 2 000 pour une classe magique. Accorde le titre Mirage.",
+          "active"
+        ]
+      ]
+    },
+    "gig-gal-nam-kal": {
+      "name": "Gig'gal Nam'kal",
+      "url": "https://www.lemondededuralas.org/u877rpgsheet",
+      "classe": "Maître d'armes",
+      "stats": [
+        4465,
+        523,
+        1391
+      ],
+      "traits": [
+        [
+          "Zu'kun Gal",
+          "Le compagnon entomothrope de Gig’gal reprend 50 % de ses statistiques et effets, hors artefact et spécialisation.",
+          "active"
+        ],
+        [
+          "Schadenfreude²",
+          "Un coup réussi augmente de 5 % les statistiques d’un allié au choix, invocation comprise. Le bonus passe à 10 % sur un critique.",
+          "active"
+        ],
+        [
+          "Tetsubo",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Traîneau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ],
+        [
+          "Critique V",
+          "Les critiques gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Chef des Sincères-rôdeurs",
+          "Dans le Sud, 2 SR (400/500/170) aident le Corbeau en RP, sauf en arène ou lors d’événements spéciaux.",
+          "active"
+        ]
+      ]
+    },
+    "melhyndil": {
+      "name": "Melhyndil",
+      "url": "https://www.lemondededuralas.org/u819rpgsheet",
+      "classe": "Archer",
+      "stats": [
+        2960,
+        2016,
+        1420
+      ],
+      "traits": [
+        [
+          "Archer",
+          "Double en permanence les dégâts des frondes, arcs et arbalètes.",
+          "active"
+        ],
+        [
+          "Seau de Dragonnier",
+          "Le terrain de Perracie n’inflige aucun malus au porteur.",
+          "active"
+        ],
+        [
+          "Cape d'invisibilité",
+          "Pendant 2 tours, l’invisibilité ne laisse passer que les attaques de zone, les critiques et les effets négatifs.",
+          "active"
+        ],
+        [
+          "Réanimation printanière",
+          "Une fois par combat, relève un autre joueur allié ou un compagnon tombé ce tour ou le précédent. Il revient avec 50 % de sa vitalité.",
+          "active"
+        ],
+        [
+          "Appel de la Nature",
+          "Après chaque attaque réussie, peut empoisonner ses assaillants (−150 de vitalité par tour, cumulable), diviser les dégâts de la cible par 2 au tour suivant (une fois par ennemi) ou gagner 100 en vitesse et en dégâts par tour.",
+          "imblocable"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "shelzee": {
+      "name": "Shelzee",
+      "url": "https://www.lemondededuralas.org/u881rpgsheet",
+      "classe": "Guerrière",
+      "stats": [
+        2215,
+        369,
+        1723
+      ],
+      "traits": [
+        [
+          "Kama",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ],
+        [
+          "Perce-Cœur améliorée",
+          "Le Cavalier gagne 20 % de vitalité avec une armure lourde ou un cheval, modifié ou non. Réunir les deux porte le bonus à 25 %.",
+          "active"
+        ],
+        [
+          "Rhi kantoné",
+          "Les classes aventurières encaissent 50 % de dégâts en moins. La réduction vaut 25 % pour les protecteurs.",
+          "active"
+        ],
+        [
+          "Critique III",
+          "Les critiques gagnent 15 % de puissance.",
+          "active"
+        ]
+      ]
+    },
+    "kin": {
+      "name": "Kin",
+      "url": "https://www.lemondededuralas.org/u941rpgsheet",
+      "classe": "Pugiliste",
+      "stats": [
+        936,
+        307,
+        383
+      ],
+      "traits": [
+        [
+          "Pugiliste",
+          "Selon l’ennemi, l’alligator double la vitalité (−10 % de vitesse), la vipère double la vitesse (−10 % de dégâts) et la panthère double les dégâts (−10 % de vitalité). Le geai moqueur réduit les stats de 10 %.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ],
+        [
+          "Knarr",
+          "Ce véhicule marin accueille 4 joueurs. Chacun reçoit 220 de vitalité, 90 de vitesse et 90 de dégâts.",
+          "active"
+        ],
+        [
+          "Livre de recette de Maï’Té",
+          "Une fois par combat, une friandise, un plat ou un consommable de la catégorie « Autres » peut être utilisé gratuitement.",
+          "active"
+        ],
+        [
+          "Yugake",
+          "Les critiques gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Étreinte de la Brume",
+          "Dès le début du combat, le plastron appelle une Dame de la Brume (666/77/33). La Bobine des Fileuses lui ajoute 7 % (713/83/36).",
+          "active"
+        ]
+      ]
+    },
+    "hilda-alfdottir": {
+      "name": "Hilda Alfdóttir",
+      "url": "https://www.lemondededuralas.org/u804rpgsheet",
+      "classe": "Animiste",
+      "stats": [
+        2150,
+        623,
+        779
+      ],
+      "traits": [
+        [
+          "Animiste",
+          "Les invocations se partagent 50 % des statistiques et rendent l’invocateur intouchable tant qu’il en reste une. Le nombre possible passe à 1, 2, 3, 4 puis 5 aux niveaux 5, 10, 20, 30 et 40.",
+          "imblocable"
+        ],
+        [
+          "Spiritisme [Spécialisation]",
+          "Une créature de plus rejoint le combat avec 20 % des statistiques du joueur.",
+          "active"
+        ],
+        [
+          "Régénération",
+          "Une fois par combat, le familier rend toute sa vitalité à son maître s’il tombe sous 25 % sans mourir.",
+          "active"
+        ],
+        [
+          "Bouclier nordique",
+          "Dans le Nord, inflige 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Cheffe de maison [lié à l'Institut de magie]",
+          "Une fois dans le combat, le joueur peut ajouter un dé de mage à ses attaques.",
+          "active"
+        ],
+        [
+          "Renfort des invocations",
+          "Chaque invocation gagne 50 par statistique. Le casque, l’armure et les bottes débloquent un bonus.",
+          "active"
+        ],
+        [
+          "Balai volant [Véhicule volant]",
+          "Chacun des 2 passagers gagne 100 en vitalité et en vitesse, et 200 en dégâts. Leur premier coup réussi ou critique sur une cible la prive de soins et de bonus jusqu’à la fin du combat.",
+          "imblocable"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ],
+        [
+          "Critique IV",
+          "Les coups critiques gagnent 20 % en puissance.",
+          "active"
+        ]
+      ]
+    },
+    "noxya": {
+      "name": "Noxya",
+      "url": "https://www.lemondededuralas.org/u928rpgsheet",
+      "classe": "Assassin",
+      "stats": [
+        255,
+        115,
+        244
+      ],
+      "traits": [
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ]
+      ]
+    },
+    "castielle": {
+      "name": "Castielle",
+      "url": "https://www.lemondededuralas.org/u876rpgsheet",
+      "classe": "Virtuose",
+      "stats": [
+        1910,
+        476,
+        455
+      ],
+      "traits": [
+        [
+          "Artiste",
+          "Tirage facultatif avant combat et lame arlequine. Cœur +5 % de vitalité, trèfle +5 % de vitesse, pique +5 % de dégâts. Carreau +5 % à tout, Royal +10 % à tout. Demi-bonus pour le compagnon.",
+          "active"
+        ],
+        [
+          "Virtuose",
+          "Chaque tour, un coup réussi permet d’activer une partition équipée au choix.",
+          "active"
+        ],
+        [
+          "Pack Gold mini",
+          "Double l’XP, l’or et les ressources en RP, arène et quête sur 3 combats (1/3). Le bracelet se cumule sur les gains de base.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "shae-elendris": {
+      "name": "Shae Elendris",
+      "url": "https://www.lemondededuralas.org/u836rpgsheet",
+      "classe": "Animiste",
+      "stats": [
+        2232,
+        887,
+        769
+      ],
+      "traits": [
+        [
+          "Artiste",
+          "Tirage facultatif avant combat et lame arlequine. Cœur +5 % de vitalité, trèfle +5 % de vitesse, pique +5 % de dégâts. Carreau +5 % à tout, Royal +10 % à tout. Demi-bonus pour le compagnon.",
+          "active"
+        ],
+        [
+          "Tapis volant (véhicule)",
+          "Les 2 passagers gagnent 100 de vitalité, 200 de vitesse et 100 de dégâts. Le tapis combat avec 20 fois le niveau du joueur dans chaque statistique et disparaît si celui-ci tombe K.O.",
+          "imblocable"
+        ],
+        [
+          "Animiste",
+          "Le nombre de créatures invocables passe de 1 à 4 aux paliers des niveaux 5, 10, 20 et 30.",
+          "active"
+        ],
+        [
+          "Guérison",
+          "Les tours pairs, toute l’équipe récupère 5 % de vitalité.",
+          "active"
+        ],
+        [
+          "Resistance IV",
+          "Atténue de 20 % les effets négatifs reçus.",
+          "active"
+        ]
+      ]
+    },
+    "gaspard": {
+      "name": "Gaspard",
+      "url": "https://www.lemondededuralas.org/u948rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        40,
+        -4,
+        85
+      ],
+      "traits": []
+    },
+    "ehawee": {
+      "name": "Ehawee",
+      "url": "https://www.lemondededuralas.org/u556rpgsheet",
+      "classe": "Archer",
+      "stats": [
+        3633,
+        2011,
+        2293
+      ],
+      "traits": [
+        [
+          "Appel de la Nature [panoplie]",
+          "Après chaque attaque réussie, peut empoisonner ses assaillants (−150 de vitalité par tour, cumulable), diviser les dégâts de la cible par 2 au tour suivant (une fois par ennemi) ou gagner 100 en vitesse et en dégâts par tour.",
+          "active"
+        ],
+        [
+          "Mirage",
+          "Une rémanence intercepte toutes les attaques visant le porteur jusqu’à sa dissipation. Elle reçoit 50 % de sa vitalité, dans la limite de 1 000.",
+          "active"
+        ],
+        [
+          "Arme ensablée",
+          "La cible perd 10 % de dégâts, jusqu’à 30 % au total. L’effet est indisponible dans les Mers & Océans.",
+          "active"
+        ],
+        [
+          "Glace",
+          "Chaque coup réussi retire 200 de vitesse à la cible.",
+          "active"
+        ],
+        [
+          "Adrénaline",
+          "Au départ, gagne 30 points de dégâts par niveau.",
+          "imblocable"
+        ],
+        [
+          "Cerf royal",
+          "Au tour 1, un Garde zéphyr peut ajouter un dé Elfe à ses attaques. Ce dé inflige 50 % de ses dégâts habituels.",
+          "active"
+        ],
+        [
+          "Carquois abondant",
+          "Avec un arc, le premier coup réussi du tour autorise une flèche spéciale. L’elfique renforce le coup de 25 %, la furtive ajoute 20 % de vitesse en fin de tour et l’enflammée retire 10 % de vitalité par tour à la cible.",
+          "active"
+        ],
+        [
+          "Professeur de SOO",
+          "Une fois par combat, le joueur peut relancer son dé d’attaque. Le second résultat remplace le premier.",
+          "active"
+        ]
+      ]
+    },
+    "rowtag": {
+      "name": "Rowtag",
+      "url": "https://www.lemondededuralas.org/u624rpgsheet",
+      "classe": "Voleur",
+      "stats": [
+        1619,
+        1180,
+        1523
+      ],
+      "traits": [
+        [
+          "Hache de Lagmarù",
+          "Dans le Nord, inflige 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Kimono",
+          "Débloque l’attaque furtive et ajoute 25 % de vitesse.",
+          "imblocable"
+        ],
+        [
+          "Petit guide de l'apprenti alchimiste",
+          "Les potions ont un effet doublé, qui peut être bloqué. Le joueur gagne 10 % par statistique au départ et peut fabriquer les potions et subterfuges de débutant.",
+          "imblocable"
+        ],
+        [
+          "Furtivité",
+          "Au premier tour, le voleur est invisible et intouchable. Il peut attaquer, fuir sans pénalité ou faire perdre un tour à un ennemi sans le blesser sur une réussite ou un critique.",
+          "active"
+        ],
+        [
+          "Approche furtive [panthère]",
+          "+20 % de vitesse au premier tour uniquement.",
+          "active"
+        ],
+        [
+          "Incognito",
+          "En RP, les autorités locales reconnaissent l’appartenance au Cirque sans connaître l’identité du joueur, sauf s’il la révèle. Un Guetteur peut intervenir, l’identifier et alerter ses alliés.",
+          "active"
+        ],
+        [
+          "Armes exotiques",
+          "Les coups critiques gagnent 50 % en puissance.",
+          "active"
+        ],
+        [
+          "Tofaura (faux)",
+          "Inflige 419 dégâts et coûte 110 de vitesse. Une divinité djöllfuline peut bénir cette arme.",
+          "active"
+        ],
+        [
+          "Résistance II",
+          "Atténue de 10 % les effets négatifs reçus.",
+          "active"
+        ]
+      ]
+    },
+    "lariela": {
+      "name": "Lariela",
+      "url": "https://www.lemondededuralas.org/u478rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        1919,
+        284,
+        647
+      ],
+      "traits": [
+        [
+          "Guérisseuse",
+          "Donne accès au dé de soin.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Lariela invoque Ludwig, qui lance le dé thérianthrope et bénéficie de 50 % de bonus aux statistiques et aux effets.",
+          "active"
+        ],
+        [
+          "Petit Guide de l'apprentie alchimiste",
+          "Double l’effet des potions, accorde 10 % de statistiques en plus au départ et permet de fabriquer des potions de débutant.",
+          "imblocable"
+        ],
+        [
+          "Résistant comme la roche",
+          "Gagne 10 points de vitalité par niveau.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup qui atteint le porteur inflige 25 % de dégâts en moins.",
+          "active"
+        ]
+      ]
+    },
+    "sslozmek-hann": {
+      "name": "Sslozmek Hann",
+      "url": "https://www.lemondededuralas.org/u746rpgsheet",
+      "classe": "Rôdeur",
+      "stats": [
+        3655,
+        1246,
+        1575
+      ],
+      "traits": [
+        [
+          "Bague de Sire Ümmen",
+          "Dès qu’un ennemi possède au moins 2 capacités, même inactives, il perd 15 % de chaque statistique par tour.",
+          "active"
+        ],
+        [
+          "Succès répétés",
+          "Une fois par combat, associe le dé racial au dé de citrouillage. Si la sculpture réussit, les dégâts valent 10 % sur un échec critique, 30 % sur une réussite et 75 % sur un critique.",
+          "active"
+        ],
+        [
+          "Résistant comme la roche",
+          "Gagne 10 points de vitalité par niveau.",
+          "active"
+        ],
+        [
+          "Livre magique",
+          "Cycle de 5 tours. T1 aura exaltée de 200. T2 immunité aux malus et au contre. T3 les ennemis perdent 10 % de leur vie max et les invocations sous 500 de vitalité disparaissent. T4 soin de 20 % de vie max. T5 −10 % de vitesse max aux ennemis.",
+          "active"
+        ],
+        [
+          "Aqua-respirateur parfait",
+          "Les pénalités des zones aquatiques deviennent des avantages.",
+          "active"
+        ],
+        [
+          "Maître",
+          "Une armure intermédiaire ou un compagnon, modifié ou non, apporte 20 % de dégâts supplémentaires. Avec les deux, le bonus atteint 25 %.",
+          "active"
+        ],
+        [
+          "Pack Gold Majeur",
+          "Double l’or, l’expérience et les ressources en RP, arène et quête pendant 10 combats. Cumul avec le bracelet sur les gains de base. Progression 2/10.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "Commence le combat avec 5 % de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Résistance I",
+          "Le porteur atténue les effets néfastes reçus de 5 %.",
+          "active"
+        ],
+        [
+          "Critique I",
+          "Les coups critiques gagnent 5 % en puissance.",
+          "active"
+        ]
+      ]
+    },
+    "ragnor-lupusanghren": {
+      "name": "Ragnör Lüpusànghrën",
+      "url": "https://www.lemondededuralas.org/u133rpgsheet",
+      "classe": "Technophile",
+      "stats": [
+        3849,
+        1031,
+        2289
+      ],
+      "traits": [
+        [
+          "Flux de Voltar",
+          "Renforce de 50 % les effets de classe et d’équipement, monture comprise. Les spécialisations, porte-bonheurs et artefacts sont exclus.",
+          "imblocable"
+        ],
+        [
+          "Représailles",
+          "Le contrecoup inflige 645 dégâts (430 × 1,5).",
+          "active"
+        ],
+        [
+          "Projection de glace",
+          "Après un coup réussi, la cible inflige 38 % de dégâts en moins au tour suivant.",
+          "active"
+        ],
+        [
+          "Tourelle de ciblage",
+          "Chaque cible touchée reste marquée jusqu’à la fin du combat. Elle reçoit 30 % de dégâts supplémentaires sur les coups réussis, quel que soit l’attaquant.",
+          "active"
+        ]
+      ]
+    },
+    "kahunaruku": {
+      "name": "Kahunaruku",
+      "url": "https://www.lemondededuralas.org/u910rpgsheet",
+      "classe": "Conjurateur",
+      "stats": [
+        2103,
+        1354,
+        672
+      ],
+      "traits": [
+        [
+          "Télépathie",
+          "Peut invoquer une créature locale si sa propre vitesse atteint le double de celle de la créature. Vitalité plafonnée à 1 000. Humanoïdes, abominations et démons exclus.",
+          "active"
+        ],
+        [
+          "Draupnir",
+          "Au départ, peut céder 25 % de ses dégâts pour jouer aussi l’Esprit de Kähan. L’esprit rentre dans l’anneau si le joueur tombe.",
+          "active"
+        ],
+        [
+          "Exorcisme",
+          "Neutralise et dérobe une capacité ennemie, hors spécialisations, artefacts, bonus d’ensorceleur et bonus imblocables ou passifs.",
+          "active"
+        ],
+        [
+          "Exorcisme",
+          "Neutralise et dérobe une capacité ennemie, hors spécialisations, artefacts, bonus d’ensorceleur et bonus imblocables ou passifs.",
+          "active"
+        ],
+        [
+          "Approche furtive",
+          "La vitesse augmente de 20 % au tour 1.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "constantin-von-darken": {
+      "name": "Constantïn Von Darken",
+      "url": "https://www.lemondededuralas.org/u875rpgsheet",
+      "classe": "Maître d'armes",
+      "stats": [
+        1970,
+        753,
+        2380
+      ],
+      "traits": [
+        [
+          "Dissuasion",
+          "Garantit d’échapper à la prison.",
+          "active"
+        ],
+        [
+          "Bague de Sire Ümmen",
+          "Tout ennemi doté d’au moins 2 capacités, même inactives, perd 15 % de chaque statistique par tour.",
+          "active"
+        ],
+        [
+          "Rhi Kantoné",
+          "Les classes aventurières encaissent 50 % de dégâts en moins, les protecteurs 25 %.",
+          "active"
+        ],
+        [
+          "Bonus de vitesse annulé",
+          "Au premier tour où une attaque blesse le porteur, l’ennemi perd son bonus de vitesse.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "doebroksh": {
+      "name": "Doebroksh",
+      "url": "https://www.lemondededuralas.org/u487rpgsheet",
+      "classe": "Rôdeur",
+      "stats": [
+        3597,
+        1489,
+        2110
+      ],
+      "traits": [
+        [
+          "Homme libre de la Milice (Amulette nordique)",
+          "Chaque coup reçu par Doebroksh renvoie à l’attaquant 10 % des dégâts infligés.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "Le combat commence avec 5 % de vitalité de base en plus.",
+          "active"
+        ],
+        [
+          "Hache de Lagmarù",
+          "Dans le Nord de Dùralas, inflige 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Pendentif Duralassien",
+          "Augmente chaque statistique de 50 %.",
+          "active"
+        ],
+        [
+          "Adaptation",
+          "Le rôdeur subit chaque type de malus pendant un seul tour, même magique. Il y devient ensuite immunisé jusqu’au prochain combat.",
+          "active"
+        ],
+        [
+          "Saignement",
+          "Chaque coup réussi ajoute une perte de 120 de vitalité par tour pour la cible.",
+          "active"
+        ],
+        [
+          "Critique I",
+          "Les coups critiques gagnent 5 % en puissance.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "mia": {
+      "name": "Mia",
+      "url": "https://www.lemondededuralas.org/u955rpgsheet",
+      "classe": "",
+      "stats": [
+        "—",
+        "—",
+        "—"
+      ],
+      "traits": [],
+      "note": "Feuille de personnage non activée au moment du relevé."
+    },
+    "eressea-calenardhon": {
+      "name": "Eressëa Calenardhón",
+      "url": "https://www.lemondededuralas.org/u417rpgsheet",
+      "classe": "Ensorceleur",
+      "stats": [
+        3847,
+        1031,
+        2383
+      ],
+      "traits": [
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup encaissé inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Autorise le lancer d’un dé de plus.",
+          "active"
+        ],
+        [
+          "Vilya",
+          "L’équipe gagne 500 en vitalité et 300 en vitesse par tour.",
+          "active"
+        ]
+      ]
+    },
+    "fyr-olafsson": {
+      "name": "Fýr Olafsson",
+      "url": "https://www.lemondededuralas.org/u310rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        520,
+        268,
+        1172
+      ],
+      "traits": [
+        [
+          "Arme immergée",
+          "Uniquement dans les Mers & Océans, chaque tour rapporte 30 de dégâts et 40 de vitesse.",
+          "active"
+        ]
+      ]
+    },
+    "nirlakh": {
+      "name": "Nirlakh",
+      "url": "https://www.lemondededuralas.org/u962rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        100,
+        100,
+        25
+      ],
+      "traits": []
+    },
+    "k-illa": {
+      "name": "K'illa",
+      "url": "https://www.lemondededuralas.org/u726rpgsheet",
+      "classe": "Guerrier",
+      "stats": [
+        1420,
+        478,
+        999
+      ],
+      "traits": [
+        [
+          "Télépathie",
+          "Permet d’invoquer une créature du bestiaire de moins de 1 000 de vitalité, hors abominations et humanoïdes. Sa vitesse est divisée par 2.",
+          "active"
+        ],
+        [
+          "Résistant comme la roche",
+          "Chaque niveau du porteur apporte 10 points de vitalité.",
+          "active"
+        ],
+        [
+          "Arme immergée",
+          "En Mers & Océans uniquement, gagne 35 en dégâts et 105 en vitesse chaque tour.",
+          "active"
+        ],
+        [
+          "Pendentif de Wystéria",
+          "Un RP dans les Mers & Océans ou à Wystéria donne 20 % de vitalité, de vitesse et de dégâts supplémentaires.",
+          "active"
+        ],
+        [
+          "Pages enchantées",
+          "Cycle de 5 tours. T1 aura exaltée de 200. T2 immunité aux malus et au contre. T3 les ennemis perdent 10 % de leur vie max et les invocations sous 500 de vitalité disparaissent. T4 soin de 20 % de vie max. T5 −10 % de vitesse max aux ennemis.",
+          "active"
+        ],
+        [
+          "Aqua-respirateur parfait",
+          "Les pénalités des zones aquatiques deviennent des avantages.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup encaissé inflige 25 % de dégâts en moins.",
+          "active"
+        ]
+      ]
+    },
+    "doemino": {
+      "name": "Doemino",
+      "url": "https://www.lemondededuralas.org/u620rpgsheet",
+      "classe": "Corrompu",
+      "stats": [
+        4950,
+        30,
+        "55%"
+      ],
+      "traits": [
+        [
+          "Corrompu",
+          "Le dé de Corrompu permet de frapper et d’absorber X % de vitalité.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "Le combat commence avec 5 % de vitalité de base en plus.",
+          "active"
+        ],
+        [
+          "Jeido Oni",
+          "À chaque tour, le Corrompu gagne 5 % de vitalité et sacrifie 5 % de vitesse.",
+          "active"
+        ],
+        [
+          "Ghougoul",
+          "Multiplie par 10 l’or lié aux tours de combat, ou par 20 pour un Voleur. Sur 3 tours, cela rapporte respectivement 50 ou 100 pièces.",
+          "active"
+        ],
+        [
+          "Pendentif automnal",
+          "Un RP dans le Sud confère 10 % de bonus à chaque statistique.",
+          "active"
+        ],
+        [
+          "Malédiction",
+          "Au départ, l’absorption augmente de 5 %. Le bonus passe à 10 %, 15 % ou 25 % face à un adversaire qui a 2, 3 ou 4 fois la vitesse du Corrompu.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ]
+      ]
+    },
+    "lashgob": {
+      "name": "Lashgob",
+      "url": "https://www.lemondededuralas.org/u557rpgsheet",
+      "classe": "Technophile",
+      "stats": [
+        3430,
+        520,
+        1450
+      ],
+      "traits": [
+        [
+          "Vitalité I",
+          "Le combat commence avec 5 % de vitalité de base en plus.",
+          "active"
+        ],
+        [
+          "Tourelle ouragan",
+          "Les ennemis perdent 150 en vitesse à chaque tour.",
+          "active"
+        ],
+        [
+          "Tourelle de ciblage",
+          "Un coup réussi marque la cible pour le reste du combat. Elle subit alors 20 % de dégâts supplémentaires à chaque attaque.",
+          "active"
+        ],
+        [
+          "Contrecoup",
+          "L’assaillant subit 335 dégâts à chacune de ses attaques.",
+          "active"
+        ],
+        [
+          "Cape d'invisibilité",
+          "Invisible pendant les 2 premiers tours, le porteur reste vulnérable aux critiques.",
+          "active"
+        ],
+        [
+          "Traîneau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ]
+      ]
+    },
+    "myhv-trenheth": {
+      "name": "Myhv Trenheth",
+      "url": "https://www.lemondededuralas.org/u895rpgsheet",
+      "classe": "Maître des bêtes",
+      "stats": [
+        145,
+        102,
+        144
+      ],
+      "traits": [
+        [
+          "Maître des bêtes",
+          "Le familier invoqué reçoit 25 % des stats au niveau 5, 50 % au niveau 10, 75 % au niveau 20 et 100 % au niveau 30.",
+          "imblocable"
+        ]
+      ]
+    },
+    "ingvar": {
+      "name": "Ingvar",
+      "url": "https://www.lemondededuralas.org/u491rpgsheet",
+      "classe": "Barbare",
+      "stats": [
+        1957,
+        402,
+        1870
+      ],
+      "traits": [
+        [
+          "Aura du Berserker",
+          "Un échec critique augmente les dégâts de 50 %.",
+          "active"
+        ],
+        [
+          "Dai Tsuchi",
+          "Les coups critiques gagnent 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Amulette nordique",
+          "À chaque attaque reçue, le porteur renvoie 10 % des dégâts.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup encaissé inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Exécuteur Lagmaru",
+          "Dans le Nord, toutes les stats gagnent 30 % en combat.",
+          "active"
+        ],
+        [
+          "En combat",
+          "Le porteur seul reçoit une armure de 100 × son niveau en vitalité. Tant qu’elle tient, dégâts reçus −25 % et infligés +25 %. En RP, immunité au froid et faveur des chefs géants.",
+          "imblocable"
+        ]
+      ]
+    },
+    "toz": {
+      "name": "Toz",
+      "url": "https://www.lemondededuralas.org/u621rpgsheet",
+      "classe": "Corrompu",
+      "stats": [
+        2715,
+        275,
+        "39%"
+      ],
+      "traits": [
+        [
+          "Pack Gold majeur",
+          "Pendant 10 combats, les gains d’expérience, d’or et de ressources doublent en RP, en arène et en quête. Le bracelet se cumule sur le gain de base. Progression de 1 sur 10.",
+          "active"
+        ],
+        [
+          "Corrompu",
+          "Le dé de Corrompu permet de se régénérer grâce aux dégâts infligés.",
+          "active"
+        ],
+        [
+          "Calebasse Piñata",
+          "L’or gagné pour les tours de combat est multiplié par 10, ou par 20 pour un voleur.",
+          "active"
+        ],
+        [
+          "Balai volant [Véhicule volant]",
+          "Chacun des 2 passagers gagne 100 en vitalité et en vitesse, et 200 en dégâts. Leur premier coup réussi ou critique sur une cible la prive de soins et de bonus jusqu’à la fin du combat.",
+          "imblocable"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup qui atteint le porteur inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Geta",
+          "Au tour 1, chaque adversaire ne peut lancer qu’un seul dé contre le joueur.",
+          "active"
+        ]
+      ]
+    },
+    "elenar": {
+      "name": "Elenar",
+      "url": "https://www.lemondededuralas.org/u732rpgsheet",
+      "classe": "Technophile",
+      "stats": [
+        200,
+        225,
+        236
+      ],
+      "traits": [
+        [
+          "Pack Gold mini",
+          "Pendant 3 combats, les gains d’expérience, d’or et de ressources doublent en RP, en arène et en quête. Le bracelet peut s’y ajouter sur le gain de base.",
+          "active"
+        ]
+      ]
+    },
+    "samy": {
+      "name": "Samy",
+      "url": "https://www.lemondededuralas.org/u870rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        135,
+        100,
+        171
+      ],
+      "traits": []
+    },
+    "ashaisha": {
+      "name": "Ashaisha",
+      "url": "https://www.lemondededuralas.org/u843rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        2597,
+        519,
+        586
+      ],
+      "traits": [
+        [
+          "Traineau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ],
+        [
+          "Guérisseuse",
+          "Le personnage peut lancer le dé de soin et employer 2 porte-bonheur au cours du combat.",
+          "active"
+        ],
+        [
+          "Shaku",
+          "Les critiques et les soins prodigués gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Résistant comme la roche",
+          "Gagne 10 points de vitalité par niveau.",
+          "active"
+        ],
+        [
+          "Petit Guide de l'apprentie alchimiste",
+          "Double l’effet des potions, accorde 10 % de statistiques en plus au départ et permet de fabriquer des potions de débutant.",
+          "imblocable"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Une classe magique peut lancer un dé de plus.",
+          "active"
+        ],
+        [
+          "Hydrocyno",
+          "Déclenche une régénération au premier passage sous 25 % de vitalité.",
+          "active"
+        ],
+        [
+          "Besace du cueilleur",
+          "Le sac garantit 1 plante à l’issue d’un combat en RP normal.",
+          "active"
+        ]
+      ]
+    },
+    "oralia": {
+      "name": "Oralia",
+      "url": "https://www.lemondededuralas.org/u927rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        150,
+        130,
+        35
+      ],
+      "traits": [
+        [
+          "Kazharfyëgdink",
+          "Chacun des 2 passagers gagne 80 en vitalité, 60 en vitesse et 60 en dégâts. Ce véhicule léger possède 3 en vitalité, 8 en vitesse, 5 en dégâts et 3 en esquive.",
+          "active"
+        ]
+      ]
+    },
+    "mayar-dal-salan": {
+      "name": "Mayar Dal Salan",
+      "url": "https://www.lemondededuralas.org/u943rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        85,
+        141,
+        63
+      ],
+      "traits": []
+    },
+    "yor": {
+      "name": "Yọr",
+      "url": "https://www.lemondededuralas.org/u698rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        2571,
+        478,
+        1211
+      ],
+      "traits": [
+        [
+          "Guérisseur",
+          "Autorise le dé de soin et jusqu’à 2 porte-bonheurs par combat.",
+          "active"
+        ],
+        [
+          "Iridescence",
+          "Renforce de 50 % les coups critiques et les soins donnés.",
+          "active"
+        ],
+        [
+          "Force ancestrale",
+          "Accorde une action de plus à chaque tour.",
+          "active"
+        ],
+        [
+          "Amulette nordique",
+          "L’attaquant reçoit en retour 10 % des dégâts qu’il inflige.",
+          "active"
+        ],
+        [
+          "Force de la nature",
+          "Chaque critique du Guérisseur augmente de 25 % la vitalité de toute l’équipe.",
+          "active"
+        ],
+        [
+          "Augure des aurores",
+          "Cycle de 5 tours. T1 aura exaltée de 200. T2 immunité aux malus et au contre. T3 les ennemis perdent 10 % de leur vie max et les invocations sous 500 de vitalité disparaissent. T4 soin de 20 % de vie max. T5 −10 % de vitesse max aux ennemis.",
+          "active"
+        ],
+        [
+          "Résilience",
+          "Chaque pièce de la panoplie renforce de 5 % les baisses de stats infligées aux ennemis.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ]
+      ]
+    },
+    "asmodeum": {
+      "name": "Asmodeum",
+      "url": "https://www.lemondededuralas.org/u899rpgsheet",
+      "classe": "Virtuose",
+      "stats": [
+        365,
+        239,
+        420
+      ],
+      "traits": [
+        [
+          "Virtuose",
+          "Frappe l’ensemble des ennemis et joue des partitions spéciales.",
+          "active"
+        ],
+        [
+          "Habitué des terres occultes",
+          "Les statistiques de base gagnent un bonus fixe de 10 % dans les Sombres montagnes de Kanaan, les Marais Hukutav, les Cavernes de Spelunca, la Perracie et les Terres désolées du Sud.",
+          "active"
+        ]
+      ]
+    },
+    "garzvorgh-dit-kalevala": {
+      "name": "Garzvorgh dit Kalevala",
+      "url": "https://www.lemondededuralas.org/u56rpgsheet",
+      "classe": "Voleur",
+      "stats": [
+        3367,
+        1588,
+        1898
+      ],
+      "traits": [
+        [
+          "Voleur",
+          "Un combat normal rapporte deux fois plus d’or au porteur.",
+          "active"
+        ],
+        [
+          "Fourberie pirate",
+          "Copie un bonus ennemi au choix, sauf les capacités passives ou imblocables et l’annulation de l’ensorceleur.",
+          "imblocable"
+        ],
+        [
+          "Boussole d'exploration",
+          "Un critique confère 25 % de vitalité supplémentaire.",
+          "active"
+        ],
+        [
+          "Pickpocket",
+          "À chaque critique, le voleur absorbe 20 % de la vitalité de l’ennemi le plus puissant encore en vie.",
+          "active"
+        ],
+        [
+          "trident abyssal",
+          "En RP dans les mers et océans, les attaques infligent 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Menpō (500 ; v+200. Aqua-respirateur parfait",
+          "En terrain aquatique, les malus deviennent des bonus.",
+          "active"
+        ],
+        [
+          "Pendentif hivernal",
+          "Dans l’Est, le joueur gagne 10 % sur toutes ses statistiques en RP.",
+          "active"
+        ],
+        [
+          "Björgh",
+          "Au tour 1, une aura exaltée de 200 apparaît. Au tour 2, tous les malus sont bloqués. Au tour 3, chaque ennemi perd 10 % de sa vie maximale et les invocations sous 500 de vitalité sont détruites. Au tour 4, le porteur récupère 20 % de sa vie maximale. Au tour 5, les ennemis perdent 10 % de leur vitesse maximale.",
+          "active"
+        ],
+        [
+          "Mauvais présage",
+          "Chaque coup réussi ajoute une perte de 2 % des statistiques par tour, ou 3 % avec l’arme améliorée. Jusqu’à 3 fourches démoniaques peuvent être équipées ensemble.",
+          "active"
+        ]
+      ]
+    },
+    "serina-cendrelame": {
+      "name": "Sérina Cendrelame",
+      "url": "https://www.lemondededuralas.org/u960rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        85,
+        85,
+        114
+      ],
+      "traits": []
+    },
+    "sobek-e-grey": {
+      "name": "Sobek E. Grey",
+      "url": "https://www.lemondededuralas.org/u463rpgsheet",
+      "classe": "Conjurateur",
+      "stats": [
+        1950,
+        992,
+        769
+      ],
+      "traits": [
+        [
+          "Compagnon",
+          "Appelle le vampire Faustus Fortuna avec la moitié des stats et des effets.",
+          "active"
+        ],
+        [
+          "Conjurateur",
+          "Le sceau augmente en permanence la vitalité de 50 %.",
+          "active"
+        ],
+        [
+          "Machiavel [panoplie]",
+          "Les dagues, griffes, arcs et arbalètes (480) gagnent en dégâts et en bonus un pourcentage égal aux points politiques, dans la limite de 200 %.",
+          "active"
+        ],
+        [
+          "Exorcisme",
+          "L’arme sacrée dérobe une capacité à l’ennemi et l’annule.",
+          "active"
+        ],
+        [
+          "Foudre",
+          "Une fois touché, l’ennemi perd 150 en vitesse par tour.",
+          "active"
+        ],
+        [
+          "Chasseur religieux",
+          "Avec deux arbalètes ou chaînes, même combinées, ou une seule à deux mains, le Conjurateur ajoute 100 points au bonus critique. Un bonus de 50 % passe à 150 %.",
+          "active"
+        ],
+        [
+          "Adrénaline",
+          "Au début du combat, chaque niveau confère 15 de dégâts, ou 30 pour un archer.",
+          "imblocable"
+        ],
+        [
+          "Calice du sang d'Adam",
+          "Au départ, le Calice ajoute 20 par niveau aux statistiques et réduit de moitié les malus et effets néfastes. En RP, il protège du terrain dans les cavernes de Spelunca et la Caverne mystérieuse et attire la faveur des Vampires originels.",
+          "imblocable"
+        ]
+      ]
+    },
+    "elijah-arturson": {
+      "name": "Elijah Arturson",
+      "url": "https://www.lemondededuralas.org/u677rpgsheet",
+      "classe": "Corrompu",
+      "stats": [
+        4990,
+        80,
+        "40%"
+      ],
+      "traits": [
+        [
+          "Corrompu",
+          "Lance le dé corrompu, gagne et régénère X % de sa vitalité.",
+          "active"
+        ],
+        [
+          "Attache ensablée",
+          "Hors des Mers & Océans, chaque réussite réduit les dégâts de la prochaine attaque de la cible d’un montant égal à 10 % des dégâts du Corrompu.",
+          "active"
+        ],
+        [
+          "Hydro cyno",
+          "La régénération se déclenche au seuil de 25 % de vitalité.",
+          "active"
+        ],
+        [
+          "Malédiction",
+          "Au départ, l’absorption augmente de 5 %. Le bonus passe à 10 %, 15 % ou 25 % face à un adversaire qui a 2, 3 ou 4 fois la vitesse du Corrompu.",
+          "active"
+        ],
+        [
+          "Getas",
+          "Le premier tour où une attaque blesse le porteur, l’ennemi perd son bonus de vitesse.",
+          "active"
+        ],
+        [
+          "Vitalité II",
+          "Commence le combat avec 10 % de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Résistance II",
+          "Les malus reçus sont atténués de 10 %.",
+          "active"
+        ],
+        [
+          "La Torche inconsumable de Brendan Ier",
+          "Chaque tour, le porteur gagne 10 % par statistique et lance le dé de blessure sur un ennemi en plus de son attaque. En RP, il sait s’orienter dans les donjons et bénéficie des faveurs du souverain humain.",
+          "imblocable"
+        ]
+      ]
+    },
+    "carmina-von-darken": {
+      "name": "Carmina Von Darken",
+      "url": "https://www.lemondededuralas.org/u833rpgsheet",
+      "classe": "Arlequine",
+      "stats": [
+        1495,
+        1040,
+        420
+      ],
+      "traits": [
+        [
+          "Lyllith",
+          "Cette compagne de Carmina dispose de 50 % des statistiques et de l’effet, et lance le dé de vampire.",
+          "imblocable"
+        ],
+        [
+          "Robe intraplanaire",
+          "Les créatures invoquées gagnent 50 points dans chaque stat.",
+          "active"
+        ],
+        [
+          "Deck d'invocation",
+          "Les tours 1 à 4 font apparaître respectivement 1, 2, 3 et 4 Sournoiseries, limitées à 10. Chacune possède 100 dans chaque statistique.",
+          "active"
+        ],
+        [
+          "Tarot Toro",
+          "Le trèfle appelle un Valet à 500 par statistique. La Dame de cœur et le Roi de pique (1 000/250/0) renforcent respectivement la vitalité et les dégâts des alliés de 10 %, puis de 5 % par tour. Le carreau ajoute 100 par statistique et par tour, mais augmente de 10 % les dégâts reçus. Le Royal invoque une Lame par tour à 5 fois le niveau de l’Arlequin.",
+          "active"
+        ],
+        [
+          "Tarot du Soleil Levant",
+          "La lame tirée au départ renforce les critiques de l’équipe. Le trèfle ne donne rien, le cœur accorde 25 %, le pique 50 %, le carreau 75 % et Royal 100 %.",
+          "active"
+        ],
+        [
+          "Chef de maison",
+          "Une fois par combat, peut ajouter un dé mage à ses attaques.",
+          "active"
+        ],
+        [
+          "Renfort des invocations",
+          "Les invocations gagnent 50 par statistique. La panoplie complète donne 150 pour 1 à 2 invocations, 200 pour 3 à 5 et 250 pour 6 à 8. Dès 9, le bonus atteint 300 pour celles de toute l’équipe.",
+          "active"
+        ]
+      ]
+    },
+    "alyena-ombrenuit": {
+      "name": "Alyena Ombrenuit",
+      "url": "https://www.lemondededuralas.org/u758rpgsheet",
+      "classe": "Assassin",
+      "stats": [
+        2810,
+        1338,
+        2224
+      ],
+      "traits": [
+        [
+          "Compagnon",
+          "Alyena appelle Milena, qui reprend 50 % de ses statistiques et effets et lance le dé elfe.",
+          "active"
+        ],
+        [
+          "Zéphyr",
+          "Accorde 20 % de dégâts en plus face aux dragons, dinosaures, reptiles, nagas et arlequins.",
+          "active"
+        ],
+        [
+          "Cape d'invisibilité",
+          "L’invisibilité protège pendant 2 tours, sauf contre les coups critiques et les attaques de zone.",
+          "active"
+        ],
+        [
+          "Analyse de l'adversaire",
+          "L’Assassin inflige 60 % de dégâts supplémentaires à toute cible dont la vitalité dépasse la vitalité de base de l’Assassin.",
+          "active"
+        ],
+        [
+          "La mort aux trousses",
+          "Un coup réussi ou critique rapporte 100 de vitesse, un échec critique en retire 50. Tous les 2 tours, les êtres superstitieux perdent 25 % de vitesse. Les PNJ se méfient. Une défaite n’entraîne pas de prison.",
+          "active"
+        ],
+        [
+          "Insigne du Lotus",
+          "Les poisons gagnent 50 % de puissance.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ],
+        [
+          "Tapis volant (véhicule)",
+          "Les 2 passagers gagnent 100 de vitalité, 200 de vitesse et 100 de dégâts. Le tapis combat avec 20 fois le niveau du joueur dans chaque statistique et disparaît si celui-ci tombe K.O.",
+          "imblocable"
+        ],
+        [
+          "Maître",
+          "Une armure intermédiaire ou un compagnon donne +20 % de dégâts. Avec les deux, le bonus passe à 25 %.",
+          "active"
+        ],
+        [
+          "Arme ensablée",
+          "Hors des Mers & Océans, diminue les dégâts de la cible par paliers de 10 %, jusqu’à 30 %.",
+          "active"
+        ],
+        [
+          "Confrérie",
+          "Les dégâts et effets des dagues et griffes gagnent un pourcentage égal à la moitié des points politiques.",
+          "active"
+        ]
+      ]
+    },
+    "mon": {
+      "name": "Mön",
+      "url": "https://www.lemondededuralas.org/u934rpgsheet",
+      "classe": "Maître des bêtes",
+      "stats": [
+        880,
+        87,
+        626
+      ],
+      "traits": [
+        [
+          "Maître des bêtes",
+          "Le familier invoqué reçoit 25 % des stats au niveau 5, 50 % au niveau 10, 75 % au niveau 20 et 100 % au niveau 30.",
+          "imblocable"
+        ],
+        [
+          "Tetsubo",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Trèfle à 4 feuilles doré",
+          "Une fois par combat, le porteur peut relancer son dé et garder le meilleur des deux résultats.",
+          "active"
+        ]
+      ]
+    },
+    "tamel-alona": {
+      "name": "Tamel Alona",
+      "url": "https://www.lemondededuralas.org/u658rpgsheet",
+      "classe": "Animiste",
+      "stats": [
+        1716,
+        600,
+        776
+      ],
+      "traits": [
+        [
+          "Animiste",
+          "Les invocations se partagent 50 % des statistiques et rendent l’invocateur intouchable tant qu’il en reste une. Le nombre possible passe à 1, 2, 3, 4 puis 5 aux niveaux 5, 10, 20, 30 et 40.",
+          "imblocable"
+        ],
+        [
+          "Récolteur d'âmes",
+          "L’animiste récolte 1 âme par ennemi vaincu, 10 pour un boss et 20 pour un archi-boss.",
+          "active"
+        ],
+        [
+          "Calebasse Piñata",
+          "Multiplie par 10 l’or lié aux tours de combat, ou par 20 pour un Voleur. Sur 3 tours, cela rapporte respectivement 50 ou 100 pièces.",
+          "active"
+        ],
+        [
+          "Shaku",
+          "Les critiques et les soins prodigués gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Chapeau d'essence invocatoire",
+          "Au début du combat, les créatures invoquées par le porteur reçoivent 50 points dans chaque statistique dès leur apparition.",
+          "active"
+        ],
+        [
+          "Friandise de maïs",
+          "Au début du combat, le porteur gagne 666 de vitalité et 333 de dégâts, mais perd 111 de vitesse.",
+          "active"
+        ]
+      ]
+    },
+    "ludmilla": {
+      "name": "Ludmilla",
+      "url": "https://www.lemondededuralas.org/u666rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        821,
+        243,
+        68
+      ],
+      "traits": [
+        [
+          "Étreinte de la Brume",
+          "Dès le début du combat, le plastron appelle une Dame de la Brume (666/77/33). La Bobine des Fileuses lui ajoute 7 % (713/83/36).",
+          "active"
+        ]
+      ]
+    },
+    "grumdir-marteau-d-argent": {
+      "name": "Grùmdir Marteau-d'Argent",
+      "url": "https://www.lemondededuralas.org/u178rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        100,
+        100,
+        25
+      ],
+      "traits": []
+    },
+    "selsya-asa": {
+      "name": "Selsya Åsa",
+      "url": "https://www.lemondededuralas.org/u130rpgsheet",
+      "classe": "Mage",
+      "stats": [
+        3707,
+        848,
+        3605
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Utilise le dé de mage.",
+          "active"
+        ],
+        [
+          "Arcanes destructrices",
+          "Renforce de 25 % la magie de destruction qui profite aux alliés.",
+          "active"
+        ],
+        [
+          "Amulette nordique",
+          "Protège le porteur et retourne 10 % des dégâts qu’il subit.",
+          "active"
+        ],
+        [
+          "Magie des éléments",
+          "Chaque tour, toutes les statistiques du porteur augmentent de 25 et celles des ennemis diminuent de 50.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup reçu inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Robe de l'Archi-mage",
+          "Une classe magique peut agir deux fois par tour.",
+          "active"
+        ],
+        [
+          "Pierre de résurrection",
+          "Si Selsya risque le K.O., elle reste protégée jusqu’au terme du tour.",
+          "active"
+        ]
+      ]
+    },
+    "mohana-dharitri": {
+      "name": "Mohana Dharitri",
+      "url": "https://www.lemondededuralas.org/u79rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        5932,
+        1370,
+        2777
+      ],
+      "traits": [
+        [
+          "Guérisseuse",
+          "Le personnage lance le dé de soin et peut employer 2 porte-bonheur par combat.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup reçu inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Guérison",
+          "L’équipe du Guérisseur récupère 15 % de vitalité chaque tour. Les soins gagnent 25 % en efficacité.",
+          "active"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Autorise le lancer d’un dé de plus.",
+          "active"
+        ],
+        [
+          "Vitalité I",
+          "Accorde au porteur 5 % de vitalité supplémentaire.",
+          "active"
+        ],
+        [
+          "Salvateur",
+          "Après un échec critique, le Guérisseur ne subit que 50 % des dégâts au tour suivant, y compris ceux des effets négatifs. Ses remèdes gagnent 50 % d’efficacité en combat.",
+          "active"
+        ]
+      ]
+    },
+    "redaka": {
+      "name": "Redaka",
+      "url": "https://www.lemondededuralas.org/u745rpgsheet",
+      "classe": "Maître d'armes",
+      "stats": [
+        840,
+        194,
+        61
+      ],
+      "traits": [
+        [
+          "Sang frais",
+          "Les tours impairs, les êtres superstitieux sont tétanisés. Les tours pairs, le porteur peut lancer le dé d’attaque de vampire. Les PNJ se méfient de lui et les effets visant les vampires le touchent aussi.",
+          "active"
+        ],
+        [
+          "Artiste",
+          "Avant le combat, peut tirer une lame arlequine pour renforcer ses stats de base. ♥ +5 % de vitalité, ♣ +5 % de vitesse, ♠ +5 % de dégâts, ♦ +5 % à toutes les stats ou Royal +10 % à toutes.",
+          "active"
+        ]
+      ]
+    },
+    "holy": {
+      "name": "Holy",
+      "url": "https://www.lemondededuralas.org/u406rpgsheet",
+      "classe": "Virtuose",
+      "stats": [
+        3782,
+        957,
+        1152
+      ],
+      "traits": [
+        [
+          "Virtuose",
+          "Frappe tous les combattants et emploie sa partition magique.",
+          "active"
+        ],
+        [
+          "Gemme Speluncienne",
+          "Les bonus du personnage et de son familier gagnent 25 % en efficacité.",
+          "imblocable"
+        ],
+        [
+          "Mélomane",
+          "Renforce de 50 % les effets chiffrés des partitions magiques.",
+          "imblocable"
+        ],
+        [
+          "Ocarinharpe de Sylfaën",
+          "Renforce de 5 % les bonus de stats des partitions.",
+          "active"
+        ],
+        [
+          "Connivence",
+          "Amplifie de 15 % les bonus de statistiques reçus par le joueur.",
+          "active"
+        ],
+        [
+          "Résistance",
+          "Le joueur atténue de 15 % les pertes de statistiques qu’il subit.",
+          "active"
+        ],
+        [
+          "Résilience",
+          "Les pénalités de statistiques infligées aux adversaires gagnent 15 % de puissance.",
+          "active"
+        ],
+        [
+          "Appeau ancestral",
+          "Appelle Petit Tambour, un humain qui reçoit 100 % des stats et 75 % des effets.",
+          "imblocable"
+        ],
+        [
+          "Traîneau volant",
+          "Les 2 passagers gagnent 150 par statistique. Dès le tour 2, un allié tiré au sort hors invocations reçoit 500 de vitalité à chaque début de tour. Le même allié ne peut en profiter deux fois de suite.",
+          "imblocable"
+        ]
+      ]
+    },
+    "kli-cti": {
+      "name": "Kli-Cti",
+      "url": "https://www.lemondededuralas.org/u874rpgsheet",
+      "classe": "Technophile",
+      "stats": [
+        1865,
+        330,
+        1350
+      ],
+      "traits": [
+        [
+          "Compagnon",
+          "Invoque Ki-Gar, entomothrope qui reprend 50 % des statistiques et de l’équipement.",
+          "imblocable"
+        ],
+        [
+          "Bushi améliorée",
+          "Pour une classe spéciale, chaque effet gagne 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Projection d'eau bleutée",
+          "Après une attaque réussie, la cible inflige 25 % de dégâts en moins au tour suivant.",
+          "active"
+        ],
+        [
+          "Organisme hors du commun",
+          "Divise par 2 les pertes de stats subies chaque tour.",
+          "imblocable"
+        ]
+      ]
+    },
+    "esprit-de-kahan": {
+      "name": "Esprit de Kähan",
+      "url": "https://www.lemondededuralas.org/u361rpgsheet",
+      "classe": "Danselame",
+      "stats": [
+        1845,
+        1212,
+        578
+      ],
+      "traits": [
+        [
+          "Télépathie [Abyssal]",
+          "Avec une vitesse double, invoque au hasard une créature du bestiaire limitée à 1 000 de vitalité. Les abominations et humanoïdes sont exclus.",
+          "active"
+        ],
+        [
+          "Arme immergée",
+          "Uniquement dans les Mers & Océans, chaque tour apporte 30 de dégâts et 110 de vitesse.",
+          "active"
+        ],
+        [
+          "Raie-manta volante",
+          "Au premier tour, un pirate possédant Kahän peut lancer un dé abyssal dont les dégâts sont divisés par deux.",
+          "active"
+        ],
+        [
+          "Danselame",
+          "Chaque attaque, même ratée, permet un dé de parade. Cumule par paliers de 25 % jusqu’à +100 % de dégâts au prochain coup donné et −100 % au prochain coup reçu. À son tour, peut activer un ou deux effets. Imblocable.",
+          "imblocable"
+        ]
+      ]
+    },
+    "menexthan": {
+      "name": "Menexthan",
+      "url": "https://www.lemondededuralas.org/u446rpgsheet",
+      "classe": "Rôdeur",
+      "stats": [
+        3290,
+        1447,
+        1082
+      ],
+      "traits": []
+    },
+    "moradund-marteau-de-fer": {
+      "name": "Moradund Marteau-de-Fer",
+      "url": "https://www.lemondededuralas.org/u12rpgsheet",
+      "classe": "Paladin",
+      "stats": [
+        4539,
+        -22,
+        1951
+      ],
+      "traits": [
+        [
+          "Vigueur",
+          "Au-dessus de 3 000 de vitalité, le Paladin ouvre le combat avant tout bonus ou spécialisation de vitesse. Son attaque gagne 20 %, sauf échec critique. Ses alliés conservent leur ordre normal.",
+          "active"
+        ],
+        [
+          "Dai Tsuchi",
+          "Les coups critiques gagnent 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Bolgrong",
+          "La régénération se déclenche au premier passage sous 25 % de vitalité.",
+          "active"
+        ],
+        [
+          "Bastion",
+          "Le porteur encaisse 30 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Rempart inébranlable",
+          "Un tour sur deux, chaque ennemi ne peut toucher le joueur qu’une fois.",
+          "imblocable"
+        ]
+      ]
+    },
+    "sylhsilscesth": {
+      "name": "Sylhsilscesth",
+      "url": "https://www.lemondededuralas.org/u741rpgsheet",
+      "classe": "Ensorceleur",
+      "stats": [
+        1612,
+        418,
+        799
+      ],
+      "traits": [
+        [
+          "Ensorceleur",
+          "Permet de neutraliser une capacité chez chaque ennemi.",
+          "active"
+        ],
+        [
+          "Jô",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Utilise le dé naga et reprend 50 % des statistiques et des effets.",
+          "active"
+        ],
+        [
+          "Robe d'archi-mage",
+          "Accorde une action de plus à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "cthonyak-chathoth": {
+      "name": "Cthonyak Chathoth",
+      "url": "https://www.lemondededuralas.org/u601rpgsheet",
+      "classe": "Animiste",
+      "stats": [
+        "3282/2382",
+        1005,
+        1441
+      ],
+      "traits": [
+        [
+          "Animiste",
+          "Les invocations se partagent 50 % des statistiques et rendent l’invocateur intouchable tant qu’il en reste une. Le nombre possible passe à 1, 2, 3, 4 puis 5 aux niveaux 5, 10, 20, 30 et 40.",
+          "imblocable"
+        ],
+        [
+          "Récolteur d'âmes",
+          "L’animiste récolte 1 âme par ennemi vaincu, 10 pour un boss et 20 pour un archi-boss.",
+          "active"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Peut jouer un dé de plus à son tour.",
+          "active"
+        ],
+        [
+          "Dé du destin",
+          "À chaque tentative, le joueur lance un dé de plus et retient le meilleur résultat.",
+          "active"
+        ],
+        [
+          "Férocité [Vautour]",
+          "Le bonus de 20 % aux dégâts se limite au tour 1.",
+          "active"
+        ],
+        [
+          "Professeur d'enchantements et de maléfices [lié à l'institut de magie]",
+          "Les enchantements gagnent 50 % de puissance.",
+          "active"
+        ],
+        [
+          "Nécromant",
+          "Appelle une créature de plus avec 20 % des stats du joueur, en plus des 50 % répartis entre les créatures.",
+          "active"
+        ],
+        [
+          "Tapis volant (véhicule)",
+          "Les 2 passagers gagnent 100 de vitalité, 200 de vitesse et 100 de dégâts. Le tapis combat avec 20 fois le niveau du joueur dans chaque statistique et disparaît si celui-ci tombe K.O.",
+          "imblocable"
+        ]
+      ]
+    },
+    "khenty-imentyou": {
+      "name": "Khenty Imentyou",
+      "url": "https://www.lemondededuralas.org/u883rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        145,
+        145,
+        88
+      ],
+      "traits": []
+    },
+    "azriel": {
+      "name": "Azriel",
+      "url": "https://www.lemondededuralas.org/u511rpgsheet",
+      "classe": "Arlequin",
+      "stats": [
+        2186,
+        1291,
+        796
+      ],
+      "traits": [
+        [
+          "Lame Arlequin",
+          "La lame obtenue détermine le pouvoir.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Un compagnon elfe rejoint le joueur avec 50 % de ses statistiques et effets.",
+          "active"
+        ],
+        [
+          "Oracle Naturel",
+          "L’Arbre Vert apparaît avec 100 de vitalité et 10 de vitesse par niveau de l’Arlequin, sans dégâts. Il cède 20 % de sa vitalité par tour à parts égales aux alliés hors invocations, jusqu’au K.O. de l’arbre ou de l’Arlequin. Royal lui donne 1 000 de vitalité en plus.",
+          "active"
+        ],
+        [
+          "Tarot Toro",
+          "La lame tirée à l’ouverture du combat détermine l’effet.",
+          "active"
+        ],
+        [
+          "Deck d'Invocation",
+          "Le tour en cours détermine l’effet.",
+          "active"
+        ],
+        [
+          "Deckeckleon",
+          "Au tour 1, seuls les critiques touchent l’Arlequin invisible. Au tour 2, il transfère 30 % des dégâts reçus à un ennemi choisi. Au tour 3, ses cibles perdent chaque tour autant de vitalité que ses points politiques. Au tour 4, il gagne 10 % par statistique. Le Royal ajoute à l’équipe 5 fois son niveau par statistique aux tours pairs.",
+          "active"
+        ],
+        [
+          "Bushi",
+          "Pour une classe spéciale, chaque effet gagne 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Bluff",
+          "Pendant les 4 premiers tours, l’Arlequin survit tant qu’une invocation de son deck reste en jeu.",
+          "active"
+        ],
+        [
+          "Aqua-respirateur amélioré",
+          "En terrain aquatique, les malus sont divisés par 2.",
+          "active"
+        ],
+        [
+          "Mirage",
+          "Une rémanence intercepte toutes les attaques visant le porteur jusqu’à sa dissipation. Elle reçoit 50 % de sa vitalité, dans la limite de 1 000.",
+          "active"
+        ]
+      ]
+    },
+    "shakti-vhahweyar": {
+      "name": "Shakti Vhahweyar",
+      "url": "https://www.lemondededuralas.org/u159rpgsheet",
+      "classe": "Maître d'armes",
+      "stats": [
+        6417,
+        858,
+        2477
+      ],
+      "traits": [
+        [
+          "Maîtrise parfaite",
+          "Le premier coup réussi gagne 10 % de dégâts par arme en inventaire, plus 10 % si l’une d’elles est fusionnée. Le total indiqué atteint 60 %.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup encaissé inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Tetsubo",
+          "Les coups critiques gagnent 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Pendentif dùralassien",
+          "Le combat commence automatiquement avec 50 % de statistiques en plus.",
+          "active"
+        ]
+      ]
+    },
+    "fynn": {
+      "name": "Fynn",
+      "url": "https://www.lemondededuralas.org/u925rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        110,
+        72,
+        44
+      ],
+      "traits": []
+    },
+    "cyrus": {
+      "name": "Cyrus",
+      "url": "https://www.lemondededuralas.org/u851rpgsheet",
+      "classe": "Pugiliste",
+      "stats": [
+        1638,
+        543,
+        961
+      ],
+      "traits": [
+        [
+          "Pugiliste",
+          "Postures cumulables selon l’ennemi. La mante double la vitalité (−10 % de vitesse), le serpent double la vitesse (−10 % de dégâts) et le lièvre double les dégâts (−10 % de vitalité). Le singe réduit les stats de 10 %.",
+          "active"
+        ],
+        [
+          "Tonfa ninja",
+          "Les critiques gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Une classe magique peut lancer un dé de plus.",
+          "active"
+        ]
+      ]
+    },
+    "feanor": {
+      "name": "Fëanor",
+      "url": "https://www.lemondededuralas.org/u842rpgsheet",
+      "classe": "Mage",
+      "stats": [
+        355,
+        185,
+        266
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Permet de lancer le dé de mage.",
+          "active"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ]
+      ]
+    },
+    "kromek-cric-et-chaine": {
+      "name": "Kromek Cric-et-Chaîne",
+      "url": "https://www.lemondededuralas.org/u950rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        315,
+        34,
+        43
+      ],
+      "traits": []
+    },
+    "adraxya": {
+      "name": "Adraxya",
+      "url": "https://www.lemondededuralas.org/u433rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        185,
+        86,
+        50
+      ],
+      "traits": []
+    },
+    "baalumeth": {
+      "name": "Baalumeth",
+      "url": "https://www.lemondededuralas.org/u839rpgsheet",
+      "classe": "Conjurateur",
+      "stats": [
+        1906,
+        1020,
+        383
+      ],
+      "traits": [
+        [
+          "Critique II",
+          "Les coups critiques gagnent 10 % en puissance.",
+          "active"
+        ],
+        [
+          "Avarice",
+          "Au départ, le porteur peut dépenser 1 000 PO pour gagner 20 % sur ses statistiques.",
+          "active"
+        ],
+        [
+          "Exorcisme",
+          "Neutralise et dérobe une capacité ennemie, hors spécialisations, artefacts, bonus d’ensorceleur et bonus imblocables ou passifs.",
+          "active"
+        ],
+        [
+          "Artiste",
+          "Tirage facultatif avant combat et lame arlequine. Cœur +5 % de vitalité, trèfle +5 % de vitesse, pique +5 % de dégâts. Carreau +5 % à tout, Royal +10 % à tout. Demi-bonus pour le compagnon.",
+          "active"
+        ],
+        [
+          "Oeuf volant de poule géante [Véhicule]",
+          "Deux joueurs gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Au premier critique du porteur, l’œuf réduit de moitié l’attaque adverse au tour suivant, en plus des autres réductions.",
+          "imblocable"
+        ],
+        [
+          "La mort aux trousses",
+          "Gagne 100 en vitesse par CR ou CC, perd 50 par EC. Tous les 2 tours, les êtres superstitieux perdent 25 % de vitesse. Éveille la méfiance des PNJ et évite la prison en cas de défaite.",
+          "active"
+        ]
+      ]
+    },
+    "arhiann": {
+      "name": "Arhiann",
+      "url": "https://www.lemondededuralas.org/u479rpgsheet",
+      "classe": "Ensorceleuse",
+      "stats": [
+        3094,
+        972,
+        3560
+      ],
+      "traits": [
+        [
+          "Ensorceleuse",
+          "Neutralise une capacité spéciale de chaque ennemi.",
+          "active"
+        ],
+        [
+          "Compagnon",
+          "Le pendentif zéphyrien fait apparaître un compagnon doté de 75 % des statistiques d’Arhiann.",
+          "active"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Permet une action de plus à chaque tour.",
+          "active"
+        ],
+        [
+          "Petit guide de l'apprenti alchimiste",
+          "Double l’effet des potions et donne +10 % à toutes les stats dès le départ. Permet de préparer des potions de débutant.",
+          "imblocable"
+        ],
+        [
+          "Arcanes sombres",
+          "Au départ, l’Ensorceleur gagne 10 % par statistique et par bonus annulé, jusqu’à 60 %. Il peut aussi annuler un bonus allié avec l’accord de son bénéficiaire.",
+          "imblocable"
+        ],
+        [
+          "Ether à retardement",
+          "Dès le tour 2, l’Ensorceleur peut activer son bâton en attaquant pour être le seul à frapper au tour suivant. Une utilisation par combat, hors duel.",
+          "active"
+        ],
+        [
+          "Seau de Dragonnier",
+          "Le terrain de Perracie n’inflige aucun malus au porteur.",
+          "active"
+        ],
+        [
+          "Pack Gold majeur",
+          "Double l’or, l’expérience et les ressources en RP, arène et quête pendant 10 combats. Cumul avec le bracelet sur les gains de base. Progression 5/10.",
+          "active"
+        ]
+      ]
+    },
+    "thalwe-ithrildor": {
+      "name": "Thalwë Ithrildor",
+      "url": "https://www.lemondededuralas.org/u866rpgsheet",
+      "classe": "Animiste",
+      "stats": [
+        2289,
+        1266,
+        971
+      ],
+      "traits": [
+        [
+          "Vitalité II",
+          "+10 % à la vitalité de base.",
+          "active"
+        ],
+        [
+          "Animiste",
+          "Les invocations se partagent 50 % des statistiques et rendent l’invocateur intouchable tant qu’il en reste une. Le nombre possible passe à 1, 2, 3, 4 puis 5 aux niveaux 5, 10, 20, 30 et 40.",
+          "imblocable"
+        ],
+        [
+          "Katana",
+          "+25 % aux coups critiques.",
+          "active"
+        ],
+        [
+          "Schadenfreude",
+          "Chaque coup réussi augmente de 5 % les statistiques d’un allié choisi, invocation comprise. Un critique porte le gain à 10 %.",
+          "active"
+        ],
+        [
+          "Cerf royal",
+          "Au tour 1, un membre de la Garde Zéphyr peut ajouter un jet de dé elfe à ses attaques. Ce jet inflige la moitié de ses dégâts habituels.",
+          "active"
+        ],
+        [
+          "Guérison",
+          "Les tours pairs, toute l’équipe récupère 5 % de vitalité.",
+          "active"
+        ],
+        [
+          "Ceinture de Megingjord",
+          "Ajoute un emplacement d’arme à l’inventaire. Effet passif.",
+          "active"
+        ]
+      ]
+    },
+    "kael": {
+      "name": "Kael",
+      "url": "https://www.lemondededuralas.org/u730rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        100,
+        100,
+        20
+      ],
+      "traits": []
+    },
+    "ariette": {
+      "name": "Ariette",
+      "url": "https://www.lemondededuralas.org/u903rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        180,
+        143,
+        80
+      ],
+      "traits": []
+    },
+    "mainea": {
+      "name": "Maïnea",
+      "url": "https://www.lemondededuralas.org/u939rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        105,
+        73,
+        65
+      ],
+      "traits": []
+    },
+    "eilathan": {
+      "name": "Eilathan",
+      "url": "https://www.lemondededuralas.org/u954rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        50,
+        50,
+        13
+      ],
+      "traits": []
+    },
+    "axe": {
+      "name": "Axe",
+      "url": "https://www.lemondededuralas.org/u291rpgsheet",
+      "classe": "Maîtresse d'armes",
+      "stats": [
+        3229,
+        559,
+        3994
+      ],
+      "traits": [
+        [
+          "Machiavel",
+          "Pour les dagues, griffes, arcs et arbalètes, chaque point politique du joueur ajoute 1 % d’efficacité.",
+          "active"
+        ],
+        [
+          "Force naturelle",
+          "Le poids des 2 armes les plus lourdes ou de la plus lourde arme à deux mains est neutralisé en combat, armures comprises. Le gain atteint 462 pour Charybde II.",
+          "active"
+        ],
+        [
+          "Pierre de résurrection",
+          "Si le joueur devait mourir, il conserve 1 point de vie jusqu’au début du prochain tour.",
+          "active"
+        ]
+      ]
+    },
+    "klohpin": {
+      "name": "Klohpin",
+      "url": "https://www.lemondededuralas.org/u929rpgsheet",
+      "classe": "Mage",
+      "stats": [
+        710,
+        583,
+        592
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Lance le dé mage.",
+          "active"
+        ],
+        [
+          "Corbeau",
+          "Effet inactif. Un membre de la Congrégation de l’O peut ajouter au tour 1 un dé Stryge noir qui inflige 50 % de ses dégâts habituels.",
+          "active"
+        ]
+      ]
+    },
+    "melo": {
+      "name": "Mélo",
+      "url": "https://www.lemondededuralas.org/u938rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        110,
+        112,
+        43
+      ],
+      "traits": []
+    },
+    "svetlanna-czerwenka": {
+      "name": "Svetlanna Czerwenka",
+      "url": "https://www.lemondededuralas.org/u858rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        105,
+        93,
+        29
+      ],
+      "traits": []
+    },
+    "volk-urivius": {
+      "name": "Volk Urivius",
+      "url": "https://www.lemondededuralas.org/u513rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        85,
+        78,
+        112
+      ],
+      "traits": []
+    },
+    "valkor": {
+      "name": "Valkor",
+      "url": "https://www.lemondededuralas.org/u951rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        250,
+        -30,
+        235
+      ],
+      "traits": []
+    },
+    "philyros": {
+      "name": "Philyros",
+      "url": "https://www.lemondededuralas.org/u688rpgsheet",
+      "classe": "Guérisseur",
+      "stats": [
+        3982,
+        929,
+        2158
+      ],
+      "traits": [
+        [
+          "Résistance de l'écorce",
+          "Philyros réduit de 25 % le premier coup qui l’atteint et en renvoie 25 % à l’assaillant.",
+          "active"
+        ],
+        [
+          "Vitesse Naturelle",
+          "Philyros dispose de 2 actions à chaque tour.",
+          "active"
+        ],
+        [
+          "Pollen curatif",
+          "L’équipe de Philyros récupère 15 % de vitalité chaque tour. Les soins gagnent 25 % en efficacité.",
+          "active"
+        ],
+        [
+          "Mur de ronces",
+          "Toute l’équipe encaisse 15 % de dégâts directs en moins.",
+          "active"
+        ],
+        [
+          "Don de Magnésie",
+          "Les statistiques augmentent de 50 % à l’ouverture du combat. Les coups critiques et les soins prodigués gagnent 25 % en puissance.",
+          "active"
+        ],
+        [
+          "Force de la Nature",
+          "Chaque critique de Philyros augmente de 25 % la vitalité de toute l’équipe.",
+          "active"
+        ],
+        [
+          "Prudent",
+          "Garantit d’échapper à la prison.",
+          "active"
+        ],
+        [
+          "Professeur de faune et flore magiques [lié à l'institut de magie]",
+          "Autorise un second familier figurant sur la fiche du personnage. Les compagnons sont exclus.",
+          "active"
+        ]
+      ]
+    },
+    "niobe": {
+      "name": "Niobē",
+      "url": "https://www.lemondededuralas.org/u466rpgsheet",
+      "classe": "Virtuose",
+      "stats": [
+        1835,
+        909,
+        285
+      ],
+      "traits": [
+        [
+          "Vitesse macabre [Blaireau]",
+          "Aucun bonus ni malus ne peut modifier la vitesse de Niobē.",
+          "active"
+        ],
+        [
+          "Virtuose",
+          "Les partitions magiques atteignent tous les adversaires.",
+          "active"
+        ],
+        [
+          "Artiste",
+          "Tirage facultatif avant combat et lame arlequine. Cœur +5 % de vitalité, trèfle +5 % de vitesse, pique +5 % de dégâts. Carreau +5 % à tout, Royal +10 % à tout. Demi-bonus pour le compagnon.",
+          "active"
+        ]
+      ]
+    },
+    "caelan": {
+      "name": "Caelan",
+      "url": "https://www.lemondededuralas.org/u825rpgsheet",
+      "classe": "Guerrier",
+      "stats": [
+        235,
+        135,
+        222
+      ],
+      "traits": []
+    },
+    "aube-kel-il": {
+      "name": "Aube Kel'il",
+      "url": "https://www.lemondededuralas.org/u853rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        1394,
+        361,
+        277
+      ],
+      "traits": [
+        [
+          "Étreinte de la Brume",
+          "Dès le début du combat, le plastron appelle une Dame de la Brume (666/77/33). La Bobine des Fileuses lui ajoute 7 % (713/83/36).",
+          "active"
+        ],
+        [
+          "Calebasse Piñata",
+          "L’or gagné pour les tours de combat est multiplié par 10, ou par 20 pour un voleur. En 3 tours, cela donne 50 ou 100 pièces.",
+          "active"
+        ]
+      ]
+    },
+    "chen": {
+      "name": "Chen",
+      "url": "https://www.lemondededuralas.org/u551rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        160,
+        120,
+        45
+      ],
+      "traits": []
+    },
+    "aeden": {
+      "name": "Aeden",
+      "url": "https://www.lemondededuralas.org/u662rpgsheet",
+      "classe": "Mage",
+      "stats": [
+        4665,
+        376,
+        2206
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Emploie le dé de mage pour attaquer.",
+          "active"
+        ],
+        [
+          "Régénération",
+          "Une fois par combat, le familier rend toute sa vitalité à son maître s’il passe sous 25 % et survit au coup.",
+          "active"
+        ],
+        [
+          "Hasardeuse",
+          "En fin de tour, l’épée frappe seule un ennemi au hasard et lui inflige 1 125 dégâts.",
+          "active"
+        ],
+        [
+          "Petit Guide de l'apprentie alchimiste",
+          "Double l’effet des potions et donne +10 % à toutes les stats dès le départ. Permet de préparer des potions de débutant.",
+          "imblocable"
+        ],
+        [
+          "Athlète",
+          "Au premier K.O., après les autres effets de survie, l’athlète peut tenter de se relever à son tour avec le dé de ralliement.",
+          "imblocable"
+        ]
+      ]
+    },
+    "zegion": {
+      "name": "Zegion",
+      "url": "https://www.lemondededuralas.org/u949rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        100,
+        100,
+        25
+      ],
+      "traits": []
+    },
+    "adiel-van-cullen": {
+      "name": "Adiel Van Cullen",
+      "url": "https://www.lemondededuralas.org/u706rpgsheet",
+      "classe": "Assassin",
+      "stats": [
+        955,
+        704,
+        467
+      ],
+      "traits": [
+        [
+          "Tessen",
+          "Renforce les coups critiques de 25 %.",
+          "active"
+        ],
+        [
+          "Connivence",
+          "Chaque pièce de la panoplie amplifie les gains de statistiques de 5 %.",
+          "active"
+        ]
+      ]
+    },
+    "lewiss": {
+      "name": "Lewiss",
+      "url": "https://www.lemondededuralas.org/u684rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        190,
+        150,
+        232
+      ],
+      "traits": [
+        [
+          "Critique III",
+          "Les critiques gagnent 15 % de puissance.",
+          "active"
+        ]
+      ]
+    },
+    "veronia-pyraethus": {
+      "name": "Veronia Pyraethus",
+      "url": "https://www.lemondededuralas.org/u296rpgsheet",
+      "classe": "Guerrière",
+      "stats": [
+        2805,
+        58,
+        838
+      ],
+      "traits": [
+        [
+          "Férocité [vautour]",
+          "Au premier tour, les attaques infligent 20 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Arc long des Dryades",
+          "Dans l’Ouest, inflige 10 % de dégâts en plus.",
+          "active"
+        ]
+      ]
+    },
+    "keel": {
+      "name": "Keel",
+      "url": "https://www.lemondededuralas.org/u192rpgsheet",
+      "classe": "Rôdeur",
+      "stats": [
+        625,
+        391,
+        300
+      ],
+      "traits": [
+        [
+          "Griffe des marais",
+          "Dans l’Ouest, les dégâts augmentent de 10 % en RP.",
+          "active"
+        ]
+      ]
+    },
+    "singalia": {
+      "name": "Singalia",
+      "url": "https://www.lemondededuralas.org/u628rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        "1430/1420",
+        594,
+        690
+      ],
+      "traits": [
+        [
+          "Guérisseuse",
+          "Le personnage lance le dé de soin et peut employer 2 porte-bonheur par combat.",
+          "active"
+        ],
+        [
+          "Ecuanodon",
+          "Chaque pièce de la panoplie de l’explorateur réduit de 5 % les bonus de statistiques adverses.",
+          "active"
+        ],
+        [
+          "Chapeau pointu",
+          "Remèdes et poisons gagnent 50 % d’efficacité sur les êtres superstitieux. Permet de préparer des potions novices et d’utiliser 2 potions aux tours pairs.",
+          "active"
+        ],
+        [
+          "Skael",
+          "Au tour 1, un membre de la CO peut ajouter un dé Stryge noir à ses attaques. Ce dé inflige 50 % des dégâts habituels.",
+          "utilisée"
+        ]
+      ]
+    },
+    "xeris": {
+      "name": "Xeris",
+      "url": "https://www.lemondededuralas.org/u935rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        220,
+        65,
+        73
+      ],
+      "traits": []
+    },
+    "asriel-otenshi": {
+      "name": "Asriel Otenshi",
+      "url": "https://www.lemondededuralas.org/u865rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        105,
+        92,
+        109
+      ],
+      "traits": []
+    },
+    "dame-ara": {
+      "name": "Dame Ara",
+      "url": "https://www.lemondededuralas.org/u682rpgsheet",
+      "classe": "Protectrice",
+      "stats": [
+        2875,
+        170,
+        1444
+      ],
+      "traits": [
+        [
+          "Parangon de bienveillance",
+          "Le personnage n’encaisse que la moitié des dégâts.",
+          "imblocable"
+        ],
+        [
+          "Pacifier la violence",
+          "Retire 20 % des dégâts de la cible, dans la limite de 30 %. Impossible à utiliser dans les Mers & Océans.",
+          "active"
+        ],
+        [
+          "Cuir de probotyre",
+          "Encaisse 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Avatar de la guerrière de Magnésie",
+          "Une rémanence intercepte toutes les attaques visant le porteur jusqu’à sa dissipation. Elle reçoit 50 % de sa vitalité, dans la limite de 1 000.",
+          "active"
+        ],
+        [
+          "Renfort de Magnésie",
+          "Une fois par combat, le familier rend toute sa vitalité à son maître s’il tombe sous 25 % sans mourir.",
+          "active"
+        ],
+        [
+          "Dupatta de la matriarche",
+          "Le premier coup encaissé inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Esprit de contradiction",
+          "La première baisse de vitalité ou paralysie du Protecteur lui donne 20 % de vitalité. Chaque cible touchée perd 5 % de vitalité par tour, jusqu’à 15 % par cible.",
+          "active"
+        ],
+        [
+          "Geta",
+          "Le premier tour où une attaque blesse le porteur, l’ennemi perd son bonus de vitesse. Tout le monde peut s’en équiper.",
+          "active"
+        ]
+      ]
+    },
+    "charlotte-roseline-iii": {
+      "name": "Charlotte Roseline III",
+      "url": "https://www.lemondededuralas.org/u578rpgsheet",
+      "classe": "Technophile",
+      "stats": [
+        2865,
+        355,
+        1895
+      ],
+      "traits": [
+        [
+          "Pirate [Boussole d'exploration]",
+          "Un critique rend à Charlotte 25 % de sa vitalité.",
+          "active"
+        ],
+        [
+          "Contrecoup [équipements technophiles]",
+          "Charlotte riposte à chaque attaque subie en infligeant 130 dégâts à l’assaillant.",
+          "active"
+        ],
+        [
+          "Projection d'eau bleutée [Canon hydraulique]",
+          "Après un coup réussi, la cible inflige 25 % de dégâts en moins au prochain tour.",
+          "active"
+        ],
+        [
+          "Tourelle de ciblage",
+          "Un coup réussi marque la cible pour le reste du combat. Elle subit alors 20 % de dégâts supplémentaires à chaque coup, même allié.",
+          "active"
+        ],
+        [
+          "Bague de Sire Ümmen",
+          "Dès qu’un ennemi possède au moins 2 capacités, même inactives, il perd 15 % de chaque statistique par tour.",
+          "active"
+        ],
+        [
+          "G.O.L.E.M",
+          "Chaque attaque reçue renvoie 80 dégâts à l’assaillant.",
+          "active"
+        ]
+      ]
+    },
+    "azrash": {
+      "name": "Azrash",
+      "url": "https://www.lemondededuralas.org/u835rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        310,
+        -60,
+        320
+      ],
+      "traits": []
+    },
+    "elizabeth-pot-en-beurre": {
+      "name": "Elizabeth Pot-en-Beurre",
+      "url": "https://www.lemondededuralas.org/u632rpgsheet",
+      "classe": "Mage",
+      "stats": [
+        299,
+        271,
+        128
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Les attaques se font au dé de mage.",
+          "active"
+        ],
+        [
+          "Petit guide de l'apprenti alchimiste",
+          "Toutes les stats gagnent 10 % au départ. Les potions gagnent 100 % d’efficacité et le joueur peut préparer des potions novices.",
+          "imblocable"
+        ]
+      ]
+    },
+    "eithur-heilun": {
+      "name": "Eithur Heïlun",
+      "url": "https://www.lemondededuralas.org/u274rpgsheet",
+      "classe": "Guérisseur",
+      "stats": [
+        2380,
+        680,
+        1950
+      ],
+      "traits": []
+    },
+    "marania": {
+      "name": "Marania",
+      "url": "https://www.lemondededuralas.org/u709rpgsheet",
+      "classe": "Virtuose",
+      "stats": [
+        2050,
+        221,
+        770
+      ],
+      "traits": [
+        [
+          "Télépathie",
+          "Permet d’invoquer une créature du bestiaire à vitesse divisée par 2 et limitée à 1 000 de vitalité, hors humanoïdes et abominations.",
+          "active"
+        ],
+        [
+          "Virtuose",
+          "Les attaques atteignent tous les combattants. Le personnage peut activer les partitions magiques.",
+          "active"
+        ],
+        [
+          "Bushi",
+          "Les effets de classe gagnent 25 % de puissance.",
+          "active"
+        ],
+        [
+          "Coiffe dùralassienne",
+          "Le premier coup qui atteint le porteur inflige 25 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Boussole d'exploration",
+          "Un coup critique rend au porteur 25 % de sa vitalité.",
+          "active"
+        ],
+        [
+          "Cri de guerre",
+          "Avec une percussion et 4 partitions, le Virtuose commence avec 60 % de vitalité et de dégâts supplémentaires.",
+          "active"
+        ],
+        [
+          "Raie-manta volante",
+          "Au tour 1, un pirate peut ajouter à ses attaques un jet de dé abyssal qui inflige la moitié de ses dégâts habituels.",
+          "active"
+        ]
+      ]
+    },
+    "devlin-mieszko": {
+      "name": "Devlin Mieszko",
+      "url": "https://www.lemondededuralas.org/u942rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        155,
+        142,
+        59
+      ],
+      "traits": []
+    },
+    "qo-o": {
+      "name": "Qo'o",
+      "url": "https://www.lemondededuralas.org/u873rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        600,
+        42,
+        117
+      ],
+      "traits": []
+    },
+    "hecate-selene": {
+      "name": "Hécate Selene",
+      "url": "https://www.lemondededuralas.org/u886rpgsheet",
+      "classe": "",
+      "stats": [
+        "—",
+        "—",
+        "—"
+      ],
+      "traits": [],
+      "note": "Feuille de personnage non activée au moment du relevé."
+    },
+    "khaon-vesh": {
+      "name": "Khaon'Vesh",
+      "url": "https://www.lemondededuralas.org/u940rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        120,
+        145,
+        53
+      ],
+      "traits": []
+    },
+    "liora-naarn": {
+      "name": "Liora Naarn",
+      "url": "https://www.lemondededuralas.org/u916rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        75,
+        118,
+        109
+      ],
+      "traits": []
+    },
+    "cylicia-condoris": {
+      "name": "Cylicia Condoris",
+      "url": "https://www.lemondededuralas.org/u454rpgsheet",
+      "classe": "Conjurateur",
+      "stats": [
+        2694,
+        811,
+        1252
+      ],
+      "traits": [
+        [
+          "Exorcisme (x2)",
+          "Dérobe une capacité à l’adversaire et la neutralise.",
+          "active"
+        ],
+        [
+          "Faux strygienne",
+          "En RP dans l’Est, inflige 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Cape d'invisibilité",
+          "Les 2 premiers tours confèrent invisibilité et immunité. Un critique ou une créature deux fois plus rapide peut tout de même toucher le joueur.",
+          "active"
+        ],
+        [
+          "Livre",
+          "Cycle de 5 tours. T1 aura exaltée de 200. T2 immunité aux malus et au contre. T3 les ennemis perdent 10 % de leur vie max et les invocations sous 500 de vitalité disparaissent. T4 soin de 20 % de vie max. T5 −10 % de vitesse max aux ennemis.",
+          "active"
+        ],
+        [
+          "Seau de Dragonnier",
+          "Le terrain de Perracie n’inflige aucun malus au porteur.",
+          "active"
+        ]
+      ]
+    },
+    "jorun-tete-de-pioche": {
+      "name": "Jorün Tête-de-Pioche",
+      "url": "https://www.lemondededuralas.org/u871rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        295,
+        58,
+        26
+      ],
+      "traits": []
+    },
+    "ceinwynn": {
+      "name": "Ceinwynn",
+      "url": "https://www.lemondededuralas.org/u821rpgsheet",
+      "classe": "Protectrice",
+      "stats": [
+        1695,
+        252,
+        644
+      ],
+      "traits": [
+        [
+          "Oeuf volant de poule géante [Véhicule]",
+          "Deux joueurs gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Au premier critique du porteur, l’œuf réduit de moitié l’attaque adverse au tour suivant, en plus des autres réductions.",
+          "imblocable"
+        ],
+        [
+          "Protectrice",
+          "Le protecteur encaisse la moitié des dégâts. Une fois par tour, il peut prendre à la place d’un allié choisi la première attaque dirigée contre lui.",
+          "active"
+        ],
+        [
+          "Zéphyr",
+          "Accorde 5 % de dégâts en plus face aux dragons, dinosaures, reptiles, nagas et arlequins.",
+          "active"
+        ]
+      ]
+    },
+    "evelynne-lagrace": {
+      "name": "Evelynne Lagrâce",
+      "url": "https://www.lemondededuralas.org/u931rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        145,
+        120,
+        35
+      ],
+      "traits": []
+    },
+    "gwyaralda-marteau-de-fer": {
+      "name": "Gwyaralda Marteau-de-Fer",
+      "url": "https://www.lemondededuralas.org/u902rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        300,
+        70,
+        25
+      ],
+      "traits": []
+    },
+    "doppel": {
+      "name": "Doppel",
+      "url": "https://www.lemondededuralas.org/u553rpgsheet",
+      "classe": "Guetteur",
+      "stats": [
+        1987,
+        1773,
+        1086
+      ],
+      "traits": [
+        [
+          "Guetteur",
+          "Peut lancer 3 dés si sa vitesse est 4 fois celle de la cible.",
+          "imblocable"
+        ],
+        [
+          "Dissuasion",
+          "Permet d’échapper à l’emprisonnement.",
+          "active"
+        ],
+        [
+          "Griffe des marais",
+          "Dans l’Ouest, les dégâts augmentent de 10 %.",
+          "active"
+        ],
+        [
+          "Hache de Lagmarù",
+          "Dans le Nord, inflige 10 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "Célérité",
+          "Équipé d’une griffe ou d’une fronde, le Guetteur gagne 25 % de vitesse au départ. Avec 5 fois la vitesse de sa cible, il peut lancer 4 dés au lieu de 3.",
+          "active"
+        ],
+        [
+          "Saignement",
+          "Chaque coup réussi coûte au joueur 75 de vitalité par tour. La perte se cumule sans limite.",
+          "active"
+        ],
+        [
+          "Pack Gold mini",
+          "Pendant 3 combats, les gains d’expérience, d’or et de ressources doublent en RP, en arène et en quête. Le bracelet peut s’y ajouter sur le gain de base.",
+          "active"
+        ]
+      ]
+    },
+    "circe-andirral": {
+      "name": "Circë Andirral",
+      "url": "https://www.lemondededuralas.org/u646rpgsheet",
+      "classe": "Guérisseuse",
+      "stats": [
+        450,
+        353,
+        345
+      ],
+      "traits": [
+        [
+          "Guérisseuse",
+          "Autorise le lancer du dé de soin.",
+          "active"
+        ],
+        [
+          "Katana",
+          "+25 % aux coups critiques.",
+          "active"
+        ]
+      ]
+    },
+    "ekyo": {
+      "name": "Ekyo",
+      "url": "https://www.lemondededuralas.org/u324rpgsheet",
+      "classe": "Guetteur",
+      "stats": [
+        1368,
+        1008,
+        772
+      ],
+      "traits": [
+        [
+          "Guetteur",
+          "Peut lancer 3 dés si sa vitesse est 4 fois celle de la cible.",
+          "imblocable"
+        ]
+      ]
+    },
+    "silver-nazumi": {
+      "name": "Silver Nazumi",
+      "url": "https://www.lemondededuralas.org/u923rpgsheet",
+      "classe": "Néophyte",
+      "stats": [
+        100,
+        141,
+        35
+      ],
+      "traits": []
     },
     "korrigan": {
       "name": "Korrigan",

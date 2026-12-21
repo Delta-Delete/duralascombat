@@ -167,7 +167,7 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
       line=compact(line);
       if(!line||empty(line))continue;
       const heading=/^[^:]{1,155}:/.test(line);
-      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|l['’]effet du nombre\b)/i.test(line);
+      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|liste des bonus selon le symbole\s*:|l['’]effet du nombre\b)/i.test(line);
       if(!flag&&groups.length&&(!heading||marked&&detail))groups[groups.length-1]+=' '+line;
       else groups.push(line);
     }
@@ -336,11 +336,14 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
   }
   function fromHtml(doc,index,m) {
     if(index.size)return creature(selectCreature(index,m),m);
+    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
+      die('Feuille de personnage non activée sur le forum.');
     const rows=new Map();
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
       const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(name==='classe'){if(!rows.has(name))rows.set(name,cells[1]);continue}
       if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
       if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
       rows.set(name,cells[1]);
@@ -348,7 +351,9 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
     if(rows.has('vitalite')){
       checkName(words(doc),m);
       const caps=rows.get('capacites speciales');
-      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      const parsed=finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      if(rows.has('classe'))parsed.classe=compact(words(rows.get('classe'))).slice(0,80);
+      return parsed;
     }
     const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
     if(health.length>1)die('Colle une seule fiche de combat à la fois.');
@@ -431,7 +436,7 @@ function controls(){
 function line(p){
  const el=render.get(p.forumId);if(!el)return;
  const count=p.sheet?.traits?.length||0;
- el.textContent=[p.race,p.classe].filter(Boolean).join(' · ')+(p.sheet?'\nVitalité '+p.sheet.stats[0]+' · Vitesse '+p.sheet.stats[1]+' · Dégâts '+p.sheet.stats[2]+'\n'+count+' capacité'+(count===1?'':'s'):p.error||'');
+ el.textContent=[p.race,p.classe].filter(Boolean).join(' · ')+(p.sheet?'\nVitalité '+p.sheet.stats[0]+' · Vitesse '+p.sheet.stats[1]+' · Dégâts '+p.sheet.stats[2]+'\n'+count+' capacité'+(count===1?'':'s'):p.error?'\n'+p.error:'');
 }
 function list(){
  const q=key($('search').value),flag=$('filter').value;
@@ -462,7 +467,9 @@ async function load(n){
     const match=/^\/u([1-9]\d{0,8})$/.exec(a.getAttribute('href'));if(!match||seen.has(match[1]))continue;
     const label=a.closest('tr').querySelector('a.gen[href="/u'+match[1]+'"] .usr_grp_clr');
     if(!label||label.classList.contains('group-15'))continue;
-    const forumId=match[1],name=label.textContent.trim();if(!name||name.length>150)continue;seen.add(forumId);
+    const forumId=match[1],name=label.textContent.trim();
+    // Circaën est classé parmi les elfes mais porte le rang de PNJ.
+    if(forumId==='952'||!name||name.length>150)continue;seen.add(forumId);
     let image='';try{const raw=a.querySelector('img')?.getAttribute('src');if(raw){const u=new URL(raw,base);if(u.protocol==='https:'&&!u.username&&!u.password)image=u.href;}}catch{}
     entries.push({name,forumId,image,url:base+'u'+forumId+'rpgsheet',record:known.get(forumId)||'',race:'',classe:''});
    }

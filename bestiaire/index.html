@@ -107,7 +107,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <header>
 <svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
 <div><small>Dùralas · Combat</small><h1>Portraits du bestiaire</h1></div>
-<nav><a href="../editeur/">Atelier des portraits</a><a href="../suivi/">Suivi du bestiaire</a><a href="../">Voir le duel</a></nav>
+<nav><a href="../joueurs/">Joueurs</a><a href="../editeur/">Atelier des portraits</a><a href="../suivi/">Suivi du bestiaire</a><a href="../">Voir le duel</a></nav>
 </header>
 <fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
   <label class="search">
@@ -218,6 +218,22 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
     return groups.map(s=>trait(s));
   }
+  function playerTrait(text) {
+    let value=compact(text).replace(/\\(['"])/g,'$1').replace(/\[\/?(?:b|u|i)\]/gi,'');
+    const struck=/^\[(strike|s)\].*\[\/\1\]$/i.test(value);
+    if(struck)value=value.replace(/^\[(?:strike|s)\]|\[\/(?:strike|s)\]$/gi,'');
+    // Certains objets sont écrits « Nom (effet) » ou « Nom ; effet ».
+    // Garder les précisions courtes dans les noms comme « Arme (faux) : … ».
+    const wrapped=/^([^:;()]{1,100}?)\s+\((.+)\)\s*$/.exec(value);
+    if(wrapped&&(!value.includes(':')||/^(?:\d+\s+places?\b|[-–—]\s+)/i.test(wrapped[2])))
+      value=wrapped[1]+' : '+wrapped[2];
+    if(!value.includes(':'))value=value.replace(/^([^;]{1,100}?)\s*;\s*(?=\S)/,'$1 : ');
+    // Conserver dans la description tout le texte d'un effet sans intitulé.
+    if(value.indexOf(':')>155||(!value.includes(':')&&value.length>70))value='Effet : '+value;
+    const result=trait(value);
+    if(struck)result[2]='utilisée';
+    return result;
+  }
   function abilities(raw,m,container) {
     if(raw===undefined)return (m.traits||[]).map(t=>t.slice());
     if(!compact(raw)||empty(raw))return [];
@@ -227,19 +243,38 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,true));
     }
     if(list.length)return list.map(n=>trait(words(n),n));
-    // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
-    const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
-    const marked=bullets.test(raw);
-    const lines=marked?raw.split(/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu):raw.split(/\n+/);
+    // Conserver les sauts de paragraphe des zones de texte du profil.
+    const area=container?.querySelector('textarea');
+    if(area)raw=area.value||area.textContent||raw;
+    // Un x sur la même ligne peut aussi désigner « 10 x le niveau » ou « 5% × item ».
+    const bullet=/(?:^|\s)(?:[xX×•]\s+(?=[^\s\d])|[x×•](?=\p{Lu}[^:\n]{0,90}[:;]))/gu;
+    raw=raw.replace(/[^\S\r\n]+/g,' ').replace(/^ +/gm,'');
+    const parts=[];
+    let marked=false;
+    for(const paragraph of raw.split(/\r?\n\s*\r?\n/)){
+      let start=0,flag=false;
+      for(const token of paragraph.matchAll(bullet)){
+        const i=token.index;
+        const after=i+token[0].length;
+        if(i&&!/[\r\n•]/.test(token[0])&&/[\d%]/.test(paragraph[i-1])&&
+           !/^\p{Lu}[^:\n.;]{0,80}:/u.test(paragraph.slice(after,after+82)))continue;
+        if(i>start)parts.push([paragraph.slice(start,i),flag]);
+        marked=flag=true;
+        start=after;
+      }
+      if(start<paragraph.length)parts.push([paragraph.slice(start),flag]);
+    }
     const groups=[];
-    for(let line of lines){
+    for(let [line,flag] of marked?parts:raw.split(/\n+/).map(s=>[s,false])){
       line=compact(line);
       if(!line||empty(line))continue;
-      if(!marked&&groups.length&&!/^[^:]{1,155}\s*:/.test(line))groups[groups.length-1]+=' '+line;
+      const heading=/^[^:]{1,155}:/.test(line);
+      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|liste des bonus selon le symbole\s*:|l['’]effet du nombre\b)/i.test(line);
+      if(!flag&&groups.length&&(!heading||marked&&detail))groups[groups.length-1]+=' '+line;
       else groups.push(line);
     }
     if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
-    return groups.map(s=>trait(s));
+    return groups.map(playerTrait);
   }
   function finish(values,traits,m,creature=false) {
     let perHead=false,rate='',fixed=false;
@@ -297,8 +332,9 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
         perHead=true;
         s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
       }
-      if(/^\d[\d ]*$/.test(s)){
-        const n=Number(s.replace(/\s/g,''));
+      if(!creature&&i===2&&/^\d{1,3}(?:[.,]\d+)?\s*%$/.test(s))return s.replace(/\s/g,'');
+      if(/^\d[\d ]*$/.test(s)||(!creature&&i===1&&/^[-−]\s*\d[\d ]*$/.test(s))){
+        const n=Number(s.replace(/\s/g,'').replace('−','-'));
         if(!Number.isSafeInteger(n))incomplete();
         return n;
       }
@@ -402,11 +438,14 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
   }
   function fromHtml(doc,index,m) {
     if(index.size)return creature(selectCreature(index,m),m);
+    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
+      die('Feuille de personnage non activée sur le forum.');
     const rows=new Map();
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
       const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(name==='classe'){if(!rows.has(name))rows.set(name,cells[1]);continue}
       if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
       if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
       rows.set(name,cells[1]);
@@ -414,7 +453,9 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(rows.has('vitalite')){
       checkName(words(doc),m);
       const caps=rows.get('capacites speciales');
-      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      const parsed=finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      if(rows.has('classe'))parsed.classe=compact(words(rows.get('classe'))).slice(0,80);
+      return parsed;
     }
     const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
     if(health.length>1)die('Colle une seule fiche de combat à la fois.');

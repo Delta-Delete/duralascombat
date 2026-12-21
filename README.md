@@ -1,12 +1,12 @@
-# Dùralas · HUD de combat V3.2
+# Dùralas · HUD de combat V3.3
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-La V3.2 allège les portraits des **212 créatures**. Le relevé du 21/12/2026 couvre les 221 cartes publiques du bestiaire, dont neuf répétitions. Les quatre joueurs gardent leurs images. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+La V3.3 réunit **124 personnages joueurs et 212 créatures**. Le relevé du 21/12/2026 couvre les personnages associés à une race et passés sur le forum en 2026, ainsi que les 221 cartes publiques du bestiaire, dont neuf répétitions. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
 
 ## Les portraits en combat
 
-Les 212 fichiers de diffusion dans `webp/` pèsent **9,64 Mo au total**, contre 37,82 Mo pour les originaux. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des créatures éloignées de l’écran. Le gain varie donc selon la page et le cache du navigateur.
+Les 123 portraits de joueurs optimisés pèsent **2,30 Mo au total**, avec moins de 80 Ko par image. Le portrait de Vahresh reste inchangé. Les 212 illustrations du bestiaire pèsent 9,64 Mo. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des portraits éloignés de l’écran. Le gain varie donc selon la page et le cache du navigateur.
 
 Les originaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
 
@@ -20,13 +20,23 @@ GitHub Pages publie le contenu de la branche [gh-pages](https://github.com/Delta
 | [Site du HUD](https://delta-delete.github.io/duralascombat/) | Comparer un message de démonstration et son rendu |
 | [Installation](https://delta-delete.github.io/duralascombat/installation/) | Copier le script Forumactif et préparer les changements de diffusion |
 | [Atelier des portraits](https://delta-delete.github.io/duralascombat/editeur/) | Cadrer les images et exporter un registre |
+| [Galerie des joueurs](https://delta-delete.github.io/duralascombat/joueurs/) | Chercher un personnage par nom, alias ou classe, filtrer par race et comparer les cadrages |
+| [Suivi des joueurs](https://delta-delete.github.io/duralascombat/suivi-joueurs/) | Comparer les avatars actuels de l’annuaire au registre, repérer les absents et vérifier les fiches |
 | [Galerie du bestiaire](https://delta-delete.github.io/duralascombat/bestiaire/) | Rechercher une créature parmi les 212 portraits, filtrer par lot et comparer les cadrages |
 | [Suivi du bestiaire](https://delta-delete.github.io/duralascombat/suivi/) | Repérer les nouvelles fiches du forum qui attendent un portrait et exporter le relevé |
 | [Configuration](https://delta-delete.github.io/duralascombat/config.json) | Vérifier le mode de diffusion publié |
 
 Dans l’archive décompressée, ouvrir `duralascombat/installation/index.html` pour retrouver le script et préparer une configuration, même hors ligne. Les boutons de génération et de téléchargement préparent les fichiers sur ton appareil. Ils n’envoient rien à GitHub ou à Forumactif.
 
-## Vérifier les cadrages avec les fiches du forum
+## Vérifier le portrait d’un joueur
+
+Dans la galerie, rechercher un personnage ou ouvrir un lien direct comme [Nymeris](https://delta-delete.github.io/duralascombat/joueurs/?portrait=nymeris). Quand il reste un seul résultat en mode **Fiche**, la galerie tente de lire la fiche publique du personnage. **Actualiser** relance cette lecture. En cas d’indisponibilité, le relevé reste visible. Il contient les statistiques de 122 personnages. Mia et Hécate Selene n’avaient pas activé leur fiche au moment du relevé. Les tirets signalent l’absence de valeurs.
+
+Choisir **0 et 4** pour comparer la version compacte et la version avec capacités, puis passer sur **Mobile**. Le bouton de réglage ouvre le portrait dans l’atelier. Les réglages de taille, de position et d’orientation s’appliquent à toutes les hauteurs de cette fiche.
+
+Les avatars représentent la version visible lors du relevé, parfois en tenue de fête. Pour huit images animées, la première image fixe a été conservée dans `art/`. Le suivi consulte l’annuaire page par page. Il permet de repérer des changements et d’exporter les valeurs vérifiées. Il ne remplace jamais automatiquement un portrait ou un cadrage publié.
+
+## Vérifier les cadrages du bestiaire
 
 Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. L’atelier charge les WebP à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.
 
@@ -40,7 +50,9 @@ Dans la galerie, rechercher un nom ou un alias, puis essayer **0 et 4** pour voi
 
 Chaque sélection dans l’atelier déclenche la lecture de la fiche publique si elle n’est pas déjà en mémoire. La galerie et l’atelier téléchargent chacun le bestiaire une seule fois à l’ouverture du lot. Dès que la lecture réussit, le texte du forum remplace les résumés et l’heure de consultation s’affiche. Aucun rafraîchissement périodique n’est programmé. Si la lecture échoue, l’aperçu garde les dernières valeurs disponibles.
 
-Pour ajouter un joueur, ouvre **Identité**, choisis **Joueurs** puis renseigne son numéro de profil ou son lien public (par exemple `909` ou `https://www.lemondededuralas.org/u909`). Seul le numéro figure dans le registre exporté. Les quatre joueurs de départ sont déjà associés à leur fiche. Pour une nouvelle créature, choisis **Bestiaire** puis saisis son nom ou un alias tel qu’il apparaît sur le forum. Un nom ambigu demande une vérification manuelle. Seules les fiches publiques au format reconnu sont prises en charge.
+## Ajouter une fiche dans l’atelier
+
+Pour ajouter un joueur, ouvre **Identité**, choisis **Joueurs** puis renseigne son numéro de profil ou son lien public (par exemple `909` ou `https://www.lemondededuralas.org/u909`). Seul le numéro figure dans le registre exporté. Les 124 personnages de la galerie sont déjà associés à leur profil. Pour une nouvelle créature, choisis **Bestiaire** puis saisis son nom ou un alias tel qu’il apparaît sur le forum. Un nom ambigu demande une vérification manuelle. Seules les fiches publiques au format reconnu sont prises en charge.
 
 Dans l’atelier, trois commandes permettent de choisir les données de l’aperçu.
 
@@ -92,7 +104,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, déplacer la cible, vérifier le rendu en mode **Fiche** puis avec 0, 4 et 12 capacités, et enregistrer.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.2.0` à `3.2.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.3.0` à `3.3.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
 
@@ -104,6 +116,8 @@ Dans l’archive complète, le dossier `v3/` contient les données de l’atelie
 
 Pour refaire une conversion sous Windows avec PowerShell 7 et libwebp x64, exécuter au besoin `./diffusion/compresser.ps1 -LibWebP 'C:\chemin\libwebp-7.dll' -Ids 'dragon' -Rapport 'mesures.csv'` en adaptant le chemin. Omettre `-Ids` pour traiter tout le bestiaire. L’outil respecte les proportions, limite la largeur selon le zoom et compare la luminance de chaque résultat à celle de sa source à la taille du HUD.
 
+Avec l’option `-Joueurs`, le même outil traite les portraits de `v3/joueurs.json`. Les fiches de référence des joueurs se trouvent dans `v3/fiches-joueurs.json`.
+
 Depuis la racine de l’archive complète, avec Python 3 et Node.js 22, les commandes suivantes reconstruisent la distribution et vérifient son fonctionnement sans publier.
 
 ```sh
@@ -113,10 +127,11 @@ node diffusion/test-installation.mjs
 node diffusion/test-site.mjs
 node diffusion/test-bestiaire.mjs
 node diffusion/test-webp.mjs
+node diffusion/test-joueurs.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
 
 Références techniques — [Gestion des codes JavaScript Forumactif](https://forum.forumactif.com/t311791-gestion-des-codes-javascript), [désactivation d’un script](https://forum.forumactif.com/t412553-mise-a-jour-forumactif-evolution-de-notre-gestion-des-codes-javascript), [configuration de GitHub Pages](https://docs.github.com/fr/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [gestion des scripts tiers](https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html).
 
-Les illustrations de Vahresh et Dilon viennent des travaux antérieurs du projet. Les autres portraits proviennent du [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan) et du [bestiaire de Dùralas](https://www.lemondededuralas.org/t556-bestiaire-de-duralas). La présentation reprend le [style de combat de Smilodon](https://github.com/Delta-Delete/Smilodon/blob/main/Combat/FdC.css).
+Les illustrations de Vahresh et Dilon viennent des travaux antérieurs du projet. Les autres portraits proviennent de l’[annuaire des personnages](https://www.lemondededuralas.org/memberlist), du [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan) et du [bestiaire de Dùralas](https://www.lemondededuralas.org/t556-bestiaire-de-duralas). La présentation reprend le [style de combat de Smilodon](https://github.com/Delta-Delete/Smilodon/blob/main/Combat/FdC.css).

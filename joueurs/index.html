@@ -81,6 +81,8 @@ article:not([hidden])~article:before{display:block;position:absolute;content:'';
 .postbody .hybride{color:#dbadf0}
 .postbody .orc{color:#b4ca77}
 .postbody .stryge{color:#ebd6c3}
+.postbody .naga{color:#70d1bd}
+.postbody .entomothrope{color:#d4a0bd}
 .postbody .vitalité{color:#40be70}
 .postbody .vitesse{color:#fc0}
 .postbody .dégâts{color:#ff4238}
@@ -126,12 +128,12 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <header>
 <svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
 <div><small>Dùralas · Combat</small><h1>Portraits des joueurs</h1></div>
-<nav><a href="../editeur/">Atelier des portraits</a><a href="../bestiaire/">Bestiaire</a><a href="../">Voir le duel</a></nav>
+<nav><a href="../editeur/">Atelier des portraits</a><a href="../suivi-joueurs/">Suivi des joueurs</a><a href="../bestiaire/">Bestiaire</a><a href="../">Voir le duel</a></nav>
 </header>
 <fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
   <label class="search">
     <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-    <input type="search" id="search" autocomplete="off" placeholder="Nom ou alias…" aria-label="Rechercher un joueur par nom ou alias">
+    <input type="search" id="search" autocomplete="off" placeholder="Nom, alias ou classe…" aria-label="Rechercher un joueur par nom, alias ou classe">
   </label>
   <select id="race" aria-label="Filtrer par race"></select>
   <div class="group"><span>Capacités</span>
@@ -288,7 +290,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       line=compact(line);
       if(!line||empty(line))continue;
       const heading=/^[^:]{1,155}:/.test(line);
-      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|l['’]effet du nombre\b)/i.test(line);
+      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|liste des bonus selon le symbole\s*:|l['’]effet du nombre\b)/i.test(line);
       if(!flag&&groups.length&&(!heading||marked&&detail))groups[groups.length-1]+=' '+line;
       else groups.push(line);
     }
@@ -457,11 +459,14 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
   }
   function fromHtml(doc,index,m) {
     if(index.size)return creature(selectCreature(index,m),m);
+    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
+      die('Feuille de personnage non activée sur le forum.');
     const rows=new Map();
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
       const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(name==='classe'){if(!rows.has(name))rows.set(name,cells[1]);continue}
       if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
       if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
       rows.set(name,cells[1]);
@@ -469,7 +474,9 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(rows.has('vitalite')){
       checkName(words(doc),m);
       const caps=rows.get('capacites speciales');
-      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      const parsed=finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+      if(rows.has('classe'))parsed.classe=compact(words(rows.get('classe'))).slice(0,80);
+      return parsed;
     }
     const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
     if(health.length>1)die('Colle une seule fiche de combat à la fois.');
@@ -540,7 +547,19 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
   const forum='https://www.lemondededuralas.org/';
   const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
   const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
-  const tones=new Set(['humain','géant','thérianthrope','djöllfulin','elfe','abyssal','nain','vampire','hybride','orc','stryge']);
+  const tones=new Set(['humain','géant','thérianthrope','djöllfulin','elfe','abyssal','nain','vampire','hybride','orc','stryge','naga','entomothrope']);
+  // Regrouper les variantes pour le filtre, tout en gardant le libellé complet sur la fiche.
+  function family(label){
+    const k=fold(label);
+    if(k.includes('elfe'))return 'Elfe';
+    if(/^(therianthrope|lycanthrope|loupgarou)/.test(k))return 'Thérianthrope';
+    if(/^(hybride|satyre|minotaure)/.test(k))return 'Hybride';
+    if(/^(peauverte|orc|demiorc|treorc)$/.test(k))return 'Peau-verte';
+    for(const name of ['Humain','Géant','Djöllfulin','Stryge noir','Stryge blanc','Abyssal','Naga','Entomothrope']){
+      if(k.startsWith(fold(name)))return name;
+    }
+    return label;
+  }
   let matches=[],shown=[],pageNumber=1,focus=null,ready=false;
   let count='fiche',date='',autoTimer;
   const examples=[
@@ -575,6 +594,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     return {
       stats,
       traits:traits.map(([title,text,state])=>[states.includes(state)?state:'active',title,typeof text==='string'?text:'']),
+      classe:typeof raw.classe==='string'?raw.classe:'',
       note:typeof raw.note==='string'?raw.note:''
     };
   }
@@ -619,12 +639,12 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       row.sheet?'Relevé'+(date?' du '+date:''):'Aucun relevé';
     label.className='source'+(row.error?' error':row.time?' live':'');
     label.textContent=row.pending?'Lecture de la fiche en cours…':
-      row.error?'Lecture impossible · '+source:source;
+      row.error?(row.inactive?'Feuille non activée':'Lecture impossible · '+source):source;
   }
   function references(row){
     const bar=add(row.box,'div','references');
     if(row.sheet?.note)add(bar,'p','',row.sheet.note);
-    add(bar,'span','race',row.race);
+    add(bar,'span','race',[row.race,row.sheet?.classe||row.classe].filter(Boolean).join(' · '));
     add(bar,'span','source').setAttribute('role','status');
     if(row.model.url){
       const refresh=add(bar,'button','refresh','Actualiser');
@@ -670,8 +690,9 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       if(!next||next.stats.includes('—'))throw Error();
       row.sheet=next;
       row.time=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
-    }catch{
+    }catch(err){
       // Une panne de lecture ne doit ni effacer le dernier résultat ni modifier les autres fiches.
+      row.inactive=err.message?.includes('non activée');
       row.error=true;
     }finally{
       row.pending=false;
@@ -810,12 +831,12 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       const linked=(!raw?.name||[p.name,...aliases].some(n=>key(n)===key(raw.name)))&&(!url||!saved||saved===url);
       const sheet=linked?readSheet(raw):null;
       const model={name:p.name,aliases,url:url||(linked?saved:''),traits:linked&&Array.isArray(raw?.traits)?raw.traits:[]};
-      const keys=[p.name,...aliases].map(fold);
+      const keys=[p.name,...aliases,sheet?.classe].filter(Boolean).map(fold);
       const label=typeof p.race==='string'&&p.race.trim()?p.race.trim():'Race non précisée';
-      const group=key(label);
-      races.set(group,label);
-      const tone=tones.has(group)?group:'joueur';
-      rows.push({id:p.id,name:p.name,sheet,model,keys,race:label,group,tone,attempted:false,pending:false});
+      const familyName=family(label),group=key(familyName);
+      races.set(group,familyName);
+      const tone=group.startsWith('stryge ')?'stryge':group==='peau-verte'?'orc':tones.has(group)?group:'joueur';
+      rows.push({id:p.id,name:p.name,sheet,classe:sheet?.classe,model,keys,race:label,group,tone,attempted:false,pending:false});
     }
     if(!rows.length){notice.textContent='La galerie ne contient encore aucun joueur.';return}
     rows.sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
