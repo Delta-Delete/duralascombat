@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4.5
+# Dùralas · HUD de combat V4.6
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -111,6 +111,14 @@ Les listes à étoiles, les bonus de dé et les anciennes puces mal formées son
 Le [duel d’Holith](https://delta-delete.github.io/duralascombat/simulateur/?exemple=duel) permet de comparer le titre du forum et le nouveau bandeau noir et or avec les trois Lames. Le HUD habille la classe `titre` lorsqu’elle annonce un combat, un duel, une opposition ou un tour dans un message avec des fiches reconnues. Il garde les liens des mentions sur le forum. Les couleurs des noms des combattants dépendent des classes de race présentes dans le message. Une mention et un nom de combattant sont deux éléments distincts. Pour les anciens personnages, le HUD identifie les portraits à partir du nom dans la fiche.
 
 L’aperçu conserve l’alignement centré et les fonds de bloc écrits avec un simple `background-color` hexadécimal. Il affiche jusqu’à 24 images HTML ou BBCode en HTTPS depuis 2img.net, i.servimg.com, zupimages.net, i.ibb.co et i.imgur.com. Ces hébergeurs reçoivent les requêtes des images, sans l’adresse de la page. Les fichiers JPEG, PNG, GIF et WebP doivent avoir une adresse directe sans paramètres. Le texte du combat reste dans l’onglet. Sur le forum, les images du message restent celles de l’arbitre.
+
+## Anciens combats
+
+L’[extrait de la Clairière des Centaures](https://delta-delete.github.io/duralascombat/simulateur/?exemple=clairiere) montre les pictos d’Eressëa et du Seigneur de guerre. Sur le forum, les balises `i.icon` placées immédiatement avant le nom restent devant lui, dans le même ordre, avec leurs classes et leur titre. Le thème du forum fournit les pictos et les couleurs de race. Le simulateur reprend les images d’origine pour `commandant` et `boss`. Les autres pictos dépendent du thème.
+
+Le HUD reconnaît les noms de camp `titrerace` et `equipe`, les anciens « Contre » dans `titre2` ou un bloc à bordure inférieure, les traits de combat et les gains par tour en `récompense`. Un modificateur de vitesse suspend le calcul automatique. Le total écrit par le juge reste affiché. Les engins de siège gardent leur présentation d’origine.
+
+Une `bestiaire-séparation` nécessite un titre de combat explicite et une fiche complète de chaque côté. Si une ligne de vitesse ou de dégâts reste sans fiche ou si la séparation est ambiguë, le HUD rétablit le message entier. Le simulateur le signale. Les citations, signatures et spoilers restent à l’écart. Une description de capacité en texte libre peut rester à sa place sous les statistiques. Aucun message enregistré sur le forum n’est réécrit.
 
 ## PNJ, compagnons, familiers et invocations
 
@@ -236,7 +244,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.5.1` à `4.5.2`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.6.0` à `4.6.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -267,6 +275,8 @@ node diffusion/test-simulateur.mjs
 node diffusion/test-renforts.mjs
 node diffusion/test-duel.mjs
 node diffusion/test-archives.mjs
+node diffusion/test-lecture-archives.mjs
+node diffusion/test-compatibilite.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
 node diffusion/test-annuaire.mjs

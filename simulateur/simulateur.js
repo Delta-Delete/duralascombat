@@ -236,19 +236,21 @@
   const retirer=mots(`script style template noscript link meta base iframe frame frameset object embed
     applet svg math picture video audio source track canvas area map form input select option button
     textarea output dialog portal title head`);
-  const classes=mots(`titre combat-séparation vitesse-equipe bestiaire-séparation bestiaire-champ
-    vitalité vitesse dégâts aura absorption stat-bonus stat-malus all anti-bonus anti-malus Yeux-Juge
+  const titres='.titre,.titre2,.titrerace';
+  const classes=mots(`titre titre2 titrerace equipe combat-séparation vitesse-equipe bestiaire-séparation bestiaire-champ
+    vitalité vitesse dégâts aura absorption récompense all anti-bonus anti-malus Yeux-Juge
     capacité_spéciale capacité_spéciale_active capacité-spéciale active inactive imblocable utilisée
     bloquée volée blocage exorcisme dérobade non_applicable non_réalisable
     humain elfe géant djöllfulin thérianthrope entomothrope stryge stryge-blanc stryge-noir vampire
     nain hybride orc peau-verte abyssal naga lycanthrope chevalier joueur pnj personnage
     humaine géante djöllfuline demi-elfe haut-elfe elfe-noir loup-garou satyre minotaure demi-orc tréorc
     bestiaire-nom créature dragon monstre boss invocation familier monture compagnon animal adversaire
-    bête loup clear`);
+    bête loup perrack skarnien commandant clear`);
+  const modificateur=/^stat-[a-zà-öø-ÿ][a-zà-öø-ÿ0-9_-]{0,31}$/u;
   const protege=mots(`signature sig postprofile quote quotecontent spoiler post-signature signature_div
     postprofile-info bestiaire-fiche fiche-personnage profil codebox code spoiler_content FdCCode
     FdCBase FdCVahresh CV56 dr56`);
-  const blocs=mots('br hr div p ul ol li pre blockquote');
+  const blocs=mots('br hr div center p ul ol li pre blockquote');
   const cadres=mots('center section article aside fieldset table thead tbody tfoot tr td th dd dt dl main header footer figure figcaption');
   const bb={b:'b',i:'em',u:'u',color:'font',size:'font',font:'font',
     center:'div',left:'div',right:'div',list:'ul','*':'li',quote:'blockquote',
@@ -263,6 +265,19 @@
     return chemin&&hebergeurs.has(chemin[1].toLowerCase())?url:'';
   }
   const fond=/^\s*background-color\s*:\s*(#[a-f0-9]{3}(?:[a-f0-9]{3})?)\s*;?\s*$/i;
+  const libelle=s=>(s||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,200);
+  // Sur les anciens duels, seule la bordure distingue le « Contre » du texte libre.
+  // Lire le libellé et la structure d'origine sans jamais reprendre la feuille de style.
+  function ancienContre(src){
+    if(!['div','center'].includes(src.localName)||
+       !/(?:^|;)\s*border-bottom\s*:\s*\d+(?:\.\d+)?px\s+solid\b/i.test(src.getAttribute('style')||'')||
+       !/^contre\s*:?$/i.test(src.textContent.trim()))return false;
+    for(const n of src.querySelectorAll('*')){
+      if(!['div','center','br'].includes(n.localName))return false;
+      for(const a of n.attributes)if(!['align','style'].includes(a.name))return false;
+    }
+    return true;
+  }
   // Seuls des noms de balises constants sont produits. Aucune option BBCode n’est recopiée.
   function lire(document,texte){
     if(typeof texte!=='string')throw Error('Colle le texte ou le HTML d’un seul message de combat.');
@@ -298,7 +313,7 @@
       for(const node of parent.childNodes){
         if(node.nodeType!==3){
           if((blocs.has(node.localName)&&node.localName!=='br')||
-             node.matches('code,q,.code,.fdc-legacy-line,.combat-séparation,.titre'))pile.length=0;
+             node.matches('code,q,.code,.fdc-legacy-line,.combat-séparation,.bestiaire-séparation,.equipe,'+titres))pile.length=0;
           morceaux.push(node);
           continue;
         }
@@ -382,7 +397,7 @@
             image.className='image-combat';
             image.setAttribute('referrerpolicy','no-referrer');
             image.setAttribute('loading','lazy');
-            image.setAttribute('alt',(src.getAttribute('alt')||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/g,'').trim().slice(0,200));
+            image.setAttribute('alt',libelle(src.getAttribute('alt')));
             image.setAttribute('src',lien);
             images++;
             for(const a of src.attributes)if(!['alt','src'].includes(a.name))ignorees++;
@@ -397,10 +412,16 @@
         const dest=ajouter(cible,document.createElement(forme));
         if(exclu&&!abri)dest.className='code';
         else if(!exclu){
-          const autorisees=noms.filter(n=>classes.has(n));
+          const autorisees=noms.filter(n=>classes.has(n)||modificateur.test(n));
           // Anciennes listes du forum où le nom de classe est collé au nom de la balise.
           if(/^li=(["'])capacité-spéciale\1$/iu.test(tag.normalize('NFC')))dest.className='fdc-legacy-line';
-          else if((tag==='a'||tag==='span')&&noms.includes('mentiontag')&&cible.closest('.titre'))dest.className='mentiontag';
+          else if((tag==='a'||tag==='span')&&noms.includes('mentiontag')&&cible.closest(titres))dest.className='mentiontag';
+          else if(tag==='i'&&noms.includes('icon')&&!src.children.length&&!src.textContent.trim()){
+            // Garder le marqueur d'un picto inconnu sans importer de classes arbitraires de la page.
+            dest.className=['icon',...noms.filter(n=>n==='commandant'||n==='boss')].join(' ');
+            const info=libelle(src.getAttribute('title'));
+            if(info)dest.setAttribute('title',info);
+          }else if(!autorisees.length&&ancienContre(src))dest.className='combat-séparation';
           else if(autorisees.length)dest.className=autorisees.join(' ');
           else if(tag==='strong'&&noms.length)dest.className='personnage';
           if(tag==='div'){
@@ -468,7 +489,20 @@
       ['utilisée','Sortilège','L’effet a déjà été déclenché.'],
       ['inactive','Riposte','L’effet dépend du prochain lancer.']
     ]),note:'Remplace « Elfe de passage » par le nom d’un joueur ou d’une créature.'},
-    ...(window.DuralasCases||[]).map(row=>({...row,html:row.html.replace(/<br>/gi,'\n')}))
+    ...(window.DuralasCases||[]).map(row=>({...row,html:row.html.replace(/<br>/gi,'\n')})),
+    {id:'clairiere',title:'La Clairière des Centaures',html:[
+      '<div class="titre">Garde Zéphyr contre Clan Yhnfest · Tour 1</div>',
+      '<div class="titrerace">La Garde Zéphyr</div>',
+      `<i class="icon commandant" title="Commandant de l'armée de la Garde Zéphyr"> </i><strong class="elfe">Eressëa Calenardhón</strong> : <span class="vitalité">6914</span> (+<span class="récompense">1337</span>/tour)`,
+      '<span class="bestiaire-champ">Vitesse</span> : <span class="vitesse">1496</span> (+<span class="récompense">300</span>/tour)',
+      '<span class="bestiaire-champ">Dégâts</span> : <span class="dégâts">3456</span>',
+      '<span class="bestiaire-champ">Bonus</span> : <ul><li><em>Coiffe dùralassienne</em> : −25 % sur la première attaque subie.</li></ul>',
+      '<div style="border-bottom: 1px solid #CDCDCD; text-align: center; text-transform: uppercase; width: 100%;">Contre</div>',
+      '<div class="titrerace">Le clan Yhnfest</div>',
+      `<i class="icon boss" title="{BOSS}"></i><i class="icon commandant" title="Commandant de l'armée des Skarniens"></i> <strong class="skarnien">Seigneur de guerre Skarnien</strong> : <span class="vitalité">1620</span>`,
+      '<span class="bestiaire-champ">Vitesse</span> : <span class="vitesse">720</span>',
+      '<span class="bestiaire-champ">Dégâts</span> : <span class="dégâts">675</span>'
+    ].join('\n'),note:'Extrait abrégé de la bataille. Les pictos du forum précèdent chaque nom. Les gains par tour restent à côté de la statistique concernée.'}
   ];
   const byId=new Map(examples.map(e=>[e.id,e]));
   for(const [i,e] of examples.entries()){
@@ -612,7 +646,12 @@
     try{
       const strict=hud.enhancePost(post);
       if(!strict){
-        if(!post.querySelector('.bestiaire-séparation')&&hud.enhance(post)){
+        const isolated=!hud.refused(post)&&!post.querySelector('.bestiaire-séparation')&&hud.enhance(post);
+        if(hud.refused(post)){
+          note('Structure ambiguë. Le HUD laisse tout le message dans sa présentation d’origine. Vérifie les séparations et les lignes de statistiques.');
+          frame.append(post);
+          return;
+        }else if(isolated){
           note('Aperçu isolé. Pour activer le HUD sur le forum, le message doit aussi contenir un repère de combat, par exemple un séparateur « Contre » ou une vitesse d’équipe.');
         }else{
           hud.restore(post);

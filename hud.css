@@ -123,6 +123,8 @@ div[data-fdc]>.fdc-head>strong {
   display:block;font:italic clamp(21px,4.2cqw,25px)/1.22 Georgia,serif!important;
   white-space:normal;word-break:normal;overflow-wrap:anywhere;hyphens:none;
 }
+/* Les pictogrammes et leurs couleurs restent ceux du forum. */
+div[data-fdc]>.fdc-head>strong>.fdc-insignes{white-space:nowrap;margin-inline-end:.2em}
 div[data-fdc].FdCVahresh>.fdc-head>strong {
   position:relative;transform:rotate(-3deg);transform-origin:12% 65%;
   font:400 clamp(26px,5.1cqw,31px)/1.35 "La Belle Aurore","Segoe Script",Georgia,serif!important;
@@ -244,9 +246,7 @@ div[data-fdc] + br + br + br + [data-fdc-sep],
 [data-fdc-sep]+br,[data-fdc-sep]+br+br{display:none}
 div:is([data-fdc],[data-fdc-team])+br,
 div:is([data-fdc],[data-fdc-team])+br+br,
-div[data-fdc]+br+br+br,
-.combat-séparation:has(+br+br+[data-fdc-team])+br,
-.combat-séparation:has(+br+br+[data-fdc-team])+br+br{display:none}
+div[data-fdc]+br+br+br{display:none}
 @media(max-width:480px){
   div[data-fdc-team]>:first-child{font-size:15px;gap:7px;letter-spacing:0}
   div[data-fdc-team] :is(strong,span).vitesse{gap:4px;font-size:20px}
@@ -325,6 +325,38 @@ div[data-fdc]+div[data-fdc]{border-top:1px solid #af905944}
 .postbody img[data-fdc-lame]+br,.postbody img[data-fdc-lame]+br+br{display:none!important}
 .postbody img[data-fdc-lame]{display:block;max-width:100%!important;height:auto!important;margin:1px 0 16px}
 .postbody br[data-fdc-gap]{display:none!important}
+/* Les anciens bandeaux et séparateurs gardent leur libellé d'origine. */
+.postbody :is([data-fdc-camp],[data-fdc-versus],[data-fdc-rule]){
+  --fdc-filet:linear-gradient(to right,transparent,#a8854699 19%,#eac784 50%,#a8854699 81%,transparent);
+  box-sizing:border-box!important;width:100%!important;max-width:900px!important;
+  height:auto!important;min-height:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.postbody :is([data-fdc-camp],[data-fdc-versus]){
+  text-align:center!important;text-indent:0!important;text-shadow:0 1px 3px #000!important;
+  color:#e7bf78!important;white-space:normal!important;overflow-wrap:anywhere;text-wrap:balance;
+}
+.postbody [data-fdc-camp]{
+  display:block!important;margin:12px auto 6px!important;padding:8px 12px!important;
+  background:var(--fdc-filet) top/100% 1px no-repeat,var(--fdc-filet) bottom/100% 1px no-repeat,
+    linear-gradient(to right,transparent,#161416 12%,#211b14 50%,#161416 88%,transparent)!important;
+  font:small-caps bold 17px/1.35 Georgia,serif!important;text-transform:none!important;letter-spacing:.07em;
+}
+.postbody [data-fdc-versus]{
+  display:flex!important;align-items:center;justify-content:center;gap:14px;
+  margin:4px auto 12px!important;background:none!important;
+  font:normal 13px/1.5 Georgia,serif!important;text-transform:uppercase!important;letter-spacing:.24em;
+}
+.postbody [data-fdc-versus]::before,.postbody [data-fdc-versus]::after{
+  content:"";flex:1 1 0;height:1px;background:var(--fdc-filet) left/200% 100% no-repeat;
+}
+.postbody [data-fdc-versus]::after{background-position:right}
+.postbody [data-fdc-versus]>div[align]{margin:0;padding:0;width:auto}
+.postbody :is([data-fdc-versus],[data-fdc-rule])>br{display:none!important}
+.postbody [data-fdc-rule]{
+  display:block!important;margin:10px auto 4px!important;
+  height:1px!important;background:var(--fdc-filet)!important;
+}
 div[data-fdc]>.fdc-head>.fdc-role{font:italic 14px/1.4 Georgia,serif}
 div[data-fdc][data-retired]>.fdc-head>strong,
 div[data-fdc][data-retired]>.fdc-head>.fdc-stats>*,
