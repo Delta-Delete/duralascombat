@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "portraits": [
+    {
+      "id": "vahresh",
+      "name": "Vahresh",
+      "category": "joueur",
+      "race": "Thérianthrope",
+      "aliases": [],
+      "src": "art/vahresh.webp",
+      "ratio": 1.5,
+      "x": 34,
+      "y": 26.5,
+      "zoom": 97,
+      "mirror": false,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "dilon",
+      "name": "Dilon Deraborne",
+      "category": "joueur",
+      "race": "Humain",
+      "aliases": [],
+      "src": "art/dilon.webp",
+      "ratio": 1.5,
+      "x": 35,
+      "y": 19,
+      "zoom": 106,
+      "mirror": false,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "holith",
+      "name": "Holith",
+      "category": "joueur",
+      "race": "Géant",
+      "aliases": [],
+      "src": "art/holith.jpg",
+      "ratio": 2,
+      "x": 56,
+      "y": 16,
+      "zoom": 98,
+      "mirror": true,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "vladimir",
+      "name": "Vladimir Caladan",
+      "category": "joueur",
+      "race": "Humain",
+      "aliases": [],
+      "src": "art/vladimir.jpg",
+      "ratio": 2,
+      "x": 53,
+      "y": 36,
+      "zoom": 68,
+      "mirror": true,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "loup",
+      "name": "Loup du Nord",
+      "category": "bestiaire",
+      "race": "Loup",
+      "aliases": [],
+      "src": "art/loup.jpg",
+      "ratio": 0.7666666666666667,
+      "x": 45,
+      "y": 23,
+      "zoom": 127,
+      "mirror": false,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "oeil",
+      "name": "Œil volant",
+      "category": "bestiaire",
+      "race": "Créature",
+      "aliases": [
+        "Oeil volant"
+      ],
+      "src": "art/oeil.png",
+      "ratio": 0.705,
+      "x": 52.5,
+      "y": 72,
+      "zoom": 122,
+      "mirror": false,
+      "paper": true,
+      "overflow": false
+    },
+    {
+      "id": "reine",
+      "name": "Reine des guêpes géantes",
+      "category": "bestiaire",
+      "race": "Insecte",
+      "aliases": [
+        "Reine de guêpes géantes",
+        "Reine de guêtes géantes",
+        "Reine des guêtes géantes"
+      ],
+      "src": "art/reine.png",
+      "ratio": 1.2075471698113207,
+      "x": 52,
+      "y": 23,
+      "zoom": 120,
+      "mirror": false,
+      "paper": false,
+      "overflow": false
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon indigo ancestral",
+      "category": "bestiaire",
+      "race": "Dragon",
+      "aliases": [],
+      "src": "art/dragon.jpg",
+      "ratio": 1,
+      "x": 88.5,
+      "y": 35.5,
+      "zoom": 153,
+      "mirror": true,
+      "paper": false,
+      "overflow": false
+    }
+  ]
+}

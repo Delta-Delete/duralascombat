@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dùralas · HUD de combat</title>
+<style>
+:root{color-scheme:dark;--serif:Georgia,serif;--gold:#e4c487;--line:#665235}
+*{box-sizing:border-box}
+body{margin:0;color:#e6ded0;background:radial-gradient(ellipse at 63% 0%,#31291966,transparent 58%),#101113;font:15px/1.48 'Segoe UI',sans-serif;min-height:100vh}
+main{width:min(960px,94%);margin:auto;padding:28px 0}
+header,nav,footer,.switch,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+header>div{margin-right:auto}
+header svg{fill:none;stroke:var(--gold);stroke-width:1.3;width:46px;height:53px}
+h1,h2{font:normal clamp(27px,4vw,36px)/1.15 var(--serif);margin:2px 0 0;color:#f5e6ca}
+h2{font-size:22px;margin-right:auto}
+small{color:var(--gold);font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+a,button{color:#e8d1a9;border:1px solid #554832;background:#24211d;border-radius:4px;padding:8px 13px;text-decoration:none;cursor:pointer;font:500 14px/1.4 'Segoe UI',sans-serif}
+a:first-child{background:linear-gradient(#e9cf9c,#bf965b);color:#24190e;border-color:#e4bf79}
+a:hover,button:hover{border-color:var(--gold);filter:brightness(1.13)}
+.switch{gap:0}
+button{color:#c4bcb0;background:#171719;border-color:#4b4030}
+button:first-child{border-radius:4px 0 0 4px}
+button:last-child{border-radius:0 4px 4px 0}
+button[aria-pressed=true]{color:#ffda99;background:#403425}
+.bar{margin:27px 0 15px}
+.frame{border:1px solid var(--line);background:linear-gradient(130deg,#171517,#0f0f11 68%);position:relative;box-shadow:inset 0 0 21px #0005}
+.frame:before,.frame:after{position:absolute;content:"";width:48px;height:37px;border:solid #c59445;pointer-events:none}
+.frame:before{top:5px;left:5px;border-width:1px 0 0 1px}
+.frame:after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+footer{justify-content:space-between;font-size:13px;color:#b8ae99;margin-top:16px;gap:6px}
+#status{color:var(--gold)}
+.postbody{padding:16px 30px;color:#dbcca8;font:15px/1.5 'Philosopher',Arial,sans-serif;overflow-wrap:anywhere;min-height:90px}
+.mobile .postbody{padding:14px 17px}
+.postbody .humain,.postbody .dégâts{color:#ff4238}
+.postbody .géant{color:#d9d923}
+.postbody .djöllfulin{color:#fa6547}
+.postbody .thérianthrope{color:#ddac70}
+.postbody .vitalité{color:#40be70}
+.postbody .vitesse{color:#fc0}
+/* Palette de démonstration. Sur Dùralas, les classes du thème donnent les couleurs. */
+.postbody [data-fdc-team]{color:#e8d2a3}
+.postbody [data-fdc-team] strong.vitesse{color:#ffd565}
+.postbody [data-ko] strong.vitalité{color:#eca398}
+.postbody .fdc-extras{color:#f5dcad}
+.postbody :is(.aura,.absorption){color:#fff4db}
+.postbody [data-fdc]>span.bestiaire-champ:has(+ul,+ol),
+.postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
+.postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
+.postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
+.postbody .combat-séparation{display:flex;align-items:center;gap:14px;justify-content:center;text-transform:uppercase;font:13px var(--serif);color:#dfc48b;letter-spacing:.24em;margin:4px 0 12px}
+.postbody .combat-séparation:before,.postbody .combat-séparation:after{content:"";flex:1;background:linear-gradient(to right,transparent,#9c7547);height:1px}
+.postbody .combat-séparation:after{transform:rotate(180deg)}
+.postbody ul{margin:.5em 0;padding-left:22px}
+.postbody pre,.postbody code{white-space:pre-wrap}
+.postbody :is(.codebox,blockquote){border-left:2px solid var(--line);padding-left:12px}
+.postbody .créature{color:#d7ad75}
+.postbody .dragon{color:#a1bbec}
+.postbody .chevalier{color:#e8896b}
+.postbody [data-fdc] li.capacité_spéciale{padding-block:6px!important}
+.postbody [data-fdc] li.capacité_spéciale:before{margin-top:2px!important}
+
+@media(max-width:600px){main{padding-top:17px}header{gap:13px}.postbody{padding:14px 16px}.bar{margin-top:19px}nav{gap:8px}a,button{font-size:13px;padding:7px 10px}}
+</style></head>
+<body><main>
+<header>
+<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
+<div><small>Dùralas · V2.6</small><h1>HUD de combat</h1></div>
+<nav><a href="./editeur/">Atelier des portraits</a><a href="./installation/">Installation</a></nav>
+</header>
+<div class="bar"><h2>Duel de démonstration</h2><div class="switch" aria-label="Rendu"><button id="native" aria-pressed="true">Message original</button><button id="draw" aria-pressed="false" disabled>HUD</button></div></div>
+<div class="frame"><div class="postbody" id="combat">
+<strong class="thérianthrope">Vahresh</strong> : <strong class="vitalité">485</strong><br>
+<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">278</strong><br>
+<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">200</strong><br>
+<span class="bestiaire-champ">Capacités spéciales</span> : <ul>
+<li class="capacité_spéciale active"><em>Ralliement</em> : Un dernier jet peut éviter la mise hors combat.</li>
+<li class="capacité_spéciale imblocable"><em>Omelette</em> : Œuf volant de poule géante [Véhicule].</li></ul>
+<div class="combat-séparation">Contre</div>
+<strong class="dragon">Dragon indigo ancestral</strong> : <strong class="vitalité">30 000</strong><br>
+<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse all">5 000</strong><br>
+<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">2 500</strong><br>
+<span class="bestiaire-champ">Capacités spéciales</span> : <ul>
+<li class="capacité_spéciale imblocable"><em>Calme millénaire</em> : Le dragon résiste aux paralysies et aux malus de statistiques.</li>
+<li class="capacité_spéciale active"><em>Écailles de foudre</em> : Une partie des dégâts est absorbée pendant les deux premiers tours.</li>
+<li class="capacité_spéciale utilisée"><em>Sortilège</em> : Une attaque magique a déjà été lancée ce tour-ci.</li>
+<li class="capacité_spéciale inactive"><em>Orage</em> : Un éclair frappe le sol aux pieds de sa cible.</li>
+</ul>
+</div></div>
+<footer><span>Statistiques et capacités fictives · Les couleurs du forum sont simulées.</span><span id="status" role="status">Chargement du HUD…</span></footer>
+</main>
+<script>
+(async function(){
+ const el=id=>document.getElementById(id);
+ const base=new URL('./',location.href).href;
+ try{
+   const response=await fetch('./config.json',{cache:'no-store',credentials:'omit'});
+   const config=await response.json();
+   if(config.schema!==1||!/^[a-zA-Z0-9._-]{1,80}$/.test(config.revision))throw Error();
+   const script=document.createElement('script');
+   script.src='./hud.js?v='+config.revision;
+   await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)});
+   if(!await script.duralasStart(base,config.revision))throw Error();
+   let active=true;
+   function show(draw){
+     if(draw!==active){
+       if(draw)window.DuralasHUD.enhancePost(el('combat'));else window.DuralasHUD.restore(el('combat'));
+       active=draw;
+     }
+     el('draw').setAttribute('aria-pressed',String(draw));el('native').setAttribute('aria-pressed',String(!draw));
+   }
+   show(true);el('draw').disabled=false;
+   el('draw').onclick=()=>show(true);el('native').onclick=()=>show(false);
+   const names={essai:'Essai par lien',sujets:'Sujets sélectionnés',forum:'Tous les sujets',off:'Désactivé'};
+   el('status').textContent='Réglage du pilote · '+(names[config.mode]||'Indéterminé');
+ }catch(e){el('status').textContent='HUD indisponible · Affichage du message original'}
+})();
+</script>
+</body></html>

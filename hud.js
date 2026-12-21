@@ -1,0 +1,606 @@
+/* Dùralas • moteur de lecture V2.6. Seul le lanceur déclenche le rendu. */
+(function(script){
+  'use strict';
+  if(!script)return;
+  let enCours=false;
+  function autorise(){
+    if(window.DuralasHUD||document.querySelector('[data-duralas-pilote]'))return false;
+    for(const a of document.querySelectorAll('.nav a[href],a.nav[href]')){
+      if(a.closest('.postbody'))continue;
+      if(/(?:^|\/)f(?:2|67|46|342)(?:[-/?#]|$)/.test(a.getAttribute('href')))return false;
+    }
+    return true;
+  }
+  // Même triplet minimal que dans le lecteur. La détection définitive appartient à enhancePost.
+  function candidat(){
+    for(const post of document.querySelectorAll('.postbody')){
+      if(post.querySelector('strong.vitalité,span.vitalité')&&
+         post.querySelector('strong.vitesse,span.vitesse')&&
+         post.querySelector('strong.dégâts,span.dégâts'))return true;
+    }
+    return false;
+  }
+  function verifier(ok){
+    if(!ok)throw new Error('Données du pilote invalides');
+  }
+  function https(url){
+    verifier(typeof url==='string'&&/^https:\/\/[^\s\\]+$/i.test(url)&&!/[\u0000-\u001f\u007f]/.test(url));
+    const parsed=new URL(url);
+    verifier(parsed.protocol==='https:'&&parsed.hostname&&!parsed.username&&!parsed.password);
+    return parsed;
+  }
+  function fichier(base,chemin,revision){
+    const url=new URL(chemin,base);
+    url.searchParams.set('v',revision);
+    return url.href;
+  }
+  function lireRegistre(registre,base,revision){
+    verifier(registre?.version===1&&Array.isArray(registre.portraits)&&registre.portraits.length<=5000);
+    const ids=new Set(),noms=new Set(),portraits=[];
+    function indexer(nom){
+      verifier(typeof nom==='string' && nom.length<=150 && nom.trim() && !/[\u0000-\u001f\u007f]/.test(nom));
+      const cle=nom.normalize('NFC').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');
+      verifier(!noms.has(cle));
+      noms.add(cle);
+    }
+    const entre=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+    for(const p of registre.portraits){
+      verifier(typeof p?.id==='string' && /^[a-z0-9_-]{1,80}$/i.test(p.id) && !ids.has(p.id.toLowerCase()));
+      ids.add(p.id.toLowerCase());
+      const {id,name,aliases=[],ratio,x,y,zoom,mirror=false,paper=false,overflow=false}=p;
+      indexer(name);
+      verifier(Array.isArray(aliases)&&aliases.length<=40);
+      aliases.forEach(indexer);
+      if(p.src==='')continue;
+      verifier(typeof p.src==='string'&&entre(ratio,.01,100)&&entre(x,0,100)&&entre(y,0,100)&&entre(zoom,45,230));
+      verifier([mirror,paper,overflow].every(v=>typeof v==='boolean'));
+      const chemin=p.src.match(/^art\/([a-z0-9_-]+)\.(?:png|webp|jpg)$/i);
+      if(chemin)verifier(chemin[1]===id);
+      const src=chemin?fichier(base,p.src,revision):https(p.src).href;
+      portraits.push({name,aliases,src,ratio,x,y,zoom,mirror,paper,overflow});
+    }
+    return portraits;
+  }
+  function moteur(portraits){
+    const window={DuralasPortraits:portraits};
+    /* Dùralas • pilote de lecture. Ne touche jamais à l'éditeur ni au texte enregistré. */
+(function (global) {
+  'use strict';
+  if (global.DuralasHUD) return;
+  const excluded = [
+    'code','pre','blockquote','q','textarea','form','script','style','template',
+    '[contenteditable]:not([contenteditable="false"])','.signature','.sig','.postprofile',
+    '.quote','.quotecontent','.spoiler','.post-signature','.signature_div','.postprofile-info','.bestiaire-fiche','.fiche-personnage','.profil','.codebox','.code','.spoiler_content','.FdCCode',
+    '.FdCBase','.FdCVahresh','.CV56','.dr56','[data-fdc]','[data-fdc-team]',
+    '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale','[data-fdc-ignore]'
+  ].join(',');
+  const key = s => String(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');
+  const presets=new Map(), aliases=new Map(), profiles=new Map();
+  for(const p of (global.DuralasPortraits||[])){
+    const id=key(p.name);
+    presets.set(id,p);
+    for(const alias of (p.aliases||[])) aliases.set(key(alias),id);
+  }
+  const identify=s=>aliases.get(key(s))||key(s);
+  // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
+  const toneDefaults=Object.freeze({opacity:38,saturation:22});
+  const tone={...toneDefaults};
+  function getProfile(name){
+    const id=identify(name), profile=profiles.get(id)||presets.get(id);
+    return profile && {...profile,...tone};
+  }
+  const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
+  function displayArt(art,p){
+    const style=art.style;
+    const x=limit(p.x,0,100), y=limit(p.y,0,100), zoom=limit(p.zoom,45,230);
+    const roof=Math.max(2,zoom*p.ratio*y/100);
+    style.setProperty('--crop-x',-(p.mirror?100-x:x)+'%');
+    style.setProperty('--crop-y',-y+'%');
+    style.setProperty('--crop-zoom',zoom+'%');
+    style.setProperty('--crop-roof',roof.toFixed(3)+'cqw');
+    style.setProperty('--crop-dir',p.mirror?'-1':'1');
+    style.setProperty('--crop-opacity',String(tone.opacity/100));
+    style.setProperty('--crop-color',tone.saturation+'%');
+    style.setProperty('--crop-over',p.overflow?'18px':'0px');
+    style.setProperty('--crop-flip',p.paper?'invert(1) hue-rotate(180deg)':'invert(0)');
+    style.setProperty('--crop-line',p.paper?'60%':'47%');
+  }
+  function illustration(wrap,p){
+    const art=wrap.ownerDocument.createElement('span'), img=wrap.ownerDocument.createElement('img');
+    art.className='fdc-art';
+    art.setAttribute('aria-hidden','true');
+    img.setAttribute('alt','');
+    img.setAttribute('draggable','false');
+    img.setAttribute('decoding','async');
+    img.onerror=()=>art.remove();
+    img.src=p.src;
+    displayArt(art,p);
+    art.append(img);
+    wrap.append(art);
+  }
+  function tune(root,name,settings){
+    const id=identify(name), p=profiles.get(id)||presets.get(id);
+    if(!p) return;
+    const next={...p};
+    const shared=Number.isFinite(settings.opacity)||Number.isFinite(settings.saturation);
+    if(Number.isFinite(settings.opacity))tone.opacity=limit(settings.opacity,5,85);
+    if(Number.isFinite(settings.saturation))tone.saturation=limit(settings.saturation,0,100);
+    for(const option of ['x','y','zoom'])
+      if(Number.isFinite(settings[option])) next[option]=settings[option];
+    for(const option of ['mirror','overflow','paper'])
+      if(typeof settings[option]==='boolean') next[option]=settings[option];
+    profiles.set(id,next);
+    root.querySelectorAll('[data-fdc]>.fdc-art').forEach(art=>{
+      const current=identify(art.parentElement.dataset.personnage);
+      if(current===id)displayArt(art,next);
+      else if(shared){
+        const other=getProfile(current);
+        if(other)displayArt(art,other);
+      }
+    });
+  }
+  const originals = new WeakMap();
+  const stats=['vitalité','vitesse','dégâts','aura','absorption'];
+  const header='span.bestiaire-champ', strike='s,strike,del';
+  const is=(n,selector)=>n?.nodeType===1 && n.matches(selector);
+  const line=n=>is(n,'br');
+  const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
+  const trim=s=>key(s).replace(/\s*:\s*$/,'');
+  const ko=s=>/^k\s*\.?\s*o\.?$/i.test(s.trim());
+  const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
+  const bad='[data-fdc-ignore],[contenteditable]:not([contenteditable="false"]),form,script,style,template,.signature,[data-fdc],.FdCBase,.FdCVahresh,.CV56';
+  const vital='strong.vitalité,span.vitalité', fast='strong.vitesse,span.vitesse';
+  function step(node,dir='nextSibling'){
+    let n=node?.[dir];
+    while(n && (line(n)||blank(n))) n=n[dir];
+    return n;
+  }
+  function stat(n){
+    if(!is(n,'strong,span')||!n.textContent.trim())return '';
+    const types=stats.filter(t=>n.classList.contains(t));
+    return types.length===1 ? types[0] : '';
+  }
+  function range(a,b){
+    if(!a||!b||a.parentNode!==b.parentNode)return [];
+    const nodes=[];
+    for(let n=a;n;n=n.nextSibling){
+      nodes.push(n);
+      if(n===b)return nodes;
+    }
+    return [];
+  }
+  function unsafe(nodes){
+    return nodes.some(n=>n.nodeType===1 && (n.matches(bad)||n.querySelector(bad)));
+  }
+  function effective(el){
+    if(!el.querySelector(strike))return el.textContent.trim();
+    const clone=el.cloneNode(true);
+    clone.querySelectorAll(strike).forEach(n=>n.remove());
+    return clone.textContent.trim();
+  }
+  function bareName(n){
+    return is(n,'strong[class]') && key(n.textContent) && !stats.some(s=>n.classList.contains(s)) && !is(n,'.bestiaire-champ,.equipe');
+  }
+  // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
+  function heading(hp,root){
+    let start=hp.previousElementSibling, end=hp, name=start;
+    if(!start||step(start)!==hp)return;
+    const out=ko(effective(hp));
+    const parents=[];
+    if(!bareName(name)){
+      if(!out)return;
+      while(is(name,'span,strike,s,del') && name.children.length===1 &&
+          Array.from(name.childNodes).every(n=>n.nodeType===1||blank(n))){
+        parents.push(name);name=name.firstElementChild;
+      }
+    }
+    if(!bareName(name)||name.closest(excluded))return;
+    while(end.parentElement && end.parentElement!==root &&
+      is(end.parentElement,'s,strike,del,span') &&
+      end.parentElement.firstElementChild===start && end.parentElement.lastElementChild===end &&
+      Array.from(end.parentElement.childNodes).every(n=>n===start||n===end||blank(n))){
+      start=end=end.parentElement;
+      parents.push(start);
+    }
+    if(start.parentElement?.closest(strike)||(!out&&parents.some(el=>is(el,strike))))return;
+    return {start,end,name,out,parents};
+  }
+  const labels={
+    vitesse:/^vitesse$/, 'dégâts':/^dégâts?$/, aura:/^aura(?: exaltée)?$/, absorption:/^absorption(?: de dégâts)?$/
+  };
+  // Rattacher uniquement une annotation complète, immédiatement après la statistique.
+  function notes(value){
+    const nodes=[];
+    for(let n=value.nextSibling;n&&nodes.length<7;n=n.nextSibling){
+      if(n.nodeType!==3 && !is(n,'font,.stat-bonus,.stat-malus,em,i,b'))break;
+      nodes.push(n);
+      const s=nodes.map(t=>t.textContent).join('').trim();
+      if(s.length>100)break;
+      if(/^(?:[+\-−]\s*[\d .,]+%?(?:\s*\/\s*t(?:our)?)?|\([^()]{1,85}\)|\{[^{}]{1,65}\})$/i.test(s))return nodes;
+    }
+    return [];
+  }
+  function readField(val,label,kind){
+    const after=notes(val);
+    return {val,label,kind,after,end:after[after.length-1]||val};
+  }
+  const marker=t=>/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
+  const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale';
+  function abilities(label,prior){
+    if(!is(label,header)){
+      if(is(label,'ul,ol,li')||stat(label))return;
+      return {last:prior,none:true};
+    }
+    const title=trim(label.textContent);
+    if(!/^(?:capacités? spéciales?|bonus)$/.test(title))return;
+    const first=step(label);
+    if(first?.nodeType===3 && marker(first.data))return {last:first,none:true};
+    if(is(first,'ul,ol')){
+      const items=Array.from(first.children).filter(el=>el.matches('li'));
+      const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
+      const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
+      if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus')))return;
+      if(first.querySelector('.combat-séparation') || (first.querySelector(vital)&&first.querySelector(fast)&&first.querySelector('.dégâts')))return;
+      return {label,last:first,none,list:first};
+    }
+    if(is(first,liSelector)){
+      let last=first;
+      while(is(step(last),liSelector))last=step(last);
+      const loose=range(first,last);
+      if(loose.some(n=>n.nodeType===1 && (n.querySelector('.combat-séparation') || (n.querySelector(vital)&&n.querySelector(fast)))))return;
+      return {label,last,loose,none:false};
+    }
+    // Une ancienne liste de texte ou de balises invalides reste à sa place, titre compris.
+    // On ne redessine alors que les trois valeurs vérifiées.
+    if(first?.nodeType===3 && first.data.trim() && !marker(first.data))return {last:prior,none:true,partial:true};
+  }
+  function parse(hp,root){
+    if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
+    const head=heading(hp,root);
+    if(!head)return;
+    const health=readField(hp,null,'vitalité');
+    let prior=head.end===hp?health.end:head.end;
+    const fields=[];
+    let label=step(prior);
+    if(label?.nodeType===3 && /^\s*[-–—]?\s*(?:aura(?: exaltée)?|absorption)\s*:\s*$/i.test(label.data)){
+      const val=step(label),kind=stat(val);
+      if(!['aura','absorption'].includes(kind)||!key(label.data).includes(kind))return;
+      const field=readField(val,label,kind);
+      fields.push(field);prior=field.end;label=step(prior);
+    }
+    while(is(label,header)){
+      const val=step(label),kind=stat(val);
+      if(!kind)break;
+      if(!labels[kind]?.test(trim(label.textContent))||fields.some(f=>f.kind===kind))return;
+      const f=readField(val,label,kind);
+      fields.push(f);prior=f.end;label=step(prior);
+    }
+    const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts');
+    if(core.length!==2||core[0].kind!=='vitesse')return;
+    const tail=abilities(label,prior);
+    if(!tail)return;
+    const nodes=range(head.start,tail.last);
+    if(!nodes.length||unsafe(nodes))return;
+    return {...head,...tail,health,fields,nodes};
+  }
+  // Les éléments d'origine sont déplacés, sans recopier leurs attributs ou leur contenu.
+  function replaceGroup(nodes,markerName,parents=[]){
+    const doc=nodes[0].ownerDocument,wrap=doc.createElement('div');
+    wrap.setAttribute(markerName,'1');
+    const state={nodes,saved:parents.map(p=>[p,Array.from(p.childNodes)])};
+    originals.set(wrap,state);
+    nodes[0].before(wrap);
+    nodes.forEach(n=>n.remove());
+    return wrap;
+  }
+  function undo(wrap){
+    const state=originals.get(wrap);
+    if(!state||!wrap.parentNode)return;
+    for(const [p,children] of state.saved)p.replaceChildren(...children);
+    wrap.replaceWith(...state.nodes);
+    originals.delete(wrap);
+  }
+  function build(card){
+    const {name,out,nodes,health,fields,label,none,list,loose,parents}=card;
+    const doc=name.ownerDocument,id=key(name.textContent),profile=getProfile(id);
+    const wrap=replaceGroup(nodes,'data-fdc',parents);
+    function reading(f){
+      const v=f.val;
+      const both=v.classList.contains('all');
+      const antiBonus=both||v.classList.contains('anti-bonus');
+      const antiMalus=both||v.classList.contains('anti-malus');
+      const ward=(antiBonus||antiMalus)&&['vitalité','vitesse','dégâts'].includes(f.kind);
+      const rich=v.children.length||f.after.length;
+      const children=Array.from(v.childNodes);
+      if(rich||ward)originals.get(wrap).saved.push([v,children]);
+      if(rich){
+        const inner=doc.createElement('span');
+        inner.className='fdc-reading';
+        inner.append(...children);
+        if(f.after.length){
+          const note=doc.createElement('span');note.className='fdc-note';
+          note.append(...f.after);inner.append(note);
+        }
+        v.append(inner);
+        wrap.dataset.annotated='1';
+      }
+      if(ward){
+        const icon=doc.createElement('span');
+        icon.className='fdc-ward';
+        icon.dataset.ward=antiBonus?(antiMalus?'closed':'upper'):'open';
+        icon.setAttribute('role','img');
+        const state=antiBonus?(antiMalus?'bonus et malus bloqués':'bonus bloqués'):'malus bloqués';
+        icon.setAttribute('aria-label',f.kind+' · '+state);
+        v.prepend(icon);
+      }
+      return v;
+    }
+    try{
+      wrap.className=id==='vahresh'?'FdCVahresh':'FdCBase';
+      wrap.dataset.personnage=id;
+      if(out)wrap.dataset.ko='1';
+      if(card.partial)wrap.dataset.partial='1';
+      if(profile?.src)illustration(wrap,profile);
+      const row=doc.createElement('div'),stats=doc.createElement('div'),sub=doc.createElement('div');
+      row.className='fdc-head';stats.className='fdc-stats';sub.className='fdc-extras';
+      wrap.append(row);row.append(name,stats);stats.append(reading(health));
+      for(const field of fields){
+        if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
+        else{
+          const item=doc.createElement('span');
+          const text=field.label.nodeType===3?field.label.textContent.replace(/^\s*[-–—]\s*/,'').replace(/:\s*$/,''):field.label;
+          item.append(text,' · ',reading(field));sub.append(item);
+        }
+      }
+      if(sub.children.length)wrap.append(sub);
+      if(none)wrap.dataset.empty='1';
+      else{
+        const ul=list||doc.createElement('ul');
+        if(loose)ul.append(...loose);
+        wrap.append(label,ul);
+      }
+    }catch(e){undo(wrap);throw e}
+  }
+  const official=/^vitesse(?: totale)? (?:de l'|d'|de |)équipe$/i;
+  const plainTeam=/^(vitesse[^:\n]{1,80}\s*:\s*)(\d[\d \u00a0\u202f]*|auto)$/i;
+  const named=/^(?:[Vv]itesse|VITESSE) (?:des? |du |de la |de l['’])?[A-ZÀ-ÖØ-ÞŒ][\p{L}\d’' .-]{1,60}$/u;
+  const integer=s=>{
+    if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(s.trim()))return null;
+    const v=Number(s.replace(/\s+/g,''));
+    return Number.isSafeInteger(v)?v:null;
+  };
+  function groupLabel(text,explicit,combat){
+    const t=text.trim().replace(/\s*:\s*$/,'');
+    if(!t||t.length>90)return false;
+    return explicit||official.test(trim(t))||(combat&&named.test(t));
+  }
+  function teamLine(value,root,combat){
+    if(value.closest(excluded)||stat(value)!=='vitesse'||value.closest(strike))return;
+    const el=value.parentElement;
+    if(!el)return;
+    const explicit=el.matches('.vitesse-equipe')||value.matches('.vitesse-equipe');
+    let nodes, split=false;
+    const prefix=Array.from(el.childNodes).slice(0,Array.from(el.childNodes).indexOf(value));
+    if(el!==root && el.matches('em,i,span,div,p,b,.vitesse-equipe') &&
+        el.querySelectorAll(fast).length===1 && !el.querySelector('br,ul,ol,div,hr,img,.vitalité,.dégâts,code,blockquote') &&
+        el.textContent.trim().endsWith(value.textContent.trim()) && !value.nextElementSibling &&
+        groupLabel(prefix.map(n=>n.textContent).join(''),explicit,combat)){
+      nodes=[el];
+    }else{
+      const label=step(value,'previousSibling');
+      if(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3)||
+          !groupLabel(label.textContent,is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe'),combat))return;
+      nodes=range(label,value);
+      if(nodes.some(line))return;
+      split=true;
+    }
+    if(!nodes.length||unsafe(nodes)||value.textContent.length>48)return;
+    return banner(root,nodes,split,value);
+  }
+  function banner(root,nodes,split,value,plain){
+    const wrap=replaceGroup(nodes,'data-fdc-team');
+    const data=originals.get(wrap);
+    data.root=root;
+    const doc=wrap.ownerDocument;
+    if(split){
+      const row=doc.createElement('span');
+      if(plain){
+        const v=doc.createElement('strong');
+        v.className='vitesse';v.textContent=plain[2];
+        row.append(plain[1],v);value=v;
+      }else{
+        const caption=doc.createElement('span');
+        caption.append(...nodes.slice(0,-1));
+        row.append(caption,value);
+      }
+      wrap.append(row);
+    }else wrap.append(...nodes);
+    data.value=value;
+    data.published=value.textContent.trim();
+    return wrap;
+  }
+  // Traversée en ordre de lecture, y compris les <em> emboîtés par Forumactif.
+  // On ne franchit pas un bloc inconnu, même si d'autres fiches valides suivent.
+  function* following(node,root){
+    let n=node;
+    while(n && n!==root){
+      if(!n.nextSibling){n=n.parentNode;continue}
+      n=n.nextSibling;
+      while(is(n,'em,i,b,span') && !is(n,'[data-fdc-sep],.combat-séparation') &&
+          !is(n,excluded) && n.querySelector('[data-fdc],[data-fdc-team],.combat-séparation') && n.firstChild)n=n.firstChild;
+      yield n;
+    }
+  }
+  const boundary=n=>is(n,'.combat-séparation,hr,[data-fdc-team],.signature,.post-signature,.signature_div') ||
+    ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&/^(contre|vs\.?)\s*:?$/i.test(n.textContent.trim())) ||
+    (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
+  const skip=n=>line(n)||blank(n)||separator(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
+    is(n,'img')||(is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
+  function compare(team){
+    const state=originals.get(team);
+    const published=state?.published??team.querySelector(fast)?.textContent.trim()??'';
+    const members=[];
+    const result=(total,reason='')=>({published,members,total,reason,automatic:key(published)==='auto'});
+    if(!state?.root)return result(null,'groupe');
+    let uncertain='',sum=0;
+    for(const n of following(team,state.root)){
+      if(skip(n))continue;
+      if(boundary(n))break;
+      if(!is(n,'[data-fdc]')||!originals.has(n)){uncertain='limite';break}
+      const speed=n.querySelector('.fdc-head > .fdc-stats > .vitesse');
+      const name=n.querySelector('.fdc-head > strong');
+      if(!speed||!name){uncertain='fiche';break}
+      const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
+      if(!out){
+        if(v===null||speed.querySelector('s,del,strike,.fdc-note'))uncertain='modificateur';
+        else sum+=v;
+      }
+      members.push({name:name.textContent.trim(),out,speed:s});
+    }
+    if(!members.length)return result(null,'groupe');
+    if(!Number.isSafeInteger(sum))uncertain='valeur';
+    return uncertain?result(null,uncertain):result(sum);
+  }
+  function enhance(root){
+    if(!root || root.closest?.(excluded))return 0;
+    for(const hp of Array.from(root.querySelectorAll(vital))){
+      const card=parse(hp,root);
+      if(card)build(card);
+    }
+    const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc] + hr,.titre');
+    const fresh=[];
+    for(const speed of Array.from(root.querySelectorAll(fast))){
+      const t=teamLine(speed,root,combat);
+      if(t)fresh.push(t);
+    }
+    // Certains anciens messages réunissent le libellé et la valeur en un seul texte.
+    if(cards.length)for(const e of root.querySelectorAll('em,i,.vitesse-equipe')){
+      if(e.children.length||e.closest(excluded)||e.closest(strike))continue;
+      const match=e.textContent.trim().match(plainTeam);
+      if(!match||!groupLabel(match[1],e.matches('.vitesse-equipe'),combat))continue;
+      fresh.push(banner(root,[e],true,null,match));
+    }
+    for(const card of cards){
+      const prior=step(card,'previousSibling');
+      if(prior?.nodeType===3 && (line(prior.previousSibling)||!prior.previousSibling)){
+        const plain=prior.textContent.trim().match(plainTeam);
+        if(plain&&groupLabel(plain[1],false,combat))fresh.push(banner(root,[prior],true,null,plain));
+      }
+      const sep=step(card);
+      if(!separator(sep))continue;
+      const next=following(card,root);
+      let neighbor;
+      for(const n of next){if(!skip(n)){neighbor=n;break}}
+      if(!is(neighbor,'[data-fdc]')||!originals.has(neighbor))continue;
+      const marker=sep.ownerDocument.createElement('span');
+      marker.dataset.fdcSep='1';originals.set(marker,{nodes:[sep],saved:[]});
+      sep.before(marker);marker.append(sep);
+    }
+    // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.
+    for(const b of fresh){
+      const r=compare(b),s=originals.get(b);
+      if(!r.automatic)continue;
+      if(r.total===null||s.value.children.length){
+        b.dataset.calcul='indisponible';continue;
+      }
+      s.saved.push([s.value,Array.from(s.value.childNodes)]);
+      s.value.textContent=String(r.total);
+      b.dataset.calcul='auto';
+    }
+    return cards.length;
+  }
+  function restore(root){
+    root.querySelectorAll('[data-fdc],[data-fdc-team],[data-fdc-sep]').forEach(undo);
+  }
+  // Le lanceur sur le forum est plus strict que le banc d'essai hors ligne.
+  function enhancePost(root){
+    if(!root.matches('.postbody')||root.closest(excluded)||root.querySelector('.bestiaire-séparation'))return 0;
+    const active=n=>!n.closest(excluded);
+    const heads=Array.from(root.querySelectorAll(vital)).filter(active);
+    if(!heads.length)return 0;
+    const proof=Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe,.titre,em,i')).some(n=>{
+      if(!active(n))return false;
+      if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
+      if(n.matches('.titre'))return /\b(?:combat|duel|vs|contre|tour\s*\d+|t\.?\s*\d+)\b/i.test(n.textContent);
+      return n.textContent.length<128 && official.test(trim(n.textContent.split(':')[0]));
+    })||heads.some(v=>{
+      const name=v.previousElementSibling;
+      if(!bareName(name))return false;
+      const prior=step(name,'previousSibling');
+      const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
+      return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
+    });
+    if(!proof)return 0;
+    const count=enhance(root);
+    if(!count)restore(root);
+    return count;
+  }
+
+  function portrait(name,url,ratio=1.5) {
+    const id=identify(name);
+    if(!id) return;
+    if(url && !/^(?:blob:[^"()\s]+|https:\/\/[^"()\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(url)) return;
+    if(!url) profiles.delete(id);
+    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100});
+  }
+  global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,compare,portrait,key,tune,identify,getProfile,toneDefaults});
+})(window);
+
+    return window.DuralasHUD;
+  }
+  script.duralasStart=async function(base,revision){
+    if(enCours||!autorise()||!candidat())return false;
+    enCours=true;
+    let style,hud,controleur,delai;
+    const visites=[];
+    try{
+      const racine=https(base);
+      verifier(!/[?#]/.test(base)&&racine.pathname.endsWith('/'));
+      verifier(typeof revision==='string'&&/^[A-Za-z0-9._-]{1,80}$/.test(revision));
+      controleur=new AbortController();
+      delai=setTimeout(()=>controleur.abort(),8000);
+      async function charger(chemin){
+        const r=await fetch(fichier(racine,chemin,revision),{
+          mode:'cors',credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer',
+          redirect:'error',signal:controleur.signal
+        });
+        verifier(r.ok);
+        return r;
+      }
+      const [css,registre]=await Promise.all([
+        charger('hud.css').then(r=>r.text()),
+        charger('data/portraits.json').then(r=>r.json())
+      ]);
+      verifier(!controleur.signal.aborted&&typeof css==='string'&&!/^\s*</.test(css));
+      verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
+      const portraits=lireRegistre(registre,racine,revision);
+      // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
+      if(!autorise())return false;
+      hud=moteur(portraits);
+      style=document.createElement('style');
+      style.setAttribute('data-duralas-pilote','2.6');
+      style.textContent=css;
+      document.head.append(style);
+      verifier(style.sheet?.cssRules?.length);
+      let total=0;
+      for(const post of document.querySelectorAll('.postbody')){
+        if(post.parentElement.closest('.postbody'))continue;
+        visites.push(post);
+        total+=hud.enhancePost(post);
+      }
+      if(!total){style.remove();return false}
+      window.DuralasHUD=hud;
+      return true;
+    }catch(e){
+      controleur?.abort();
+      for(const post of visites)hud.restore(post);
+      style?.remove();
+      console.warn('Dùralas • affichage original conservé. Vérifier le pilote et ses ressources.',e);
+      return false;
+    }finally{
+      clearTimeout(delai);
+      enCours=false;
+    }
+  };
+})(document.currentScript);
