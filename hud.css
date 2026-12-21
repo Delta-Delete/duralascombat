@@ -297,12 +297,13 @@ div[data-fdc]+div[data-fdc]{border-top:1px solid #af905944}
 .postbody .titre[data-fdc-title]::after{width:4px;height:4px;border:0;background:#f9d38c}
 .postbody .titre[data-fdc-title] .fdc-kicker{
   display:flex;align-items:center;justify-content:center;gap:12px;
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;
   margin:0 auto 6px;padding-left:.24em;
   color:#e7bf78;font:700 13px/1.6 Georgia,serif;text-transform:uppercase;letter-spacing:.24em;
 }
 .postbody .titre[data-fdc-title] .fdc-kicker::before,
 .postbody .titre[data-fdc-title] .fdc-kicker::after{
-  content:"";height:20px;flex:0 1 174px;min-width:0;background:var(--fdc-ailes) center right/contain no-repeat;
+  content:"";height:20px;flex:1 1 0;max-width:174px;min-width:0;background:var(--fdc-ailes) center right/contain no-repeat;
 }
 .postbody .titre[data-fdc-title] .fdc-kicker::after{transform:scaleX(-1)}
 .postbody .titre[data-fdc-title] .mentiontag{
