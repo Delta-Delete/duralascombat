@@ -37,6 +37,7 @@ a:focus-visible,button:focus-visible,.search:focus-within{outline:2px solid #ffd
 .buttons button:focus-visible{z-index:3}
 output{color:#c5a978;font:13px var(--serif);white-space:nowrap;letter-spacing:.02em}
 .info{margin:0 0 10px;color:#b8ae99;font-size:13px}
+#freshness,.references .backup{color:var(--gold)}
 #notice{text-align:center;color:#e5ca9b;font:18px/1.5 var(--serif);margin:44px auto}
 #cards{margin:auto;position:relative;background:linear-gradient(115deg,#171517,#0f0f11 65%);border:1px solid var(--line);box-shadow:inset 0 0 22px #0006}
 #cards.mobile{max-width:390px}
@@ -112,20 +113,283 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     <button type="button" data-width="mobile" aria-pressed="false">Mobile</button>
   </div>
 </fieldset>
-<p class="info" id="hint">Statistiques et capacités du bestiaire de Dùralas.</p>
+<p class="info" id="hint"><span id="freshness" role="status"></span> <span id="details"></span></p>
 <noscript>Active JavaScript pour afficher les portraits.</noscript>
 <p id="notice" role="status">Chargement des portraits…</p>
 <section id="cards" aria-label="Fiches de combat" hidden></section>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
+<script>/* Lecture seule. Aucun nœud importé ne rejoint le document de l’atelier. */
+(function (global) {
+  'use strict';
+  const maxBytes = 8 * 1024 * 1024;
+  const compact = s => String(s || '').replace(/\s+/g,' ').trim();
+  const key = s => compact(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
+  const fold = s => key(s).normalize('NFD').replace(/\p{M}/gu,'');
+  const die = msg => {throw new Error(msg)};
+  const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
+  const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
+  const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
+  const matches = (s,m) => names(m).includes(key(s));
+  const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
+  function fragment(html) {
+    // Le contenu d’un template est inerte, y compris les médias et les scripts.
+    const template=global.document.createElement('template');
+    template.innerHTML=html;
+    return template.content;
+  }
+  function words(el) {
+    const parts=[];
+    function collect(n,depth) {
+      if(depth>175)die('Fiche trop imbriquée.');
+      if(n.nodeType===3){parts.push(n.data);return}
+      const tag=n.localName;
+      if(/^(?:script|style|title|noscript|template|svg|math|iframe|object|embed|audio|video|img|link|base|head)$/.test(tag))return;
+      if(tag==='br'){parts.push('\n');return}
+      if(tag==='textarea'){parts.push(n.value || n.textContent || '');return}
+      const block=/^(?:li|ul|ol|div|p|article|section|h[1-6]|tr|table|hr)$/.test(tag);
+      if(block)parts.push('\n');
+      for(const child of n.childNodes)collect(child,depth+1);
+      if(block)parts.push('\n');
+      if(tag==='td'||tag==='th')parts.push(' ');
+    }
+    if(el)collect(el,0);
+    return parts.join('').split(/\r?\n/).map(compact).filter(Boolean).join('\n');
+  }
+  const states=['imblocable','utilisée','bloquée','volée','inactive','active'];
+  function trait(text,li) {
+    let value=compact(text).replace(/^(?:[•×*-]|x)\s+/i,'');
+    const flag=/\[(imblocable|utilis[ée]e|bloqu[ée]e|vol[ée]e|inactive|active)\]/i;
+    const marker=flag.exec(value);
+    const state=states.find(s=>li?.classList.contains(s)) ||
+      states.find(s=>marker&&fold(s)===fold(marker[1])) ||
+      (li?.querySelector('del,strike,s')?'utilisée':'active');
+    value=compact(value.replace(flag,''));
+    const split=value.indexOf(':');
+    let title=split>0?compact(value.slice(0,split)):value;
+    let desc=split>0?compact(value.slice(split+1)):'';
+    const em=li?.querySelector('em');
+    if(em&&value.startsWith(compact(words(em)))){
+      title=compact(words(em)).replace(/\s*:$/,'');
+      desc=compact(value.slice(title.length).replace(/^\s*[:–—-]?\s*/,''));
+    }
+    if(!title||title.length>155||desc.length>5000)die('Une capacité est illisible. Vérifie son nom et son effet.');
+    return [title,desc,state];
+  }
+  function abilities(raw,m,container) {
+    if(raw===undefined)return (m.traits||[]).map(t=>t.slice());
+    if(!compact(raw)||empty(raw))return [];
+    const list=container?[...container.querySelectorAll('li')].filter(n=>!n.parentElement?.closest('li')):[];
+    if(list.length)return list.map(n=>trait(words(n),n));
+    if(container?.matches('.data-abilities')){
+      const entries=raw.split(/\n+/).map(compact).filter(s=>s&&!empty(s));
+      if(entries.length>120)die('Trop de capacités. Colle une seule fiche.');
+      return entries.map(s=>trait(s));
+    }
+    // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
+    const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
+    const marked=bullets.test(raw);
+    const lines=marked?raw.split(/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu):raw.split(/\n+/);
+    const groups=[];
+    for(let line of lines){
+      line=compact(line);
+      if(!line||empty(line))continue;
+      if(!marked&&groups.length&&!/^[^:]{1,155}\s*:/.test(line))groups[groups.length-1]+=' '+line;
+      else groups.push(line);
+    }
+    if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
+    return groups.map(s=>trait(s));
+  }
+  function finish(values,traits,m) {
+    let perHead=false,rate='',fixed=false;
+    const stats=values.map((v,i)=>{
+      let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
+      if(!s||s.length>128)incomplete();
+      const pool=/^\(?\s*(\d[\d ]*)\s*\/\s*(\d[\d ]*)\s*\)?$/.exec(s);
+      if(pool&&i===0){
+        const [a,b]=pool.slice(1).map(x=>Number(x.replace(/\s/g,'')));
+        if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))incomplete();
+        return a===b?a:a+'/'+b;
+      }
+      if(i===0){
+        const lives=/^\{\s*(\d+)\s+(vies?)\s*\}(?:\s*\/\s*taux de vitalit[ée]\s*:\s*(\d{1,3})\s*%)?$/i.exec(s);
+        if(lives){
+          rate=lives[3]||'';
+          if(Number(rate)>100)incomplete();
+          return lives[1]+' '+lives[2].toLowerCase();
+        }
+      }
+      if(/\(stats? fixes?\)$/i.test(s)){
+        fixed=true;
+        s=s.replace(/\s*\(stats? fixes?\)$/i,'');
+      }
+      if(/(?:\bpar\s+|\/\s*)t[êe]te\b/i.test(s)){
+        perHead=true;
+        s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
+      }
+      if(/^\d[\d ]*$/.test(s)){
+        const n=Number(s.replace(/\s/g,''));
+        if(!Number.isSafeInteger(n))incomplete();
+        return n;
+      }
+      if(i===0&&/^k\.?o\.?$/i.test(s))return 'K.O';
+      if(/^\d[\d ]*(?:vies?|(?:[({\[][^<>{}()\[\]]{1,72}[)}\]]|[+−-]\s*\d+(?:[.,]\d+)?%?)(?:\s*\/\s*t)?)+$/i.test(s))return s;
+      incomplete();
+    });
+    const result={stats,traits};
+    const notes=[];
+    if(perHead)notes.push(/hydre/i.test(m.name+' '+m.sourceName)?'Valeurs par tête. Trois têtes au début du combat.':'Valeurs par tête.');
+    if(fixed)notes.push('Statistiques fixes.');
+    if(rate)notes.push('Taux de vitalité '+rate+' %.');
+    if(notes.length)result.note=notes.join(' ');
+    return result;
+  }
+  // Ne réduire les trois lignes à une valeur par tête que si elles concordent.
+  function headStats(body) {
+    if(!/(?:vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*\d/i.test(body))return body;
+    const heads=[new Map(),new Map()];
+    const rows=[];
+    for(const line of body.split('\n')){
+      const parts=/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*([1-3])\s*:\s*(\d[\d ]*)\s*$/i.exec(line);
+      if(!parts){
+        if(/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s*(?:t[êe]te|:)/i.test(line))incomplete();
+        rows.push(line);
+        continue;
+      }
+      const set=heads[/^v/i.test(parts[1])?0:1];
+      const n=parts[3].replace(/ /g,'');
+      if(set.has(parts[2]))die('Une tête est indiquée plusieurs fois. Vérifie la fiche.');
+      if(!set.size)rows.push(parts[1]+' : '+n+' par tête');
+      set.set(parts[2],n);
+    }
+    if(heads.some(set=>set.size!==3))die('La vitalité et les dégâts des trois têtes sont nécessaires.');
+    if(heads.some(set=>new Set(set.values()).size!==1))die('Les têtes ont des valeurs différentes. Impossible de les résumer en une seule ligne.');
+    return rows.join('\n');
+  }
+  function checkName(text,m) {
+    const found=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/i.exec(text);
+    if(found&&!matches(found[1],m))mismatch();
+  }
+  function plain(text,m,abilityBox) {
+    const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
+    checkName(cleaned,m);
+    const cap=/\bcapacit[ée]s?(?:\s+sp[ée]ciales?)?\s*:/im.exec(cleaned);
+    const body=headStats(cap?cleaned.slice(0,cap.index):cleaned);
+    const raw=cap?cleaned.slice(cap.index+cap[0].length).split(/(?:^|\n)\s*(?:malus|sp[ée]cialisation|comp[ée]tence raciale)\s*:/i)[0].trim():undefined;
+    const hp=/(?:^|[\s;|])(?:vitalit[ée]|pv)\s*[:=]\s*/i.exec(body);
+    const sp=/(?:^|[\s;|])vitesse\s*[:=]\s*/i.exec(body);
+    const dm=/(?:^|[\s;|])d[ée]g[âa]ts?\s*[:=]\s*/i.exec(body);
+    if(!sp||!dm||sp.index>=dm.index||hp&&hp.index>=sp.index)incomplete();
+    let health=body.slice(hp?hp.index+hp[0].length:0,sp.index).trim();
+    if(!hp){
+      const combat=/^([^\n:]+)\s*:\s*(.+)$/s.exec(health);
+      if(!combat)incomplete();
+      if(!matches(combat[1],m))mismatch();
+      health=combat[2];
+    }else{
+      const pre=body.slice(0,hp.index).trim();
+      if(pre&&!pre.includes('\n')&&!pre.includes(':')&&!/^stats\s*(?:&|et)|^statistiques(?: de combat)?$/i.test(pre)&&!matches(pre,m))mismatch();
+    }
+    const speed=body.slice(sp.index+sp[0].length,dm.index).trim();
+    const damage=body.slice(dm.index+dm[0].length).split(/\n\s*(?:inventaire d.armes|niveau|statistiques de combat|[ée]quipement|malus|esquive|d[ée]fense)\s*:/i)[0].trim();
+    if(/\n/.test(damage)&&!cap){
+      const extra=damage.slice(damage.indexOf('\n')).trim();
+      const anotherSheet=/(?:^|\n)\s*(?:vitalit[ée]|pv|vitesse|d[ée]g[âa]ts?)\s*:/i.test(extra);
+      if(empty(extra)||(!anotherSheet&&/^[^:\n]{1,155}\s*:/i.test(extra)))
+        return finish([health,speed,damage.split('\n')[0]],abilities(extra,m),m);
+    }
+    return finish([health,speed,damage],abilities(raw,m,abilityBox),m);
+  }
+  function fromHtml(doc,index,m) {
+    if(index.size){
+      const hits=new Set(names(m).flatMap(name=>index.get(name)||[]));
+      if(!hits.size)mismatch();
+      if(hits.size!==1)die('Plusieurs fiches portent ce nom. Colle la fiche voulue.');
+      const [card]=hits,stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
+      if(!stats)incomplete();
+      return plain(words(stats)+(caps?'\nCapacités spéciales : '+words(caps):''),m,caps);
+    }
+    const rows=new Map();
+    for(const tr of doc.querySelectorAll('tr')){
+      const cells=[...tr.children].filter(x=>x.matches('td,th'));
+      if(cells.length<2||cells[0].querySelector('tr'))continue;
+      const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
+      if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      rows.set(name,cells[1]);
+    }
+    if(rows.has('vitalite')){
+      checkName(words(doc),m);
+      const caps=rows.get('capacites speciales');
+      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+    }
+    const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
+    if(health.length>1)die('Colle une seule fiche de combat à la fois.');
+    if(health.length){
+      const hp=health[0],name=hp.previousElementSibling;
+      if(name?.matches('strong')&&!matches(words(name),m))mismatch();
+      const speed=doc.querySelector('strong.vitesse,span.vitesse'),damage=doc.querySelector('strong.dégâts,span.dégâts');
+      if(!speed||!damage)incomplete();
+      const list=doc.querySelector('ul,ol');
+      const label=[...doc.querySelectorAll('.bestiaire-champ')].find(x=>fold(words(x)).includes('capacite'));
+      const raw=list?words(list):label?words(doc).split(/capacit[ée]s? sp[ée]ciales?\s*:?/i).pop().trim():undefined;
+      return finish([words(hp),words(speed),words(damage)],abilities(raw,m,list),m);
+    }
+    return plain(words(doc),m);
+  }
+  function parsePage(text) {
+    if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    const doc=/<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fragment(text):null;
+    const index=new Map();
+    if(doc)for(const card of doc.querySelectorAll('article.creature-card')){
+      const name=key(words(card.querySelector('.creature-name')));
+      if(!index.has(name))index.set(name,[]);
+      index.get(name).push(card);
+    }
+    return Object.freeze({parse(m){
+      if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
+      return doc?fromHtml(doc,index,m):plain(text,m);
+    }});
+  }
+  const parse=(text,m)=>parsePage(text).parse(m);
+  async function readPage(source) {
+    if(typeof source!=='string'||!/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(source))
+      die('Cette adresse ne correspond pas à une fiche publique de Dùralas.');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),9000);
+    let body;
+    try{
+      const response=await global.fetch(source.split('#')[0],{mode:'cors',credentials:'omit',
+        referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal});
+      if(!response.ok||Number(response.headers?.get('content-length'))>maxBytes)throw Error();
+      if(response.arrayBuffer){
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength>maxBytes)throw Error();
+        const type=response.headers?.get('content-type')||'';
+        const encoding=/charset\s*=\s*["']?(?:iso-8859-1|windows-1252)/i.test(type)?'windows-1252':'utf-8';
+        body=new TextDecoder(encoding).decode(bytes);
+      }else body=await response.text();
+    }catch{
+      die('Lecture directe indisponible. Ouvre la fiche sur le forum puis colle son contenu ici.');
+    }finally{clearTimeout(timeout)}
+    if(!body.trim()||body.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    return body;
+  }
+  async function refresh(model) {
+    return parse(await readPage(model?.url),model);
+  }
+  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage});
+})(window);
+</script>
 <script>
 (async function(){
   'use strict';
   const el=id=>document.getElementById(id);
   const cards=el('cards'),tools=el('tools'),notice=el('notice');
   const root=new URL('../',location.href).href;
+  const bestiary='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
   const rows=[];
-  let count='fiche',date='';
+  let count='fiche',date='',live=0;
   const examples=[
     ['active','Garde','Réduit les dégâts du premier coup reçu pendant le tour.'],
     ['imblocable','Ténacité','Permet de résister à une entrave.'],
@@ -151,18 +415,21 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(!raw||!Array.isArray(raw.stats)||raw.stats.length!==3||
        !raw.stats.every(v=>Number.isFinite(v)||(typeof v==='string'&&v.trim()))||
        !Array.isArray(raw.traits)||!raw.traits.every(t=>Array.isArray(t)&&
-       typeof t[0]==='string'&&typeof t[1]==='string'&&['active','imblocable'].includes(t[2])))return null;
+       typeof t[0]==='string'&&typeof t[1]==='string'&&['active','imblocable','utilisée','bloquée','volée','inactive'].includes(t[2])))return null;
     return {
       stats:raw.stats,
       traits:raw.traits.map(([title,text,state])=>[state,title,text]),
       note:typeof raw.note==='string'?raw.note:'',
-      url:typeof raw.url==='string'&&/^https:\/\/www\.lemondededuralas\.org\/t556-bestiaire-de-duralas#[^\s"'<>]+$/.test(raw.url)?raw.url:''
+      url:typeof raw.url==='string'&&/^https:\/\/www\.lemondededuralas\.org\/t556-bestiaire-de-duralas#\d+$/.test(raw.url)?raw.url:''
     };
   }
   function links(row){
     const bar=add(row.box,'div','references');
     if(!row.sheet)add(bar,'p','','Fiche indisponible. Les trois valeurs affichées sont des exemples.');
-    else if(row.sheet.note)add(bar,'p','',row.sheet.note);
+    else{
+      if(live&&!row.live)add(bar,'span','backup','Relevé du '+date);
+      if(row.sheet.note)add(bar,'p','',row.sheet.note);
+    }
     if(row.sheet?.url){
       const source=add(bar,'a','','Fiche du forum ↗');
       source.href=row.sheet.url;
@@ -212,13 +479,46 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
         for(const n of counts)message(row,examples.slice(0,n));
       }
     }
-    const summary=rows.every(r=>r.sheet)?'Statistiques du bestiaire. ':
-      'Les statistiques manquantes sont remplacées par des valeurs d’exemple. ';
-    el('hint').textContent=count==='fiche'?
-      (rows.some(r=>r.sheet)?'Relevé du '+date+' · Descriptions des capacités résumées. Les fiches du forum font foi.':
-      'Relevé du bestiaire indisponible. Les chiffres affichés sont des exemples.') :
-      summary+(count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
+    const missing=rows.every(r=>r.sheet)?'':'Les statistiques manquantes sont remplacées par des exemples. ';
+    el('details').textContent=missing+(count==='fiche'?
+      (rows.some(r=>r.sheet&&!r.live)?'Les descriptions du relevé sont résumées.':''):
+      count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
       count==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.');
+  }
+  async function refresh(){
+    const status=el('freshness');
+    const local=rows.some(r=>r.sheet)?'Relevé du '+date+'.':'Relevé indisponible.';
+    status.textContent='Lecture du forum en cours… '+local;
+    try{
+      const api=window.DuralasSources;
+      const page=api.parsePage(await api.readPage(bestiary));
+      for(const row of rows){
+        try{
+          const result=page.parse(row.model);
+          const sheet=readSheet({...result,url:row.model.url,note:result.note||row.model.note});
+          if(!sheet)continue;
+          row.sheet=sheet;
+          row.live=true;
+          live++;
+        }catch{/* Une fiche non reconnue conserve son relevé. */}
+      }
+    }catch{/* Le relevé est déjà affiché. */}
+    if(!live){
+      status.textContent='Lecture directe indisponible. '+local;
+      return;
+    }
+    const time=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
+    const saved=rows.filter(r=>!r.live&&r.sheet).length;
+    const backup=saved?' · '+saved+(saved===1?' fiche issue':' fiches issues')+' du relevé du '+date:'';
+    const text='Forum consulté à '+time+' (Paris) · '+live+'/'+rows.length+(live===1?' fiche actualisée':' fiches actualisées')+backup+'.';
+    const anchor=visibleRow();
+    const top=anchor&&anchor.box.getBoundingClientRect().top;
+    const focused=document.activeElement?.closest?.('.references a');
+    const activeRow=focused?.closest('article');
+    status.textContent=text;
+    render();
+    if(activeRow)Array.from(activeRow.querySelectorAll('.references a')).find(a=>a.href===focused.href)?.focus({preventScroll:true});
+    if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-top);
   }
   const fold=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
   function filter(){
@@ -233,12 +533,16 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     notice.hidden=!!visible;
     notice.textContent=visible?'':'Aucune créature trouvée.';
   }
+  function visibleRow(){
+    if(!(window.scrollY>0))return;
+    const rect=tools.getBoundingClientRect();
+    if(rect.top<=1)return rows.find(r=>!r.box.hidden&&r.box.getBoundingClientRect().bottom>rect.bottom+6);
+  }
   function switcher(id,action){
     const buttons=el(id).querySelectorAll('button');
     for(const chosen of buttons)chosen.onclick=()=>{
       if(chosen.getAttribute('aria-pressed')==='true')return;
-      const edge=tools.getBoundingClientRect().bottom;
-      const anchor=window.scrollY>0&&tools.getBoundingClientRect().top<=1&&rows.find(r=>!r.box.hidden&&r.box.getBoundingClientRect().bottom>edge+6);
+      const anchor=visibleRow();
       for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
       action(chosen.dataset);
       if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
@@ -263,8 +567,10 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       if(p.category!=='bestiaire'||p.lot!==1)continue;
       const box=add(cards,'article');
       box.setAttribute('aria-label',p.name);
-      const sheet=Object.hasOwn(fiches,p.id)?readSheet(fiches[p.id]):null;
-      rows.push({box,id:p.id,name:p.name,sheet,keys:[p.name,...(p.aliases||[])].map(fold)});
+      const raw=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
+      const sheet=readSheet(raw);
+      const model=sheet?raw:{name:p.name,stats:[],traits:[]};
+      rows.push({box,id:p.id,name:p.name,sheet,model,keys:[p.name,...(p.aliases||[])].map(fold)});
     }
     if(!rows.length){notice.textContent='Ce lot ne contient encore aucun portrait.';return}
     render();
@@ -280,6 +586,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       filter();
       if(window.scrollY>0&&tools.getBoundingClientRect().top<=1)window.scrollBy(0,el('hint').getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
     };
+    void refresh();
   }catch{
     cards.hidden=true;
     notice.hidden=false;

@@ -25,6 +25,10 @@ La galerie et l’atelier s’ouvrent en mode **Fiche**. Les données de départ
 
 Dans la galerie, rechercher un nom ou un alias, puis essayer **0 et 4** pour voir la même créature sans capacité et avec quatre capacités d’exemple. Les modes **0**, **4** et **12** permettent d’examiner séparément ces hauteurs de fiche. Passer de **Large** à **Mobile** pour contrôler la lisibilité. Revenir à **Fiche** et cliquer sur **Ajuster le portrait** pour ouvrir la bonne entrée dans l’atelier.
 
+Chaque sélection dans l’atelier déclenche la lecture de la fiche publique si elle n’est pas déjà en mémoire. La galerie et l’atelier téléchargent chacun le bestiaire une seule fois à l’ouverture du lot. Dès que la lecture réussit, le texte du forum remplace les résumés et l’heure de consultation s’affiche. Aucun rafraîchissement périodique n’est programmé. Si la lecture échoue, l’aperçu garde les dernières valeurs disponibles.
+
+Pour ajouter un joueur, ouvre **Identité**, choisis **Joueurs** puis renseigne son numéro de profil ou son lien public (par exemple `909` ou `https://www.lemondededuralas.org/u909`). Seul le numéro figure dans le registre exporté. Les quatre joueurs de départ sont déjà associés à leur fiche. Pour une nouvelle créature, choisis **Bestiaire** puis saisis son nom ou un alias tel qu’il apparaît sur le forum. Un nom ambigu demande une vérification manuelle. Seules les fiches publiques au format reconnu sont prises en charge.
+
 Dans l’atelier, trois commandes permettent de choisir les données de l’aperçu.
 
 - **Actualiser** tente de lire la fiche publique du forum. La lecture directe dépend des autorisations du navigateur et du serveur du forum.

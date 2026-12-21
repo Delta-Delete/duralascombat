@@ -339,6 +339,8 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <label>Nom dans les combats<input id="name" required maxlength="150" autocomplete="off"></label>
 <div class="pair"><label>Catégorie<select id="category"></select></label>
 <label>Race ou type<input id="race" maxlength="80" placeholder="Ex. Thérianthrope"></label></div>
+<label id="playerField" hidden>Profil du forum · facultatif<input id="playerId" maxlength="120" placeholder="Ex. 909 ou https://www.lemondededuralas.org/u909"></label>
+<p class="hint" id="sourceHint" hidden></p>
 <label>Autres noms reconnus<textarea id="aliases" rows="3" placeholder="Un alias par ligne"></textarea></label>
 <p class="hint">Ajoute ici les variantes du nom que les arbitres utilisent dans les combats.</p>
 <p role="alert" class="error" id="identityError"></p>
@@ -862,6 +864,12 @@ return window.DuralasHUD;};
   const clean = s => s.normalize('NFC').trim().replace(/\s+/g,' ');
   const key = s => clean(s).replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
   const search = s => key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+  function playerId(value) {
+    if(value===undefined||value==='')return '';
+    const m=/^(?:(?:https:\/\/www\.lemondededuralas\.org\/)?u)?([1-9]\d{0,8})(?:rpgsheet)?\/?$/i.exec(String(value).trim());
+    if(!m)throw Error('Indique le numéro du joueur ou son lien de profil public sur Dùralas.');
+    return m[1];
+  }
   function label(s,description,max=150,empty=false) {
     if(typeof s!=='string'||(!empty&&!clean(s))||clean(s).length>max||/[\u0000-\u001f\u007f]/.test(s))
       throw Error(description+' invalide. Saisis '+(empty?'au plus ':'entre 1 et ')+max+' caractères.');
@@ -920,14 +928,16 @@ return window.DuralasHUD;};
       for(const k of ['mirror','paper','overflow'])
         if(typeof p[k]!=='boolean')throw Error('Option invalide pour '+name+'.');
       const {id,category,ratio,x,y,zoom,mirror,paper,overflow}=p;
-      return {id,name,category,race,aliases,src:source(p.src),ratio,x,y,zoom,mirror,paper,overflow,...(p.lot===1?{lot:1}:{})};
+      const forumId=category==='joueur'?playerId(p.forumId):'';
+      return {id,name,category,race,aliases,src:source(p.src),ratio,x,y,zoom,mirror,paper,overflow,
+        ...(p.lot===1?{lot:1}:{}),...(forumId?{forumId}:{})};
     });
     const result={version:1,portraits};
     if(new Blob([JSON.stringify(result)]).size>maxBackup)
       throw Error('Sauvegarde supérieure à 96 Mo. Allège les images ou utilise des liens HTTPS.');
     return result;
   }
-  global.Registre=Object.freeze({categories,maxBytes,maxBackup,clean,key,search,url,source,validate});
+  global.Registre=Object.freeze({categories,maxBytes,maxBackup,clean,key,search,url,source,playerId,validate});
 })(window);
 
 /* Un registre local par origine. Une révision évite d'écraser un autre onglet. */
@@ -1153,7 +1163,8 @@ window.lireSite=async function(){
   const die = msg => {throw new Error(msg)};
   const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
   const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
-  const matches = (s,m) => [m.name,m.sourceName,...(m.aliases || [])].some(n => n && key(s)===key(n));
+  const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
+  const matches = (s,m) => names(m).includes(key(s));
   const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
   function fragment(html) {
     // Le contenu d’un template est inerte, y compris les médias et les scripts.
@@ -1204,6 +1215,11 @@ window.lireSite=async function(){
     if(!compact(raw)||empty(raw))return [];
     const list=container?[...container.querySelectorAll('li')].filter(n=>!n.parentElement?.closest('li')):[];
     if(list.length)return list.map(n=>trait(words(n),n));
+    if(container?.matches('.data-abilities')){
+      const entries=raw.split(/\n+/).map(compact).filter(s=>s&&!empty(s));
+      if(entries.length>120)die('Trop de capacités. Colle une seule fiche.');
+      return entries.map(s=>trait(s));
+    }
     // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
     const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
     const marked=bullets.test(raw);
@@ -1219,7 +1235,7 @@ window.lireSite=async function(){
     return groups.map(s=>trait(s));
   }
   function finish(values,traits,m) {
-    let perHead=false;
+    let perHead=false,rate='',fixed=false;
     const stats=values.map((v,i)=>{
       let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
       if(!s||s.length>128)incomplete();
@@ -1229,7 +1245,18 @@ window.lireSite=async function(){
         if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))incomplete();
         return a===b?a:a+'/'+b;
       }
-      if(i===0&&/^\{\s*\d[\d ]*\s+vies?\s*\}$/i.test(s))return compact(s.slice(1,-1));
+      if(i===0){
+        const lives=/^\{\s*(\d+)\s+(vies?)\s*\}(?:\s*\/\s*taux de vitalit[ée]\s*:\s*(\d{1,3})\s*%)?$/i.exec(s);
+        if(lives){
+          rate=lives[3]||'';
+          if(Number(rate)>100)incomplete();
+          return lives[1]+' '+lives[2].toLowerCase();
+        }
+      }
+      if(/\(stats? fixes?\)$/i.test(s)){
+        fixed=true;
+        s=s.replace(/\s*\(stats? fixes?\)$/i,'');
+      }
       if(/(?:\bpar\s+|\/\s*)t[êe]te\b/i.test(s)){
         perHead=true;
         s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
@@ -1244,8 +1271,34 @@ window.lireSite=async function(){
       incomplete();
     });
     const result={stats,traits};
-    if(perHead)result.note=/hydre/i.test(m.name+' '+m.sourceName)?'Valeurs par tête. Trois têtes au début du combat.':'Valeurs par tête.';
+    const notes=[];
+    if(perHead)notes.push(/hydre/i.test(m.name+' '+m.sourceName)?'Valeurs par tête. Trois têtes au début du combat.':'Valeurs par tête.');
+    if(fixed)notes.push('Statistiques fixes.');
+    if(rate)notes.push('Taux de vitalité '+rate+' %.');
+    if(notes.length)result.note=notes.join(' ');
     return result;
+  }
+  // Ne réduire les trois lignes à une valeur par tête que si elles concordent.
+  function headStats(body) {
+    if(!/(?:vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*\d/i.test(body))return body;
+    const heads=[new Map(),new Map()];
+    const rows=[];
+    for(const line of body.split('\n')){
+      const parts=/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s+t[êe]te\s*([1-3])\s*:\s*(\d[\d ]*)\s*$/i.exec(line);
+      if(!parts){
+        if(/^\s*(vitalit[ée]|d[ée]g[âa]ts?)\s*(?:t[êe]te|:)/i.test(line))incomplete();
+        rows.push(line);
+        continue;
+      }
+      const set=heads[/^v/i.test(parts[1])?0:1];
+      const n=parts[3].replace(/ /g,'');
+      if(set.has(parts[2]))die('Une tête est indiquée plusieurs fois. Vérifie la fiche.');
+      if(!set.size)rows.push(parts[1]+' : '+n+' par tête');
+      set.set(parts[2],n);
+    }
+    if(heads.some(set=>set.size!==3))die('La vitalité et les dégâts des trois têtes sont nécessaires.');
+    if(heads.some(set=>new Set(set.values()).size!==1))die('Les têtes ont des valeurs différentes. Impossible de les résumer en une seule ligne.');
+    return rows.join('\n');
   }
   function checkName(text,m) {
     const found=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/i.exec(text);
@@ -1255,7 +1308,7 @@ window.lireSite=async function(){
     const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
     checkName(cleaned,m);
     const cap=/\bcapacit[ée]s?(?:\s+sp[ée]ciales?)?\s*:/im.exec(cleaned);
-    const body=cap?cleaned.slice(0,cap.index):cleaned;
+    const body=headStats(cap?cleaned.slice(0,cap.index):cleaned);
     const raw=cap?cleaned.slice(cap.index+cap[0].length).split(/(?:^|\n)\s*(?:malus|sp[ée]cialisation|comp[ée]tence raciale)\s*:/i)[0].trim():undefined;
     const hp=/(?:^|[\s;|])(?:vitalit[ée]|pv)\s*[:=]\s*/i.exec(body);
     const sp=/(?:^|[\s;|])vitesse\s*[:=]\s*/i.exec(body);
@@ -1281,14 +1334,12 @@ window.lireSite=async function(){
     }
     return finish([health,speed,damage],abilities(raw,m,abilityBox),m);
   }
-  function fromHtml(html,m) {
-    const doc=fragment(html);
-    const cards=[...doc.querySelectorAll('article.creature-card')];
-    if(cards.length){
-      const hits=cards.filter(c=>matches(words(c.querySelector('.creature-name')),m));
-      if(!hits.length)mismatch();
-      if(hits.length!==1)die('Plusieurs fiches portent ce nom. Colle la fiche voulue.');
-      const card=hits[0],stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
+  function fromHtml(doc,index,m) {
+    if(index.size){
+      const hits=new Set(names(m).flatMap(name=>index.get(name)||[]));
+      if(!hits.size)mismatch();
+      if(hits.size!==1)die('Plusieurs fiches portent ce nom. Colle la fiche voulue.');
+      const [card]=hits,stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
       if(!stats)incomplete();
       return plain(words(stats)+(caps?'\nCapacités spéciales : '+words(caps):''),m,caps);
     }
@@ -1320,13 +1371,22 @@ window.lireSite=async function(){
     }
     return plain(words(doc),m);
   }
-  function parse(text,m) {
-    if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
+  function parsePage(text) {
     if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
-    return /<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fromHtml(text,m):plain(text,m);
+    const doc=/<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fragment(text):null;
+    const index=new Map();
+    if(doc)for(const card of doc.querySelectorAll('article.creature-card')){
+      const name=key(words(card.querySelector('.creature-name')));
+      if(!index.has(name))index.set(name,[]);
+      index.get(name).push(card);
+    }
+    return Object.freeze({parse(m){
+      if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
+      return doc?fromHtml(doc,index,m):plain(text,m);
+    }});
   }
-  async function refresh(model) {
-    const source=model?.url;
+  const parse=(text,m)=>parsePage(text).parse(m);
+  async function readPage(source) {
     if(typeof source!=='string'||!/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(source))
       die('Cette adresse ne correspond pas à une fiche publique de Dùralas.');
     const controller=new AbortController();
@@ -1346,9 +1406,13 @@ window.lireSite=async function(){
     }catch{
       die('Lecture directe indisponible. Ouvre la fiche sur le forum puis colle son contenu ici.');
     }finally{clearTimeout(timeout)}
-    return parse(body,model);
+    if(!body.trim()||body.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    return body;
   }
-  global.DuralasSources=Object.freeze({parse,refresh});
+  async function refresh(model) {
+    return parse(await readPage(model?.url),model);
+  }
+  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage});
 })(window);
 
 /* Atelier local. Le code du forum ne reçoit que les données exportées. */
@@ -1441,7 +1505,7 @@ function renderList(){
 function select(id){
   selected=data.portraits.find(p=>p.id===id)||data.portraits[0]||null;
   draft=selected?{...selected}:null;
-  paint();changed(false);
+  paint();changed(false);if(draft)readSheet(false);
 }
 function paint(){
   renderList();
@@ -1477,9 +1541,10 @@ function controls(){
   $('point').style.left=draft.x+'%';$('point').style.top=draft.y+'%';
 }
 // Les fiches servent uniquement à l'aperçu. Le registre ne contient que les portraits.
-let book,loading=null;
-const sessions=new Map();
-const sheetKey=p=>JSON.stringify([p.id,R.key(p.name)]);
+let book;
+const sessions=new Map(),pages=new Map(),pendingReads=new Map(),manual=new Set(),messages=new Map();
+const sheetKey=p=>JSON.stringify([p.id,R.key(p.name),p.category,p.forumId||'',p.aliases]);
+const forum='https://www.lemondededuralas.org/';
 async function loadBook(){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
   try{
@@ -1494,20 +1559,27 @@ function sheetFor(p){
   if(!s||typeof s.name!=='string'||R.key(s.name)!==R.key(p.name)||!Array.isArray(s.stats)||s.stats.length!==3||
     !Array.isArray(s.traits)||!s.traits.every(t=>Array.isArray(t)&&t.length>=2)||
     !/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(s.url))return null;
+  const player=s.url.startsWith(forum+'u');
+  if(p.category!==(player?'joueur':'bestiaire')||p.forumId&&s.url!==forum+'u'+p.forumId+'rpgsheet')return null;
   return s;
+}
+function sourceURL(p){
+  if(p.category==='joueur'&&p.forumId)return forum+'u'+p.forumId+'rpgsheet';
+  return sheetFor(p)?.url||(p.category==='bestiaire'?forum+'t556-bestiaire-de-duralas':'');
 }
 function describe(p,base,current){
   const link=$('sheetLink'),reset=$('resetSheet'),refresh=$('refreshSheet');
-  if(base)link.href=base.url;else link.removeAttribute('href');
-  link.hidden=refresh.hidden=!base;
+  const url=sourceURL(p),key=sheetKey(p);
+  if(url)link.href=url;else link.removeAttribute('href');
+  link.hidden=refresh.hidden=!url;
   reset.hidden=!current;reset.textContent=base?'Revenir au relevé':'Revenir à l’exemple';
-  refresh.disabled=!!loading;
+  refresh.disabled=pendingReads.has(key);
   const extra=count<0?'':' · Simulation à '+count+' capacité'+(count===1?'':'s');
   $('sheetOrigin').textContent=(current?current.origin:base?'Relevé du '+book.date.split('-').reverse().join('/')+
-    (base.traits.length?' · Effets résumés':''):(book?'Sans fiche liée':'Relevé indisponible')+' · Valeurs d’exemple')+extra;
+    (base.traits.length?' · Effets résumés':''):(url?'Sans relevé':'Sans fiche liée')+' · Valeurs d’exemple')+extra;
   const note=(current||base)?.note||'';
   $('sheetNote').hidden=!note;$('sheetNote').textContent=note;
-  sheetMessage(loading===sheetKey(p)?'Lecture de la fiche publique…':'');
+  sheetMessage(pendingReads.has(key)?'Lecture de la fiche publique…':messages.get(key)||'');
 }
 function sheetMessage(message){
   $('sheetStatus').hidden=!message;$('sheetStatus').textContent=message;
@@ -1516,26 +1588,49 @@ function asModel(p){
   const source=sheetFor(p),current=sessions.get(sheetKey(p));
   return {...source,name:p.name,aliases:p.aliases,traits:current?.traits||source?.traits||[]};
 }
+const timeNow=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function applySheet(values,method){
-  const origin=method+' à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · Cet onglet';
-  sessions.set(sheetKey(draft),{...values,origin});
+  const key=sheetKey(draft);
+  manual.add(key);pendingReads.delete(key);messages.delete(key);
+  sessions.set(key,{...values,origin:method+' à '+timeNow()+' · Cet onglet'});
   $('abilityCount').querySelector('[data-count="-1"]').click();
 }
 $('resetSheet').onclick=()=>{
-  sessions.delete(sheetKey(draft));
+  const key=sheetKey(draft);
+  manual.add(key);pendingReads.delete(key);messages.delete(key);sessions.delete(key);
   $('abilityCount').querySelector('[data-count="-1"]').click();
 };
-$('refreshSheet').onclick=async()=>{
-  if(loading||!draft||!sheetFor(draft))return;
-  const p=draft,key=sheetKey(p),old=sessions.get(key);
-  loading=key;$('refreshSheet').disabled=true;sheetMessage('Lecture de la fiche publique…');
-  let answer,error;
-  try{answer=await global.DuralasSources.refresh(asModel(p))}
-  catch(e){error=e.message}
-  finally{loading=null;$('refreshSheet').disabled=false}
-  if(draft!==p||sessions.get(key)!==old){sheetMessage('');return}
-  if(answer)applySheet(answer,'Forum consulté');else sheetMessage(error);
-};
+// Une page commune à toutes les créatures. Seul Actualiser force une nouvelle lecture.
+async function readSheet(force){
+  const p=draft,key=sheetKey(p),url=sourceURL(p).split('#')[0],api=global.DuralasSources;
+  if(!url||pendingReads.has(key)||(!force&&manual.has(key)))return;
+  let page=pages.get(url);
+  if(!page||force&&!page.loading){
+    page={loading:true};
+    page.result=api.readPage(url).then(html=>({doc:api.parsePage(html),time:timeNow()})).finally(()=>{page.loading=false});
+    if(pages.size>=32&&!pages.has(url))pages.delete(pages.keys().next().value);
+    pages.set(url,page);
+  }
+  if(!force&&sessions.get(key)?.source===page)return;
+  const ticket={};
+  pendingReads.set(key,ticket);messages.delete(key);
+  describe(p,sheetFor(p),sessions.get(key));
+  try{
+    const {doc,time}=await page.result;
+    if(pendingReads.get(key)!==ticket)return;
+    const answer=doc.parse({...sheetFor(p),name:p.name,aliases:p.aliases,url});
+    sessions.set(key,{...answer,origin:'Forum consulté à '+time,source:page});
+    manual.delete(key);
+  }catch(e){
+    if(pendingReads.get(key)===ticket)messages.set(key,e.message);
+  }finally{
+    if(pendingReads.get(key)===ticket){
+      pendingReads.delete(key);
+      if(draft&&sheetKey(draft)===key)preview();
+    }
+  }
+}
+$('refreshSheet').onclick=()=>readSheet(true);
 $('pasteSheet').onclick=()=>{
   $('pasteTitle').textContent='Aperçu de '+draft.name;
   $('pasteError').textContent='';$('sheetInput').value='';
@@ -1570,7 +1665,7 @@ function preview(){
     box.append(node('br'));tag(box,'span','bestiaire-champ','Capacités spéciales');box.append(' : ');
     const ul=node('ul');box.append(ul);
     for(const [label,description,state='active'] of abilities){
-      const li=tag(ul,'li','capacité_spéciale '+state,'');tag(li,'em','',label);li.append(' : '+description);
+      const li=tag(ul,'li','capacité_spéciale '+state,'');tag(li,'em','',label);if(description)li.append(' : '+description);
     }
   }
   hud=global.createHUD([p]);hud.enhance(box);
@@ -1601,6 +1696,14 @@ function segments(id,action){
 }
 segments('abilityCount',d=>{count=Number(d.count);preview()});
 segments('viewport',d=>$('scene').classList.toggle('mobile',d.device==='mobile'));
+function profileHelp(){
+  const kind=$('category').value;
+  $('playerField').hidden=kind!=='joueur';
+  $('sourceHint').hidden=!['joueur','bestiaire'].includes(kind);
+  $('sourceHint').textContent=kind==='bestiaire'?'L’aperçu cherche le nom et ses alias dans le bestiaire public.':
+    'L’aperçu peut lire la fiche publique du joueur. Son numéro est inclus dans le registre exporté.';
+}
+$('category').onchange=profileHelp;
 function profile(create){
   newIdentity=create;
   const previous=create?null:draft;
@@ -1608,6 +1711,9 @@ function profile(create){
   $('name').value=previous?.name||'';
   $('category').value=previous?.category||$('filter').value||'joueur';
   $('race').value=previous?.race||'';
+  $('playerId').value=previous?.forumId||'';
+  $('playerId').placeholder=previous&&sheetFor(previous)?.url?.includes('rpgsheet')?sheetFor(previous).url:'Ex. 909 ou https://www.lemondededuralas.org/u909';
+  profileHelp();
   $('aliases').value=previous?.aliases.join('\n')||'';
   $('identityError').textContent='';$('remove').hidden=create||!data.portraits.some(p=>p.id===draft?.id);
   $('identityDialog').showModal();$('name').focus();
@@ -1620,10 +1726,10 @@ $('identityForm').onsubmit=e=>{
   e.preventDefault();
   try{
     const p={...(newIdentity?newProfile():draft),name:$('name').value,race:$('race').value,
-      category:$('category').value,aliases:$('aliases').value.split(/\r?\n/).map(R.clean).filter(Boolean)};
+      category:$('category').value,forumId:$('playerId').value.trim(),aliases:$('aliases').value.split(/\r?\n/).map(R.clean).filter(Boolean)};
     draft=withRecord(p).portraits.find(r=>r.id===p.id);
     $('identityDialog').close();if(narrow?.matches)$('library').open=false;
-    paint();changed();warn();
+    paint();changed();warn();readSheet(false);
   }catch(e){$('identityError').textContent=e.message}
 };
 $('remove').onclick=()=>{
