@@ -116,6 +116,22 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
     if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
     return groups.map(s=>trait(s));
   }
+  function playerTrait(text) {
+    let value=compact(text).replace(/\\(['"])/g,'$1').replace(/\[\/?(?:b|u|i)\]/gi,'');
+    const struck=/^\[(strike|s)\].*\[\/\1\]$/i.test(value);
+    if(struck)value=value.replace(/^\[(?:strike|s)\]|\[\/(?:strike|s)\]$/gi,'');
+    // Certains objets sont écrits « Nom (effet) » ou « Nom ; effet ».
+    // Garder les précisions courtes dans les noms comme « Arme (faux) : … ».
+    const wrapped=/^([^:;()]{1,100}?)\s+\((.+)\)\s*$/.exec(value);
+    if(wrapped&&(!value.includes(':')||/^(?:\d+\s+places?\b|[-–—]\s+)/i.test(wrapped[2])))
+      value=wrapped[1]+' : '+wrapped[2];
+    if(!value.includes(':'))value=value.replace(/^([^;]{1,100}?)\s*;\s*(?=\S)/,'$1 : ');
+    // Conserver dans la description tout le texte d'un effet sans intitulé.
+    if(value.indexOf(':')>155||(!value.includes(':')&&value.length>70))value='Effet : '+value;
+    const result=trait(value);
+    if(struck)result[2]='utilisée';
+    return result;
+  }
   function abilities(raw,m,container) {
     if(raw===undefined)return (m.traits||[]).map(t=>t.slice());
     if(!compact(raw)||empty(raw))return [];
@@ -125,19 +141,38 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
       if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,true));
     }
     if(list.length)return list.map(n=>trait(words(n),n));
-    // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
-    const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
-    const marked=bullets.test(raw);
-    const lines=marked?raw.split(/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu):raw.split(/\n+/);
+    // Conserver les sauts de paragraphe des zones de texte du profil.
+    const area=container?.querySelector('textarea');
+    if(area)raw=area.value||area.textContent||raw;
+    // Un x sur la même ligne peut aussi désigner « 10 x le niveau » ou « 5% × item ».
+    const bullet=/(?:^|\s)(?:[xX×•]\s+(?=[^\s\d])|[x×•](?=\p{Lu}[^:\n]{0,90}[:;]))/gu;
+    raw=raw.replace(/[^\S\r\n]+/g,' ').replace(/^ +/gm,'');
+    const parts=[];
+    let marked=false;
+    for(const paragraph of raw.split(/\r?\n\s*\r?\n/)){
+      let start=0,flag=false;
+      for(const token of paragraph.matchAll(bullet)){
+        const i=token.index;
+        const after=i+token[0].length;
+        if(i&&!/[\r\n•]/.test(token[0])&&/[\d%]/.test(paragraph[i-1])&&
+           !/^\p{Lu}[^:\n.;]{0,80}:/u.test(paragraph.slice(after,after+82)))continue;
+        if(i>start)parts.push([paragraph.slice(start,i),flag]);
+        marked=flag=true;
+        start=after;
+      }
+      if(start<paragraph.length)parts.push([paragraph.slice(start),flag]);
+    }
     const groups=[];
-    for(let line of lines){
+    for(let [line,flag] of marked?parts:raw.split(/\n+/).map(s=>[s,false])){
       line=compact(line);
       if(!line||empty(line))continue;
-      if(!marked&&groups.length&&!/^[^:]{1,155}\s*:/.test(line))groups[groups.length-1]+=' '+line;
+      const heading=/^[^:]{1,155}:/.test(line);
+      const detail=/^(?:[-–—\d♣♥♠♦]|royal\s*:|en (?:rp|combat)\s*:|effets?\s*:|l['’]effet du nombre\b)/i.test(line);
+      if(!flag&&groups.length&&(!heading||marked&&detail))groups[groups.length-1]+=' '+line;
       else groups.push(line);
     }
     if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
-    return groups.map(s=>trait(s));
+    return groups.map(playerTrait);
   }
   function finish(values,traits,m,creature=false) {
     let perHead=false,rate='',fixed=false;
@@ -195,8 +230,9 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
         perHead=true;
         s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
       }
-      if(/^\d[\d ]*$/.test(s)){
-        const n=Number(s.replace(/\s/g,''));
+      if(!creature&&i===2&&/^\d{1,3}(?:[.,]\d+)?\s*%$/.test(s))return s.replace(/\s/g,'');
+      if(/^\d[\d ]*$/.test(s)||(!creature&&i===1&&/^[-−]\s*\d[\d ]*$/.test(s))){
+        const n=Number(s.replace(/\s/g,'').replace('−','-'));
         if(!Number.isSafeInteger(n))incomplete();
         return n;
       }
