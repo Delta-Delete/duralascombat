@@ -250,7 +250,7 @@
     FdCBase FdCVahresh CV56 dr56`);
   const blocs=mots('br hr div p ul ol li pre blockquote');
   const cadres=mots('center section article aside fieldset table thead tbody tfoot tr td th dd dt dl main header footer figure figcaption');
-  const bb={b:'b',i:'em',u:'u',s:'s',strike:'s',color:'font',size:'font',font:'font',
+  const bb={b:'b',i:'em',u:'u',color:'font',size:'font',font:'font',
     center:'div',left:'div',right:'div',list:'ul','*':'li',quote:'blockquote',
     spoiler:'blockquote',code:'pre',url:'span'};
   // Garder cette liste en phase avec la directive img-src de simulateur.html.
@@ -289,6 +289,46 @@
       if(--budget<0)throw Error(complexe);
       parent.appendChild(node);
       return node;
+    }
+    // Un <s> ouvert avant l’analyse HTML peut se propager aux listes et fiches suivantes.
+    // Attendre que le parent soit reconstruit pour apparier les balises dans son seul texte direct.
+    function barrer(parent,niveau){
+      const morceaux=[],pile=[];
+      let paires=0;
+      for(const node of parent.childNodes){
+        if(node.nodeType!==3){
+          if((blocs.has(node.localName)&&node.localName!=='br')||
+             node.matches('code,q,.code,.fdc-legacy-line,.combat-séparation,.titre'))pile.length=0;
+          morceaux.push(node);
+          continue;
+        }
+        let debut=0;
+        for(const m of node.data.matchAll(/\[(\/?)(s|strike)\]/gi)){
+          if(m.index>debut)morceaux.push(node.data.slice(debut,m.index));
+          const t={texte:m[0],nom:m[2].toLowerCase(),fin:!!m[1]};
+          morceaux.push(t);
+          if(!t.fin)pile.push(t);
+          else if(pile.at(-1)?.nom===t.nom){
+            t.valide=pile.pop().valide=true;
+            paires++;
+          }else pile.length=0;
+          debut=m.index+m[0].length;
+        }
+        if(!debut)morceaux.push(node);
+        else if(debut<node.data.length)morceaux.push(node.data.slice(debut));
+      }
+      if(!paires)return;
+      parent.replaceChildren();
+      let cible=parent;
+      for(const m of morceaux){
+        if(m.nodeType)cible.appendChild(m);
+        else if(!m.valide)ajouter(cible,document.createTextNode(m.texte??m));
+        else if(m.fin){cible=cible.parentNode;niveau--}
+        else{
+          if(++niveau>64)throw Error(complexe);
+          cible=ajouter(cible,document.createElement('s'));
+        }
+      }
     }
     function lignes(parent,s,avant,apres,abri){
       if(!s)return;
@@ -358,7 +398,9 @@
         if(exclu&&!abri)dest.className='code';
         else if(!exclu){
           const autorisees=noms.filter(n=>classes.has(n));
-          if((tag==='a'||tag==='span')&&noms.includes('mentiontag')&&cible.closest('.titre'))dest.className='mentiontag';
+          // Anciennes listes du forum où le nom de classe est collé au nom de la balise.
+          if(/^li=(["'])capacité-spéciale\1$/iu.test(tag.normalize('NFC')))dest.className='fdc-legacy-line';
+          else if((tag==='a'||tag==='span')&&noms.includes('mentiontag')&&cible.closest('.titre'))dest.className='mentiontag';
           else if(autorisees.length)dest.className=autorisees.join(' ');
           else if(tag==='strong'&&noms.length)dest.className='personnage';
           if(tag==='div'){
@@ -371,7 +413,9 @@
         enfants(src,dest,niveau+1,exclu||['pre','code','q','blockquote'].includes(forme));
       }
       lignes(cible,suite,avant,null,abri);
+      if(!abri&&fermetureBarre)barrer(cible,niveau);
     }
+    const fermetureBarre=/\[\/(?:s|strike)\]/i.test(texte);
     enfants(fragment,post,0,false);
     return {post,ignorees};
   }
@@ -476,6 +520,7 @@
     frame.replaceChildren();
   }
   const reasons={
+    retrait:'Une fiche barrée conserve des points de vie. Vérifie sa participation.',
     modificateur:'Une vitesse contient un modificateur ou une valeur non entière.',
     limite:'La fin de ce groupe est incertaine.',
     groupe:'Aucun groupe de combattants identifiable.',
@@ -492,7 +537,7 @@
       const name=c.querySelector('.fdc-head > strong').textContent.trim();
       const p=hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
       const row=add($('matches'),'li','');
-      add(row,'b',name+(out?' · K.O.':''));
+      add(row,'b',name+(out?' · K.O.':c.dataset.retired==='1'?' · Fiche barrée':''));
       if(out)ko++;
       if(p?.src){
         found++;

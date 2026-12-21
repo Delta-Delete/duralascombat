@@ -14,7 +14,7 @@
   // Même triplet minimal que dans le lecteur. La détection définitive appartient à enhancePost.
   function candidat(){
     for(const post of document.querySelectorAll('.postbody')){
-      if(post.querySelector('strong.vitalité,span.vitalité')&&
+      if((post.querySelector('strong.vitalité,span.vitalité')||/mort/i.test(post.textContent))&&
          post.querySelector('strong.vitesse,span.vitesse')&&
          post.querySelector('strong.dégâts,span.dégâts'))return true;
     }
@@ -217,7 +217,7 @@
   const line=n=>is(n,'br');
   const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
   const trim=s=>key(s).replace(/\s*:\s*$/,'');
-  const ko=s=>/^k\s*\.?\s*o\.?$/i.test(s.trim());
+  const ko=s=>/^(?:k\s*\.?\s*o\.?|mort(?:e)?)$/i.test(s.trim());
   const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
   const bad='[data-fdc-ignore],[contenteditable]:not([contenteditable="false"]),form,script,style,template,.signature,[data-fdc],.FdCBase,.FdCVahresh,.CV56';
   const vital='strong.vitalité,span.vitalité', fast='strong.vitesse,span.vitesse';
@@ -254,18 +254,37 @@
   }
   // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
   function heading(hp,root){
-    let start=hp.previousElementSibling, end=hp, name=start;
-    if(!start||step(start)!==hp)return;
+    let start=hp.previousElementSibling, end=hp, name=start, role=null;
+    if(!start)return;
+    // Dans certaines anciennes fiches le rôle est entre le nom et les PV.
+    if(is(start,'strong,em')&&!start.children.length&&/^(PNJ|Invocation)$/i.test(start.textContent.trim())&&
+       start.previousSibling?.nodeType===3&&/^\s*\{\s*$/.test(start.previousSibling.data)&&
+       start.nextSibling?.nodeType===3&&/^\s*\}\s*:\s*$/.test(start.nextSibling.data)&&
+       start.previousSibling.previousSibling===start.previousElementSibling&&start.nextSibling.nextSibling===hp){
+      role=start;
+      name=start=start.previousElementSibling;
+      if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
+    }else if(step(start)!==hp)return;
     const out=ko(effective(hp));
     const parents=[];
-    if(!bareName(name)){
+    if(!role&&!bareName(name)){
       if(!out)return;
       while(is(name,'span,strike,s,del') && name.children.length===1 &&
           Array.from(name.childNodes).every(n=>n.nodeType===1||blank(n))){
         parents.push(name);name=name.firstElementChild;
       }
     }
-    if(!bareName(name)||name.closest(excluded))return;
+    if((!role&&!bareName(name))||name.closest(excluded))return;
+    const crossed=start.parentElement;
+    if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&
+       !crossed.parentElement.attributes.length&&crossed.parentElement!==root&&
+       !crossed.parentElement.closest(strike)&&crossed.firstElementChild===start&&
+       crossed.parentElement.children.length===1&&
+       Array.from(crossed.parentElement.childNodes).every(n=>n===crossed||blank(n))&&
+       crossed.querySelector(fast)){
+      const down=out||effective(hp)==='0';
+      return {start,end,name,out:down,retired:!down,role,parents,crossed};
+    }
     while(end.parentElement && end.parentElement!==root &&
       is(end.parentElement,'s,strike,del,span') &&
       end.parentElement.firstElementChild===start && end.parentElement.lastElementChild===end &&
@@ -274,7 +293,7 @@
       parents.push(start);
     }
     if(start.parentElement?.closest(strike)||(!out&&parents.some(el=>is(el,strike))))return;
-    return {start,end,name,out,parents};
+    return {start,end,name,out,parents,role};
   }
   const labels={
     vitesse:/^vitesse$/, 'dégâts':/^dégâts?$/, aura:/^aura(?: exaltée)?$/, absorption:/^absorption(?: de dégâts)?$/
@@ -305,6 +324,8 @@
     const title=trim(label.textContent);
     if(!/^(?:capacités? spéciales?|bonus)$/.test(title))return;
     const first=step(label);
+    if(is(first,'.fdc-legacy-line')||/^li=["']capacité-spéciale["']$/i.test(first?.localName||''))
+      return {last:prior,none:true,partial:true};
     if(first?.nodeType===3 && marker(first.data))return {last:first,none:true};
     if(is(first,'ul,ol')){
       const items=Array.from(first.children).filter(el=>el.matches('li'));
@@ -350,8 +371,16 @@
     if(core.length!==2||core[0].kind!=='vitesse')return;
     const tail=abilities(label,prior);
     if(!tail)return;
-    const nodes=range(head.start,tail.last);
+    let nodes=range(head.start,tail.last);
     if(!nodes.length||unsafe(nodes))return;
+    if(head.crossed){
+      // Ne sortir du texte barré que si les deux enveloppes contiennent une
+      // seule fiche entière. Un autre texte ou une autre fiche reste intact.
+      const content=new Set(nodes),outer=head.crossed.parentElement;
+      if(Array.from(head.crossed.childNodes).some(n=>!content.has(n)&&!line(n)&&!blank(n)))return;
+      head.parents.push(outer,head.crossed);
+      nodes=[outer];
+    }
     return {...head,...tail,health,fields,nodes};
   }
   // Les éléments d'origine sont déplacés, sans recopier leurs attributs ou leur contenu.
@@ -369,6 +398,7 @@
     if(!state||!wrap.parentNode)return;
     for(const [p,children] of state.saved)p.replaceChildren(...children);
     wrap.replaceWith(...state.nodes);
+    if(state.trapped)state.trapped.listItem.append(...state.trapped.tail);
     originals.delete(wrap);
   }
   function build(card){
@@ -410,11 +440,19 @@
       wrap.className=id==='vahresh'?'FdCVahresh':'FdCBase';
       wrap.dataset.personnage=id;
       if(out)wrap.dataset.ko='1';
+      if(card.retired)wrap.dataset.retired='1';
       if(card.partial)wrap.dataset.partial='1';
       if(profile?.src)illustration(wrap,profile);
       const row=doc.createElement('div'),stats=doc.createElement('div'),sub=doc.createElement('div');
       row.className='fdc-head';stats.className='fdc-stats';sub.className='fdc-extras';
-      wrap.append(row);row.append(name,stats);stats.append(reading(health));
+      wrap.append(row);row.append(name);
+      if(card.role){
+        const role=doc.createElement('span');
+        role.className='fdc-role';
+        role.append('{',card.role,'}');
+        row.append(role);
+      }
+      row.append(stats);stats.append(reading(health));
       for(const field of fields){
         if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
         else{
@@ -430,6 +468,7 @@
         if(loose)ul.append(...loose);
         wrap.append(label,ul);
       }
+      return wrap;
     }catch(e){undo(wrap);throw e}
   }
   const official=/^vitesse(?: totale)? (?:de l'|d'|de |)équipe$/i;
@@ -527,9 +566,17 @@
       for(const br of breaks)decorate(br,'data-fdc-gap');
     }
   }
-  function decorateTitle(el){
+  function namedEncounter(el,cards){
+    // Certaines traques sont simplement intitulées « Nom et les créatures ».
+    const parent=el.parentElement;
+    if(cards.length<2||parent?.firstElementChild!==el||!parent.contains(cards[0])||
+       !parent.querySelector('.combat-séparation')||el.textContent.length>180)return false;
+    const name=key(cards[0].querySelector('.fdc-head > strong')?.textContent||'');
+    return name.length>=4&&key(el.textContent).startsWith(name+' et ');
+  }
+  function decorateTitle(el,cards){
     if(el.hidden||el.closest(excluded)||el.closest('[hidden],[inert]')||
-       !combatTitle.test(el.textContent)||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+       (!combatTitle.test(el.textContent)&&!namedEncounter(el,cards))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());
@@ -581,8 +628,9 @@
       const name=n.querySelector('.fdc-head > strong');
       if(!speed||!name){uncertain='fiche';break}
       const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
-      if(!out){
-        if(v===null||speed.querySelector('s,del,strike,.fdc-note,.stat-bonus,.stat-malus,br,img,.image-absente'))uncertain='modificateur';
+      if(n.dataset.retired==='1')uncertain='retrait';
+      else if(!out){
+        if(v===null||speed.querySelector('s,del,strike,.fdc-note,.stat-bonus,.stat-malus,br,img,.image-absente,[hidden],[inert]'))uncertain='modificateur';
         else sum+=v;
       }
       members.push({name:name.textContent.trim(),out,speed:s});
@@ -591,14 +639,65 @@
     if(!Number.isSafeInteger(sum))uncertain='valeur';
     return uncertain?result(null,uncertain):result(sum);
   }
+  // « Nom : MORT » ne contient pas de balise de vitalité. On utilise le
+  // même analyseur que pour les PV, avec retour exact au texte de départ.
+  function deathText(name){
+    const t=name.nextSibling;
+    return t?.nodeType===3 && /^\s*:\s*(mort(?:e)?)\s*$/i.exec(t.data);
+  }
+  function readDeaths(root){
+    for(const name of root.querySelectorAll('strong[class]')){
+      const match=deathText(name);
+      if(!match||!bareName(name)||name.closest(excluded)||name.closest(strike))continue;
+      const text=name.nextSibling,label=step(text),parent=text.parentNode;
+      if(!is(label,header)||trim(label.textContent)!=='vitesse')continue;
+      const hp=root.ownerDocument.createElement('span');
+      hp.className='vitalité';hp.textContent=match[1];
+      text.replaceWith(hp);
+      try{
+        const card=parse(hp,root);
+        if(!card||card.nodes[1]!==hp)continue;
+        const group=build(card);
+        originals.get(group).nodes[1]=text;
+      }finally{if(hp.parentNode===parent)hp.replaceWith(text)}
+    }
+  }
+  // Sur certaines archives, un <li> d'introduction sans balise de fin
+  // absorbe le début du combat jusqu'à la première capacité. N'accepter
+  // que le triplet complet annoncé après l'initiative et suivi de vrais li.
+  function readTrapped(root){
+    for(const item of root.querySelectorAll(liSelector)){
+      if(!is(item.parentElement,'div')||item.parentElement.closest(excluded)||
+         item.closest('ul,ol')||!is(step(item),liSelector))continue;
+      const hp=item.querySelector(vital),name=hp?.previousElementSibling;
+      if(!hp||hp.parentElement!==item||!bareName(name)||item.querySelectorAll(vital).length!==1)continue;
+      const intro=step(name,'previousSibling');
+      if(!is(intro,'em,i')||!/\bcommenc(?:e|ent)\s+le\s+combat[.!]?\s*$/i.test(intro.textContent))continue;
+      let last=item.lastElementChild;
+      while(line(last))last=last.previousElementSibling;
+      if(!is(last,header)||!/^capacités? spéciales?$/.test(trim(last.textContent))||step(last))continue;
+      const tail=range(name,item.lastChild);
+      if(!tail.length||unsafe(tail))continue;
+      item.after(...tail);
+      let group;
+      try{
+        const card=parse(hp,root);
+        if(!card?.loose)continue;
+        group=build(card);
+        originals.get(group).trapped={listItem:item,tail};
+      }finally{if(!group)item.append(...tail)}
+    }
+  }
   function enhance(root){
     if(!root || root.closest?.(excluded))return 0;
+    if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
+    if(/mort/i.test(root.textContent))readDeaths(root);
     for(const hp of Array.from(root.querySelectorAll(vital))){
       const card=parse(hp,root);
       if(card)build(card);
     }
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
-    if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el);
+    if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
     const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc] + hr,.titre');
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
@@ -662,7 +761,7 @@
     if(!root.matches('.postbody')||root.closest(excluded)||root.querySelector('.bestiaire-séparation'))return 0;
     const active=n=>!n.closest(excluded);
     const heads=Array.from(root.querySelectorAll(vital)).filter(active);
-    if(!heads.length)return 0;
+    if(!heads.length&&!Array.from(root.querySelectorAll('strong[class]')).some(n=>active(n)&&deathText(n)))return 0;
     const proof=Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe,.titre,em,i')).some(n=>{
       if(!active(n))return false;
       if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
