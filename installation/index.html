@@ -98,7 +98,7 @@ footer{color:var(--dim);font-size:12px;margin:20px 0 0}
 <h3>À transmettre à l’administrateur</h3>
 <ol>
 <li>Dans <b>Modules → HTML &amp; Javascript → Gestion des codes Javascript</b>, activer la gestion et créer un script.</li>
-<li>Choisir <b>Sur les sujets</b> et cocher les groupes de lecteurs autorisés à terme. Le mode d’essai se règle séparément.</li>
+<li>Choisir uniquement <b>Sur les sujets</b>. Pour tous les lecteurs, cocher Administrateurs, Modérateurs, Membres et Invités.</li>
 <li>Coller le JavaScript brut ci-dessous et valider. Les arbitres gardent leur code habituel.</li>
 </ol>
 <div class="actions">
@@ -125,13 +125,13 @@ footer{color:var(--dim);font-size:12px;margin:20px 0 0}
 <fieldset>
 <legend>Qui verra le HUD après publication&nbsp;?</legend>
 <div class="modes">
-<label class="mode"><input type="radio" name="mode" value="essai" checked><span><b>Essai par lien</b><small>Sujets choisis avec <code>?hud=essai</code>.</small></span></label>
+<label class="mode"><input type="radio" name="mode" value="essai"><span><b>Essai par lien</b><small>Sujets choisis avec <code>?hud=essai</code>.</small></span></label>
 <label class="mode"><input type="radio" name="mode" value="sujets"><span><b>Sujets choisis</b><small>Affichage automatique sur la liste.</small></span></label>
-<label class="mode"><input type="radio" name="mode" value="forum"><span><b>Tout le forum</b><small>Combats reconnus hors exclusions.</small></span></label>
+<label class="mode"><input type="radio" name="mode" value="forum" checked><span><b>Tout le forum</b><small>Combats reconnus hors exclusions.</small></span></label>
 <label class="mode"><input type="radio" name="mode" value="off"><span><b>Pause</b><small>Affichage d’origine au rechargement.</small></span></label>
 </div>
 </fieldset>
-<p class="notice">Les permissions de lecture du forum restent prioritaires. Toute personne autorisée disposant du lien d’essai peut le tester.</p>
+<p class="notice">Les permissions de lecture du forum restent prioritaires. En mode « Tout le forum », la liste de sujets est conservée pour un éventuel retour aux essais.</p>
 <label class="field" for="topics">Numéros des sujets</label>
 <textarea id="topics" rows="2" spellcheck="false" aria-describedby="numberHelp"></textarea>
 <small id="numberHelp">Dans une adresse contenant <code>/t6920-duel</code>, le numéro est <b>6920</b>. Sépare les numéros par une virgule ou un espace.</small>
@@ -146,8 +146,9 @@ footer{color:var(--dim);font-size:12px;margin:20px 0 0}
 </section>
 </div>
 <section id="test">
-<div><h3>Vérifier le duel d’Holith</h3><p>Une fois le lanceur installé, compare ces deux liens. En configuration initiale, seul le premier affiche le HUD. Le second permet de revenir à l’affichage d’origine pour cette visite.</p></div>
-<div class="actions"><a href="https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan?hud=essai#159929" target="_blank" rel="noopener noreferrer">Essai du HUD ↗</a>
+<div><h3>Vérifier le duel d’Holith</h3><p>En mode « Tout le forum », le lien normal affiche le HUD dès que le lanceur est installé. Pour désactiver le HUD pour tout le monde, l’admin peut désactiver ce seul script dans Forumactif. Les pages ouvertes doivent être rechargées.</p></div>
+<div class="actions"><a href="https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan#159929" target="_blank" rel="noopener noreferrer">Lien normal ↗</a>
+<a href="https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan?hud=essai#159929" target="_blank" rel="noopener noreferrer">Lien d’essai ↗</a>
 <a href="https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan?hud=off#159929" target="_blank" rel="noopener noreferrer">Affichage d’origine ↗</a></div>
 </section>
 <footer><span>Dùralas · Outils du staff</span><span>Le forum et GitHub restent inchangés tant que tu ne publies rien.</span></footer>
@@ -156,7 +157,7 @@ footer{color:var(--dim);font-size:12px;margin:20px 0 0}
 (function(){
 'use strict';
 const template=";(function () {\n  'use strict';\n  var base = \"__BASE_HTTPS__\";\n  var sujet = location.pathname.match(/^\\/t(\\d+)(?:p\\d+)?(?:[-/]|$)/);\n  if (!sujet || base.indexOf('https://') !== 0 || !window.fetch || !window.AbortController || window.DuralasHUD) { return; }\n  var demande = new URLSearchParams(location.search).get('hud');\n  if (demande === 'off') { return; }\n  function demarrer() {\n    if (window.__duralas26 || window.DuralasHUD || !document.querySelector('.postbody')) { return; }\n    window.__duralas26 = true;\n    var ctl = new AbortController();\n    var delai = setTimeout(function () { ctl.abort(); }, 6000);\n    function terminer() {\n      clearTimeout(delai);\n      delete window.__duralas26;\n    }\n    function charger(cfg) {\n      clearTimeout(delai);\n      var id = Number(sujet[1]);\n      if (!cfg || cfg.schema !== 1 || typeof cfg.revision !== 'string' || !/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision) ||\n          !Array.isArray(cfg.sujets) || !cfg.sujets.every(function (n) { return Number.isSafeInteger(n) && n > 0; }) ||\n          !(cfg.mode === 'forum' || ((cfg.mode === 'sujets' || (cfg.mode === 'essai' && demande === 'essai')) && cfg.sujets.indexOf(id) !== -1))) {\n        terminer(); return;\n      }\n      var script = document.createElement('script');\n      script.async = true;\n      script.crossOrigin = 'anonymous';\n      script.referrerPolicy = 'no-referrer';\n      script.src = base + 'hud.js?v=' + cfg.revision;\n      function retirer() {\n        clearTimeout(delai);\n        script.onload = script.onerror = null;\n        script.remove();\n      }\n      function annuler() { retirer(); terminer(); }\n      script.onerror = annuler;\n      script.onload = function () {\n        var lancer = script.duralasStart;\n        retirer();\n        if (typeof lancer !== 'function' || window.DuralasHUD) { terminer(); return; }\n        Promise.resolve().then(function () { return lancer(base, cfg.revision); }).then(terminer, terminer);\n      };\n      delai = setTimeout(annuler, 8000);\n      document.head.appendChild(script);\n    }\n    fetch(base + 'config.json', {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', signal:ctl.signal})\n      .then(function (r) { return r.ok ? r.json() : null; }).then(charger).catch(terminer);\n  }\n  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', demarrer, {once:true}); }\n  else { demarrer(); }\n})();\n";
-const initial={"schema": 1, "mode": "essai", "revision": "4.6.1", "sujets": [6920, 7029, 6780, 6408, 6956, 6750, 5885, 2780, 5268, 4201]};
+const initial={"schema": 1, "mode": "forum", "revision": "4.6.1", "sujets": [6920, 7029, 6780, 6408, 6956, 6750, 5885, 2780, 5268, 4201]};
 const address="https://delta-delete.github.io/duralascombat/";
 const $=id=>document.getElementById(id);
 const modes=Array.from(document.querySelectorAll('input[name="mode"]'));
