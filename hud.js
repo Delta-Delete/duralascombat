@@ -47,12 +47,14 @@
     for(const p of registre.portraits){
       verifier(typeof p?.id==='string' && /^[a-z0-9_-]{1,80}$/i.test(p.id) && !ids.has(p.id.toLowerCase()));
       ids.add(p.id.toLowerCase());
-      const {id,name,aliases=[],ratio,x,y,zoom,mirror=false,paper=false,overflow=false}=p;
+      const {id,name,aliases=[],ratio,x,y,zoom,mirror=false,paper=false,overflow=false,portraitOpacity}=p;
       indexer(name);
       verifier(Array.isArray(aliases)&&aliases.length<=40);
       aliases.forEach(indexer);
+      const profile={name,aliases,category:p.category};
+      if(Number.isInteger(portraitOpacity)&&entre(portraitOpacity,0,100))profile.portraitOpacity=portraitOpacity;
       if(p.src===''){
-        portraits.push({name,aliases,src:'',category:p.category});
+        portraits.push({...profile,src:''});
         continue;
       }
       verifier(typeof p.src==='string'&&entre(ratio,.01,100)&&entre(x,0,100)&&entre(y,0,100)&&entre(zoom,45,230));
@@ -61,7 +63,7 @@
         p.src.match(/^webp\/([a-z0-9_-]+)\.webp$/i);
       if(chemin)verifier(chemin[1]===id);
       const src=chemin?fichier(base,p.src,revision):https(p.src).href;
-      portraits.push({name,aliases,src,ratio,x,y,zoom,mirror,paper,overflow,category:p.category});
+      portraits.push({...profile,src,ratio,x,y,zoom,mirror,paper,overflow});
     }
     return portraits;
   }
@@ -148,13 +150,14 @@
     }
     return name;
   }
-  // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
+  // Une valeur propre au portrait, même 0, prime sur le réglage commun.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
-  const opacity=value=>Number.isInteger(value)&&value>=0&&value<=100?value:toneDefaults.opacity;
+  const validOpacity=value=>Number.isInteger(value)&&value>=0&&value<=100;
+  const opacity=(value,fallback=toneDefaults.opacity)=>validOpacity(value)?value:fallback;
   const tone={...toneDefaults,opacity:opacity(global.DuralasOpacity)};
   function getProfile(name){
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
-    return profile && {...profile,...tone};
+    return profile && {...profile,...tone,opacity:opacity(profile.portraitOpacity,tone.opacity)};
   }
   const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
   function displayArt(art,p){
@@ -166,7 +169,7 @@
     style.setProperty('--crop-zoom',zoom+'%');
     style.setProperty('--crop-roof',roof.toFixed(3)+'cqw');
     style.setProperty('--crop-dir',p.mirror?'-1':'1');
-    style.setProperty('--crop-opacity',String(tone.opacity/100));
+    style.setProperty('--crop-opacity',String(p.opacity/100));
     style.setProperty('--crop-color',tone.saturation+'%');
     style.setProperty('--crop-over',p.overflow?'18px':'0px');
     style.setProperty('--crop-flip',p.paper?'invert(1) hue-rotate(180deg)':'invert(0)');
@@ -196,6 +199,8 @@
     const next={...p};
     const shared=Number.isFinite(settings.opacity)||Number.isFinite(settings.saturation);
     if(Number.isFinite(settings.opacity))tone.opacity=opacity(settings.opacity);
+    if(validOpacity(settings.portraitOpacity))next.portraitOpacity=settings.portraitOpacity;
+    else if(settings.portraitOpacity!==undefined)delete next.portraitOpacity;
     if(Number.isFinite(settings.saturation))tone.saturation=limit(settings.saturation,0,100);
     for(const option of ['x','y','zoom'])
       if(Number.isFinite(settings[option])) next[option]=settings[option];
@@ -204,10 +209,9 @@
     profiles.set(id,next);
     root.querySelectorAll('[data-fdc]>.fdc-art').forEach(art=>{
       const current=identify(art.parentElement.dataset.personnage);
-      if(current===id)displayArt(art,next);
-      else if(shared){
-        const other=getProfile(current);
-        if(other)displayArt(art,other);
+      if(current===id||shared){
+        const profile=getProfile(current);
+        if(profile)displayArt(art,profile);
       }
     });
   }
@@ -854,7 +858,10 @@
     if(!id) return;
     if(url && !/^(?:blob:[^"()\s]+|https:\/\/[^"()\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(url)) return;
     if(!url) profiles.delete(id);
-    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category:presets.get(id)?.category});
+    else{
+      const {category,portraitOpacity}=profiles.get(id)||presets.get(id)||{};
+      profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category,portraitOpacity});
+    }
   }
   global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);

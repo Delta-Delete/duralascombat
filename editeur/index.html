@@ -71,6 +71,7 @@ details[open] summary:after{transform:rotate(225deg) translate(-2px,-1px)}
 .entry b{font:400 16px/1.14 var(--serif);display:block;overflow-wrap:anywhere}
 .entry small,.choice small{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
 .entry[aria-current=true] small{color:#d2be9e}
+.opacityMark{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .portrait{width:42px;height:42px;overflow:hidden;position:relative;background:radial-gradient(#393633,#100f0f);border:1px solid #7661458f;border-radius:50%;display:grid;place-items:center;font:20px var(--serif);color:var(--gold)}
 .portrait img{position:absolute;display:block;max-width:none;left:50%;top:50%}
 #add{width:100%;border-color:#69563b;background:#29251f;color:var(--gold);min-height:39px}
@@ -310,9 +311,14 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
 .opacityText label{display:block;color:#f4e7cf;font:16px/1.2 var(--serif);cursor:pointer}
 #opacityScope{display:block;font-size:12px;color:var(--muted)}
 .opacityControl{gap:12px}
-#opacity{--level:38%;height:34px;background-size:100% 4px;background-position:center;background-repeat:no-repeat;min-width:0}
-#opacity:disabled{opacity:.6;cursor:default}
-#opacityVal{flex:none;min-width:45px;font-size:15px}
+.opacityBar input[type=range]{--level:38%;height:34px;background-size:100% 4px;background-position:center;background-repeat:no-repeat;min-width:0}
+.opacityBar input:disabled{opacity:.6;cursor:default}
+.opacityBar output{flex:none;min-width:45px;font-size:15px}
+.opacityChoice{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;border-top:1px solid #514533a6;padding-top:6px;min-width:0}
+.opacityChoice label{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;min-height:28px}
+#opacityMode{grid-column:2/-1;color:var(--muted);font-size:12px;text-align:right;overflow-wrap:anywhere}
+.opacityChoice[data-custom] #opacityMode{grid-column:3;color:var(--gold)}
+.opacityChoice[data-custom] label{color:#f4e7cf}
 .opacityActions{gap:6px}
 .opacityActions button{white-space:nowrap;gap:5px}
 #opacitySite{padding-inline:9px;color:#b9daca;border-color:#485b54;background:#1a2826}
@@ -320,6 +326,10 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
 @media(max-width:690px){
   .opacityBar{grid-template-columns:1fr auto;gap:3px 6px;padding:9px 11px 3px}
   .opacityControl{grid-row:2;grid-column:1/-1}
+  .opacityChoice{grid-row:3;grid-template-columns:minmax(0,1fr) auto;column-gap:5px;padding:4px 0}
+  .opacityChoice label{gap:7px;min-height:34px}
+  .opacityChoice[data-custom] #opacityMode{grid-row:1;grid-column:2}
+  .opacityChoice:not([data-custom]) #opacityMode{grid-column:1/-1;text-align:left;padding-left:22px;padding-bottom:5px}
   .opacityText{gap:6px}
   .opacityActions{justify-content:flex-end;flex-wrap:wrap}
 }
@@ -404,7 +414,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.1</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.2</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
@@ -481,12 +491,20 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="opacityBar">
 <div class="opacityText"><svg aria-hidden="true"><use href="#opacityIcon"/></svg><div>
 <label for="opacity">Opacité globale</label>
-<span id="opacityScope">Tous les portraits</span>
+<span id="opacityScope">Par défaut</span>
 </div></div>
 <div class="opacityControl"><input id="opacity" type="range" min="0" max="100" step="1" value="38" aria-describedby="opacityScope"><output for="opacity" id="opacityVal">38 %</output></div>
 <div class="opacityActions">
 <button id="opacitySite" class="small" hidden></button>
 <button id="opacityReset" class="small subtle" aria-label="Rétablir l’opacité par défaut à 38 %"><svg aria-hidden="true"><use href="#resetIcon"/></svg>Défaut · 38 %</button>
+</div>
+<div class="opacityChoice" id="opacityChoice">
+<label for="useGlobalOpacity"><input type="checkbox" id="useGlobalOpacity" aria-controls="portraitControl" aria-describedby="current" checked> Utiliser l’opacité globale</label>
+<div class="opacityControl" id="portraitControl" hidden>
+<input id="portraitOpacity" type="range" min="0" max="100" step="1" value="38" aria-label="Opacité du portrait" aria-describedby="current">
+<output for="portraitOpacity" id="portraitOpacityVal">38 %</output>
+</div>
+<span id="opacityMode"></span>
 </div>
 </div>
 <div id="scene"><div class="postbody" id="preview"></div></div>
@@ -684,13 +702,14 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     return name;
   }
-  // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
+  // Une valeur propre au portrait, même 0, prime sur le réglage commun.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
-  const opacity=value=>Number.isInteger(value)&&value>=0&&value<=100?value:toneDefaults.opacity;
+  const validOpacity=value=>Number.isInteger(value)&&value>=0&&value<=100;
+  const opacity=(value,fallback=toneDefaults.opacity)=>validOpacity(value)?value:fallback;
   const tone={...toneDefaults,opacity:opacity(global.DuralasOpacity)};
   function getProfile(name){
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
-    return profile && {...profile,...tone};
+    return profile && {...profile,...tone,opacity:opacity(profile.portraitOpacity,tone.opacity)};
   }
   const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
   function displayArt(art,p){
@@ -702,7 +721,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     style.setProperty('--crop-zoom',zoom+'%');
     style.setProperty('--crop-roof',roof.toFixed(3)+'cqw');
     style.setProperty('--crop-dir',p.mirror?'-1':'1');
-    style.setProperty('--crop-opacity',String(tone.opacity/100));
+    style.setProperty('--crop-opacity',String(p.opacity/100));
     style.setProperty('--crop-color',tone.saturation+'%');
     style.setProperty('--crop-over',p.overflow?'18px':'0px');
     style.setProperty('--crop-flip',p.paper?'invert(1) hue-rotate(180deg)':'invert(0)');
@@ -732,6 +751,8 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     const next={...p};
     const shared=Number.isFinite(settings.opacity)||Number.isFinite(settings.saturation);
     if(Number.isFinite(settings.opacity))tone.opacity=opacity(settings.opacity);
+    if(validOpacity(settings.portraitOpacity))next.portraitOpacity=settings.portraitOpacity;
+    else if(settings.portraitOpacity!==undefined)delete next.portraitOpacity;
     if(Number.isFinite(settings.saturation))tone.saturation=limit(settings.saturation,0,100);
     for(const option of ['x','y','zoom'])
       if(Number.isFinite(settings[option])) next[option]=settings[option];
@@ -740,10 +761,9 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     profiles.set(id,next);
     root.querySelectorAll('[data-fdc]>.fdc-art').forEach(art=>{
       const current=identify(art.parentElement.dataset.personnage);
-      if(current===id)displayArt(art,next);
-      else if(shared){
-        const other=getProfile(current);
-        if(other)displayArt(art,other);
+      if(current===id||shared){
+        const profile=getProfile(current);
+        if(profile)displayArt(art,profile);
       }
     });
   }
@@ -1390,7 +1410,10 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     if(!id) return;
     if(url && !/^(?:blob:[^"()\s]+|https:\/\/[^"()\s]+|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(url)) return;
     if(!url) profiles.delete(id);
-    else profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category:presets.get(id)?.category});
+    else{
+      const {category,portraitOpacity}=profiles.get(id)||presets.get(id)||{};
+      profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category,portraitOpacity});
+    }
   }
   global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
@@ -1475,12 +1498,16 @@ return window.DuralasHUD;};
         if(!Number.isFinite(p[k])||p[k]<min||p[k]>max)throw Error('Cadrage invalide pour '+name+' ('+k+').');
       for(const k of ['mirror','paper','overflow'])
         if(typeof p[k]!=='boolean')throw Error('Option invalide pour '+name+'.');
+      const personalized=Object.hasOwn(p,'portraitOpacity');
+      if(personalized&&!validOpacity(p.portraitOpacity))
+        throw Error('Opacité personnalisée invalide pour '+name+'. Saisis un nombre entier de 0 à 100.');
       const {id,category,ratio,x,y,zoom,mirror,paper,overflow,lot}=p;
       if(lot!==undefined&&(!Number.isSafeInteger(lot)||lot<1))
         throw Error('Numéro de lot invalide pour '+name+'.');
       const forumId=category==='joueur'?playerId(p.forumId):'';
       return {id,name,category,race,aliases,src:source(p.src),ratio,x,y,zoom,mirror,paper,overflow,
-        ...(lot===undefined?{}:{lot}),...(forumId?{forumId}:{})};
+        ...(lot===undefined?{}:{lot}),...(forumId?{forumId}:{}),
+        ...(personalized?{portraitOpacity:p.portraitOpacity}:{})};
     });
     const result={version:1,portraits};
     if(Object.hasOwn(data,'opacity'))result.opacity=data.opacity;
@@ -2304,6 +2331,7 @@ window.lireSite=async function(mergeOnly=false){
     if(before.mirror!==after.mirror)fields.push('Miroir');
     if(before.paper!==after.paper)fields.push('Fond');
     if(before.overflow!==after.overflow)fields.push('Débordement');
+    if(before.portraitOpacity!==after.portraitOpacity)fields.push('Opacité');
     if(before.src!==after.src||before.ratio!==after.ratio)fields.push('Image');
     if(before.name!==after.name||before.race!==after.race||before.category!==after.category||
        before.forumId!==after.forumId)fields.push('Identité');
@@ -2333,8 +2361,8 @@ window.lireSite=async function(mergeOnly=false){
   }
 
   // Ne jamais retenir l’image, ses données ou l’identité dans l’historique.
-  const frame=({x,y,zoom,mirror,paper,overflow,opacity})=>({x,y,zoom,mirror,paper,overflow,
-    ...(opacity===undefined?{}:{opacity})});
+  const frame=({x,y,zoom,mirror,paper,overflow,opacity,portraitOpacity})=>({x,y,zoom,mirror,paper,overflow,
+    ...(opacity===undefined?{}:{opacity}),...(portraitOpacity===undefined?{}:{portraitOpacity})});
   function history(limit=40){
     if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Limite d’historique invalide.');
     const past=[],future=[];
@@ -2812,10 +2840,11 @@ const field=(parent,tag,text)=>{
   const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;
 };
 const human=p=>'Zoom '+p.zoom+' % · X '+p.x+' % · Y '+p.y+' %';
+const portraitOpacity=p=>p.portraitOpacity===undefined?'réglage global':p.portraitOpacity+' %';
 const feature=p=>[p.mirror?'miroir':'',p.paper?'fond inversé':'',p.overflow?'débordement':''].filter(Boolean).join(', ')||'aucune option';
 function describe(d){
   const a=d.before,b=d.after;
-  if(d.kind==='opacity')return [a+' % → '+b+' % · Tous les portraits en combat'];
+  if(d.kind==='opacity')return [a+' % → '+b+' % · Tous les portraits sans opacité personnalisée'];
   if(d.kind==='removed')return ['Retirer la fiche du registre public. Le fichier image restera dans le dépôt.'];
   const list=[];
   if(!a)list.push('Nouvelle fiche · '+global.Registre.categories[b.category]);
@@ -2825,6 +2854,7 @@ function describe(d){
   }
   if((!a&&b.aliases.length)||d.fields.includes('Alias'))list.push('Alias · '+(b.aliases.join(', ')||'aucun'));
   if(!a||d.fields.includes('Cadrage'))list.push((a?human(a)+' → ':'')+human(b));
+  if(!a||d.fields.includes('Opacité'))list.push('Opacité · '+(a?portraitOpacity(a)+' → ':'')+portraitOpacity(b));
   if(!a||d.fields.some(k=>['Miroir','Fond','Débordement'].includes(k)))list.push((a?feature(a)+' → ':'')+feature(b));
   if(d.upload)list.push('Nouveau fichier public · '+Math.ceil(b.src.length*.75/1024)+' Ko environ');
   else if(d.external)list.push('Lien public · '+b.src);
@@ -3039,7 +3069,7 @@ function compareRegistry(){
 const validate=raw=>fusion?fusion.validate(raw,R):R.validate(raw);
 const shown=global.AtelierExemples;
 let data,store,selected=null,draft=null,dirty=false,temporary=false,hud,count=-1,busy=false;
-// Ce brouillon suit le registre quand on parcourt les fiches. Aucun portrait ne porte la valeur.
+// Le brouillon global suit le registre. Seules les exceptions appartiennent aux fiches.
 let opacityDraft;
 const siteOpacity=()=>R.opacity(reference);
 const localOpacity=()=>R.opacity(data,siteOpacity());
@@ -3048,6 +3078,7 @@ const opacityChanged=()=>currentOpacity()!==localOpacity();
 const hasOpacityEdit=()=>!!reference&&currentOpacity()!==siteOpacity();
 const unsaved=()=>dirty||opacityChanged();
 const visibleOpacity=()=>viewingSite?siteOpacity():currentOpacity();
+const visiblePortrait=()=>viewingSite&&originalOf(draft)||draft;
 function inheritOpacity(next){
   if(!reference)return next;
   const copy={...next};
@@ -3136,6 +3167,15 @@ function thumb(p){
   if(p.paper)img.style.filter='invert(1) hue-rotate(180deg)';
   img.src=p.src;holder.append(img);return holder;
 }
+function markOpacity(button,p){
+  let mark=button.querySelector('.opacityMark');
+  if(p.portraitOpacity===undefined){mark?.remove();return}
+  if(!mark){
+    mark=node('span');mark.className='opacityMark';
+    button.querySelector('small').append(mark);
+  }
+  mark.textContent=' · Opacité '+p.portraitOpacity+' %';
+}
 function renderList(){
   const target=$('list'),term=R.search($('searchBox').value),cat=$('filter').value;
   const local=$('onlyChanges').checked&&reference;
@@ -3155,6 +3195,8 @@ function renderList(){
     button.setAttribute('aria-current',String(p.id===draft?.id));
     name.textContent=p.name;detail.textContent=missing(p)?(p.src?'Image indisponible':'Sans image'):(p.race||R.categories[p.category]);
     words.append(name,detail);button.append(thumb(p),words);
+    const active=p.id===draft?.id?draft:p;
+    if(active.portraitOpacity!==undefined)markOpacity(button,active);
     button.onclick=()=>{
       if(draft?.id===p.id){if(narrow?.matches)$('library').open=false;return}
       leave(()=>{select(p.id);if(narrow?.matches)$('library').open=false});
@@ -3225,21 +3267,32 @@ function hasChange(id){
   }
   return deltas.has(id)&&deltas.get(id).kind!=='removed';
 }
-function refreshOpacity(){
-  const value=visibleOpacity(),input=$('opacity'),site=siteOpacity();
+function opacitySlider(id,value,disabled){
+  const input=$(id);
   input.value=String(value);
   input.setAttribute('aria-valuetext',value+' %');
   input.style.setProperty('--level',value+'%');
-  input.disabled=viewingSite;
-  $('opacityVal').textContent=value+' %';
+  input.disabled=disabled;
+  $(id+'Val').textContent=value+' %';
+}
+function refreshOpacity(){
+  const value=visibleOpacity(),site=siteOpacity(),portrait=visiblePortrait();
+  const inherited=portrait.portraitOpacity===undefined;
+  opacitySlider('opacity',value,viewingSite);
   $('opacityReset').disabled=viewingSite||value===R.opacity();
   $('opacitySite').hidden=!reference||site===R.opacity();
   $('opacitySite').disabled=viewingSite||value===site;
   $('opacitySite').textContent='Site · '+site+' %';
   $('opacitySite').setAttribute('aria-label','Reprendre l’opacité du site à '+site+' %');
-  $('opacityScope').textContent='Tous les portraits'+(viewingSite?' · Site':
+  $('opacityScope').textContent='Par défaut'+(viewingSite?' · Site':
     opacityChanged()?' · Brouillon':hasOpacityEdit()?' · Local':'');
-  input.closest('.opacityBar').toggleAttribute('data-edited',!viewingSite&&(opacityChanged()||hasOpacityEdit()));
+  $('opacity').closest('.opacityBar').toggleAttribute('data-edited',!viewingSite&&(opacityChanged()||hasOpacityEdit()));
+  $('useGlobalOpacity').checked=inherited;
+  $('useGlobalOpacity').disabled=viewingSite||(inherited&&missing(portrait));
+  $('opacityChoice').toggleAttribute('data-custom',!inherited);
+  $('portraitControl').hidden=inherited;
+  opacitySlider('portraitOpacity',portrait.portraitOpacity??value,viewingSite||inherited||missing(portrait));
+  $('opacityMode').textContent=missing(portrait)?'Sans image':inherited?portrait.name+' · '+value+' %':'Personnalisée';
 }
 function refreshControls(){
   const before=originalOf(draft),different=hasChange(draft?.id);
@@ -3250,7 +3303,7 @@ function refreshControls(){
   refreshOpacity();
   const row=$('list').querySelector('[aria-current=true]');
   if($('onlyChanges').checked&&!!row!==different)renderList();
-  else row?.toggleAttribute('data-edited',different);
+  else if(row){row.toggleAttribute('data-edited',different);markOpacity(row,draft)}
   const badge=$('versionState');
   badge.textContent=dirty?'Brouillon':temporary?'Temporaire':!reference?'Site indisponible':different?'Copie locale':'Identique au site';
   badge.dataset.mode=dirty?'draft':different?'local':'same';
@@ -3406,7 +3459,7 @@ $('pasteForm').onsubmit=e=>{
 };
 function preview(){
   const box=$('preview'),p=draft;
-  const portrait=viewingSite&&originalOf(p)||p;
+  const portrait=visiblePortrait();
   const example=shown[p.id]||{};
   const base=sheetFor(p),current=sessions.get(sheetKey(p)),sheet=current||base;
   describe(p,base,current);
@@ -3436,9 +3489,12 @@ function preview(){
 function clearSteps(){
   gesture=null;drag=null;rangeOwner=null;steps.reset();
 }
-const frame=()=>({...draft,opacity:currentOpacity()});
-function adjust({opacity,...changes}){
+// Dans l’historique, null rétablit l’héritage. Dans le registre, on omet simplement le champ.
+const frame=()=>({...draft,opacity:currentOpacity(),portraitOpacity:draft.portraitOpacity??null});
+function adjust({opacity,portraitOpacity,...changes}){
   if(opacity!==undefined)opacityDraft=opacity;
+  if(portraitOpacity===null)delete draft.portraitOpacity;
+  else if(portraitOpacity!==undefined)draft.portraitOpacity=portraitOpacity;
   Object.assign(draft,changes);controls();changed();
   hud.tune($('preview'),draft.name,frame());
 }
@@ -3460,10 +3516,10 @@ function navigateStep(action){
 }
 $('backStep').onclick=()=>navigateStep('undo');
 $('forwardStep').onclick=()=>navigateStep('redo');
-for(const k of [...coords,'opacity']){
+for(const k of [...coords,'opacity','portraitOpacity']){
   const slider=$(k);
   slider.onpointerdown=()=>{gesture={};rangeOwner=slider};
-  slider.oninput=()=>tune({[k]:Number(slider.value)});
+  slider.oninput=()=>{if(!slider.disabled)tune({[k]:Number(slider.value)})};
   slider.onchange=slider.onpointercancel=slider.onpointerup=slider.onblur=()=>{
     if(rangeOwner===slider){gesture=null;rangeOwner=null}
   };
@@ -3472,6 +3528,7 @@ for(const k of flags)$(k).onchange=()=>tune({[k]:$(k).checked});
 $('reset').onclick=()=>tune({x:50,y:50,zoom:100});
 $('opacityReset').onclick=()=>tune({opacity:R.opacity()});
 $('opacitySite').onclick=()=>tune({opacity:siteOpacity()});
+$('useGlobalOpacity').onchange=()=>tune({portraitOpacity:$('useGlobalOpacity').checked?null:currentOpacity()});
 const plane=$('plane');
 function position(e){
   const r=$('source').getBoundingClientRect();
@@ -3680,13 +3737,17 @@ $('exporter').onclick=()=>{
     if(hasOpacityEdit()){
       const li=node('li'),name=node('strong'),detail=node('span');
       name.textContent='Opacité globale';
-      detail.textContent=siteOpacity()+' % → '+currentOpacity()+' % · Tous les portraits';
+      detail.textContent=siteOpacity()+' % → '+currentOpacity()+' % · Hors réglages individuels';
       li.append(name,detail);list.append(li);
     }
     for(const entry of rows){
       const li=node('li'),name=node('strong'),detail=node('span');
       name.textContent=entry.name;
-      const note=entry.kind==='added'?'Ajout':entry.kind==='removed'?'Suppression':entry.fields.join(', ');
+      const note=entry.kind==='added'?'Ajout':entry.kind==='removed'?'Suppression':entry.fields.map(label=>{
+        if(label!=='Opacité')return label;
+        const value=exportData.portraits.find(p=>p.id===entry.id)?.portraitOpacity;
+        return value===undefined?'Retour à l’opacité globale':'Opacité '+value+' %';
+      }).join(', ');
       detail.textContent=note+(dirty&&entry.id===draft?.id?' · Brouillon':'');
       li.dataset.kind=entry.kind;
       li.append(name,detail);list.append(li);
