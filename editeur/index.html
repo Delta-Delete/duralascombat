@@ -132,6 +132,18 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:0;backg
 .postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
 .postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
 .caption{margin-top:9px;font-size:12px}
+.sheetTools,.sheetCredit,.sheetActions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.sheetTools{justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)}
+.sheetCredit{flex:1 1 270px;gap:3px 12px}
+.sheetActions{gap:6px}
+.sheetActions button{padding:5px 9px;color:var(--text)}
+.sheetActions svg{width:14px;height:14px;color:var(--gold)}
+.sheetCredit a,nav a{color:var(--gold);text-underline-offset:3px;text-decoration-color:#776042}
+nav a{font-size:13px;margin-inline-end:4px}
+.sheetCredit a:hover,nav a:hover{color:#fff3d4}
+#sheetStatus{font-size:13px;color:var(--gold);margin-top:9px}
+#sheetInput{resize:vertical;min-height:110px}
+.picker{flex-wrap:wrap}
 footer{padding:14px 0 18px;margin-top:19px;border-top:1px solid var(--rim);justify-content:space-between;flex-wrap:wrap;font-size:12px}
 #status{color:#d7c6a9}
 #status:before{content:'◆';color:#bca16f;font-size:9px;margin-right:8px}
@@ -227,9 +239,10 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V2.6</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
+<a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
 <button id="reloadSite">Recharger le site</button><button id="importer"><svg><use href="#upload"/></svg>Importer</button>
 <button id="exporter"><svg><use href="#download"/></svg>Exporter</button>
 </nav>
@@ -288,12 +301,20 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="toolbar">
 <h3>Aperçu en combat</h3>
 <div class="picker"><span>Capacités</span><div class="seg" id="abilityCount" role="group" aria-label="Nombre de capacités">
-<button data-count="0" aria-pressed="false">0</button><button data-count="4" aria-pressed="true">4</button><button data-count="12" aria-pressed="false">12</button></div></div>
+<button data-count="-1" aria-pressed="true">Fiche</button><button data-count="0" aria-pressed="false">0</button><button data-count="4" aria-pressed="false">4</button><button data-count="12" aria-pressed="false">12</button></div></div>
 <div class="seg" id="viewport" role="group" aria-label="Largeur de l’aperçu">
 <button data-device="large" aria-pressed="true"><svg><use href="#screen"/></svg>Large</button><button data-device="mobile" aria-pressed="false"><svg><use href="#phone"/></svg>Mobile</button></div>
 </div>
 <div id="scene"><div class="postbody" id="preview"></div></div>
-<p class="caption">Valeurs et couleurs d’exemple. Sur le forum, le message et le thème font foi.</p>
+<div class="sheetTools">
+<div class="sheetCredit"><a id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Fiche du forum ↗</a><span id="sheetOrigin"></span></div>
+<div class="sheetActions">
+<button class="small subtle" id="resetSheet" hidden>Revenir au relevé</button>
+<button class="small" id="refreshSheet" hidden><svg><use href="#resetIcon"/></svg>Actualiser</button>
+<button class="small" id="pasteSheet">Coller une fiche</button></div>
+</div>
+<p id="sheetStatus" role="status" aria-live="polite" hidden></p>
+<p class="caption" id="sheetNote" hidden></p>
 </section>
 </section>
 <section id="emptyRegistry" hidden><h2>Le registre est vide</h2><p>Ajoute une fiche ou importe une sauvegarde JSON.</p><button class="primary" id="first">Créer une fiche</button></section>
@@ -302,6 +323,16 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 </div>
 <input type="file" id="pickBackup" accept=".json,application/json" hidden>
 <input type="file" id="pickImage" accept="image/png,image/webp,image/jpeg" hidden>
+<dialog id="sheetDialog" aria-labelledby="sheetHeading">
+<form id="pasteForm">
+<h2 id="sheetHeading">Coller une fiche</h2>
+<p id="pasteTitle"></p>
+<label>Texte ou code HTML d’un seul combattant<textarea id="sheetInput" rows="8" required maxlength="250000" spellcheck="false" placeholder="Vitalité : 485&#10;Vitesse : 278&#10;Dégâts : 200&#10;Capacités spéciales : aucune"></textarea></label>
+<p class="hint">Les trois stats suffisent pour garder les capacités affichées. Écris « Capacités spéciales : aucune » pour les retirer.</p>
+<p class="hint">Ces valeurs restent dans cet onglet. Elles ne changent ni le forum ni l’export des portraits.</p>
+<p role="alert" class="error" id="pasteError"></p>
+<div class="dialogActions"><button type="button" data-close>Annuler</button><button class="primary" type="submit">Voir en combat</button></div>
+</form></dialog>
 <dialog id="identityDialog" aria-labelledby="identityHeader">
 <form id="identityForm">
 <h2 id="identityHeader">Identité</h2>
@@ -889,7 +920,7 @@ return window.DuralasHUD;};
       for(const k of ['mirror','paper','overflow'])
         if(typeof p[k]!=='boolean')throw Error('Option invalide pour '+name+'.');
       const {id,category,ratio,x,y,zoom,mirror,paper,overflow}=p;
-      return {id,name,category,race,aliases,src:source(p.src),ratio,x,y,zoom,mirror,paper,overflow};
+      return {id,name,category,race,aliases,src:source(p.src),ratio,x,y,zoom,mirror,paper,overflow,...(p.lot===1?{lot:1}:{})};
     });
     const result={version:1,portraits};
     if(new Blob([JSON.stringify(result)]).size>maxBackup)
@@ -1065,13 +1096,268 @@ window.lireSite=async function(){
   }finally{clearTimeout(timer);control.abort()}
 };
 
+/* Complète un registre local validé avec le premier lot du bestiaire. */
+(function (global) {
+  'use strict';
+  function combine(local, online, Registre) {
+    const copy = p => ({...p, aliases: [...p.aliases]});
+    const data = {version: 1, portraits: []};
+    const ids = new Map(), names = new Map(), conflicts = [];
+    const keys = p => [p.name, ...p.aliases].map(s => Registre.key(s));
+    let added = 0, tagged = 0;
+
+    function append(record) {
+      const p = copy(record);
+      data.portraits.push(p);
+      ids.set(p.id.toLowerCase(), p);
+      for (const key of keys(p)) names.set(key, p);
+    }
+
+    for (const p of local.portraits) append(p);
+    for (const incoming of online.portraits) {
+      if (incoming.lot !== 1) continue;
+      const existing = ids.get(incoming.id.toLowerCase());
+      const otherOwner = keys(incoming).some(key => names.has(key) && names.get(key) !== existing);
+      if (otherOwner || (existing && (
+        existing.id !== incoming.id ||
+        Registre.key(existing.name) !== Registre.key(incoming.name) ||
+        (existing.lot != null && existing.lot !== 1)
+      ))) {
+        conflicts.push(incoming.name);
+        continue;
+      }
+      if (!existing) {
+        append(incoming);
+        added++;
+      } else if (existing.lot !== 1) {
+        // Même identité. Les alias, l'image et le cadrage restent ceux du MJ.
+        existing.lot = 1;
+        tagged++;
+      }
+    }
+
+    // Deux registres valides peuvent dépasser ensemble les limites de l'atelier.
+    Registre.validate(data);
+    return {data, added, conflicts, tagged};
+  }
+  global.DuralasFusion = Object.freeze({combine});
+})(window);
+
+/* Lecture seule. Aucun nœud importé ne rejoint le document de l’atelier. */
+(function (global) {
+  'use strict';
+  const maxBytes = 8 * 1024 * 1024;
+  const compact = s => String(s || '').replace(/\s+/g,' ').trim();
+  const key = s => compact(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
+  const fold = s => key(s).normalize('NFD').replace(/\p{M}/gu,'');
+  const die = msg => {throw new Error(msg)};
+  const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
+  const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
+  const matches = (s,m) => [m.name,m.sourceName,...(m.aliases || [])].some(n => n && key(s)===key(n));
+  const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
+  function fragment(html) {
+    // Le contenu d’un template est inerte, y compris les médias et les scripts.
+    const template=global.document.createElement('template');
+    template.innerHTML=html;
+    return template.content;
+  }
+  function words(el) {
+    const parts=[];
+    function collect(n,depth) {
+      if(depth>175)die('Fiche trop imbriquée.');
+      if(n.nodeType===3){parts.push(n.data);return}
+      const tag=n.localName;
+      if(/^(?:script|style|title|noscript|template|svg|math|iframe|object|embed|audio|video|img|link|base|head)$/.test(tag))return;
+      if(tag==='br'){parts.push('\n');return}
+      if(tag==='textarea'){parts.push(n.value || n.textContent || '');return}
+      const block=/^(?:li|ul|ol|div|p|article|section|h[1-6]|tr|table|hr)$/.test(tag);
+      if(block)parts.push('\n');
+      for(const child of n.childNodes)collect(child,depth+1);
+      if(block)parts.push('\n');
+      if(tag==='td'||tag==='th')parts.push(' ');
+    }
+    if(el)collect(el,0);
+    return parts.join('').split(/\r?\n/).map(compact).filter(Boolean).join('\n');
+  }
+  const states=['imblocable','utilisée','bloquée','volée','inactive','active'];
+  function trait(text,li) {
+    let value=compact(text).replace(/^(?:[•×*-]|x)\s+/i,'');
+    const flag=/\[(imblocable|utilis[ée]e|bloqu[ée]e|vol[ée]e|inactive|active)\]/i;
+    const marker=flag.exec(value);
+    const state=states.find(s=>li?.classList.contains(s)) ||
+      states.find(s=>marker&&fold(s)===fold(marker[1])) ||
+      (li?.querySelector('del,strike,s')?'utilisée':'active');
+    value=compact(value.replace(flag,''));
+    const split=value.indexOf(':');
+    let title=split>0?compact(value.slice(0,split)):value;
+    let desc=split>0?compact(value.slice(split+1)):'';
+    const em=li?.querySelector('em');
+    if(em&&value.startsWith(compact(words(em)))){
+      title=compact(words(em)).replace(/\s*:$/,'');
+      desc=compact(value.slice(title.length).replace(/^\s*[:–—-]?\s*/,''));
+    }
+    if(!title||title.length>155||desc.length>5000)die('Une capacité est illisible. Vérifie son nom et son effet.');
+    return [title,desc,state];
+  }
+  function abilities(raw,m,container) {
+    if(raw===undefined)return (m.traits||[]).map(t=>t.slice());
+    if(!compact(raw)||empty(raw))return [];
+    const list=container?[...container.querySelectorAll('li')].filter(n=>!n.parentElement?.closest('li')):[];
+    if(list.length)return list.map(n=>trait(words(n),n));
+    // Les fiches de joueurs emploient x ou ×, parfois plusieurs fois sur la même ligne.
+    const bullets=/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu;
+    const marked=bullets.test(raw);
+    const lines=marked?raw.split(/(?:^|\s)(?:x|×|•)\s+(?=[^\s\d])/iu):raw.split(/\n+/);
+    const groups=[];
+    for(let line of lines){
+      line=compact(line);
+      if(!line||empty(line))continue;
+      if(!marked&&groups.length&&!/^[^:]{1,155}\s*:/.test(line))groups[groups.length-1]+=' '+line;
+      else groups.push(line);
+    }
+    if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
+    return groups.map(s=>trait(s));
+  }
+  function finish(values,traits,m) {
+    let perHead=false;
+    const stats=values.map((v,i)=>{
+      let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
+      if(!s||s.length>128)incomplete();
+      const pool=/^\(?\s*(\d[\d ]*)\s*\/\s*(\d[\d ]*)\s*\)?$/.exec(s);
+      if(pool&&i===0){
+        const [a,b]=pool.slice(1).map(x=>Number(x.replace(/\s/g,'')));
+        if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))incomplete();
+        return a===b?a:a+'/'+b;
+      }
+      if(i===0&&/^\{\s*\d[\d ]*\s+vies?\s*\}$/i.test(s))return compact(s.slice(1,-1));
+      if(/(?:\bpar\s+|\/\s*)t[êe]te\b/i.test(s)){
+        perHead=true;
+        s=s.replace(/\s*[\[({]?\s*(?:par\s+|\/\s*)t[êe]te\b.*$/i,'');
+      }
+      if(/^\d[\d ]*$/.test(s)){
+        const n=Number(s.replace(/\s/g,''));
+        if(!Number.isSafeInteger(n))incomplete();
+        return n;
+      }
+      if(i===0&&/^k\.?o\.?$/i.test(s))return 'K.O';
+      if(/^\d[\d ]*(?:vies?|(?:[({\[][^<>{}()\[\]]{1,72}[)}\]]|[+−-]\s*\d+(?:[.,]\d+)?%?)(?:\s*\/\s*t)?)+$/i.test(s))return s;
+      incomplete();
+    });
+    const result={stats,traits};
+    if(perHead)result.note=/hydre/i.test(m.name+' '+m.sourceName)?'Valeurs par tête. Trois têtes au début du combat.':'Valeurs par tête.';
+    return result;
+  }
+  function checkName(text,m) {
+    const found=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/i.exec(text);
+    if(found&&!matches(found[1],m))mismatch();
+  }
+  function plain(text,m,abilityBox) {
+    const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
+    checkName(cleaned,m);
+    const cap=/\bcapacit[ée]s?(?:\s+sp[ée]ciales?)?\s*:/im.exec(cleaned);
+    const body=cap?cleaned.slice(0,cap.index):cleaned;
+    const raw=cap?cleaned.slice(cap.index+cap[0].length).split(/(?:^|\n)\s*(?:malus|sp[ée]cialisation|comp[ée]tence raciale)\s*:/i)[0].trim():undefined;
+    const hp=/(?:^|[\s;|])(?:vitalit[ée]|pv)\s*[:=]\s*/i.exec(body);
+    const sp=/(?:^|[\s;|])vitesse\s*[:=]\s*/i.exec(body);
+    const dm=/(?:^|[\s;|])d[ée]g[âa]ts?\s*[:=]\s*/i.exec(body);
+    if(!sp||!dm||sp.index>=dm.index||hp&&hp.index>=sp.index)incomplete();
+    let health=body.slice(hp?hp.index+hp[0].length:0,sp.index).trim();
+    if(!hp){
+      const combat=/^([^\n:]+)\s*:\s*(.+)$/s.exec(health);
+      if(!combat)incomplete();
+      if(!matches(combat[1],m))mismatch();
+      health=combat[2];
+    }else{
+      const pre=body.slice(0,hp.index).trim();
+      if(pre&&!pre.includes('\n')&&!pre.includes(':')&&!/^stats\s*(?:&|et)|^statistiques(?: de combat)?$/i.test(pre)&&!matches(pre,m))mismatch();
+    }
+    const speed=body.slice(sp.index+sp[0].length,dm.index).trim();
+    const damage=body.slice(dm.index+dm[0].length).split(/\n\s*(?:inventaire d.armes|niveau|statistiques de combat|[ée]quipement|malus|esquive|d[ée]fense)\s*:/i)[0].trim();
+    if(/\n/.test(damage)&&!cap){
+      const extra=damage.slice(damage.indexOf('\n')).trim();
+      const anotherSheet=/(?:^|\n)\s*(?:vitalit[ée]|pv|vitesse|d[ée]g[âa]ts?)\s*:/i.test(extra);
+      if(empty(extra)||(!anotherSheet&&/^[^:\n]{1,155}\s*:/i.test(extra)))
+        return finish([health,speed,damage.split('\n')[0]],abilities(extra,m),m);
+    }
+    return finish([health,speed,damage],abilities(raw,m,abilityBox),m);
+  }
+  function fromHtml(html,m) {
+    const doc=fragment(html);
+    const cards=[...doc.querySelectorAll('article.creature-card')];
+    if(cards.length){
+      const hits=cards.filter(c=>matches(words(c.querySelector('.creature-name')),m));
+      if(!hits.length)mismatch();
+      if(hits.length!==1)die('Plusieurs fiches portent ce nom. Colle la fiche voulue.');
+      const card=hits[0],stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
+      if(!stats)incomplete();
+      return plain(words(stats)+(caps?'\nCapacités spéciales : '+words(caps):''),m,caps);
+    }
+    const rows=new Map();
+    for(const tr of doc.querySelectorAll('tr')){
+      const cells=[...tr.children].filter(x=>x.matches('td,th'));
+      if(cells.length<2||cells[0].querySelector('tr'))continue;
+      const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
+      if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      rows.set(name,cells[1]);
+    }
+    if(rows.has('vitalite')){
+      checkName(words(doc),m);
+      const caps=rows.get('capacites speciales');
+      return finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
+    }
+    const health=[...doc.querySelectorAll('strong.vitalité,span.vitalité')];
+    if(health.length>1)die('Colle une seule fiche de combat à la fois.');
+    if(health.length){
+      const hp=health[0],name=hp.previousElementSibling;
+      if(name?.matches('strong')&&!matches(words(name),m))mismatch();
+      const speed=doc.querySelector('strong.vitesse,span.vitesse'),damage=doc.querySelector('strong.dégâts,span.dégâts');
+      if(!speed||!damage)incomplete();
+      const list=doc.querySelector('ul,ol');
+      const label=[...doc.querySelectorAll('.bestiaire-champ')].find(x=>fold(words(x)).includes('capacite'));
+      const raw=list?words(list):label?words(doc).split(/capacit[ée]s? sp[ée]ciales?\s*:?/i).pop().trim():undefined;
+      return finish([words(hp),words(speed),words(damage)],abilities(raw,m,list),m);
+    }
+    return plain(words(doc),m);
+  }
+  function parse(text,m) {
+    if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
+    if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    return /<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fromHtml(text,m):plain(text,m);
+  }
+  async function refresh(model) {
+    const source=model?.url;
+    if(typeof source!=='string'||!/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(source))
+      die('Cette adresse ne correspond pas à une fiche publique de Dùralas.');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),9000);
+    let body;
+    try{
+      const response=await global.fetch(source.split('#')[0],{mode:'cors',credentials:'omit',
+        referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:controller.signal});
+      if(!response.ok||Number(response.headers?.get('content-length'))>maxBytes)throw Error();
+      if(response.arrayBuffer){
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength>maxBytes)throw Error();
+        const type=response.headers?.get('content-type')||'';
+        const encoding=/charset\s*=\s*["']?(?:iso-8859-1|windows-1252)/i.test(type)?'windows-1252':'utf-8';
+        body=new TextDecoder(encoding).decode(bytes);
+      }else body=await response.text();
+    }catch{
+      die('Lecture directe indisponible. Ouvre la fiche sur le forum puis colle son contenu ici.');
+    }finally{clearTimeout(timeout)}
+    return parse(body,model);
+  }
+  global.DuralasSources=Object.freeze({parse,refresh});
+})(window);
+
 /* Atelier local. Le code du forum ne reçoit que les données exportées. */
 (function(global){
 'use strict';
 const $=id=>document.getElementById(id), node=tag=>document.createElement(tag);
 const R=global.Registre, flags=['mirror','paper','overflow'], coords=['x','y','zoom'];
 const shown=global.AtelierExemples;
-let data,store,selected=null,draft=null,dirty=false,temporary=false,hud,count=4,busy=false;
+let data,store,selected=null,draft=null,dirty=false,temporary=false,hud,count=-1,busy=false;
 let confirmAction=null,exportData=null,newIdentity=false,request=null;
 const failed=new Set(),missing=p=>!p.src||failed.has(p.src);
 const narrow=global.matchMedia?.('(max-width:934px)');
@@ -1190,13 +1476,87 @@ function controls(){
   for(const k of flags)$(k).checked=draft[k];
   $('point').style.left=draft.x+'%';$('point').style.top=draft.y+'%';
 }
+// Les fiches servent uniquement à l'aperçu. Le registre ne contient que les portraits.
+let book,loading=null;
+const sessions=new Map();
+const sheetKey=p=>JSON.stringify([p.id,R.key(p.name)]);
+async function loadBook(){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
+  try{
+    const r=await fetch(new URL('../data/fiches.json',location.href),{credentials:'omit',cache:'no-cache',signal:c.signal});
+    if(!r.ok)return;
+    const b=await r.json();
+    if(b.version===1&&b.fiches&&/^\d{4}-\d\d-\d\d$/.test(b.date))book=b;
+  }catch{}finally{clearTimeout(timer)}
+}
+function sheetFor(p){
+  const s=book&&Object.hasOwn(book.fiches,p.id)&&book.fiches[p.id];
+  if(!s||typeof s.name!=='string'||R.key(s.name)!==R.key(p.name)||!Array.isArray(s.stats)||s.stats.length!==3||
+    !Array.isArray(s.traits)||!s.traits.every(t=>Array.isArray(t)&&t.length>=2)||
+    !/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(s.url))return null;
+  return s;
+}
+function describe(p,base,current){
+  const link=$('sheetLink'),reset=$('resetSheet'),refresh=$('refreshSheet');
+  if(base)link.href=base.url;else link.removeAttribute('href');
+  link.hidden=refresh.hidden=!base;
+  reset.hidden=!current;reset.textContent=base?'Revenir au relevé':'Revenir à l’exemple';
+  refresh.disabled=!!loading;
+  const extra=count<0?'':' · Simulation à '+count+' capacité'+(count===1?'':'s');
+  $('sheetOrigin').textContent=(current?current.origin:base?'Relevé du '+book.date.split('-').reverse().join('/')+
+    (base.traits.length?' · Effets résumés':''):(book?'Sans fiche liée':'Relevé indisponible')+' · Valeurs d’exemple')+extra;
+  const note=(current||base)?.note||'';
+  $('sheetNote').hidden=!note;$('sheetNote').textContent=note;
+  sheetMessage(loading===sheetKey(p)?'Lecture de la fiche publique…':'');
+}
+function sheetMessage(message){
+  $('sheetStatus').hidden=!message;$('sheetStatus').textContent=message;
+}
+function asModel(p){
+  const source=sheetFor(p),current=sessions.get(sheetKey(p));
+  return {...source,name:p.name,aliases:p.aliases,traits:current?.traits||source?.traits||[]};
+}
+function applySheet(values,method){
+  const origin=method+' à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · Cet onglet';
+  sessions.set(sheetKey(draft),{...values,origin});
+  $('abilityCount').querySelector('[data-count="-1"]').click();
+}
+$('resetSheet').onclick=()=>{
+  sessions.delete(sheetKey(draft));
+  $('abilityCount').querySelector('[data-count="-1"]').click();
+};
+$('refreshSheet').onclick=async()=>{
+  if(loading||!draft||!sheetFor(draft))return;
+  const p=draft,key=sheetKey(p),old=sessions.get(key);
+  loading=key;$('refreshSheet').disabled=true;sheetMessage('Lecture de la fiche publique…');
+  let answer,error;
+  try{answer=await global.DuralasSources.refresh(asModel(p))}
+  catch(e){error=e.message}
+  finally{loading=null;$('refreshSheet').disabled=false}
+  if(draft!==p||sessions.get(key)!==old){sheetMessage('');return}
+  if(answer)applySheet(answer,'Forum consulté');else sheetMessage(error);
+};
+$('pasteSheet').onclick=()=>{
+  $('pasteTitle').textContent='Aperçu de '+draft.name;
+  $('pasteError').textContent='';$('sheetInput').value='';
+  $('sheetDialog').showModal();$('sheetInput').focus();
+};
+$('pasteForm').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const values=global.DuralasSources.parse($('sheetInput').value,asModel(draft));
+    applySheet(values,'Fiche collée');$('sheetDialog').close();$('sheetInput').value='';
+  }catch(err){$('pasteError').textContent=err.message}
+};
 function preview(){
   const box=$('preview'),p=draft;
   const example=shown[p.id]||{};
-  const row=example.stats||['créature',1000,250,250];
+  const base=sheetFor(p),current=sessions.get(sheetKey(p)),sheet=current||base;
+  describe(p,base,current);
+  const row=sheet?[example.stats?.[0]||'créature',...sheet.stats]:['créature',1000,250,250];
   const tones={humain:'humain','géant':'géant','thérianthrope':'thérianthrope',dragon:'dragon',chevalier:'chevalier'};
   const tone=Object.hasOwn(tones,R.key(p.race))?tones[R.key(p.race)]:row[0];
-  const abilities=[...(example.traits||[]),...global.AtelierEffets].slice(0,count);
+  const abilities=count<0?(sheet?.traits||[]):[...(sheet?.traits||[]),...global.AtelierEffets].slice(0,count);
   box.replaceChildren();
   function tag(parent,kind,css,text){
     const el=node(kind);el.className=css;el.textContent=text;parent.append(el);return el;
@@ -1206,7 +1566,7 @@ function preview(){
     box.append(node('br'));tag(box,'span','bestiaire-champ',label);box.append(' : ');
     tag(box,'strong',label.toLowerCase(),String(value));
   }
-  if(count){
+  if(abilities.length){
     box.append(node('br'));tag(box,'span','bestiaire-champ','Capacités spéciales');box.append(' : ');
     const ul=node('ul');box.append(ul);
     for(const [label,description,state='active'] of abilities){
@@ -1384,6 +1744,7 @@ $('pickBackup').onchange=async()=>{
 };
 async function start(){
   lock(true);
+  const pending=loadBook();
   for(const id of ['filter','category'])for(const [key,title] of Object.entries(R.categories)){
     const o=node('option');o.value=key;o.textContent=title;$(id).append(o);
   }
@@ -1393,6 +1754,13 @@ async function start(){
   let saved;
   try{saved=await store.read();if(saved)data=R.validate(saved)}
   catch(e){warn('La copie locale est illisible. Le registre du site sera chargé.')}
+  if(data&&!data.portraits.some(p=>p.lot===1)){
+    try{
+      const merged=global.DuralasFusion.combine(data,await global.lireSite(),R);
+      data=merged.data;
+      if(merged.conflicts.length)warn('Portraits locaux conservés. Doublons ignorés dans le bestiaire · '+merged.conflicts.join(', '));
+    }catch{warn('La copie locale est intacte. Le nouveau lot n’a pas pu être ajouté.')}
+  }
   if(!data){
     try{data=await global.lireSite()}
     catch(e){data={version:1,portraits:[]};warn('Registre du site indisponible. Réessaie avec « Recharger le site » ou importe une sauvegarde JSON.')}
@@ -1406,7 +1774,8 @@ async function start(){
       finally{lock(false)}
     });
   if(!store.available){temporary=true;warn('Stockage local bloqué. Exporte ta sauvegarde JSON avant de quitter.')}
-  select();lock(false);
+  await pending;
+  select(new URLSearchParams(global.location?.search||'').get('portrait'));lock(false);
   global.addEventListener('beforeunload',event=>{
     if(dirty||temporary){event.preventDefault();event.returnValue=true}
   });

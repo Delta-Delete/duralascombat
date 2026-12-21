@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dùralas · Portraits du bestiaire</title>
+<style>
+:root{color-scheme:dark;--serif:Georgia,serif;--gold:#e4c487;--line:#665235;--paper:#f5e6ca}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 63% 0%,#31291966,transparent 58%) fixed,#101113;color:#dfd7c6;font:14px/1.45 'Segoe UI',sans-serif}
+main{width:min(962px,95%);margin:auto;padding:16px 0 32px}
+header,nav,.tools,.group,.buttons,.search,footer{display:flex;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;gap:13px;flex-wrap:wrap}
+header>div{margin-right:auto}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header svg{color:var(--gold);width:40px;height:46px;stroke-width:1.3}
+small{font-size:10px;font-weight:600;letter-spacing:.21em;color:var(--gold);text-transform:uppercase}
+h1{font:400 clamp(24px,4vw,31px)/1.15 var(--serif);margin:2px 0 0;color:var(--paper)}
+a,button{font:500 13px/1.3 'Segoe UI',sans-serif;color:#e8d1a9;border:1px solid #554832;background:#24211d;border-radius:4px;padding:8px 12px;text-decoration:none;cursor:pointer}
+nav a:first-child{background:linear-gradient(#e9cf9c,#bf965b);color:#24190e;border-color:#e4bf79}
+a:hover,button:hover{border-color:var(--gold);filter:brightness(1.13)}
+a:focus-visible,button:focus-visible,.search:focus-within{outline:2px solid #ffdc97;outline-offset:2px;z-index:1}
+.tools{position:sticky;top:0;z-index:3;gap:12px 20px;flex-wrap:wrap;padding:12px 0;margin:0 0 8px;min-width:0;background:#141517fa;border:0;border-bottom:1px solid #554832}
+.tools:disabled{opacity:.6}
+.search{min-width:154px;flex:1;background:#0d0e10;border:1px solid #4f4538;border-radius:4px;padding-inline:10px;gap:7px;color:var(--gold)}
+.search input{padding:7px 0;min-height:34px;background:none;border:0;outline:0;color:#efe7d9;font:inherit;width:100%;min-width:0}
+.search input::placeholder{color:#aba497}
+.group,.buttons{color:#c6bba6;font-size:13px}
+.buttons{gap:0;isolation:isolate}
+.buttons button{background:#1b1b1b;color:#c9c1b3;border-color:#4b4030;border-radius:0;min-width:36px;min-height:36px;margin-left:-1px;padding:7px 11px}
+.buttons button:first-child{border-radius:4px 0 0 4px;margin-left:0}
+.buttons button:last-child{border-radius:0 4px 4px 0}
+.buttons button[aria-pressed=true]{color:#ffdc95;background:#403425;border-color:#927243;z-index:1}
+.buttons button:hover{color:var(--paper);border-color:#b09565;z-index:2}
+.buttons button:focus-visible{z-index:3}
+output{color:#c5a978;font:13px var(--serif);white-space:nowrap;letter-spacing:.02em}
+.info{margin:0 0 10px;color:#b8ae99;font-size:13px}
+#notice{text-align:center;color:#e5ca9b;font:18px/1.5 var(--serif);margin:44px auto}
+#cards{margin:auto;position:relative;background:linear-gradient(115deg,#171517,#0f0f11 65%);border:1px solid var(--line);box-shadow:inset 0 0 22px #0006}
+#cards.mobile{max-width:390px}
+#cards:before,#cards:after{content:'';position:absolute;z-index:1;pointer-events:none;border:solid #c59445;width:38px;height:25px}
+#cards:before{top:5px;left:5px;border-width:1px 0 0 1px}
+#cards:after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+article{position:relative}
+article:not([hidden])~article:before{display:block;position:absolute;content:'';height:1px;left:2%;right:2%;top:0;background:linear-gradient(90deg,transparent,#756141 9%,#51463280 65%,transparent)}
+.references{margin:0 30px;padding:0 0 16px;display:flex;flex-wrap:wrap;gap:7px 19px;align-items:center;color:#b8ae99;font-size:13px;overflow-wrap:anywhere}
+.mobile .references{margin-inline:17px}
+.references p{margin:0;flex-basis:100%}
+.references a{padding:3px 0;border:none;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8f7448}
+.references a:hover{color:#fff3d4}
+.postbody{padding:18px 30px 4px;color:#dbcca8;font:15px/1.5 'Philosopher',Arial,sans-serif;overflow-wrap:anywhere}
+.mobile .postbody{padding-inline:17px}
+.postbody+.postbody{position:relative}
+.postbody+.postbody:before{content:'';position:absolute;left:3%;top:0;width:72%;border-top:1px dashed #74613f66}
+.postbody .créature{color:#dfb980}
+.postbody .vitalité{color:#40be70}
+.postbody .vitesse{color:#fc0}
+.postbody .dégâts{color:#ff4238}
+.postbody ul{margin:.5em 0;padding-left:22px}
+.postbody [data-fdc]>span.bestiaire-champ:has(+ul),.postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
+.postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
+.postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
+.postbody [data-fdc] li.capacité_spéciale{padding-block:6px!important}
+.postbody [data-fdc] li.capacité_spéciale:before{margin-top:2px!important}
+footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13px}
+@media(max-width:810px){
+  .tools{gap:8px 12px}
+  .search{flex-basis:calc(100% - 85px)}
+  .group{margin-right:auto}
+}
+@media(max-width:600px){
+  main{padding-block:12px}
+  header{gap:10px}
+  nav{width:100%;gap:8px}
+  nav a{padding:7px 10px}
+  .tools{padding-block:8px;gap:7px}
+  .group>span{display:none}
+  .buttons button{padding:7px 9px;min-width:33px}
+  .postbody{padding-inline:17px}
+  .references{margin-inline:17px}
+}
+@media(max-width:370px){.buttons button{padding-inline:6px;min-width:29px;font-size:12px}}
+@media(max-height:460px){.tools{position:static}}
+</style>
+</head>
+<body>
+<main id="haut">
+<header>
+<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
+<div><small>Dùralas · Combat · Lot 01</small><h1>Portraits du bestiaire</h1></div>
+<nav><a href="../editeur/">Atelier des portraits</a><a href="../">Voir le duel</a></nav>
+</header>
+<fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
+  <label class="search">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="search" autocomplete="off" placeholder="Nom ou alias…" aria-label="Rechercher une créature par nom ou alias">
+  </label>
+  <output id="count" for="search"></output>
+  <div class="group"><span>Capacités</span>
+    <div id="amount" class="buttons" role="group" aria-label="Capacités du bestiaire ou nombre d’exemples">
+      <button type="button" data-count="fiche" aria-pressed="true">Fiche</button>
+      <button type="button" data-count="0" aria-label="0 capacité" aria-pressed="false">0</button>
+      <button type="button" data-count="4" aria-label="4 capacités" aria-pressed="false">4</button>
+      <button type="button" data-count="12" aria-label="12 capacités" aria-pressed="false">12</button>
+      <button type="button" data-count="compare" aria-label="Comparer les fiches avec 0 et 4 capacités" aria-pressed="false">0 et 4</button>
+    </div>
+  </div>
+  <div class="buttons" id="width" role="group" aria-label="Largeur des fiches">
+    <button type="button" data-width="large" aria-pressed="true">Large</button>
+    <button type="button" data-width="mobile" aria-pressed="false">Mobile</button>
+  </div>
+</fieldset>
+<p class="info" id="hint">Statistiques et capacités du bestiaire de Dùralas.</p>
+<noscript>Active JavaScript pour afficher les portraits.</noscript>
+<p id="notice" role="status">Chargement des portraits…</p>
+<section id="cards" aria-label="Fiches de combat" hidden></section>
+<footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
+</main>
+<script>
+(async function(){
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const cards=el('cards'),tools=el('tools'),notice=el('notice');
+  const root=new URL('../',location.href).href;
+  const rows=[];
+  let count='fiche',date='';
+  const examples=[
+    ['active','Garde','Réduit les dégâts du premier coup reçu pendant le tour.'],
+    ['imblocable','Ténacité','Permet de résister à une entrave.'],
+    ['utilisée','Riposte','Cette action a déjà été utilisée.'],
+    ['inactive','Élan','La vitesse augmente au prochain tour.'],
+    ['active','Précision','Améliore les chances de toucher la cible.'],
+    ['bloquée','Parade','La protection est suspendue ce tour-ci.'],
+    ['imblocable','Instinct','Détecte un adversaire dissimulé.'],
+    ['active','Endurance','Restaure une partie de la vitalité perdue.'],
+    ['inactive','Fureur','Se déclenche à mi-vie.'],
+    ['utilisée','Esquive','La première attaque a été évitée.'],
+    ['volée','Renfort','L’adversaire bénéficie de cet effet.'],
+    ['active','Dernier souffle','La puissance augmente au dernier tour.']
+  ];
+  function add(parent,tag,css,text){
+    const n=document.createElement(tag);
+    if(css)n.className=css;
+    if(text!=null)n.textContent=String(text);
+    parent.append(n);
+    return n;
+  }
+  function readSheet(raw){
+    if(!raw||!Array.isArray(raw.stats)||raw.stats.length!==3||
+       !raw.stats.every(v=>Number.isFinite(v)||(typeof v==='string'&&v.trim()))||
+       !Array.isArray(raw.traits)||!raw.traits.every(t=>Array.isArray(t)&&
+       typeof t[0]==='string'&&typeof t[1]==='string'&&['active','imblocable'].includes(t[2])))return null;
+    return {
+      stats:raw.stats,
+      traits:raw.traits.map(([title,text,state])=>[state,title,text]),
+      note:typeof raw.note==='string'?raw.note:'',
+      url:typeof raw.url==='string'&&/^https:\/\/www\.lemondededuralas\.org\/t556-bestiaire-de-duralas#[^\s"'<>]+$/.test(raw.url)?raw.url:''
+    };
+  }
+  function links(row){
+    const bar=add(row.box,'div','references');
+    if(!row.sheet)add(bar,'p','','Fiche indisponible. Les trois valeurs affichées sont des exemples.');
+    else if(row.sheet.note)add(bar,'p','',row.sheet.note);
+    if(row.sheet?.url){
+      const source=add(bar,'a','','Fiche du forum ↗');
+      source.href=row.sheet.url;
+      source.target='_blank';
+      source.rel='noopener noreferrer';
+    }
+    const edit=add(bar,'a','','Ajuster le portrait');
+    edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
+  }
+  function message(row,traits){
+    const {box:parent,name,sheet}=row;
+    const n=traits.length;
+    const post=add(parent,'div','postbody');
+    post.setAttribute('aria-label',name+' · '+n+(n>1?' capacités':' capacité'));
+    add(post,'span','titre','Combat').hidden=true;
+    add(post,'strong','créature',name);
+    post.append(' : ');
+    const [hp,speed,damage]=sheet?.stats||['1 000','250','250'];
+    add(post,'strong','vitalité',hp);
+    for(const [label,value] of [['Vitesse',speed],['Dégâts',damage]]){
+      add(post,'br');
+      add(post,'span','bestiaire-champ',label);
+      post.append(' : ');
+      add(post,'strong',label.toLowerCase(),value);
+    }
+    if(n){
+      add(post,'br');
+      add(post,'span','bestiaire-champ','Capacités spéciales');
+      post.append(' : ');
+      const ul=add(post,'ul');
+      for(const [state,title,text] of traits){
+        const li=add(ul,'li','capacité_spéciale '+state);
+        add(li,'em','',title);
+        if(text)li.append(' : '+text);
+      }
+    }
+    if(window.DuralasHUD)window.DuralasHUD.enhance(post);
+  }
+  function render(){
+    for(const row of rows){
+      row.box.replaceChildren();
+      if(count==='fiche'){
+        message(row,row.sheet?.traits||[]);
+        links(row);
+      }else{
+        const counts=count==='compare'?[0,4]:[Number(count)];
+        for(const n of counts)message(row,examples.slice(0,n));
+      }
+    }
+    const summary=rows.every(r=>r.sheet)?'Statistiques du bestiaire. ':
+      'Les statistiques manquantes sont remplacées par des valeurs d’exemple. ';
+    el('hint').textContent=count==='fiche'?
+      (rows.some(r=>r.sheet)?'Relevé du '+date+' · Descriptions des capacités résumées. Les fiches du forum font foi.':
+      'Relevé du bestiaire indisponible. Les chiffres affichés sont des exemples.') :
+      summary+(count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
+      count==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.');
+  }
+  const fold=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
+  function filter(){
+    const q=fold(el('search').value);
+    let visible=0;
+    for(const row of rows){
+      row.box.hidden=!row.keys.some(k=>k.includes(q));
+      if(!row.box.hidden)visible++;
+    }
+    el('count').textContent=visible+' / '+rows.length;
+    cards.hidden=!visible;
+    notice.hidden=!!visible;
+    notice.textContent=visible?'':'Aucune créature trouvée.';
+  }
+  function switcher(id,action){
+    const buttons=el(id).querySelectorAll('button');
+    for(const chosen of buttons)chosen.onclick=()=>{
+      if(chosen.getAttribute('aria-pressed')==='true')return;
+      const edge=tools.getBoundingClientRect().bottom;
+      const anchor=window.scrollY>0&&tools.getBoundingClientRect().top<=1&&rows.find(r=>!r.box.hidden&&r.box.getBoundingClientRect().bottom>edge+6);
+      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
+      action(chosen.dataset);
+      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
+    };
+  }
+  async function json(url){
+    const response=await fetch(url,{cache:'no-cache',credentials:'omit'});
+    if(!response.ok)throw Error();
+    return response.json();
+  }
+  try{
+    const cfg=await json('../config.json');
+    if(cfg.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
+    const [registry,source]=await Promise.all([
+      json('../data/portraits.json?v='+cfg.revision),
+      json('../data/fiches.json?v='+cfg.revision).catch(()=>null)
+    ]);
+    if(registry.version!==1||!Array.isArray(registry.portraits))throw Error();
+    const fiches=source?.version===1&&source.fiches&&typeof source.fiches==='object'?source.fiches:{};
+    date=typeof source?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(source.date)?source.date.split('-').reverse().join('/'):'21/12/2026';
+    for(const p of registry.portraits){
+      if(p.category!=='bestiaire'||p.lot!==1)continue;
+      const box=add(cards,'article');
+      box.setAttribute('aria-label',p.name);
+      const sheet=Object.hasOwn(fiches,p.id)?readSheet(fiches[p.id]):null;
+      rows.push({box,id:p.id,name:p.name,sheet,keys:[p.name,...(p.aliases||[])].map(fold)});
+    }
+    if(!rows.length){notice.textContent='Ce lot ne contient encore aucun portrait.';return}
+    render();
+    const script=document.createElement('script');
+    script.src='../hud.js?v='+cfg.revision;
+    await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)});
+    if(!await script.duralasStart(root,cfg.revision))throw Error();
+    filter();
+    tools.disabled=false;
+    switcher('amount',choice=>{count=choice.count;render()});
+    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
+    el('search').oninput=()=>{
+      filter();
+      if(window.scrollY>0&&tools.getBoundingClientRect().top<=1)window.scrollBy(0,el('hint').getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
+    };
+  }catch{
+    cards.hidden=true;
+    notice.hidden=false;
+    notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+{
+  "version": 1,
+  "date": "2026-12-21",
+  "fiches": {
+    "vahresh": {
+      "name": "Vahresh",
+      "url": "https://www.lemondededuralas.org/u909rpgsheet",
+      "stats": [
+        120,
+        161,
+        68
+      ],
+      "traits": [],
+      "note": "Valeurs de la fiche publique de niveau 2 au relevé. Pour simuler un autre équipement, colle ta fiche de combat."
+    },
+    "dilon": {
+      "name": "Dilon Deraborne",
+      "url": "https://www.lemondededuralas.org/u1rpgsheet",
+      "stats": [
+        5132,
+        1167,
+        4030
+      ],
+      "traits": [
+        [
+          "Aura solaire",
+          "Une protection de 2 000 points absorbe les coups. Après rupture, il faut une nouvelle attaque pour blesser Dilon. Certains malus la traversent et un ensorceleur peut la réduire de moitié.",
+          "active"
+        ],
+        [
+          "Gardien-en-Chef [Écusson]",
+          "À chaque tour, les points politiques s’ajoutent aux dégâts.",
+          "active"
+        ],
+        [
+          "Flamme ardente [Svërdd]",
+          "Les abominations, démons, squelettes, morts-vivants, vampires et corrompus subissent 20 % de dégâts de plus.",
+          "active"
+        ],
+        [
+          "Bague de Sire Ümmen",
+          "Les ennemis disposant d’au moins deux capacités perdent 15 % de leurs statistiques par tour.",
+          "active"
+        ],
+        [
+          "Chevalier",
+          "Posséder une lance ou une épée dans son inventaire d’armes confère 25 % de dégâts supplémentaires.",
+          "imblocable"
+        ]
+      ]
+    },
+    "holith": {
+      "name": "Holith",
+      "url": "https://www.lemondededuralas.org/u933rpgsheet",
+      "stats": [
+        1460,
+        478,
+        1254
+      ],
+      "traits": [
+        [
+          "Mage",
+          "Holith utilise le dé de mage.",
+          "active"
+        ],
+        [
+          "Aqua-respirateur amélioré",
+          "Les pénalités des terrains aquatiques diminuent de moitié.",
+          "active"
+        ],
+        [
+          "Professeur des voies arcaniques",
+          "Holith peut neutraliser une capacité blocable de la cible.",
+          "active"
+        ],
+        [
+          "Carrosse",
+          "Quatre places. Les passagers gagnent 200 de vitalité, 100 de vitesse et 100 de dégâts. Véhicule moyen à 10 de vitalité, 6 de vitesse, 8 de dégâts et 2 d’esquive.",
+          "active"
+        ],
+        [
+          "Mirage",
+          "Un double protecteur dispose de 50 % de la vitalité, jusqu’à 1 000 points ou 2 000 pour une classe magique.",
+          "active"
+        ],
+        [
+          "Férocité",
+          "Au premier tour, les dégâts augmentent de 20 %.",
+          "active"
+        ],
+        [
+          "Critique V",
+          "Un coup critique inflige 25 % de dégâts supplémentaires.",
+          "active"
+        ]
+      ]
+    },
+    "vladimir": {
+      "name": "Vladimir Caladan",
+      "url": "https://www.lemondededuralas.org/u926rpgsheet",
+      "stats": [
+        305,
+        129,
+        413
+      ],
+      "traits": [
+        [
+          "Critique III",
+          "Les coups critiques gagnent 15 % de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "loup": {
+      "name": "Loup du Nord",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        "3 vies",
+        900,
+        600
+      ],
+      "traits": [
+        [
+          "Meute",
+          "Dès trois joueurs, compagnons compris, un deuxième loup participe au combat.",
+          "active"
+        ]
+      ]
+    },
+    "oeil": {
+      "name": "Œil volant",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "2 vies",
+        720,
+        180
+      ],
+      "traits": [
+        [
+          "Capture / Apprivoisement",
+          "En combat, une réussite ou un critique coûte une vie à la créature. Pour l’apprivoiser, le taux initial de 70 % évolue de +15 % en cas de réussite, +20 % sur critique ou −10 % sur échec critique. À zéro, elle fuit.",
+          "active"
+        ]
+      ],
+      "note": "La fiche indique des statistiques fixes et un taux d’apprivoisement initial de 70 %.",
+      "sourceName": "Oeil volant"
+    },
+    "reine": {
+      "name": "Reine des guêpes géantes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        600,
+        180,
+        250
+      ],
+      "traits": [
+        [
+          "Reine des guêpes",
+          "La reine est escortée par au moins deux guêpes géantes.",
+          "active"
+        ]
+      ],
+      "sourceName": "Reine de guêtes géantes"
+    },
+    "dragon": {
+      "name": "Dragon indigo ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        30000,
+        5000,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Le dragon ignore la paralysie et les malus de statistiques, y compris les pertes indirectes dues au poison.",
+          "imblocable"
+        ],
+        [
+          "Puissance ancestrale",
+          "Les statistiques doublent dès quatre adversaires. Un compagnon compte pour une moitié.",
+          "imblocable"
+        ],
+        [
+          "Protection dragonnique",
+          "Les deux premiers tours, les attaques lui infligent 60 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "À chaque tour pair, le dragon attaque avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Aura foudroyante",
+          "Le dragon gagne 500 points de vitesse par tour.",
+          "active"
+        ]
+      ]
+    },
+    "farfadet": {
+      "name": "Farfadet",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        85,
+        80,
+        25
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/farfad10.jpg"
+    },
+    "guepes-geantes": {
+      "name": "Guêpes Géantes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        200,
+        120,
+        80
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/guepe_10.jpg"
+    },
+    "renard-neuf-queues": {
+      "name": "Renard à neuf queues",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        300,
+        200,
+        75
+      ],
+      "traits": [
+        [
+          "Illusion de vitesse",
+          "Au premier tour, seuls les coups critiques peuvent atteindre le renard.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/renard11.jpg"
+    },
+    "arbre-ensorcele": {
+      "name": "Arbre ensorcelé",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        600,
+        150,
+        90
+      ],
+      "traits": [
+        [
+          "Tir de gland",
+          "Au troisième tour, chaque joueur subit 100 dégâts.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/arbre_10.jpg"
+    },
+    "hibours": {
+      "name": "Hibours",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        800,
+        200,
+        250
+      ],
+      "traits": [
+        [
+          "Regard noir",
+          "Chaque adversaire perd 40 points de vitesse par tour.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/hibour10.jpg"
+    },
+    "banshee": {
+      "name": "Banshee",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        800,
+        300,
+        600
+      ],
+      "traits": [
+        [
+          "Cri strident",
+          "À chaque tour, les dégâts de chaque adversaire diminuent de 50.",
+          "active"
+        ],
+        [
+          "Baiser mortel",
+          "Dès le troisième tour, une attaque qui touche sa cible la tue.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/banshe10.jpg"
+    },
+    "golem-racine": {
+      "name": "Golem racine",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        2500,
+        800,
+        1000
+      ],
+      "traits": [
+        [
+          "Racine empoisonnée",
+          "Attaquer le golem empoisonne l’assaillant. Chaque cumul retire 150 points de vitalité par tour.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/golem_10.jpg"
+    },
+    "lynx-des-neiges": {
+      "name": "Lynx des neiges",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        700,
+        500,
+        250
+      ],
+      "traits": [
+        [
+          "Approche furtive",
+          "Le lynx ouvre le combat avec 25 % de dégâts supplémentaires, disparaît et porte un second coup à la fin du tour.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/lynx_n10.jpg"
+    },
+    "mammouth": {
+      "name": "Mammouth",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        4040,
+        350,
+        1100
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/mammou10.jpg"
+    },
+    "wyverne-albinos": {
+      "name": "Wyverne Albinos",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        3800,
+        1400,
+        750
+      ],
+      "traits": [
+        [
+          "Pics gelés",
+          "Chaque touche inflige une engelure cumulable qui retire 30 points de vitesse par tour.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/wyvern10.jpg"
+    },
+    "tigre": {
+      "name": "Tigre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        1000,
+        740,
+        650
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f84/15/56/56/20/13_tig11.jpg"
+    },
+    "triceratops": {
+      "name": "Tricératops",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        5000,
+        300,
+        500
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f84/15/56/56/20/10_tri11.jpg"
+    },
+    "tyrannosaure": {
+      "name": "Tyrannosaure",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        12000,
+        1600,
+        3200
+      ],
+      "traits": [
+        [
+          "Aura du roi",
+          "Les dégâts du tyrannosaure augmentent de 10 % par tour.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f84/15/56/56/20/12_tyr11.jpg"
+    },
+    "fantome-barbe-grise": {
+      "name": "Fantôme de Barbe Grise",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        800,
+        300,
+        250
+      ],
+      "traits": [
+        [
+          "Invisibilité",
+          "Le fantôme encaisse 25 % de dégâts en moins.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f84/15/56/56/20/5_barb10.jpg"
+    },
+    "cryomentule": {
+      "name": "Cryomentule",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        4000,
+        1300,
+        500
+      ],
+      "traits": [
+        [
+          "Venin glacé",
+          "La cible perd 150 points de vitalité et de vitesse par tour. Le venin ne se cumule pas.",
+          "active"
+        ],
+        [
+          "Rejetons arachnides",
+          "Si la cryomentule survit au deuxième tour, trois rejetons arrivent en renfort avec 2 000 de vitalité, 650 de vitesse et 250 de dégâts chacun.",
+          "imblocable"
+        ]
+      ],
+      "image": "https://i.pinimg.com/736x/0a/33/7f/0a337f789d195a6fb9198470c9ad3ffe.jpg"
+    },
+    "wyrm": {
+      "name": "Wyrm",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        2800,
+        600,
+        800
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f14/20/37/11/25/wyrm10.jpg"
+    },
+    "balrog": {
+      "name": "Balrog",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        13333,
+        1800,
+        2500
+      ],
+      "traits": [
+        [
+          "Fuyez, pauvre fou",
+          "Sous 500 points de vitalité, le Balrog s’enfuit en abandonnant un objet.",
+          "active"
+        ],
+        [
+          "Mage",
+          "Le Balrog attaque avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Mode hardcore",
+          "La présence d’un joueur en mode hardcore augmente de 25 % les dégâts contre les classes magiques et spéciales.",
+          "active"
+        ]
+      ],
+      "image": "https://i.servimg.com/u/f91/19/24/65/98/screen11.jpg"
+    },
+    "cyclope": {
+      "name": "Cyclope",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        12000,
+        200,
+        4500
+      ],
+      "traits": [
+        [
+          "Géant",
+          "Le cyclope utilise le dé de géant.",
+          "imblocable"
+        ],
+        [
+          "Haleine glaciale",
+          "Les adversaires perdent 10 % de leur vitalité.",
+          "active"
+        ]
+      ],
+      "image": "https://i.pinimg.com/564x/4f/26/79/4f2679fb7453136e96614a66144494d1.jpg"
+    },
+    "requin-abyssal": {
+      "name": "Requin abyssal",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1500,
+        400,
+        600
+      ],
+      "traits": [],
+      "image": "https://i.servimg.com/u/f86/15/56/56/20/4_requ10.jpg"
+    },
+    "hydre-mers-maudites": {
+      "name": "Hydre des mers maudites",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        4000,
+        2600,
+        900
+      ],
+      "traits": [
+        [
+          "Attaque simultanée",
+          "Une attaque par tête, sur des cibles distinctes si possible. Pour vaincre l’hydre, il faut lui couper toutes les têtes.",
+          "imblocable"
+        ],
+        [
+          "Têtue",
+          "Chaque tête coupée repousse à la fin du tour suivant, après les attaques.",
+          "imblocable"
+        ],
+        [
+          "Nouvelle vie",
+          "Chaque tour pair commence par l’arrivée d’une tête à 4 000 de vitalité et 900 de dégâts.",
+          "active"
+        ],
+        [
+          "Sang régénérateur",
+          "Chaque tête récupère 400 points de vitalité en fin de tour.",
+          "active"
+        ]
+      ],
+      "note": "Vitalité et dégâts par tête. L’hydre commence le combat avec trois têtes.",
+      "image": "https://i.servimg.com/u/f49/17/68/26/48/hydre_10.jpg"
+    }
+  }
+}
