@@ -304,6 +304,31 @@ nav #publish{padding-inline:13px;border-color:#c49d60}
 .compare button[aria-pressed=true]{background:#263b35;color:#cff1df}
 .toolbar{margin:17px 0 11px;gap:8px 12px}
 .toolbar .seg button{min-height:33px}
+.opacityBar{display:grid;grid-template-columns:192px 1fr auto;gap:7px 16px;align-items:center;margin:0 auto 10px;max-width:962px;padding:8px 13px;border:1px solid var(--rim);border-radius:6px;background:linear-gradient(100deg,#26231e,#191a1c 60%)}
+.opacityText,.opacityControl,.opacityActions{display:flex;align-items:center;gap:10px;min-width:0}
+.opacityText svg,.opacityBar[data-edited] #opacityScope{color:var(--gold)}
+.opacityText label{display:block;color:#f4e7cf;font:16px/1.2 var(--serif);cursor:pointer}
+#opacityScope{display:block;font-size:12px;color:var(--muted)}
+.opacityControl{gap:12px}
+#opacity{--level:38%;height:34px;background-size:100% 4px;background-position:center;background-repeat:no-repeat;min-width:0}
+#opacity:disabled{opacity:.6;cursor:default}
+#opacityVal{flex:none;min-width:45px;font-size:15px}
+.opacityActions{gap:6px}
+.opacityActions button{white-space:nowrap;gap:5px}
+#opacitySite{padding-inline:9px;color:#b9daca;border-color:#485b54;background:#1a2826}
+#opacityReset svg{width:15px;height:15px}
+@media(max-width:690px){
+  .opacityBar{grid-template-columns:1fr auto;gap:3px 6px;padding:9px 11px 3px}
+  .opacityControl{grid-row:2;grid-column:1/-1}
+  .opacityText{gap:6px}
+  .opacityActions{justify-content:flex-end;flex-wrap:wrap}
+}
+@media(max-width:425px){
+  .opacityBar{grid-template-columns:1fr minmax(0,117px)}
+  .opacityText svg{display:none}
+  .opacityActions{gap:1px}
+  .opacityActions button{padding-block:3px}
+}
 #exportDialog{max-width:min(525px,calc(100% - 24px))}
 .review{padding:13px 0;margin-top:12px;border-block:1px solid var(--rim)}
 .review h3{font-size:17px;color:var(--gold)}
@@ -372,13 +397,14 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
 <symbol id="turnBack" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></symbol>
 <symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6"/><path d="m3 15 4-5 2 2m6 0 2-2 4 5"/></symbol>
+<symbol id="opacityIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
 <symbol id="moveIcon" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M5 9l-3 3 3 3m4 4 3 3 3-3m4-10 3 3-3 3"/></symbol>
 <symbol id="arrowIcon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.1</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
@@ -451,6 +477,17 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <button data-count="-1" aria-pressed="true">Fiche</button><button data-count="0" aria-pressed="false">0</button><button data-count="4" aria-pressed="false">4</button><button data-count="12" aria-pressed="false">12</button></div></div>
 <div class="seg" id="viewport" role="group" aria-label="Largeur de l’aperçu">
 <button data-device="large" aria-pressed="true"><svg><use href="#screen"/></svg>Large</button><button data-device="mobile" aria-pressed="false"><svg><use href="#phone"/></svg>Mobile</button></div>
+</div>
+<div class="opacityBar">
+<div class="opacityText"><svg aria-hidden="true"><use href="#opacityIcon"/></svg><div>
+<label for="opacity">Opacité globale</label>
+<span id="opacityScope">Tous les portraits</span>
+</div></div>
+<div class="opacityControl"><input id="opacity" type="range" min="0" max="100" step="1" value="38" aria-describedby="opacityScope"><output for="opacity" id="opacityVal">38 %</output></div>
+<div class="opacityActions">
+<button id="opacitySite" class="small" hidden></button>
+<button id="opacityReset" class="small subtle" aria-label="Rétablir l’opacité par défaut à 38 %"><svg aria-hidden="true"><use href="#resetIcon"/></svg>Défaut · 38 %</button>
+</div>
 </div>
 <div id="scene"><div class="postbody" id="preview"></div></div>
 <div class="compareBar"><span id="previewState"></span><button class="small" id="place" aria-pressed="false"><svg><use href="#moveIcon"/></svg>Déplacer le portrait</button><button class="small subtle" id="restoreOne" hidden>Reprendre la fiche du site</button></div>
@@ -565,7 +602,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <script>window.AtelierExemples={"vahresh":{"stats":["thérianthrope",485,278,200],"traits":[]},"dilon":{"stats":["chevalier","3 847",677,"2 700"],"traits":[["Aura solaire","Une protection de 2 000 points absorbe les premiers coups.","imblocable"],["Écusson royal","Les dégâts augmentent de 300 par tour."]]},"holith":{"stats":["géant",396,64,348],"traits":[]},"vladimir":{"stats":["humain",168,89,93],"traits":[]},"loup":{"stats":["créature","3 vies",900,600],"traits":[["Meute","Un second loup rejoint le combat si le groupe compte au moins trois adversaires."]]},"oeil":{"stats":["créature","2 vies",720,180],"traits":[["Apprivoisement","Le taux initial est de 70 %. Un coup critique le fait progresser de 20 points."]]},"reine":{"stats":["créature",600,180,250],"traits":[["Essaim","Au moins deux guêpes géantes accompagnent la reine."]]},"dragon":{"stats":["dragon","30 000","5 000","2 500"],"traits":[["Calme millénaire","Le dragon résiste aux paralysies et aux malus de statistiques.","imblocable"],["Puissance ancestrale","Dès quatre adversaires, les statistiques du dragon doublent.","imblocable"],["Écailles de foudre","Pendant les deux premiers tours, une partie des dégâts est absorbée."],["Sortilège","Aux tours pairs, le dragon effectue une attaque magique."],["Orage","Un éclair frappe le sol aux pieds de sa cible.","inactive"]]}};
 window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors combat."],["Garde","Le prochain coup reçu est atténué.","imblocable"],["Seconde chance","Un jet manqué peut être relancé une fois.","utilisée"],["Riposte","Se déclenche à partir du troisième tour.","inactive"],["Frappe précise","Le prochain coup ignore la garde adverse.","bloquée"],["Élan","La vitesse augmente de 10 % à chaque tour."],["Sursaut","Une partie de la vitalité est récupérée.","volée"],["Célérité","Une action supplémentaire peut être jouée."],["Contretemps","La cible perd son prochain bonus de vitesse."],["Résistance","Les effets du poison sont réduits de moitié.","imblocable"],["Dernier souffle","Ce pouvoir se déclenche une seule fois.","utilisée"],["Aubaine","Une attaque critique rétablit la garde."]];
 
-window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
+window.createHUD=function(portraits,opacity){const window={DuralasPortraits:portraits,DuralasOpacity:opacity};
 /* Dùralas • pilote de lecture. Ne touche jamais à l'éditeur ni au texte enregistré. */
 (function (global) {
   'use strict';
@@ -649,7 +686,8 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
   }
   // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
-  const tone={...toneDefaults};
+  const opacity=value=>Number.isInteger(value)&&value>=0&&value<=100?value:toneDefaults.opacity;
+  const tone={...toneDefaults,opacity:opacity(global.DuralasOpacity)};
   function getProfile(name){
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
     return profile && {...profile,...tone};
@@ -693,7 +731,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     if(!p) return;
     const next={...p};
     const shared=Number.isFinite(settings.opacity)||Number.isFinite(settings.saturation);
-    if(Number.isFinite(settings.opacity))tone.opacity=limit(settings.opacity,5,85);
+    if(Number.isFinite(settings.opacity))tone.opacity=opacity(settings.opacity);
     if(Number.isFinite(settings.saturation))tone.saturation=limit(settings.saturation,0,100);
     for(const option of ['x','y','zoom'])
       if(Number.isFinite(settings[option])) next[option]=settings[option];
@@ -1408,9 +1446,16 @@ return window.DuralasHUD;};
     if(checked.size>=32)checked.clear();
     checked.add(s);return s;
   }
+  const validOpacity = value => Number.isInteger(value) && value>=0 && value<=100;
+  function opacity(data,fallback=38) {
+    const value=data?.opacity;
+    return validOpacity(value)?value:fallback;
+  }
   function validate(data) {
     if(!data||data.version!==1||!Array.isArray(data.portraits)||data.portraits.length>5000)
       throw Error('Choisis une sauvegarde JSON de l’atelier contenant au plus 5 000 fiches.');
+    if(Object.hasOwn(data,'opacity')&&!validOpacity(data.opacity))
+      throw Error('Opacité globale invalide. Saisis un nombre entier de 0 à 100.');
     const ids=new Set(),names=new Map();
     const portraits=data.portraits.map((p,i)=>{
       if(!p||typeof p.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(p.id)||ids.has(p.id.toLowerCase()))
@@ -1438,11 +1483,12 @@ return window.DuralasHUD;};
         ...(lot===undefined?{}:{lot}),...(forumId?{forumId}:{})};
     });
     const result={version:1,portraits};
+    if(Object.hasOwn(data,'opacity'))result.opacity=data.opacity;
     if(new Blob([JSON.stringify(result)]).size>maxBackup)
       throw Error('Sauvegarde supérieure à 96 Mo. Allège les images ou utilise des liens HTTPS.');
     return result;
   }
-  global.Registre=Object.freeze({categories,maxBytes,maxBackup,clean,key,search,url,source,playerId,validate});
+  global.Registre=Object.freeze({categories,maxBytes,maxBackup,clean,key,search,url,source,playerId,opacity,validate});
 })(window);
 
 /* Un registre local par origine. Une révision évite d'écraser un autre onglet. */
@@ -1460,23 +1506,29 @@ return window.DuralasHUD;};
     });
   }
   async function open(){
-    let db,local,revision=0,origins=[];
+    let db,local,revision=0,origins=[],followOpacity=false;
+    function readRecord(value){
+      revision=value?.revision||0;
+      origins=value?.bases||[];
+      followOpacity=value?.followOpacity===true;
+      return value?.data;
+    }
     try{db=await openDatabase()}catch{
       try{local=global.localStorage;local.getItem(base)}catch{local=null}
     }
-    function run(data,bases){
+    function run(data,bases,follow){
       return new Promise((resolve,reject)=>{
         const tx=db.transaction(store,data?'readwrite':'readonly');
         const table=tx.objectStore(store);
         const req=table.get(key);
         let value,changed=false;
-        tx.oncomplete=()=>{revision=value?.revision||0;origins=value?.bases||[];resolve(value?.data)};
+        tx.oncomplete=()=>resolve(readRecord(value));
         tx.onabort=()=>reject(Error(changed?conflict:'Enregistrement local impossible. Exporte une sauvegarde JSON.'));
         req.onsuccess=()=>{
           value=req.result;
           if(!data)return;
           if((value?.revision||0)!==revision){changed=true;tx.abort();return}
-          value={revision:revision+1,data,bases};
+          value={revision:revision+1,data,bases,followOpacity:follow};
           table.put(value,key);
         };
       });
@@ -1484,19 +1536,19 @@ return window.DuralasHUD;};
     return {
       available:!!(db||local),
       get origins(){return origins},
+      get followOpacity(){return followOpacity},
       async read(){
         if(db)return run();
         const value=local&&JSON.parse(local.getItem(base));
-        revision=value?.revision||0;
-        origins=value?.bases||[];
-        return value?.data;
+        return readRecord(value);
       },
-      async write(data,bases=[]){
-        if(db)return run(data,bases);
+      async write(data,bases=[],follow=false){
+        if(db)return run(data,bases,follow);
         if(!local)throw Error('Stockage local indisponible. Exporte une sauvegarde JSON avant de quitter.');
         const old=JSON.parse(local.getItem(base));
         if((old?.revision||0)!==revision)throw Error(conflict);
-        try{local.setItem(base,JSON.stringify({revision:revision+1,data,bases}));revision++;origins=bases}
+        const record={revision:revision+1,data,bases,followOpacity:follow};
+        try{local.setItem(base,JSON.stringify(record));readRecord(record)}
         catch{throw Error('Stockage local saturé. Exporte une sauvegarde JSON avant de quitter.')}
       }
     };
@@ -1584,7 +1636,8 @@ window.HUDAlias={"constantin-von-darken": ["Constantïn"], "carmina-von-darken":
       return {...p, src};
     });
     // Les marqueurs de migration appartiennent à la sauvegarde locale.
-    add('data/portraits.json', encoder.encode(JSON.stringify({version:registry.version, portraits}, null, 2) + '\n'));
+    const output = {version: registry.version, portraits, opacity: registry.opacity};
+    add('data/portraits.json', encoder.encode(JSON.stringify(output, null, 2) + '\n'));
     if (offset + indexSize + 22 >= max) throw Error('Archive ZIP trop volumineuse.');
     const end = new DataView(new ArrayBuffer(22));
     end.setUint32(0, 0x06054b50, true);
@@ -1728,12 +1781,18 @@ window.lireSite=async function(mergeOnly=false){
   function fromSite(data, Registre) {
     return remember(data, new Set(markers()), Registre);
   }
+  // L'absence de réglage local laisse l'atelier suivre l'opacité du site.
+  function copySettings(local, portraits) {
+    const data = {version: 1, portraits};
+    if (Object.hasOwn(local, 'opacity')) data.opacity = local.opacity;
+    return data;
+  }
   function remove(data, id, Registre) {
     const known = seen(data);
     known.add(id);
     known.add(extraKey(id));
     if (Object.hasOwn(aliases(), id)) for (const name of aliases()[id]) known.add(aliasKey(id, name));
-    return remember({version:1,portraits:data.portraits.filter(p=>p.id!==id)},known,Registre);
+    return remember(copySettings(data, data.portraits.filter(p=>p.id!==id)),known,Registre);
   }
   function pendingPlayers(data) {
     const known = seen(data);
@@ -1744,7 +1803,7 @@ window.lireSite=async function(mergeOnly=false){
   }
   function combine(local, online, Registre, skipLots = false) {
     const copy = p => ({...p, aliases: [...p.aliases]});
-    const data = {version: 1, portraits: []};
+    const data = copySettings(local, []);
     const ids = new Map(), names = new Map(), profiles = new Set(), conflicts = [];
     const keys = p => [p.name, ...p.aliases].map(s => Registre.key(s));
     let added = 0, tagged = 0;
@@ -2274,7 +2333,8 @@ window.lireSite=async function(mergeOnly=false){
   }
 
   // Ne jamais retenir l’image, ses données ou l’identité dans l’historique.
-  const frame=({x,y,zoom,mirror,paper,overflow})=>({x,y,zoom,mirror,paper,overflow});
+  const frame=({x,y,zoom,mirror,paper,overflow,opacity})=>({x,y,zoom,mirror,paper,overflow,
+    ...(opacity===undefined?{}:{opacity})});
   function history(limit=40){
     if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Limite d’historique invalide.');
     const past=[],future=[];
@@ -2600,6 +2660,9 @@ window.lireSite=async function(mergeOnly=false){
   'use strict';
   const base='https://delta-delete.github.io/duralascombat/';
   const rawOf=ref=>global.DuralasBases?.get(ref);
+  // Le préfixe @ est réservé aux réglages et interdit dans les identifiants de fiches.
+  const opacityId='@opacity';
+  const opacity=(registry,fallback)=>global.Registre.opacity(registry,fallback);
   const find=(reg,id)=>reg?.portraits.find(p=>p.id===id);
   const index=reg=>new Map(reg.portraits.map(p=>[p.id,p]));
   const diff=(a,b)=>a&&b?global.DuralasRetouches.changes(a,b).length>0:!!(a||b);
@@ -2620,6 +2683,12 @@ window.lireSite=async function(mergeOnly=false){
   function track(prior,site,current,next,id){
     const saved=new Map(prior);
     if(!id||!rawOf(site))return saved;
+    if(id===opacityId){
+      const initial=opacity(site);
+      if(opacity(next,initial)===initial)saved.delete(id);
+      else if(opacity(current,initial)===initial)saved.set(id,String(initial));
+      return saved;
+    }
     const initial=find(site,id),entry=find(next,id);
     if(!diff(initial,entry))saved.delete(id);
     else if(!saved.has(id)&&!diff(initial,find(current,id)))saved.set(id,signature(find(rawOf(site),id)));
@@ -2628,7 +2697,7 @@ window.lireSite=async function(mergeOnly=false){
   function review(site,local,prior){
     check(rawOf(site),'Le registre en ligne est nécessaire pour comparer les versions. Ta copie locale reste disponible.');
     const before=index(site),after=index(local),raw=index(rawOf(site));
-    return global.DuralasRetouches.compare(site,local).map(d=>{
+    const rows=global.DuralasRetouches.compare(site,local).map(d=>{
       const a=before.get(d.id),b=after.get(d.id);
       const known=prior.has(d.id),conflict=known&&prior.get(d.id)!==signature(raw.get(d.id));
       const image=!!b?.src&&b.src!==a?.src;
@@ -2636,11 +2705,18 @@ window.lireSite=async function(mergeOnly=false){
         external:image&&b.src.startsWith('https://')&&!b.src.startsWith(base),
         recommended:d.kind!=='removed'&&known&&!conflict};
     });
+    const a=opacity(site),b=opacity(local,a);
+    if(a!==b){
+      const known=prior.has(opacityId),conflict=known&&prior.get(opacityId)!==String(a);
+      rows.unshift({id:opacityId,kind:'opacity',name:'Opacité globale',before:a,after:b,
+        known,conflict,recommended:known&&!conflict});
+    }
+    return rows;
   }
   function verify(site,snapshot){
     const source=rawOf(site),remote=snapshot?.registry,cfg=snapshot?.config;
     check(source&&source.version===1&&remote?.version===1&&Array.isArray(remote.portraits)&&
-      source.portraits.length===remote.portraits.length,stale);
+      source.portraits.length===remote.portraits.length&&opacity(source)===opacity(remote),stale);
     const map=index(remote);
     check(source.portraits.every(p=>signature(p)===signature(map.get(p.id))),stale);
     check(cfg?.schema===1&&['essai','sujets','off','forum'].includes(cfg.mode)&&
@@ -2661,18 +2737,19 @@ window.lireSite=async function(mergeOnly=false){
       return {...p,src:base+p.src};
     });
     check(converted.length>0,'Le registre public ne peut pas être vide.');
-    return global.Registre.validate({version:1,portraits:converted});
+    return global.Registre.validate({...raw,portraits:converted});
   }
   function build(site,local,prior,snapshot,selection){
     verify(site,snapshot);
     const rows=review(site,local,prior).filter(d=>selection.has(d.id));
-    check(rows.length&&rows.length===selection.size,'Sélectionne au moins une fiche à publier.');
+    check(rows.length&&rows.length===selection.size,'Sélectionne au moins une modification à publier.');
     const remote=index(snapshot.registry),record=index(site),copy=index(local),marks=new Map(prior),files=[];
     const R=global.Registre,F=global.DuralasFusion;
     for(const entry of rows){
       const {id,before,after}=entry;
       marks.delete(id);
-      if(!after){remote.delete(id);record.delete(id);continue}
+      if(entry.kind==='opacity')continue;
+      if(entry.kind==='removed'){remote.delete(id);record.delete(id);continue}
       const p=R.validate({version:1,portraits:[after]}).portraits[0];
       // Préserver le fichier du site pour un simple déplacement, même s’il est intégré à la sauvegarde.
       let src=p.src;
@@ -2690,15 +2767,20 @@ window.lireSite=async function(mergeOnly=false){
       remote.set(id,{...p,src});record.set(id,p);copy.set(id,p);
     }
     const registry={...snapshot.registry,portraits:[...remote.values()]};
+    const setting=rows.find(row=>row.kind==='opacity');
+    if(setting)registry.opacity=setting.after;
     checkedPublic(registry);
-    const reference=F.fromSite(R.validate({version:1,portraits:[...record.values()]}),R);
+    const reference=F.fromSite(R.validate({...registry,portraits:[...record.values()]}),R);
     const next=F.validate({...local,portraits:[...copy.values()]},R);
     global.DuralasBases.set(reference,registry);
     const revision=snapshot.config.revision.replace(/-p[a-f0-9]{16}$/,'').slice(0,62)+'-p'+random();
     const config={...snapshot.config,revision};
     const json=data=>JSON.stringify(data,null,2)+'\n';
     files.push({path:'data/portraits.json',text:json(registry)},{path:'config.json',text:json(config)});
-    const message='Dùralas · Portraits · '+rows.length+' fiche'+(rows.length===1?'':'s')+' · '+revision;
+    const count=rows.length-Number(!!setting),changes=[];
+    if(count)changes.push(count+' fiche'+(count===1?'':'s'));
+    if(setting)changes.push('opacité globale '+setting.after+' %');
+    const message='Dùralas · Portraits · '+changes.join(' et ')+' · '+revision;
     return {files,rows,message,config,registry,reference,local:next,origins:marks};
   }
   global.DuralasPublication=Object.freeze({origins,track,review,verify,build,checkedPublic});
@@ -2716,6 +2798,14 @@ function permitted(){
     url?.origin==='https://delta-delete.github.io'&&[app,app+'index.html'].includes(url.origin+url.pathname);
 }
 const plural=(n,one,many=one+'s')=>n+' '+(n>1?many:one);
+const hasOpacity=rows=>rows.some(d=>d.kind==='opacity');
+function outcome(lot){
+  if(!lot)return 'Branches synchronisées';
+  const {rows}=lot;
+  if(!hasOpacity(rows))return plural(rows.length,'fiche publiée','fiches publiées')+' sur GitHub';
+  if(rows.length===1)return 'Opacité globale publiée sur GitHub';
+  return plural(rows.length,'modification publiée','modifications publiées')+' sur GitHub';
+}
 const write=(id,value)=>{$(id).textContent=value};
 const show=(id,on)=>{$(id).hidden=!on};
 const field=(parent,tag,text)=>{
@@ -2725,7 +2815,8 @@ const human=p=>'Zoom '+p.zoom+' % · X '+p.x+' % · Y '+p.y+' %';
 const feature=p=>[p.mirror?'miroir':'',p.paper?'fond inversé':'',p.overflow?'débordement':''].filter(Boolean).join(', ')||'aucune option';
 function describe(d){
   const a=d.before,b=d.after;
-  if(!b)return ['Retirer la fiche du registre public. Le fichier image restera dans le dépôt.'];
+  if(d.kind==='opacity')return [a+' % → '+b+' % · Tous les portraits en combat'];
+  if(d.kind==='removed')return ['Retirer la fiche du registre public. Le fichier image restera dans le dépôt.'];
   const list=[];
   if(!a)list.push('Nouvelle fiche · '+global.Registre.categories[b.category]);
   if(!a||d.fields.includes('Identité')){
@@ -2780,15 +2871,15 @@ function install(api){
   };
   function summary(){
     const n=selection.size;
-    write('publishSummary',!rows.length?'Aucune différence avec le site':n+' sur '+plural(rows.length,'fiche')+' à publier');
+    write('publishSummary',!rows.length?'Aucune différence avec le site':n+' sur '+plural(rows.length,hasOpacity(rows)?'modification':'fiche')+' à publier');
     const chosen=rows.filter(d=>selection.has(d.id));
-    const uploads=chosen.filter(d=>d.upload).length,removed=chosen.filter(d=>!d.after).length;
+    const uploads=chosen.filter(d=>d.upload).length,removed=chosen.filter(d=>d.kind==='removed').length;
     const parts=[];
     if(removed)parts.push(plural(removed,'suppression'));
     if(uploads)parts.push(plural(uploads,'image à envoyer','images à envoyer'));
     if(n&&!uploads)parts.push('Aucune image à renvoyer');
     write('pubHelp',!rows.length?'Tu peux vérifier ton accès ou terminer une publication interrompue.':
-      (parts.length?parts.join(' · ')+'. ':'')+'Les fiches décochées restent locales. Seule ta sélection sera publique.');
+      (parts.length?parts.join(' · ')+'. ':'')+'Seule ta sélection sera publique. Les autres modifications restent locales.');
     show('selectDefaults',!!rows.length);
   }
   function render(locked=false){
@@ -2804,9 +2895,9 @@ function install(api){
       label.append(box,body);li.append(label);target.append(li);
       field(body,'strong',d.name+(task.dirty&&d.id===task.id?' · Brouillon':''));
       for(const line of describe(d))field(body,'small',line);
-      if(d.conflict)field(body,'em','Le site a changé depuis ta première retouche. Cocher cette fiche remplace la version en ligne.');
-      else if(!d.known)field(body,'em','Version de départ inconnue. Vérifie la fiche avant de la cocher.');
-      if(!d.after)li.className='delete';
+      if(d.conflict)field(body,'em','Le site a changé depuis ta première retouche. Cocher cette ligne remplace la version en ligne.');
+      else if(!d.known)field(body,'em','Version de départ inconnue. Vérifie cette ligne avant de la cocher.');
+      if(d.kind==='removed')li.className='delete';
     }
     show('pubRows',!!target.childElementCount);
     summary();show('selectDefaults',!locked&&!!rows.length);
@@ -2868,7 +2959,7 @@ function install(api){
       const note=keep?'Jeton chiffré sur cet appareil. ':'';
       if(!selection.size&&!snapshot.pending){
         client=null;snapshot=null;access(true);
-        status(note+'Lecture GitHub réussie. Aucune fiche sélectionnée, aucune écriture.');return;
+        status(note+'Lecture GitHub réussie. Aucune modification sélectionnée, aucune écriture.');return;
       }
       const pending=snapshot.pending;
       show('pubChanges',!pending);show('githubAccess',false);show('verifyGit',false);
@@ -2881,8 +2972,9 @@ function install(api){
       }else{
         render(true);
         write('reviewTitle','Confirmer la publication publique');
-        write('reviewText','Un seul commit mettra à jour main et gh-pages. Le mode « '+snapshot.config.mode+' » et ses sujets resteront inchangés. Ta copie locale sera enregistrée, y compris les fiches décochées.');
-        write('sendGit','Publier '+plural(selection.size,'fiche'));
+        write('reviewText','Un seul commit mettra à jour main et gh-pages. Le mode « '+snapshot.config.mode+' » et ses sujets resteront inchangés. Ta copie locale sera enregistrée, y compris les modifications décochées.');
+        const opacity=hasOpacity(lot.rows);
+        write('sendGit',opacity&&selection.size===1?'Publier l’opacité':'Publier '+plural(selection.size,opacity?'modification':'fiche'));
       }
       status(note+'Dépôt vérifié en lecture · '+snapshot.head.slice(0,8));
     }catch(e){client=null;snapshot=null;lot=null;status('');error(e.message)}
@@ -2909,7 +3001,7 @@ function install(api){
       if(lot){try{saved=await api.done(lot,task.id)}catch{}}
       show('pubChanges',false);show('pubReview',false);show('sendGit',false);show('pubSuccess',true);
       $('pubCommit').href=repo+result.sha;
-      write('pubOutcome',lot?plural(lot.rows.length,'fiche publiée','fiches publiées')+' sur GitHub':'Branches synchronisées');
+      write('pubOutcome',outcome(lot));
       write('pubDetail','La mise à jour de GitHub Pages peut prendre quelques minutes. '+(!lot?
         'Rouvre l’atelier après le déploiement pour comparer tes retouches.':saved?'Ta copie locale est enregistrée.':
         'La copie locale n’a pas pu être enregistrée. Exporte le JSON avant de quitter.'));
@@ -2947,6 +3039,30 @@ function compareRegistry(){
 const validate=raw=>fusion?fusion.validate(raw,R):R.validate(raw);
 const shown=global.AtelierExemples;
 let data,store,selected=null,draft=null,dirty=false,temporary=false,hud,count=-1,busy=false;
+// Ce brouillon suit le registre quand on parcourt les fiches. Aucun portrait ne porte la valeur.
+let opacityDraft;
+const siteOpacity=()=>R.opacity(reference);
+const localOpacity=()=>R.opacity(data,siteOpacity());
+const currentOpacity=()=>opacityDraft??localOpacity();
+const opacityChanged=()=>currentOpacity()!==localOpacity();
+const hasOpacityEdit=()=>!!reference&&currentOpacity()!==siteOpacity();
+const unsaved=()=>dirty||opacityChanged();
+const visibleOpacity=()=>viewingSite?siteOpacity():currentOpacity();
+function inheritOpacity(next){
+  if(!reference)return next;
+  const copy={...next};
+  if(reference.opacity===undefined)delete copy.opacity;
+  else copy.opacity=siteOpacity();
+  return copy;
+}
+function versionWithOpacity(next){
+  if(reference&&currentOpacity()===siteOpacity())return inheritOpacity(next);
+  return opacityChanged()?{...next,opacity:currentOpacity()}:next;
+}
+function tracked(next,id){
+  const marks=pub.track(origins,reference,data,next,id);
+  return opacityChanged()?pub.track(marks,reference,data,next,'@opacity'):marks;
+}
 let confirmAction=null,exportData=null,newIdentity=false,request=null;
 const failed=new Set(),missing=p=>!p.src||failed.has(p.src);
 const narrow=global.matchMedia?.('(max-width:934px)');
@@ -2969,8 +3085,8 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('di
 const stateText=()=>temporary?'Copie temporaire · Pense à exporter le JSON.':'Registre local · '+data.portraits.length+' fiche'+(data.portraits.length===1?'':'s');
 function changed(value=true){
   dirty=value&&edited();
-  $('save').disabled=!dirty;$('undo').disabled=!dirty;
-  status(dirty?'Brouillon · Enregistre la fiche ici ou exporte le registre.':stateText());
+  $('save').disabled=!unsaved();$('undo').disabled=!unsaved();
+  status(unsaved()?'Brouillon · Enregistre tes réglages ici ou exporte le registre.':stateText());
   refreshControls();
 }
 function leave(action){
@@ -2987,15 +3103,20 @@ function withRecord(record){
   if(i<0)next.push(record);else next[i]=record;
   return validate({...data,portraits:next});
 }
-const working=()=>dirty&&draft?withRecord(draft):data;
+const working=()=>versionWithOpacity(dirty&&draft?withRecord(draft):data);
 async function commit(next,id,resetFilters=false,marks){
   lock(true);warn();
-  origins=marks??(resetFilters?new Map():pub.track(origins,reference,data,next,id));
+  origins=marks??(resetFilters?new Map():tracked(next,id));
+  const follow=reference?R.opacity(next,siteOpacity())===siteOpacity():store.followOpacity&&!opacityChanged()&&!resetFilters;
+  if(follow&&reference){
+    next=inheritOpacity(next);
+    origins.delete('@opacity');
+  }
   try{
-    await store.write(next,[...origins]);temporary=false;
+    await store.write(next,[...origins],follow);temporary=false;
   }catch(e){temporary=true;warn(e.message+' Ta copie reste ouverte ici.')}
   if(resetFilters||id&&!data.portraits.some(p=>p.id===id))clearFilters();
-  data=next;compareRegistry();select(id);lock(false);
+  data=next;opacityDraft=undefined;compareRegistry();select(id);lock(false);
   if(!temporary)status('Enregistré dans ce navigateur · '+stateText().split(' · ')[1]);
   return !temporary;
 }
@@ -3104,12 +3225,29 @@ function hasChange(id){
   }
   return deltas.has(id)&&deltas.get(id).kind!=='removed';
 }
+function refreshOpacity(){
+  const value=visibleOpacity(),input=$('opacity'),site=siteOpacity();
+  input.value=String(value);
+  input.setAttribute('aria-valuetext',value+' %');
+  input.style.setProperty('--level',value+'%');
+  input.disabled=viewingSite;
+  $('opacityVal').textContent=value+' %';
+  $('opacityReset').disabled=viewingSite||value===R.opacity();
+  $('opacitySite').hidden=!reference||site===R.opacity();
+  $('opacitySite').disabled=viewingSite||value===site;
+  $('opacitySite').textContent='Site · '+site+' %';
+  $('opacitySite').setAttribute('aria-label','Reprendre l’opacité du site à '+site+' %');
+  $('opacityScope').textContent='Tous les portraits'+(viewingSite?' · Site':
+    opacityChanged()?' · Brouillon':hasOpacityEdit()?' · Local':'');
+  input.closest('.opacityBar').toggleAttribute('data-edited',!viewingSite&&(opacityChanged()||hasOpacityEdit()));
+}
 function refreshControls(){
   const before=originalOf(draft),different=hasChange(draft?.id);
   const count=[...deltas.values()].filter(d=>d.kind!=='removed'&&d.id!==draft?.id).length+Number(different);
   $('changesCount').textContent=reference?String(count):'—';
   $('onlyChanges').disabled=!reference;
   if(!draft)return;
+  refreshOpacity();
   const row=$('list').querySelector('[aria-current=true]');
   if($('onlyChanges').checked&&!!row!==different)renderList();
   else row?.toggleAttribute('data-edited',different);
@@ -3118,7 +3256,7 @@ function refreshControls(){
   badge.dataset.mode=dirty?'draft':different?'local':'same';
   $('backStep').disabled=!steps.canUndo||viewingSite;
   $('forwardStep').disabled=!steps.canRedo||viewingSite;
-  $('compareView').disabled=!before||!different;
+  $('compareView').disabled=!before||(!different&&!hasOpacityEdit());
   $('compareView').setAttribute('aria-pressed',String(viewingSite));
   $('compareLabel').textContent=viewingSite?'Voir ma version':'Voir l’original';
   $('place').hidden=missing(draft)||viewingSite;
@@ -3134,11 +3272,11 @@ function refreshControls(){
   $('previewState').textContent=viewingSite?'Portrait du site · '+before.name:
     placing?'Fais glisser l’image dans le cadre ou utilise les flèches.':
     !reference?'Comparaison indisponible. Tes retouches restent ici.':
-    !before?'Nouvelle fiche locale':different?'Ma version · '+edits.changes(before,draft).join(', '):
+    !before?'Nouvelle fiche locale':different||hasOpacityEdit()?'Ma version · '+[...edits.changes(before,draft),...(hasOpacityEdit()?['Opacité globale']:[])].join(', '):
     'Cadrage du site';
 }
 $('compareView').onclick=()=>{
-  if(!originalOf(draft)||!hasChange(draft.id))return;
+  if(!originalOf(draft)||(!hasChange(draft.id)&&!hasOpacityEdit()))return;
   viewingSite=!viewingSite;placing=false;
   preview();refreshControls();
 };
@@ -3293,19 +3431,23 @@ function preview(){
     }
   }
   // Le même tour et les mêmes capacités permettent une comparaison à taille égale.
-  hud=global.createHUD([portrait===p?p:{...portrait,name:p.name,aliases:[]}]);hud.enhance(box);
+  hud=global.createHUD([portrait===p?p:{...portrait,name:p.name,aliases:[]}],visibleOpacity());hud.enhance(box);
 }
 function clearSteps(){
   gesture=null;drag=null;rangeOwner=null;steps.reset();
 }
-function adjust(changes){
+const frame=()=>({...draft,opacity:currentOpacity()});
+function adjust({opacity,...changes}){
+  if(opacity!==undefined)opacityDraft=opacity;
   Object.assign(draft,changes);controls();changed();
-  hud.tune($('preview'),draft.name,draft);
+  hud.tune($('preview'),draft.name,frame());
 }
 function tune(changes){
-  if(viewingSite||!draft||busy||!Object.entries(changes).some(([k,v])=>v!==draft[k]))return;
+  if(viewingSite||!draft||busy)return;
+  const current=frame();
+  if(!Object.entries(changes).some(([k,v])=>v!==current[k]))return;
   if(!gesture?.recorded){
-    steps.push(draft);
+    steps.push(current);
     if(gesture)gesture.recorded=true;
   }
   adjust(changes);
@@ -3313,12 +3455,12 @@ function tune(changes){
 function navigateStep(action){
   if(!draft||busy||viewingSite)return;
   gesture=null;rangeOwner=null;drag=null;
-  const state=steps[action](draft);
+  const state=steps[action](frame());
   if(state)adjust(state);
 }
 $('backStep').onclick=()=>navigateStep('undo');
 $('forwardStep').onclick=()=>navigateStep('redo');
-for(const k of coords){
+for(const k of [...coords,'opacity']){
   const slider=$(k);
   slider.onpointerdown=()=>{gesture={};rangeOwner=slider};
   slider.oninput=()=>tune({[k]:Number(slider.value)});
@@ -3328,6 +3470,8 @@ for(const k of coords){
 }
 for(const k of flags)$(k).onchange=()=>tune({[k]:$(k).checked});
 $('reset').onclick=()=>tune({x:50,y:50,zoom:100});
+$('opacityReset').onclick=()=>tune({opacity:R.opacity()});
+$('opacitySite').onclick=()=>tune({opacity:siteOpacity()});
 const plane=$('plane');
 function position(e){
   const r=$('source').getBoundingClientRect();
@@ -3384,7 +3528,7 @@ global.addEventListener('keydown',e=>{
   if(!draft||busy||e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]')||
     e.target?.closest?.('textarea,[contenteditable],select,input:not([type=range],[type=checkbox])'))return;
   const k=e.key.toLowerCase();
-  if(k==='s'){e.preventDefault();if(dirty)$('save').click()}
+  if(k==='s'){e.preventDefault();if(unsaved())$('save').click()}
   if((k==='z'||k==='y')&&!viewingSite){e.preventDefault();navigateStep(k==='y'||e.shiftKey?'redo':'undo')}
 });
 function segments(id,action){
@@ -3438,8 +3582,8 @@ $('remove').onclick=()=>{
   const old=draft.id;
   ask('Supprimer cette fiche ?','Le portrait et les alias de « '+draft.name+' » seront retirés du registre local.','Supprimer',()=>{
     $('identityDialog').close();
-    const next=fusion?fusion.remove(data,old,R):{version:1,portraits:data.portraits.filter(p=>p.id!==old)};
-    commit(next,undefined,false,pub.track(origins,reference,data,next,old));
+    const next=versionWithOpacity(fusion?fusion.remove(data,old,R):{...data,portraits:data.portraits.filter(p=>p.id!==old)});
+    commit(next,undefined,false,tracked(next,old));
   });
 };
 $('add').onclick=$('first').onclick=()=>leave(()=>profile(true));
@@ -3447,7 +3591,7 @@ $('rename').onclick=()=>profile(false);
 $('save').onclick=()=>{
   try{return commit(working(),draft.id)}catch(e){warn(e.message)}
 };
-$('undo').onclick=()=>{warn();select(selected?.id)};
+$('undo').onclick=()=>{opacityDraft=undefined;warn();select(selected?.id)};
 $('filter').onchange=$('missing').onchange=$('onlyChanges').onchange=$('searchBox').oninput=renderList;
 function localImage(file){
   return new Promise((resolve,reject)=>{
@@ -3526,13 +3670,19 @@ $('exporter').onclick=()=>{
     exportData=working();
     const n=exportData.portraits.length,local=exportData.portraits.filter(p=>p.src.startsWith('data:')).length;
     $('exportSummary').textContent=n+' fiche'+(n===1?'':'s')+' · '+local+' image'+(local===1?' intégrée':'s intégrées')+
-      (dirty?' · Retouches non enregistrées incluses.':'');
+      ' · Opacité globale '+currentOpacity()+' %'+(unsaved()?' · Retouches non enregistrées incluses.':'');
     const list=$('reviewList'),heading=$('reviewHeading');
     list.replaceChildren();
     const rows=reference?edits.compare(reference,exportData):[];
-    heading.textContent=!reference?'Comparaison avec le site indisponible':!rows.length?'Aucun écart avec le site':
-      rows.length+' fiche'+(rows.length===1?' différente':'s différentes')+' du site';
-    list.hidden=!rows.length;
+    heading.textContent=!reference?'Comparaison avec le site indisponible':hasOpacityEdit()?'Modifications par rapport au site':
+      !rows.length?'Aucun écart avec le site':rows.length+' fiche'+(rows.length===1?' différente':'s différentes')+' du site';
+    list.hidden=!rows.length&&!hasOpacityEdit();
+    if(hasOpacityEdit()){
+      const li=node('li'),name=node('strong'),detail=node('span');
+      name.textContent='Opacité globale';
+      detail.textContent=siteOpacity()+' % → '+currentOpacity()+' % · Tous les portraits';
+      li.append(name,detail);list.append(li);
+    }
     for(const entry of rows){
       const li=node('li'),name=node('strong'),detail=node('span');
       name.textContent=entry.name;
@@ -3611,18 +3761,21 @@ async function start(){
       catch(e){warn('Registre du site indisponible. Ta copie locale est conservée.');changed(dirty)}
       finally{lock(false)}
     });
+  origins=pub.origins(store.origins);
+  if(reference&&(store.followOpacity||data.opacity===undefined))data=inheritOpacity(data);
+  if(reference&&localOpacity()===siteOpacity())origins.delete('@opacity');
   if(!store.available){temporary=true;warn('Stockage local bloqué. Exporte ta sauvegarde JSON avant de quitter.')}
   await pending;
   compareRegistry();
   select(new URLSearchParams(global.location?.search||'').get('portrait'));lock(false);
   global.addEventListener('beforeunload',event=>{
-    if(dirty||temporary||publication.sending()){event.preventDefault();event.returnValue=true}
+    if(unsaved()||temporary||publication.sending()){event.preventDefault();event.returnValue=true}
   });
 }
 const publication=global.DuralasEnvoi.install({
   capture(){
     const local=working(),id=draft?.id;
-    return {reference,local,id,dirty,origins:dirty?pub.track(origins,reference,data,local,id):origins};
+    return {reference,local,id,dirty,origins:unsaved()?tracked(local,id):origins};
   },
   async done(lot,id){
     rememberSite(lot.reference);

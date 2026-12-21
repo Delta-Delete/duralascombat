@@ -65,8 +65,8 @@
     }
     return portraits;
   }
-  function moteur(portraits){
-    const window={DuralasPortraits:portraits};
+  function moteur(portraits,opacity){
+    const window={DuralasPortraits:portraits,DuralasOpacity:opacity};
     /* Dùralas • pilote de lecture. Ne touche jamais à l'éditeur ni au texte enregistré. */
 (function (global) {
   'use strict';
@@ -150,7 +150,8 @@
   }
   // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
-  const tone={...toneDefaults};
+  const opacity=value=>Number.isInteger(value)&&value>=0&&value<=100?value:toneDefaults.opacity;
+  const tone={...toneDefaults,opacity:opacity(global.DuralasOpacity)};
   function getProfile(name){
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
     return profile && {...profile,...tone};
@@ -194,7 +195,7 @@
     if(!p) return;
     const next={...p};
     const shared=Number.isFinite(settings.opacity)||Number.isFinite(settings.saturation);
-    if(Number.isFinite(settings.opacity))tone.opacity=limit(settings.opacity,5,85);
+    if(Number.isFinite(settings.opacity))tone.opacity=opacity(settings.opacity);
     if(Number.isFinite(settings.saturation))tone.saturation=limit(settings.saturation,0,100);
     for(const option of ['x','y','zoom'])
       if(Number.isFinite(settings[option])) next[option]=settings[option];
@@ -862,7 +863,7 @@
   }
   // Le simulateur partage le lecteur et le registre du forum, sans parcourir la page.
   if(script.hasAttribute?.('data-simulateur')){
-    script.duralasPreview=(registre,base,revision)=>moteur(lireRegistre(registre,https(base),revision));
+    script.duralasPreview=(registre,base,revision)=>moteur(lireRegistre(registre,https(base),revision),registre.opacity);
     return;
   }
   script.duralasStart=async function(base,revision){
@@ -893,7 +894,7 @@
       const portraits=lireRegistre(registre,racine,revision);
       // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
       if(!autorise())return false;
-      hud=moteur(portraits);
+      hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');
       style.textContent=css;

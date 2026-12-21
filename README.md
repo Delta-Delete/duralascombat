@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4
+# Dùralas · HUD de combat V4.1
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -17,6 +17,16 @@ Ouvre par exemple [l’Hydre des mers maudites](https://delta-delete.github.io/d
 5. Coche **Retouches locales** pour retrouver les fiches ajoutées ou modifiées. **Exporter** récapitule aussi les suppressions et inclut le brouillon en cours, même pendant la comparaison. Le JSON et le ZIP contiennent tout le registre. Aucun de ces boutons ne publie sur GitHub.
 
 Si la référence du site ne charge pas, une sauvegarde locale reste utilisable. La comparaison et son filtre sont alors indisponibles. **Recharger le site** remplace le registre local entier après confirmation.
+
+## Régler l’opacité de tous les portraits
+
+Dans **Aperçu en combat**, déplace le curseur **Opacité globale**. À 0 %, les portraits disparaissent. À 100 %, ils atteignent leur intensité maximale, avec le fondu sur les bords. Sur les petites fiches, le HUD atténue encore le portrait pour préserver la lisibilité. Les noms, les capacités et les statistiques gardent leur apparence.
+
+Le réglage reste actif quand tu changes de fiche. Essaie plusieurs portraits et les deux largeurs avant de choisir. **Voir l’original** affiche le rendu du site. **Défaut · 38 %** retrouve le réglage initial du HUD. Si le site utilise une autre valeur, le bouton **Site** permet de la reprendre.
+
+**Enregistrer ici** conserve l’opacité dans ton navigateur avec les retouches en cours. **Tout annuler** revient aux derniers réglages enregistrés. Pour appliquer la valeur à tous les combats où le HUD est actif, ouvre **Publier** et coche **Opacité globale**. Tu peux décocher toutes les fiches et publier ce seul réglage. Aucun fichier image à renvoyer. Le compteur **Retouches locales** compte uniquement les fiches.
+
+Le registre stocke une seule valeur `opacity` à sa racine. Une ancienne sauvegarde sans ce champ reprend la valeur du site. Si le site ne définit aucune valeur, le HUD utilise 38 %. Les exports JSON et ZIP conservent le réglage et les cadrages individuels.
 
 ## Publier les portraits
 
@@ -193,7 +203,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.0.0` à `4.0.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.1.0` à `4.1.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -231,6 +241,9 @@ node v3/test-publication.mjs
 node v3/test-github.mjs
 node v3/test-coffre.mjs
 node diffusion/test-galeries-v4.mjs
+node diffusion/test-opacite.mjs
+node v3/test-registre-opacite.mjs
+node v3/test-publication-opacite.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
