@@ -239,9 +239,10 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.3</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.4</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
+<a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
 <a href="../joueurs/" target="_blank" rel="noopener">Joueurs ↗</a>
 <a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
 <button id="reloadSite">Recharger le site</button><button id="importer"><svg><use href="#upload"/></svg>Importer</button>
@@ -383,13 +384,55 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale','[data-fdc-ignore]'
   ].join(',');
   const key = s => String(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');
-  const presets=new Map(), aliases=new Map(), profiles=new Map();
+  const presets=new Map(), aliases=new Map(), variants=new Map(), profiles=new Map();
+  // Les variantes ne servent qu'à trouver l'image. Le texte de la fiche reste intact.
+  const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae')
+    .replace(/[‐‑‒–—−]/g,'-').replace(/ *(['-]) */g,'$1');
+  const joiner=/(\p{L})['-](?=\p{L})/gu;
+  const words=s=>s.replace(joiner,'$1 ');
+  function index(map,label,id){
+    // Deux portraits partagent une variante : la laisser ambiguë, quel que soit l'ordre du registre.
+    if(label)map.set(label,map.has(label)&&map.get(label)!==id?null:id);
+  }
   for(const p of (global.DuralasPortraits||[])){
     const id=key(p.name);
     presets.set(id,p);
-    for(const alias of (p.aliases||[])) aliases.set(key(alias),id);
+    for(const label of [id,...(p.aliases||[]).map(key)]){
+      if(label!==id)index(aliases,label,id);
+      const simple=fold(label);
+      index(variants,words(simple),id);
+      index(variants,simple.replace(joiner,'$1'),id);
+    }
   }
-  const identify=s=>aliases.get(key(s))||key(s);
+  function lookup(name){
+    if(presets.has(name)||profiles.has(name))return name;
+    if(aliases.has(name))return aliases.get(name);
+    return variants.get(words(fold(name)));
+  }
+  const extras=new Set(['invocation','familier','compagnon']);
+  const prefix=/^(?:(invocation|familier|compagnon) *: *|\[(invocation|familier|compagnon)\] +)/;
+  const suffix=/ +(?:\((invocation|familier|compagnon)\)|\[(invocation|familier|compagnon)\])$/;
+  // Numéro explicite, éventuellement suivi d'un surnom comme « Mammouth 1 - Pachydermine ».
+  const numbered=/(?: (\d{1,3})|(?:#|№|n[°º]) *(\d{1,3})|\( *(\d{1,3}) *\)|\[ *(\d{1,3}) *\])(?: [-–—] (\p{L}[\p{L}\p{M}' -]{0,49}))?$/u;
+  function identify(s){
+    const name=key(s);
+    if(!name||name.length>240)return name;
+    const direct=lookup(name);
+    if(direct!==undefined)return direct||name;
+    const tag=prefix.exec(name)||suffix.exec(name);
+    const role=tag&&(tag[1]||tag[2]);
+    const base=tag?name.replace(tag[0],''):name;
+    let id=tag?lookup(base):undefined;
+    if(id===undefined){
+      const number=numbered.exec(base);
+      if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
+      if(number[5]&&lookup(number[5])!==undefined)return name;
+      id=lookup(base.slice(0,number.index).trim());
+    }
+    // Un numéro ou un rôle n'est jamais un indice suffisant pour attribuer un portrait de joueur.
+    const category=presets.get(id)?.category;
+    return category==='bestiaire'||(role?role===category:extras.has(category))?id:name;
+  }
   // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
   const tone={...toneDefaults};
@@ -744,28 +787,38 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
       yield n;
     }
   }
+  const versus=s=>/^(contre|vs\.?)\s*:?$/i.test((s||'').trim());
   const boundary=n=>is(n,'.combat-séparation,hr,[data-fdc-team],.signature,.post-signature,.signature_div') ||
-    ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&/^(contre|vs\.?)\s*:?$/i.test(n.textContent.trim())) ||
+    (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
+    ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
   const skip=n=>line(n)||blank(n)||separator(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
-    is(n,'img')||(is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
+    (is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
+  // Un bloc regroupant son bandeau et ses fiches délimite le camp.
+  // Un paragraphe contenant uniquement le bandeau laisse lire les fiches suivantes.
+  function teamScope(team,root){
+    for(let n=team.parentElement;n&&n!==root;n=n.parentElement){
+      if(is(n,'div,p,section,article,li,td,th,fieldset,aside,center,dd')&&n.querySelector('[data-fdc]'))return n;
+    }
+    return root;
+  }
   function compare(team){
     const state=originals.get(team);
     const published=state?.published??team.querySelector(fast)?.textContent.trim()??'';
     const members=[];
     const result=(total,reason='')=>({published,members,total,reason,automatic:key(published)==='auto'});
-    if(!state?.root)return result(null,'groupe');
+    if(!state?.root||!state.root.contains(team))return result(null,'groupe');
     let uncertain='',sum=0;
-    for(const n of following(team,state.root)){
-      if(skip(n))continue;
+    for(const n of following(team,teamScope(team,state.root))){
       if(boundary(n))break;
+      if(skip(n))continue;
       if(!is(n,'[data-fdc]')||!originals.has(n)){uncertain='limite';break}
       const speed=n.querySelector('.fdc-head > .fdc-stats > .vitesse');
       const name=n.querySelector('.fdc-head > strong');
       if(!speed||!name){uncertain='fiche';break}
       const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
       if(!out){
-        if(v===null||speed.querySelector('s,del,strike,.fdc-note'))uncertain='modificateur';
+        if(v===null||speed.querySelector('s,del,strike,.fdc-note,.stat-bonus,.stat-malus,br,img,.image-absente'))uncertain='modificateur';
         else sum+=v;
       }
       members.push({name:name.textContent.trim(),out,speed:s});

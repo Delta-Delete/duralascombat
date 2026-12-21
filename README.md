@@ -1,8 +1,22 @@
-# Dùralas · HUD de combat V3.3
+# Dùralas · HUD de combat V3.4
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-La V3.3 réunit **124 personnages joueurs et 212 créatures**. Le relevé du 21/12/2026 couvre les personnages associés à une race et passés sur le forum en 2026, ainsi que les 221 cartes publiques du bestiaire, dont neuf répétitions. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+La V3.4 ajoute le [simulateur de combat](https://delta-delete.github.io/duralascombat/simulateur/) et améliore la reconnaissance des noms et des équipes. Le registre conserve **124 personnages joueurs et 212 créatures**. Le relevé du 21/12/2026 couvre les personnages associés à une race et passés sur le forum en 2026, ainsi que les 221 cartes publiques du bestiaire, dont neuf répétitions. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+
+## Essayer un message d’arbitre
+
+1. Dans le simulateur, choisis un exemple ou colle le HTML d’un seul message dans **Message de l’arbitre**. Le bouton **Effacer** permet de repartir de zéro. **Annuler** rétablit le texte juste après un effacement involontaire.
+2. Modifie le texte pour voir le résultat immédiatement. **HUD** et **Original** comparent les deux présentations du message. **Mobile** limite la largeur de la fiche à 390 pixels. Déplie **Détail du combat** pour voir les portraits associés, les K.O. et le calcul des vitesses. **Ajuster** ouvre le portrait dans l’atelier.
+3. Récupère le texte saisi avec **Copier le code** avant de fermer l’onglet. La copie contient le texte de la zone de saisie, y compris les éléments neutralisés dans l’aperçu. Vérifie le code avant de l’utiliser sur le forum.
+
+Le simulateur charge le moteur et les portraits publiés. Le texte saisi reste dans l’onglet. Il ne modifie ni le registre ni les messages du forum. Les couleurs sont simulées, les liens et contenus externes du collage sont neutralisés et seuls les formats BBCode courants sont interprétés. Le simulateur accepte jusqu’à 100 000 caractères. Une fiche isolée peut être prévisualisée même si le message n’a pas encore de repère de combat. Un avertissement le précise. Le rendu final dépend aussi des transformations et des réglages de Forumactif.
+
+### Noms et équipes
+
+Les noms et alias exacts sont prioritaires. Une variante d’accent, d’apostrophe ou de tiret doit donner un résultat unique. Les indicateurs tels que `Loup du Nord 2`, `Loup du Nord n° 3`, `[Invocation] Œil volant` ou `Aigle (Familier)` peuvent retrouver une illustration existante. Le nom de l’arbitre reste affiché tel quel. Un nom inconnu ou ambigu conserve sa fiche sans portrait. Un numéro ajouté à un pseudo ne suffit jamais à lui associer le portrait d’un joueur.
+
+Pour demander une somme, écrire par exemple `<em>Vitesse totale de l’équipe : <strong class="vitesse">auto</strong></em>` avant les combattants du camp. Séparer deux camps avec `<div class="combat-séparation">Contre</div>`. Les membres explicitement K.O. sont exclus. Un modificateur ambigu ou une limite incertaine suspend le calcul. Un nombre saisi par l’arbitre reste inchangé, même si le simulateur signale un écart. Cet outil contrôle l’affichage et les sommes simples. Il ne résout pas les effets des capacités.
 
 ## Les portraits en combat
 
@@ -18,6 +32,7 @@ GitHub Pages publie le contenu de la branche [gh-pages](https://github.com/Delta
 | --- | --- |
 | [Dépôt GitHub](https://github.com/Delta-Delete/duralascombat) | Gérer les fichiers et leurs versions |
 | [Site du HUD](https://delta-delete.github.io/duralascombat/) | Comparer un message de démonstration et son rendu |
+| [Simulateur](https://delta-delete.github.io/duralascombat/simulateur/) | Essayer un message complet, détecter les portraits et vérifier les équipes |
 | [Installation](https://delta-delete.github.io/duralascombat/installation/) | Copier le script Forumactif et préparer les changements de diffusion |
 | [Atelier des portraits](https://delta-delete.github.io/duralascombat/editeur/) | Cadrer les images et exporter un registre |
 | [Galerie des joueurs](https://delta-delete.github.io/duralascombat/joueurs/) | Chercher un personnage par nom, alias ou classe, filtrer par race et comparer les cadrages |
@@ -104,7 +119,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, déplacer la cible, vérifier le rendu en mode **Fiche** puis avec 0, 4 et 12 capacités, et enregistrer.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.3.0` à `3.3.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.4.0` à `3.4.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
 
@@ -128,6 +143,10 @@ node diffusion/test-site.mjs
 node diffusion/test-bestiaire.mjs
 node diffusion/test-webp.mjs
 node diffusion/test-joueurs.mjs
+node diffusion/test-alias.mjs
+node diffusion/test-equipes.mjs
+node diffusion/test-lecture.mjs
+node diffusion/test-simulateur.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
