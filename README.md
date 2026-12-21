@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V3.8
+# Dùralas · HUD de combat V4
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -17,6 +17,27 @@ Ouvre par exemple [l’Hydre des mers maudites](https://delta-delete.github.io/d
 5. Coche **Retouches locales** pour retrouver les fiches ajoutées ou modifiées. **Exporter** récapitule aussi les suppressions et inclut le brouillon en cours, même pendant la comparaison. Le JSON et le ZIP contiennent tout le registre. Aucun de ces boutons ne publie sur GitHub.
 
 Si la référence du site ne charge pas, une sauvegarde locale reste utilisable. La comparaison et son filtre sont alors indisponibles. **Recharger le site** remplace le registre local entier après confirmation.
+
+## Publier les portraits
+
+Utilise [l’atelier dans un onglet dédié](https://delta-delete.github.io/duralascombat/editeur/). Le bouton **Publier** prépare la sélection et ouvre la connexion. L’envoi demande une seconde action explicite après vérification. La consultation, les retouches et les exports restent disponibles sans compte GitHub.
+
+1. Retouche les portraits et utilise **Enregistrer ici** pour passer d’une fiche à l’autre. Avant une opération importante, tu peux conserver une copie du registre avec **Exporter** puis **Sauvegarde JSON**.
+2. Ouvre **Publier**. Vérifie les noms, les réglages, les images et les éventuels liens externes. Le brouillon actuel est inclus dans la liste. Une suppression, un ancien import sans historique ou un écart avec une version plus récente du site reste décoché. Coche une telle fiche uniquement si tu souhaites remplacer toute sa version publique. Tu peux reprendre la version en ligne depuis la fiche et refaire la retouche.
+3. Le propriétaire du dépôt peut [préparer un jeton GitHub à permissions fines](https://github.com/settings/personal-access-tokens/new?name=Duralas+Combat&target_name=Delta-Delete&expires_in=30&contents=write). Choisis **Only select repositories**, uniquement **Delta-Delete/duralascombat**, puis **Contents** avec **Read and write**. Vérifie les droits et l’expiration avant la création. Utilise ton propre jeton, sans le transmettre au staff, dans un message ou dans le code du forum. Le droit d’écriture GitHub couvre les fichiers du dépôt, au-delà des portraits.
+4. Renseigne le jeton dans le champ masqué de l’atelier officiel. **Vérifier sur GitHub** relit les deux branches et les fichiers du dépôt. La vérification est en lecture seule. La réussite de cette étape ne prouve pas les droits d’écriture. Sans fiche cochée, seule la lecture est effectuée.
+5. Relis le lot puis confirme avec **Publier les fiches** (le libellé affiche le nombre choisi). Le registre, les nouvelles images sélectionnées et la révision du cache sont réunis dans un même commit. Le mode, les sujets pilotes, le JavaScript et les fiches de statistiques restent inchangés. Les autres retouches sont conservées sur l’appareil.
+6. Le lien du commit confirme l’enregistrement sur GitHub. Attends la fin du [déploiement Pages](https://github.com/Delta-Delete/duralascombat/actions), puis recharge le [simulateur](https://delta-delete.github.io/duralascombat/simulateur/). Une nouvelle image importée reçoit une adresse distincte. Un recadrage seul conserve l’adresse existante. Les fichiers et les liens envoyés sont publics et peuvent rester dans l’historique Git.
+
+### Accès et récupération
+
+Par défaut, fermer la fenêtre de publication efface son accès en mémoire. Sur un appareil personnel, tu peux choisir **Mémoriser le jeton chiffré** avant de vérifier. Utilise un mot de passe unique, de 12 caractères minimum, différent de ton mot de passe GitHub. Le coffre chiffré est conservé dans ce navigateur et reste distinct du registre, des exports et du dépôt. Le déverrouillage est demandé à chaque nouvelle ouverture du panneau. Les sites hébergés sous la même origine `https://delta-delete.github.io` partagent le stockage du navigateur. N’utilise cette option que si tu fais confiance à cette origine et à l’appareil.
+
+**Oublier le jeton sur cet appareil** retire sa copie locale. Pour couper son accès au dépôt, [révoque le jeton sur GitHub](https://github.com/settings/personal-access-tokens). En cas de perte du mot de passe du coffre, supprime la copie, révoque l’ancien jeton et crée-en un nouveau. [Aide officielle GitHub](https://docs.github.com/fr/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
+Si le dépôt a changé depuis l’ouverture, sauvegarde tes retouches localement, attends la publication du site puis rouvre l’atelier. Vérifie les fiches signalées avant de les inclure. Si la connexion coupe après la mise à jour de `main`, relance **Vérifier sur GitHub**. L’atelier propose **Terminer sur gh-pages** uniquement pour un commit de portraits reconnu. Vérifie le lien du commit avant de confirmer. Une autre divergence des branches bloque l’envoi.
+
+Pour une reconstruction technique ultérieure, commence par synchroniser le dossier `duralascombat/` avec les derniers fichiers publiés, y compris `uploads/`. Le script de construction garde le registre et le mode quand il trouve la révision de publication suffixée par `-p` et 16 caractères hexadécimaux. Les tests de référence à 378 fiches portent sur le registre initial de la V4.
 
 ## Essais sur dix combats
 
@@ -172,9 +193,9 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.8.0` à `3.8.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.0.0` à `4.0.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
-L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
+L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
 ## Dépannage et sources
 
@@ -206,6 +227,10 @@ node diffusion/test-archives.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
 node v3/test-retouches.mjs
+node v3/test-publication.mjs
+node v3/test-github.mjs
+node v3/test-coffre.mjs
+node diffusion/test-galeries-v4.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```

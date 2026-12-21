@@ -419,6 +419,7 @@ p{margin:8px 0}article p{font-variant-numeric:tabular-nums}#scan{color:#f5dcab;b
 'use strict';
 const base='https://www.lemondededuralas.org/', $=id=>document.getElementById(id),api=window.DuralasSources;
 const key=s=>String(s||'').trim().normalize('NFD').replace(/\p{M}/gu,'').replace(/[’‘ʼ]/g,"'").toLowerCase();
+const identity=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
 const tag=(parent,name,text)=>{const n=document.createElement(name);if(text)n.textContent=text;parent.append(n);return n};
 let known=new Map(),num=0,rows=[],more=false,busy=false,running=false,selection=[];
 const cached=new Map(),render=new Map();
@@ -471,7 +472,8 @@ async function load(n){
     // Circaën est classé parmi les elfes mais porte le rang de PNJ.
     if(forumId==='952'||!name||name.length>150)continue;seen.add(forumId);
     let image='';try{const raw=a.querySelector('img')?.getAttribute('src');if(raw){const u=new URL(raw,base);if(u.protocol==='https:'&&!u.username&&!u.password)image=u.href;}}catch{}
-    entries.push({name,forumId,image,url:base+'u'+forumId+'rpgsheet',record:known.get(forumId)||'',race:'',classe:''});
+    const record=known.get(forumId)?.get(identity(name))||'';
+    entries.push({name,forumId,image,url:base+'u'+forumId+'rpgsheet',record,race:'',classe:''});
    }
    if(!doc.querySelector('tr .avatar a[href]'))throw Error();
    const next=Array.from(doc.querySelectorAll('a[href*="memberlist?"]')).some(a=>new URL(a.getAttribute('href'),base).searchParams.get('start')===String((n+1)*50));
@@ -518,9 +520,18 @@ $('download').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}));a.download='Duralas-Joueurs-page-'+(num+1)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 try{
- const [reg,book]=await Promise.all(['portraits','fiches'].map(async k=>(await request('../data/'+k+'.json')).json()));
+ const cfg=await (await request('../config.json')).json();
+ if(cfg.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
+ const [reg,book]=await Promise.all(['portraits','fiches'].map(async k=>(await request('../data/'+k+'.json?v='+cfg.revision)).json()));
  for(const p of reg.portraits)if(p.category==='joueur'){
-   const id=p.forumId||book.fiches[p.id]?.url?.match(/\/u(\d+)rpgsheet$/)?.[1];if(id)known.set(String(id),p.id);
+   // Un même numéro de profil peut avoir été réattribué à un autre personnage.
+   const names=[p.name,...(p.aliases||[])].map(identity),sheet=book.fiches?.[p.id];
+   const saved=sheet&&(!sheet.category||sheet.category==='joueur')&&names.includes(identity(sheet.name))?
+     sheet.url?.match(/^https:\/\/www\.lemondededuralas\.org\/u([1-9]\d{0,8})rpgsheet$/)?.[1]:'';
+   const id=String(p.forumId||saved||'');
+   if(!/^[1-9]\d{0,8}$/.test(id))continue;
+   if(!known.has(id))known.set(id,new Map());
+   for(const name of names)known.get(id).set(name,p.id);
  }
 }catch{$('summary').textContent='Registre indisponible.';return}
 await load(0);

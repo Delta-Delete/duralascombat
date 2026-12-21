@@ -833,7 +833,8 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       const url=id?forum+'u'+id+'rpgsheet':'';
       const saved=/^https:\/\/www\.lemondededuralas\.org\/u[1-9]\d{0,8}rpgsheet$/.test(raw?.url)?raw.url:'';
       // Ne pas substituer une fiche d'un autre personnage après une réaffectation d'identifiant.
-      const linked=(!raw?.name||[p.name,...aliases].some(n=>key(n)===key(raw.name)))&&(!url||!saved||saved===url);
+      const linked=raw&&(!raw.category||raw.category==='joueur')&&(!raw.url||saved)&&
+        [p.name,...aliases].some(n=>key(n)===key(raw.name))&&(!url||!saved||saved===url);
       const sheet=linked?readSheet(raw):null;
       const model={name:p.name,aliases,url:url||(linked?saved:''),traits:linked&&Array.isArray(raw?.traits)?raw.traits:[]};
       const keys=[p.name,...aliases,sheet?.classe].filter(Boolean).map(fold);

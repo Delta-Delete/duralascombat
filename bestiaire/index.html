@@ -528,6 +528,7 @@ header nav{flex-wrap:wrap;max-width:100%}
   const cards=el('cards'),tools=el('tools'),notice=el('notice');
   const root=new URL('../',location.href).href;
   const bestiary='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
+  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
   const rows=[],lot=el('lot'),pageSize=24;
   const allLots='all',lots=new Set();
   let matches=[],shown=[],pageNumber=1;
@@ -776,10 +777,15 @@ header nav{flex-wrap:wrap;max-width:100%}
     for(const p of registry.portraits){
       if(p.category!=='bestiaire')continue;
       const number=Number.isSafeInteger(p.lot)&&p.lot>0?p.lot:0;
-      const raw=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
+      const aliases=Array.isArray(p.aliases)?p.aliases.filter(n=>typeof n==='string'):[];
+      const saved=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
+      // Une entrée publiée peut avoir changé de nom ou de catégorie depuis le relevé.
+      const raw=saved&&(!saved.category||saved.category===p.category)&&
+        /^https:\/\/www\.lemondededuralas\.org\/t556-bestiaire-de-duralas(?:#\d+)?$/.test(saved.url)&&
+        [p.name,...aliases].some(n=>key(n)===key(saved.name))?saved:null;
       const sheet=readSheet(raw);
-      const model={name:p.name,stats:[],traits:[],...raw};
-      const keys=[p.name,raw?.sourceName,...(p.aliases||[])].filter(Boolean).map(fold);
+      const model={stats:[],traits:[],...raw,name:p.name,aliases,url:raw?.url||bestiary};
+      const keys=[p.name,raw?.sourceName,...aliases].filter(Boolean).map(fold);
       rows.push({id:p.id,name:p.name,sheet,model,keys,lot:String(number),group:lotGroup(number)});
     }
     if(!rows.length){notice.textContent='Le bestiaire ne contient encore aucun portrait.';return}

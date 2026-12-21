@@ -87,16 +87,24 @@ async function get(url){
   if(!res.ok)throw Error();return res;
 }
 try{
-  const [html,reg,data]=await Promise.all([get(base).then(r=>r.text()),get('../data/portraits.json').then(r=>r.json()),get('../data/fiches.json').then(r=>r.json())]);
+  const cfg=await (await get('../config.json')).json();
+  if(cfg.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
+  const [html,reg,data]=await Promise.all([get(base).then(r=>r.text()),get('../data/portraits.json?v='+cfg.revision).then(r=>r.json()),get('../data/fiches.json?v='+cfg.revision).then(r=>r.json())]);
   const template=document.createElement('template');template.innerHTML=html;
   for(const br of template.content.querySelectorAll('br'))br.replaceWith('\n');
-  const known=new Map();
+  const known=new Map(),indexKey=(name,cat)=>JSON.stringify([key(name),key(cat)]);
   for(const p of reg.portraits.filter(p=>p.category==='bestiaire')){
-    const sheet=data.fiches?.[p.id],cat=sheet?.sourceCategory||'';
-    for(const n of [p.name,sheet?.sourceName,...(p.aliases||[])])if(n)known.set(key(n)+'|'+key(cat),p.id);
+    const saved=data.fiches?.[p.id],names=[p.name,...(p.aliases||[])];
+    const sheet=saved&&(!saved.category||saved.category===p.category)&&
+      /^https:\/\/www\.lemondededuralas\.org\/t556-bestiaire-de-duralas(?:#\d+)?$/.test(saved.url)&&
+      names.some(n=>key(n)===key(saved.name))?saved:null;
+    for(const n of [...names,sheet?.sourceName])if(n){
+      const k=indexKey(n,sheet?.sourceCategory||'');
+      known.set(k,known.has(k)&&known.get(k)!==p.id?null:p.id);
+    }
   }
   let url=base,total=0;
-  const seen=new Set();
+  const seen=new Set(),families=new Map();
   for(const card of template.content.querySelectorAll('a[name],article.creature-card')){
     if(card.matches('a')){
       if(/^\d+$/.test(card.name))url=base+'#'+card.name;
@@ -116,10 +124,18 @@ try{
     const id=JSON.stringify([key(name),image,stats,abilities]);
     if(!name||seen.has(id))continue;
     seen.add(id);
-    const record=known.get(key(name)+'|'+key(family))||known.get(key(name)+'|')||null;
-    rows.push({index,name,family,url,image,stats,abilities,record});
+    const k=key(name);
+    if(!families.has(k))families.set(k,new Set());
+    families.get(k).add(key(family));
+    rows.push({index,name,family,url,image,stats,abilities});
   }
   if(!total||!rows.length)throw Error();
+  // Un nom sans catégorie ne suffit pas pour choisir entre deux familles homonymes.
+  for(const row of rows){
+    const specific=indexKey(row.name,row.family);
+    row.record=known.has(specific)?known.get(specific):
+      families.get(key(row.name)).size===1?known.get(indexKey(row.name,''))||null:null;
+  }
   const added=rows.filter(r=>r.record).length;
   $('summary').textContent=added+' / '+rows.length+' portraits intégrés · '+(rows.length-added)+' à ajouter · '+(total-rows.length)+' doublons regroupés';
   $('tools').disabled=false;filter();

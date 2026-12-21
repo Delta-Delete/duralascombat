@@ -428,7 +428,8 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       const aliases=Array.isArray(p.aliases)?p.aliases.filter(a=>typeof a==='string'):[];
       const raw=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
       // Éviter d’attribuer l’ancienne fiche à une entrée réutilisant le même identifiant.
-      const linked=raw&&(!raw.name||[p.name,...aliases].some(n=>key(n)===key(raw.name)))&&(!raw.category||raw.category===p.category);
+      const linked=raw&&[p.name,...aliases].some(n=>key(n)===key(raw.name))&&
+        (raw.category?raw.category===p.category:!/^https:\/\/www\.lemondededuralas\.org\/(?:u\d+rpgsheet|t556-bestiaire-de-duralas)(?:#\d+)?$/.test(raw.url));
       const sheet=linked?readSheet(raw):null;
       const url=linked?sourceURL(raw.url):'';
       const race=typeof p.race==='string'&&p.race.trim()?p.race.trim():'Groupe non précisé';
