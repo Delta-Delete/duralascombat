@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Dùralas · Suivi du bestiaire</title>
+<style>
+:root{color-scheme:dark;font:14px/1.5 "Segoe UI",sans-serif;background:#101113;color:#dfd7c6;--gold:#e4c487}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 63% 0%,#31291966,transparent 58%) fixed}main{max-width:1120px;padding:24px 2%;margin:auto}
+header,nav,fieldset,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #665235;padding-bottom:14px}header div{margin-right:auto}
+small{font-size:11px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+h1,h2{font:normal 30px Georgia,serif;color:#f5e6ca;margin:0}h2{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+button,select,input,a{font:inherit;font-size:13px;border:1px solid #554832;border-radius:4px;padding:7px 10px;background:#24211d;color:#e8d1a9;text-decoration:none}
+button,select,a{cursor:pointer}button:disabled,fieldset:disabled{opacity:.55;cursor:default}
+a:hover,button:enabled:hover,select:hover{border-color:var(--gold)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #dda760}
+fieldset{padding:10px 0;border:0;min-width:0;margin:0;position:sticky;top:0;background:#101113f7;z-index:1}
+input{min-width:100px;flex:1;background:#0d0e10;color:#fff}
+#summary{font-size:15px;color:var(--gold);margin:15px 0 2px}
+output{min-width:60px;text-align:center}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:13px;padding:10px 0}
+article{display:flex;flex-direction:column;background:#18191c;border:1px solid #39342e;border-radius:5px;overflow:hidden}
+img{width:100%;height:174px;object-fit:contain;background:#0a0b0c;color:#dbbf8f}
+article div{padding:12px;flex:1}article span,article p,footer{font-size:12px;color:#c5bdb0}
+article strong{color:var(--gold);font-size:12px}article[data-done] strong{color:#92c7ab}
+article p{margin:7px 0;white-space:pre-line}article nav{padding:0 12px 12px}
+#download{background:linear-gradient(#e9cf9c,#bf965b);color:#24190e;border-color:#e4bf79}
+footer{padding:15px 0;border-top:1px solid #554832}
+@media(max-width:620px){fieldset{position:static}input{flex-basis:100%}}
+</style></head>
+<body><main>
+<header><div><small>Dùralas · Atelier</small><h1>Suivi du bestiaire</h1></div>
+<nav><a href="../bestiaire/">Galerie de combat</a><a href="../editeur/">Atelier des portraits</a></nav></header>
+<p id="summary" role="status">Comparaison des fiches du forum avec les portraits publiés…</p>
+<fieldset id="tools" disabled>
+<input type="search" id="search" placeholder="Nom, famille…" aria-label="Nom ou famille">
+<select id="status" aria-label="Portraits"><option value="">Tous les portraits</option><option value="missing">À ajouter</option><option value="done">Intégrés</option></select>
+<nav aria-label="Pages"><button id="prev">Précédent</button><output id="count"></output><button id="next">Suivant</button></nav>
+<button id="download">Exporter le relevé JSON</button>
+</fieldset>
+<section id="list" aria-label="Fiches du forum"></section>
+<footer>Les images et les statistiques viennent du <a href="https://www.lemondededuralas.org/t556-bestiaire-de-duralas" target="_blank" rel="noopener noreferrer">bestiaire de Dùralas ↗</a>. Le relevé JSON contient les informations de combat des fiches visibles dans le filtre et les liens vers leurs illustrations. Il ne modifie aucun portrait.</footer>
+</main>
+<script>
+(async function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const base='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
+const clean=s=>(s||'').trim().normalize('NFC').replace(/\u00a0/g,' ');
+const key=s=>clean(s).toLowerCase().replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ');
+const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe');
+const tag=(parent,kind,label)=>{const n=document.createElement(kind);if(label)n.textContent=label;parent.append(n);return n};
+const size=24;
+let rows=[],page=0,selection=[];
+function update(){
+  const state=$('status').value,q=fold($('search').value);
+  selection=rows.filter(v=>(!state||state===(v.record?'done':'missing'))&&fold(v.name+' '+v.family).includes(q));
+  const n=Math.ceil(selection.length/size);
+  page=Math.max(0,Math.min(n-1,page));
+  $('prev').disabled=!page;$('next').disabled=page+1>=n;$('download').disabled=!n;
+  $('count').textContent=(n?page+1:0)+' / '+n;
+  const list=$('list');list.replaceChildren();
+  if(!n)tag(list,'p','Aucune fiche pour ce filtre.');
+  for(const r of selection.slice(page*size,(page+1)*size)){
+    const card=tag(list,'article');
+    if(r.record)card.setAttribute('data-done','');
+    const img=tag(card,'img');img.alt=r.name;img.referrerPolicy='no-referrer';
+    if(r.image)img.src=r.image;
+    const block=tag(card,'div');
+    tag(block,'strong','N° '+String(r.index+1).padStart(3,'0')+' · '+(r.record?'Intégré':'À ajouter'));
+    tag(block,'h2',r.name);tag(block,'span',r.family);
+    tag(block,'p',r.stats);
+    const nav=tag(card,'nav');
+    const a=tag(nav,'a','Forum ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+    if(r.record)tag(nav,'a','Ajuster').href='../editeur/?portrait='+encodeURIComponent(r.record);
+  }
+}
+function filter(){page=0;update()}
+function move(by){page+=by;update();window.scrollTo(0,0)}
+$('search').oninput=$('status').onchange=filter;
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('download').onclick=()=>{
+  const text=JSON.stringify({date:new Date().toISOString(),entries:selection},null,2);
+  const a=document.createElement('a');a.download='Duralas-Releve-Bestiaire.json';
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+async function get(url){
+  const res=await fetch(url,{credentials:'omit',cache:'no-cache',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000)});
+  if(!res.ok)throw Error();return res;
+}
+try{
+  const [html,reg,data]=await Promise.all([get(base).then(r=>r.text()),get('../data/portraits.json').then(r=>r.json()),get('../data/fiches.json').then(r=>r.json())]);
+  const template=document.createElement('template');template.innerHTML=html;
+  const known=new Map();
+  for(const p of reg.portraits.filter(p=>p.category==='bestiaire')){
+    const sheet=data.fiches?.[p.id],cat=sheet?.sourceCategory||'';
+    for(const n of [p.name,sheet?.sourceName,...(p.aliases||[])])if(n)known.set(key(n)+'|'+key(cat),p.id);
+  }
+  let url=base,total=0;
+  const seen=new Set();
+  for(const card of template.content.querySelectorAll('a[name],article.creature-card')){
+    if(card.matches('a')){
+      if(/^\d+$/.test(card.name))url=base+'#'+card.name;
+      continue;
+    }
+    const read=k=>clean(card.querySelector('.'+k)?.textContent);
+    const name=read('creature-name'),family=card.getAttribute('data-category')||read('data-family');
+    const stats=read('data-stats'),abilities=read('data-abilities');
+    const index=total++;
+    let image='';
+    try{
+      const src=new URL(card.querySelector('img.creature-img').getAttribute('src'),base);
+      if(/^https?:$/.test(src.protocol)&&!src.username&&!src.password){
+        src.protocol='https:';src.hash='';src.search='';image=src.href;
+      }
+    }catch{}
+    const id=JSON.stringify([key(name),image,stats,abilities]);
+    if(!name||seen.has(id))continue;
+    seen.add(id);
+    const record=known.get(key(name)+'|'+key(family))||known.get(key(name)+'|')||null;
+    rows.push({index,name,family,url,image,stats,abilities,record});
+  }
+  if(!total||!rows.length)throw Error();
+  const added=rows.filter(r=>r.record).length;
+  $('summary').textContent=added+' / '+rows.length+' portraits intégrés · '+(rows.length-added)+' à ajouter · '+(total-rows.length)+' doublons regroupés';
+  $('tools').disabled=false;filter();
+}catch{$('summary').textContent='Le relevé du forum est indisponible. La galerie et l’atelier restent accessibles.'}
+})();
+</script></body></html>
