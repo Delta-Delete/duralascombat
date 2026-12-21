@@ -464,7 +464,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.6</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V4.7</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
@@ -1332,11 +1332,11 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
   const opposition=n=>is(n,'div.titre2,div.combat-séparation,div.bestiaire-séparation')||inlineRule(n);
   const camps='div.titrerace,strong.equipe';
   const historical='div.titre2,div.combat-séparation,div.bestiaire-séparation,div[style],center[style]';
-  function decorate(el,attr){
+  function decorate(el,attr,value='1'){
     if(el.hasAttribute(attr))return;
     const replacements=[];
     ornaments.set(el,{attr,replacements});
-    el.setAttribute(attr,'1');
+    el.setAttribute(attr,value);
     return replacements;
   }
   // Le trait et la fiche ont déjà une marge. Ne jamais franchir du texte,
@@ -1419,7 +1419,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
-  const skip=n=>line(n)||blank(n)||separator(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
+  const skip=n=>line(n)||blank(n)||separator(n)||legends.has(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
     (is(n,'img[data-fdc-lame]')&&ornaments.has(n))||
     (is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
   // Un bloc regroupant son bandeau et ses fiches délimite le camp.
@@ -1565,10 +1565,92 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     return cards.length;
   }
+  // La classe de la capacité reste celle du forum. Le picto et le rappel
+  // sont déduits ensemble pour que les états combinés restent cohérents.
+  const legends=new WeakSet();
+  const stateNames=[
+    ['normal','Actif'],['shield','Imblocable'],['inactive','Inactif'],['shield-inactive','Imblocable inactif'],
+    ['used','Utilisé'],['shield-used','Imblocable utilisé'],['blocked','Bloqué'],['stolen','Volé']
+  ];
+  const statNames=[['v','Vitalité'],['s','Vitesse'],['d','Dégâts']];
+  const wardNames=[['open','Anti-malus'],['upper','Anti-bonus'],['closed','Anti-malus et anti-bonus']];
+  function abilityState(item){
+    // Marqueurs supplémentaires gérés par le thème de Dùralas.
+    if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
+    const c=item.classList;
+    if(c.contains('volée'))return 'stolen';
+    if(c.contains('bloquée'))return 'blocked';
+    const shield=c.contains('imblocable');
+    if(c.contains('utilisée'))return shield?'shield-used':'used';
+    if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
+    return shield?'shield':'normal';
+  }
+  function markAbilities(cards){
+    const brief=new Set();
+    for(const card of cards){
+      for(const item of card.querySelectorAll(liSelector)){
+        if(item.closest('ul,ol')?.parentElement!==card)continue;
+        const guard=item.closest('blockquote,q,code,pre,.quote,.quotecontent,.code,.codebox,.spoiler,.spoiler_content,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]');
+        if(guard&&card.contains(guard))continue;
+        const state=abilityState(item);
+        if(!state||!decorate(item,'data-fdc-state',state))continue;
+        brief.add(state==='shield-used'?'used':state);
+      }
+    }
+    return brief;
+  }
+  function legend(root,last,seen){
+    if(Array.from(root.querySelectorAll('.FdCLegende')).some(active))return;
+    const doc=root.ownerDocument,panel=doc.createElement('details');
+    panel.className='guide-fdc';
+    panel.setAttribute('data-fdc-legend','1');
+    function add(parent,tag,css,text){
+      const el=doc.createElement(tag);
+      if(css)el.className=css;
+      if(text)el.textContent=text;
+      parent.append(el);
+      return el;
+    }
+    function keys(parent,css,entries){
+      const line=add(parent,'span','FdCLegende '+css);
+      for(const [key,name] of entries)add(line,'span','fdc-'+key,name);
+      return line;
+    }
+    function section(name){
+      const block=add(panel,'div','fdc-key-group');
+      add(block,'strong','fdc-key-title',name);
+      return block;
+    }
+    const summary=add(panel,'summary');
+    add(summary,'span','fdc-key-label','Légende');
+    const line=keys(summary,'fdc-brief',stateNames.filter(([key])=>seen.has(key)));
+    if(seen.size>4)line.classList.add('fdc-many');
+    add(summary,'span','fdc-caret').setAttribute('aria-hidden','true');
+    keys(section('Statistiques'),'fdc-values',statNames);
+    keys(section('États des capacités'),'fdc-states',stateNames);
+    const wards=add(section('Immunités des statistiques'),'span','wardGuide');
+    for(const [key,name] of wardNames){
+      const entry=add(wards,'span');
+      const frame=add(entry,'i');
+      frame.dataset.ward=key;
+      frame.setAttribute('aria-hidden','true');
+      entry.append(name);
+    }
+    // La signature et les mentions d'édition de Forumactif restent en dehors.
+    let tail=last;
+    while(tail.parentElement&&tail.parentElement!==root)tail=tail.parentElement;
+    let end=tail.nextElementSibling;
+    while(end&&!end.matches('.clear,.signature,.sig,.post-signature,.signature_div,.gensmall,.edited'))end=end.nextElementSibling;
+    legends.add(panel);
+    root.insertBefore(panel,end||null);
+  }
   const refused=new WeakSet(),repairs=new WeakMap();
   function restore(root){
     refused.delete(root);
-    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule]').forEach(el=>{
+    root.querySelectorAll('[data-fdc-legend]').forEach(el=>{
+      if(legends.has(el)){legends.delete(el);el.remove()}
+    });
+    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule],[data-fdc-state]').forEach(el=>{
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);
@@ -1617,7 +1699,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     return false;
   }
-  function enhance(root){
+  function enhance(root,{showLegend=false}={}){
     if(!root||root.closest?.(excluded))return 0;
     const done=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     if(done.length)return done.length;
@@ -1634,7 +1716,8 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       }
       const count=render(root);
       if((count&&incomplete(root))||rules.some(n=>!ornaments.has(n)))return reject(root);
-      for(const card of root.querySelectorAll('[data-fdc]')){
+      const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+      for(const card of cards){
         const divider=originals.get(card)?.emptyBefore;
         if(divider&&!ornaments.has(divider))return reject(root);
       }
@@ -1645,6 +1728,10 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
           else if(rules.includes(n)){if(!members)return reject(root);members=0}
         }
         if(!members)return reject(root);
+      }
+      if(count){
+        const seen=markAbilities(cards);
+        if(showLegend)legend(root,cards[cards.length-1],seen);
       }
       return count;
     }catch(error){restore(root);throw error}
@@ -1669,7 +1756,9 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
     if(!proof)return 0;
-    const count=enhance(root);
+    // Les galeries de portraits amorcent le rendu avec une fiche et un titre masqué.
+    const gallery=root.hasAttribute('aria-label')&&root.querySelector('span.titre[hidden]');
+    const count=enhance(root,{showLegend:!gallery});
     if(!count&&!refused.has(root))restore(root);
     return count;
   }

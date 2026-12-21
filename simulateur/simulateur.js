@@ -458,7 +458,7 @@
       '<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">'+damage+'</strong>'];
     if(traits.length){
       text.push('<span class="bestiaire-champ">Capacités spéciales</span> : <ul>');
-      for(const [state,title,desc] of traits)text.push('<li class="capacité_spéciale '+state+'"><em>'+title+'</em> : '+desc+'</li>');
+      for(const [state,title,desc] of traits)text.push('<li class="capacité_spéciale'+(state?' '+state:'')+'"><em>'+title+'</em> : '+desc+'</li>');
       text.push('</ul>');
     }
     return text.join('\n');
@@ -489,6 +489,17 @@
       ['utilisée','Sortilège','L’effet a déjà été déclenché.'],
       ['inactive','Riposte','L’effet dépend du prochain lancer.']
     ]),note:'Remplace « Elfe de passage » par le nom d’un joueur ou d’une créature.'},
+    {id:'legende',title:'La légende du combat',html:[
+      '<div class="titre">Nymeris contre le Dragon indigo ancestral · Tour 3</div>',
+      card('vampire','Nymeris','5 130',441,960,[
+        ['','Soif de sang','Une partie des dégâts infligés lui rend de la vitalité.'],
+        ['imblocable utilisée','Dernier souffle','Revient au combat une fois par duel.']
+      ],'all'),versus,
+      card('dragon','Dragon indigo ancestral','30 000','5 000','2 500',[
+        ['imblocable','Calme millénaire','Le dragon résiste à la paralysie.'],
+        ['bloquée','Orage','Un éclair frappe sa cible.']
+      ])
+    ].join('\n'),note:'Ouvre « Légende » sous le combat pour retrouver tous les symboles. Essaie de passer une capacité de bloquée à volée pour voir le rappel changer.'},
     ...(window.DuralasCases||[]).map(row=>({...row,html:row.html.replace(/<br>/gi,'\n')})),
     {id:'clairiere',title:'La Clairière des Centaures',html:[
       '<div class="titre">Garde Zéphyr contre Clan Yhnfest · Tour 1</div>',
@@ -507,7 +518,7 @@
   const byId=new Map(examples.map(e=>[e.id,e]));
   for(const [i,e] of examples.entries()){
     const option=document.createElement('option');
-    option.value=e.id;option.textContent=(i<4?'Exemple · ':'Archive · ')+e.title;
+    option.value=e.id;option.textContent=(i<5?'Exemple · ':'Archive · ')+e.title;
     choice.append(option);
   }
   let hud,registry,draw=true,timer,copyTimer,undo,draft='',loadError=false;
@@ -646,7 +657,7 @@
     try{
       const strict=hud.enhancePost(post);
       if(!strict){
-        const isolated=!hud.refused(post)&&!post.querySelector('.bestiaire-séparation')&&hud.enhance(post);
+        const isolated=!hud.refused(post)&&!post.querySelector('.bestiaire-séparation')&&hud.enhance(post,{showLegend:true});
         if(hud.refused(post)){
           note('Structure ambiguë. Le HUD laisse tout le message dans sa présentation d’origine. Vérifie les séparations et les lignes de statistiques.');
           frame.append(post);

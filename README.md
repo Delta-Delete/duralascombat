@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4.6
+# Dùralas · HUD de combat V4.7
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -111,6 +111,27 @@ Les listes à étoiles, les bonus de dé et les anciennes puces mal formées son
 Le [duel d’Holith](https://delta-delete.github.io/duralascombat/simulateur/?exemple=duel) permet de comparer le titre du forum et le nouveau bandeau noir et or avec les trois Lames. Le HUD habille la classe `titre` lorsqu’elle annonce un combat, un duel, une opposition ou un tour dans un message avec des fiches reconnues. Il garde les liens des mentions sur le forum. Les couleurs des noms des combattants dépendent des classes de race présentes dans le message. Une mention et un nom de combattant sont deux éléments distincts. Pour les anciens personnages, le HUD identifie les portraits à partir du nom dans la fiche.
 
 L’aperçu conserve l’alignement centré et les fonds de bloc écrits avec un simple `background-color` hexadécimal. Il affiche jusqu’à 24 images HTML ou BBCode en HTTPS depuis 2img.net, i.servimg.com, zupimages.net, i.ibb.co et i.imgur.com. Ces hébergeurs reçoivent les requêtes des images, sans l’adresse de la page. Les fichiers JPEG, PNG, GIF et WebP doivent avoir une adresse directe sans paramètres. Le texte du combat reste dans l’onglet. Sur le forum, les images du message restent celles de l’arbitre.
+
+## Légende du combat
+
+Chaque message de combat reconnu reçoit une légende sous ses fiches. Le rappel replié affiche une fois chaque état présent dans le tour et regroupe « Imblocable utilisé » avec « Utilisé ». Le bouclier brisé reste visible sur la capacité et dans la légende ouverte. Sur petit écran, toucher « Légende » pour lire tous les libellés, les trois statistiques et les trois immunités.
+
+[Essayer le rappel dans le simulateur](https://delta-delete.github.io/duralascombat/simulateur/?exemple=legende)
+
+Le juge conserve `<li class="capacité_spéciale">`. Seules les classes ajoutées à cette base changent le symbole.
+
+| Classe supplémentaire | État sur la fiche |
+|---|---|
+| Aucune ou `active` | Actif |
+| `imblocable` | Imblocable |
+| `inactive` | Inactif |
+| `imblocable inactive` | Imblocable inactif |
+| `utilisée` | Utilisé |
+| `imblocable utilisée` | Imblocable utilisé |
+| `bloquée` | Bloqué |
+| `volée` | Volé |
+
+Si les classes se cumulent, « Volé » a priorité sur « Bloqué », puis viennent « Utilisé » et « Inactif ». Les mentions particulières `blocage`, `exorcisme`, `dérobade`, `non_applicable` et `non_réalisable` restent gérées par le forum.
 
 ## Anciens combats
 
@@ -244,7 +265,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.6.1` à `4.6.2`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.0` à `4.7.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -277,6 +298,7 @@ node diffusion/test-duel.mjs
 node diffusion/test-archives.mjs
 node diffusion/test-lecture-archives.mjs
 node diffusion/test-compatibilite.mjs
+node diffusion/test-legende.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
 node diffusion/test-annuaire.mjs
