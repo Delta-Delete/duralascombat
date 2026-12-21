@@ -6,6 +6,30 @@ La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/re
 
 **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
 
+## Essais sur dix combats
+
+Le 21 décembre 2026, 34 messages distincts ont été relevés sur 12 pages de 10 sujets publics, après dédoublonnage des rappels en tête de page. Chaque apparition d’un combattant à un tour compte pour une fiche. Les résultats portent sur le HTML rejoué dans le [simulateur](https://delta-delete.github.io/duralascombat/simulateur/), en affichage large et mobile. Le rendu du script dans Forumactif reste à confirmer avec un compte qui y a accès.
+
+| Sujet | Messages | Fiches en V3.6.2 | Fiches en V3.7 | Bandeaux de vitesse |
+|---|---:|---:|---:|---:|
+| [Holith, Kyrn et Vladimir](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan) | 2 | 6 | 6 | 2 |
+| [Carmina et Kli-Cti](https://www.lemondededuralas.org/t7029-combat-carmina-v-s-kli-cti) | 1 | 3 | 6 | 2 |
+| [Constantïn, Raziël, Gig'Gal et Kahunaruku](https://www.lemondededuralas.org/t6780-combat-constantin-vs-raziel-gig-gal-et-kahunaruku) | 7 | 35 | 35 | 7 |
+| [Dame Ara et les Mammouths](https://www.lemondededuralas.org/t6408-traque-dame-ara-a-la-recherche-des-mammouths-termine) | 12 | 33 | 48 | 0 |
+| [Raziël et Nymeris](https://www.lemondededuralas.org/t6956-duel-raziel-vs-nymeris) | 2 | 4 | 4 | 0 |
+| [La piste rouge](https://www.lemondededuralas.org/t6750-swenjah-la-piste-rouge-pw-constantin-raziel) | 1 | 15 | 15 | 2 |
+| [Sslozmek, Carmina et Melhyndil](https://www.lemondededuralas.org/t5885-combat-sslozmek-hann-contre-carmina-von-darken-melhyndil) | 3 | 14 | 16 | 3 |
+| [La bataille de l’Oasis](https://www.lemondededuralas.org/t2780-event-5e-anniversairela-bataille-de-l-oasis) | 2 | 48 | 66 | 4 |
+| [Eyara et Nina-Lou](https://www.lemondededuralas.org/t5268-auto-duel-eyara-contre-nina-lou) | 3 | 21 | 22 | 6 |
+| [Cthonyak et Elijah](https://www.lemondededuralas.org/t4201-duel-cthonyak-chathoth-contre-elijah-arturson) | 1 | 3 | 4 | 0 |
+| **Total** | **34** | **182** | **222** | **26** |
+
+Une fiche complète comporte une vitalité ou une mention explicite de mort, une vitesse et des dégâts. Les trois engins de siège de l’Oasis n’ont qu’une vitalité à chaque tour. Ils restent dans le texte d’origine. Un personnage peut avoir une fiche complète sans portrait.
+
+Une fiche entièrement barrée à zéro point de vie est exclue de la somme, comme une fiche marquée K.O. ou MORT. Si elle est barrée avec des points de vie positifs, le calcul automatique est suspendu. Un simple zéro sans autre indication ne suffit pas pour déduire un K.O. Les mentions entre accolades comme `{PNJ}` ou `{Invocation}` sont séparées du nom pour la recherche du portrait.
+
+Les listes à étoiles, les bonus de dé et les anciennes puces mal formées sont lus lorsque les limites de chaque ligne sont reconnaissables. Un texte ambigu reste visible sous la fiche. Les capacités et les vitesses d’un spoiler ne servent jamais à compléter le groupe. La présence d’un bandeau indique que le titre et la valeur ont été lus. Une somme fiable exige aussi des limites et des vitesses individuelles sans ambiguïté.
+
 ## Titres de combat et cartes de Lame
 
 Le [duel d’Holith](https://delta-delete.github.io/duralascombat/simulateur/?exemple=duel) permet de comparer le titre du forum et le nouveau bandeau noir et or avec les trois Lames. Le HUD habille la classe `titre` lorsqu’elle annonce un combat, un duel, une opposition ou un tour dans un message avec des fiches reconnues. Il garde les liens des mentions sur le forum. Les couleurs des noms des combattants dépendent des classes de race présentes dans le message. Une mention et un nom de combattant sont deux éléments distincts. Pour les anciens personnages, le HUD identifie les portraits à partir du nom dans la fiche.

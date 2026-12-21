@@ -316,6 +316,54 @@
   }
   const marker=t=>/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
   const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale';
+  const legacyTag=n=>is(n,'span.fdc-legacy-line')||/^li=(["'])capacité-spéciale\1$/iu.test(n?.localName||'');
+  const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
+  const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
+  const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);
+  // Ne rattacher que des lignes complètes. Un spoiler, une autre fiche ou
+  // une annotation libre reste en dehors de la liste et de son calcul.
+  function oldList(label,first,title){
+    const text=first?.nodeType===3?first.data.trim().replace(/^:\s*/,''):'';
+    const rows=[];
+    let last=label;
+    if(title==='bonus'&&/^utilise le dé\s*[-–—]\s*[\p{L} ’'-]{1,60}$/iu.test(text)){
+      const list=step(first);
+      if(!is(list,'ul,ol')||!list.children.length||list.querySelector('.combat-séparation,.vitalité,.vitesse,.dégâts')||
+         !Array.from(list.children).every(li=>is(li,'li')&&is(li.firstElementChild,'em')))return;
+      return {label,last:list,list,rows:[{text}]};
+    }
+    if(star(first)){
+      for(let mark=first;star(mark);mark=step(last)){
+        const head=mark.nextSibling,desc=head?.nextSibling;
+        const plain=simpleTitle(head)&&description(desc);
+        const struck=is(head,'span')&&head.childNodes.length===1&&is(head.firstChild,strike)&&
+          head.firstChild.childNodes.length===2&&simpleTitle(head.firstChild.firstChild)&&
+          description(head.firstChild.lastChild)&&desc?.nodeType===3&&/^\s*\[utilisé(?:e)?\]\s*$/i.test(desc.data);
+        if((!plain&&!struck)||(desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
+        last=desc;
+        rows.push({parts:[head,desc],used:struck});
+      }
+      return {label,last,rows};
+    }
+    let tag=first;
+    if(/^vitesse sur [\p{L} ’'-]{2,70}\.?$/iu.test(text)&&line(first.nextSibling)){
+      rows.push({text});last=first;tag=step(first);
+    }
+    // Une fausse balise <li="capacité-spéciale"> peut aussi englober tous
+    // les personnages suivants. Ne prélever que son début, jamais son contenu entier.
+    if(legacyTag(tag))last=tag.previousSibling;
+    while(legacyTag(tag)){
+      const head=tag.firstChild,desc=head?.nextSibling;
+      if(tag.closest(excluded)||!simpleTitle(head)||!description(desc)||unsafe([head])||
+         (desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
+      const parts=[head,desc];
+      let next=desc.nextSibling;
+      while(line(next)){parts.push(next);next=next.nextSibling}
+      rows.push({parts:parts.slice(0,2),source:tag,original:parts});
+      tag=next;
+    }
+    if(rows.length)return {label,last,rows};
+  }
   function abilities(label,prior){
     if(!is(label,header)){
       if(is(label,'ul,ol,li')||stat(label))return;
@@ -324,7 +372,9 @@
     const title=trim(label.textContent);
     if(!/^(?:capacités? spéciales?|bonus)$/.test(title))return;
     const first=step(label);
-    if(is(first,'.fdc-legacy-line')||/^li=["']capacité-spéciale["']$/i.test(first?.localName||''))
+    const old=oldList(label,first,title);
+    if(old)return old;
+    if(legacyTag(first))
       return {last:prior,none:true,partial:true};
     if(first?.nodeType===3 && marker(first.data))return {last:first,none:true};
     if(is(first,'ul,ol')){
@@ -396,6 +446,7 @@
   function undo(wrap){
     const state=originals.get(wrap);
     if(!state||!wrap.parentNode)return;
+    for(const row of state.extracted||[])row.source.prepend(...row.original);
     for(const [p,children] of state.saved)p.replaceChildren(...children);
     wrap.replaceWith(...state.nodes);
     if(state.trapped)state.trapped.listItem.append(...state.trapped.tail);
@@ -466,6 +517,23 @@
       else{
         const ul=list||doc.createElement('ul');
         if(loose)ul.append(...loose);
+        if(card.rows){
+          const state=originals.get(wrap);
+          state.extracted=[];
+          if(list)state.saved.push([list,Array.from(list.childNodes)]);
+          const items=card.rows.map(entry=>{
+            const li=doc.createElement('li');
+            if(entry.source){
+              state.extracted.push(entry);
+              for(const original of entry.original)original.remove();
+            }
+            if(entry.used)li.className='capacité_spéciale utilisée';
+            if(entry.text)li.textContent=entry.text;
+            else li.append(...entry.parts);
+            return li;
+          });
+          ul.prepend(...items);
+        }
         wrap.append(label,ul);
       }
       return wrap;
