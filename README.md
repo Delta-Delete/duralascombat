@@ -4,7 +4,7 @@ Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML 
 
 ## Les adresses à distinguer
 
-Les liens ci-dessous correspondent au dépôt prévu et à son adresse GitHub Pages par défaut. Vérifier le chargement effectif de la page avant de transmettre le code à l’administration.
+GitHub Pages publie le contenu de la branche [gh-pages](https://github.com/Delta-Delete/duralascombat/tree/gh-pages). Une modification enregistrée uniquement sur `main` reste en attente de transfert vers `gh-pages`.
 
 | Destination | Usage |
 | --- | --- |
@@ -18,8 +18,8 @@ Le fichier autonome Duralas-Installation-V2.6.html fonctionne également hors li
 
 ## Avant la première installation
 
-1. Placer le **contenu** de `duralascombat/` à la racine du dépôt du même nom. Conserver les sous-dossiers. Les dossiers de développement de l’archive peuvent rester en local.
-2. Activer GitHub Pages depuis la branche principale, à la racine. Vérifier l’adresse indiquée par GitHub et attendre la fin du déploiement. Si l’adresse diffère, utiliser la véritable racine HTTPS dans l’outil d’installation.
+1. Le site est déjà publié à la racine de `gh-pages`. Pour le reconstruire à partir de l’archive, conserver la structure du dossier `duralascombat/`. Les dossiers de développement peuvent rester en local.
+2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit.
 3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier que les huit portraits s’ouvrent dans l’atelier. L’adresse de configuration doit afficher un JSON dont le mode initial est `essai`.
 4. Vérifier qui peut modifier le dépôt. Le JavaScript hébergé sera exécuté dans les pages du forum. Réserver les droits d’écriture aux personnes de confiance et conserver une possibilité de couper le script depuis Forumactif. Les pages, les portraits et les données de ce dépôt public sont accessibles à tous. Ne jamais y déposer d’identifiants.
 
@@ -36,7 +36,7 @@ Le lanceur intégré au forum consulte la configuration avant de charger le mote
 
 ## Travail du staff
 
-Dans l’outil d’installation, charger le `config.json` actuel avant de modifier la liste. Télécharger le nouveau fichier et remplacer celui du dépôt. Attendre la mise à jour du site puis recharger le sujet.
+Dans l’outil d’installation, charger le [config.json publié](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) avant de modifier la liste. Télécharger le nouveau fichier et remplacer celui de la branche `gh-pages`. Attendre la mise à jour du site puis recharger le sujet.
 
 | Mode | Comportement |
 | --- | --- |
