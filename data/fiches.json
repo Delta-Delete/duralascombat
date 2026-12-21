@@ -4206,6 +4206,34 @@
       ],
       "traits": []
     },
+    "dougal-keane": {
+      "name": "Dougal Keane",
+      "url": "https://www.lemondededuralas.org/u9rpgsheet",
+      "classe": "Rôdeur",
+      "stats": [
+        5099,
+        1271,
+        2302
+      ],
+      "traits": [
+        [
+          "Gardien-en-Chef [Écusson]",
+          "Chaque tour, les points politiques s’ajoutent aux dégâts.",
+          "active"
+        ],
+        [
+          "Pierre de résurrection",
+          "À zéro point de vie, le porteur revient à 1 PV et ignore les dégâts jusqu’au tour suivant.",
+          "active"
+        ],
+        [
+          "Échecs répétés",
+          "Chaque échec critique rapporte 10 pièces d’or.",
+          "active"
+        ]
+      ],
+      "note": "Personnage retrouvé dans les archives. Valeurs relevées sur sa fiche publique."
+    },
     "korrigan": {
       "name": "Korrigan",
       "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
@@ -8138,6 +8166,928 @@
         ]
       ],
       "note": "La vitalité est égale au niveau des joueurs multiplié par 100."
+    },
+    "adepte-du-dragon-tour-noire": {
+      "category": "pnj",
+      "name": "Adepte du Dragon (Tour Noire)",
+      "stats": [
+        1800,
+        800,
+        350
+      ],
+      "traits": [],
+      "note": "Dé de combat « Stryge noir ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "assassin-de-la-confrerie-noire": {
+      "category": "pnj",
+      "name": "Assassin de la Confrérie Noire",
+      "stats": [
+        2600,
+        1600,
+        700
+      ],
+      "traits": [
+        [
+          "Faux strygienne",
+          "Dans l’Est, les dégâts augmentent de 10 %.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge noir ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "executeur": {
+      "category": "pnj",
+      "name": "Exécuteur",
+      "stats": [
+        2600,
+        700,
+        1600
+      ],
+      "traits": [
+        [
+          "Saignement",
+          "Chaque coup réussi ajoute une perte de 70 points de vitalité par tour.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge noir ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "zephalia": {
+      "category": "pnj",
+      "name": "Zéphalia, la Matriarche Noire",
+      "stats": [
+        9666,
+        2333,
+        2777
+      ],
+      "traits": [
+        [
+          "Appel strygien",
+          "Deux Exécuteurs combattent avec Zéphalia.",
+          "imblocable"
+        ],
+        [
+          "Croix strygienne",
+          "La première frappe qui touche inflige 5 777 dégâts, ou 7 221 en critique.",
+          "active"
+        ],
+        [
+          "Peur de l’échec",
+          "Même un échec critique inflige 694 dégâts.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge noir ». En mode hardcore, un Assassin de la Confrérie Noire renforce son camp.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "pillard-swen-jah": {
+      "category": "pnj",
+      "name": "Pillard Swen'jah",
+      "stats": [
+        300,
+        200,
+        150
+      ],
+      "traits": [],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "cavalier-swen-jah": {
+      "category": "pnj",
+      "name": "Cavalier Swen'jah",
+      "stats": [
+        500,
+        700,
+        350
+      ],
+      "traits": [],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "elephant-de-guerre-swen-jah": {
+      "category": "pnj",
+      "name": "Éléphant de guerre Swen’jah",
+      "stats": [
+        3000,
+        200,
+        800
+      ],
+      "traits": [
+        [
+          "Séisme pachydermique",
+          "L’attaque touche tous les combattants.",
+          "active"
+        ]
+      ],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "seigneur-de-guerre-swen-jah": {
+      "category": "pnj",
+      "name": "Seigneur de guerre Swen’jah",
+      "stats": [
+        2000,
+        400,
+        650
+      ],
+      "traits": [
+        [
+          "Ralliement Swen’gah",
+          "Un pillard rejoint le seigneur par adversaire, plus un par adversaire en mode hardcore.",
+          "active"
+        ],
+        [
+          "Pluie de flèches",
+          "Une volée retire 300 points de vitalité à chaque adversaire tous les trois tours.",
+          "active"
+        ]
+      ],
+      "note": "Les pillards invoqués ont 300 de vitalité, 200 de vitesse et 150 de dégâts.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#75945"
+    },
+    "adepte-du-dragon-tour-blanche": {
+      "category": "pnj",
+      "name": "Adepte du Dragon (Tour Blanche)",
+      "stats": [
+        1600,
+        800,
+        550
+      ],
+      "traits": [],
+      "note": "Dé de combat « Stryge blanc ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "entache-pardonne": {
+      "category": "pnj",
+      "name": "Entaché pardonné",
+      "stats": [
+        2800,
+        1300,
+        800
+      ],
+      "traits": [
+        [
+          "Faux strygienne",
+          "Dans l’Est, les dégâts augmentent de 10 %.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge blanc ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "purificateur": {
+      "category": "pnj",
+      "name": "Purificateur",
+      "stats": [
+        2750,
+        400,
+        1750
+      ],
+      "traits": [
+        [
+          "Purification",
+          "Sur une cible sensible à la purification, chaque critique réduit les statistiques de 10 %.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge blanc ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "kalheb": {
+      "category": "pnj",
+      "name": "Kalheb, le Patriarche Blanc",
+      "stats": [
+        10000,
+        1677,
+        3000
+      ],
+      "traits": [
+        [
+          "Appel strygien",
+          "Deux Purificateurs rejoignent le patriarche dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Parades parfaites",
+          "Le patriarche gagne 928 points de vitalité au départ.",
+          "active"
+        ],
+        [
+          "Colère Blanche",
+          "Sous 3 300 points de vitalité, le patriarche encore en vie gagne 33 % de vitesse et de dégâts une seule fois.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Stryge blanc ». En mode hardcore, un Entaché pardonné intervient.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "paysan-nordien": {
+      "category": "pnj",
+      "name": "Paysan nordien",
+      "stats": [
+        850,
+        512,
+        739
+      ],
+      "traits": [
+        [
+          "L’union fait la force",
+          "Dès le deuxième tour, cinq autres paysans interviennent et chacun gagne 15 % de vitalité.",
+          "imblocable"
+        ]
+      ],
+      "note": "En mode hardcore, Halvor Wilhelm rejoint les paysans.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "halvor-wilhelm": {
+      "category": "pnj",
+      "name": "Halvor Wilhelm ou l’un de ses compagnons d’arme",
+      "stats": [
+        1885,
+        735,
+        2590
+      ],
+      "traits": [
+        [
+          "Force brute",
+          "Critiques renforcés de 25 %. Un échec critique inflige un quart des dégâts de base.",
+          "active"
+        ]
+      ],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "eivind-forsberg": {
+      "category": "pnj",
+      "name": "Eivind Forsberg",
+      "stats": [
+        2925,
+        2650,
+        2825
+      ],
+      "traits": [
+        [
+          "Postures automatiques",
+          "L’adversaire détermine les postures. Les ensorceleurs ne peuvent pas les bloquer. Chaque posture peut se combiner aux autres une fois.",
+          "imblocable"
+        ],
+        [
+          "Panthère",
+          "Face aux furtifs, insectes ou arachnides, la vitalité double et la vitesse baisse de 10 %.",
+          "active"
+        ],
+        [
+          "Serpent",
+          "Face aux magiciens, dragons ou dinosaures, la vitesse double et les dégâts baissent de 10 %.",
+          "active"
+        ],
+        [
+          "Lièvre",
+          "Face aux classes spéciales, spectres ou morts-vivants, les dégâts doublent et la vitalité baisse de 10 %.",
+          "active"
+        ],
+        [
+          "Auroch",
+          "Face aux aventuriers ou aux abominations, les statistiques baissent de 10 %.",
+          "active"
+        ],
+        [
+          "Lutteur",
+          "Sans arme, les bénéfices des postures augmentent de 25 %.",
+          "active"
+        ]
+      ],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "kjeld-odegard": {
+      "category": "pnj",
+      "name": "Kjeld Ødegård",
+      "stats": [
+        4945,
+        4260,
+        4825
+      ],
+      "traits": [
+        [
+          "Aura du Berseker",
+          "Chaque échec critique ajoute la moitié des dégâts de base jusqu’à la fin du combat.",
+          "active"
+        ],
+        [
+          "Fureur sacrée",
+          "Kjeld dispose du pouvoir Alpha.",
+          "imblocable"
+        ],
+        [
+          "Alpha",
+          "Contre un ennemi plus résistant, Kjeld ne subit qu’un quart des dégâts et peut attaquer chaque adversaire plus lent.",
+          "active"
+        ]
+      ],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "groa": {
+      "category": "pnj",
+      "name": "Gróa, la Völva",
+      "stats": [
+        4415,
+        2490,
+        3405
+      ],
+      "traits": [
+        [
+          "Guérisseur",
+          "Gróa lance le dé Soin.",
+          "active"
+        ],
+        [
+          "Salvateur",
+          "Après un échec critique, les dégâts et effets subis au tour suivant sont réduits de moitié.",
+          "active"
+        ],
+        [
+          "Les Tisseuses de Paix",
+          "Gróa garde l’initiative. Elle gagne 50 % de vitalité si l’équipe opposée est plus rapide.",
+          "imblocable"
+        ],
+        [
+          "Seiðr",
+          "Tous les trois tours, elle appelle un manegarm de cristal.",
+          "active"
+        ]
+      ],
+      "note": "",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "gunvor-skeggadottir": {
+      "category": "pnj",
+      "name": "Gunvor Skeggadóttir",
+      "stats": [
+        4845,
+        3260,
+        3175
+      ],
+      "traits": [
+        [
+          "Prévision",
+          "Les premières attaques reçues à chaque tour font demi-dégâts, effets compris.",
+          "active"
+        ],
+        [
+          "Serment",
+          "Les adversaires étrangers au Nord subissent 35 % de dégâts supplémentaires.",
+          "active"
+        ]
+      ],
+      "note": "En mode hardcore, Kjeld intervient, puis un compagnon de Halvor ou Halvor lui-même par joueur hardcore supplémentaire.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "uwe-nystrom": {
+      "category": "pnj",
+      "name": "Uwe Nyström",
+      "stats": [
+        4925,
+        3780,
+        4695
+      ],
+      "traits": [
+        [
+          "Cible marquée",
+          "Les coups réussis posent jusqu’à trois marques de 15 % ou 20 % qui amplifient les attaques alliées.",
+          "active"
+        ],
+        [
+          "Envolée de sbires",
+          "Quatre soldats rejoignent Uwe tous les deux tours. Chacun a 1 500 de vitalité, 600 de vitesse et 1 350 de dégâts.",
+          "active"
+        ],
+        [
+          "Bouclier du Haut-Gradé",
+          "Si Uwe perd la moitié de sa vitalité avant le troisième tour, il en récupère 30 % à ce tour.",
+          "active"
+        ]
+      ],
+      "note": "En mode hardcore, Gunvor intervient, puis Halvor ou un compagnon par joueur hardcore supplémentaire.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "kaalv-volundarson-lofgren": {
+      "category": "pnj",
+      "name": "Kaalv Volundarson Löfgren",
+      "stats": [
+        1925,
+        1650,
+        1555
+      ],
+      "traits": [
+        [
+          "Arlequin",
+          "Le dé Arlequin détermine les effets de ses lames.",
+          "active"
+        ],
+        [
+          "Piège",
+          "Si un adversaire fait un échec critique contre Kaalv ou ses invocations, il subit 33 % de ses propres dégâts.",
+          "active"
+        ],
+        [
+          "Protection de l’héritier",
+          "Face à plus de deux joueurs, Gunvor rejoint Kaalv.",
+          "active"
+        ],
+        [
+          "Deck de paralysie",
+          "La cible touchée est paralysée. Une même cible ne peut subir cette paralysie deux tours de suite.",
+          "active"
+        ],
+        [
+          "Decktarash",
+          "La lame tirée détermine la perte de statistiques, la guérison ou le poison.",
+          "active"
+        ],
+        [
+          "Cartes de Confusion",
+          "Retirer plus de 30 % d’une statistique à l’ennemi confère un tour d’invisibilité, interrompu par un critique.",
+          "active"
+        ]
+      ],
+      "note": "Un renfort de Halvor ou de sa troupe par joueur hardcore. Les bonus et modalités des lames figurent dans la fiche d’origine.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "eydis-volundardottir-lofgren": {
+      "category": "pnj",
+      "name": "Eydis Volundardóttir Löfgren",
+      "stats": [
+        3975,
+        2140,
+        3055
+      ],
+      "traits": [
+        [
+          "Ensorceleur",
+          "Annule un bonus adverse, en priorité celui de classe, puis le plus puissant.",
+          "active"
+        ],
+        [
+          "Arcanes sombres",
+          "Au départ, chaque bonus neutralisé rapporte 15 % aux statistiques, dans la limite de 60 %.",
+          "active"
+        ],
+        [
+          "Conspiration",
+          "Eydis attaque avant ses alliés comme ses ennemis.",
+          "imblocable"
+        ],
+        [
+          "Complicité",
+          "Kaalv rejoint Eydis face à plus de deux adversaires.",
+          "imblocable"
+        ]
+      ],
+      "note": "En mode hardcore, Halvor ou un compagnon intervient pour chaque joueur concerné.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "volundr-lofgren": {
+      "category": "pnj",
+      "name": "Volundr Löfgren",
+      "stats": [
+        5415,
+        3510,
+        5665
+      ],
+      "traits": [
+        [
+          "Force brute",
+          "Critiques renforcés de 25 %. Un échec critique inflige un quart des dégâts de base.",
+          "active"
+        ],
+        [
+          "Combattant expérimenté",
+          "Sur un échec critique ennemi, Volundr riposte pour un quart des dégâts prévus en cas de réussite.",
+          "imblocable"
+        ],
+        [
+          "Foi du peuple",
+          "Gunvor combat avec Volundr.",
+          "active"
+        ]
+      ],
+      "note": "En mode hardcore, Gróa intervient, puis Uwe à partir du deuxième joueur concerné.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "dara": {
+      "category": "pnj",
+      "name": "Dara",
+      "stats": [
+        1777,
+        905,
+        836
+      ],
+      "traits": [
+        [
+          "Oreille absolue",
+          "Les adversaires perdent 15 % de dégâts par tour.",
+          "active"
+        ],
+        [
+          "Cri de guerre",
+          "Avec quatre partitions et des percussions, Dara commence avec 50 % de vitalité et de dégâts supplémentaires.",
+          "active"
+        ],
+        [
+          "Comptine magique",
+          "Rend 10 % de vitalité par tour pendant deux tours.",
+          "active"
+        ],
+        [
+          "Mòlìhuā",
+          "À chaque tour, une plante ensorcelée rejoint Dara. Les critiques gagnent 25 %.",
+          "active"
+        ],
+        [
+          "La Mare Séillaise",
+          "Pendant trois tours, les alliés ne reçoivent que la moitié des dégâts adverses.",
+          "active"
+        ],
+        [
+          "Requiem",
+          "Une fois par combat, un critique met une cible K.O. et blesse les autres.",
+          "active"
+        ],
+        [
+          "Ablution",
+          "Au prochain tour, les attaques réussies deviennent des échecs critiques et les critiques des réussites ordinaires. Un échec critique inflige 150 dégâts à son auteur.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Djöllfulin ». Les conditions et délais des partitions figurent dans la fiche d’origine.",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "chenglei-fuhua": {
+      "category": "pnj",
+      "name": "Chenglei Fuhua",
+      "stats": [
+        1925,
+        1910,
+        1275
+      ],
+      "traits": [
+        [
+          "Flèche ardente",
+          "La première frappe réussie gagne 20 % de dégâts. La brûlure retire 10 % de vitalité par tour.",
+          "active"
+        ],
+        [
+          "Flèche explosive",
+          "Avec un arc, le supplément d’un critique touche la même cible ou une autre.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Djöllfulin ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "chanveasna-punlok": {
+      "category": "pnj",
+      "name": "Chanveasna Punlok",
+      "stats": [
+        3450,
+        920,
+        1690
+      ],
+      "traits": [
+        [
+          "Arcanes destructrices",
+          "La magie de destruction donne un bonus de 25 % aux alliés.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Mage ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "isamu": {
+      "category": "pnj",
+      "name": "Isamu",
+      "stats": [
+        5040,
+        910,
+        1013
+      ],
+      "traits": [
+        [
+          "Secousse volcanique",
+          "Les adversaires perdent 20 % de vitalité au premier tour, puis 5 % à chaque tour.",
+          "active"
+        ],
+        [
+          "Protecteur",
+          "Les dégâts reçus sont réduits de moitié.",
+          "active"
+        ],
+        [
+          "Sans peur",
+          "Chaque attaque reçue accroît les dégâts d’Isamu de 10 %. Il peut encaisser les coups destinés à un allié.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Djöllfulin ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "eui-gan": {
+      "category": "pnj",
+      "name": "Euî'Gan",
+      "stats": [
+        5075,
+        1020,
+        975
+      ],
+      "traits": [
+        [
+          "Frappe du Doyen",
+          "Le bonus de chaque critique atteint 90 %.",
+          "active"
+        ],
+        [
+          "Maîtrise parfaite",
+          "La première frappe réussie gagne 10 % de dégâts par arme possédée.",
+          "active"
+        ]
+      ],
+      "note": "Dé de combat « Djöllfulin ».",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#82180"
+    },
+    "circaen": {
+      "category": "pnj",
+      "name": "Circaën",
+      "stats": [
+        "—",
+        "—",
+        "—"
+      ],
+      "traits": [],
+      "note": "Cheffe de la maison Dæmocienne. Feuille de personnage non activée au moment du relevé.",
+      "url": "https://www.lemondededuralas.org/u952rpgsheet"
+    },
+    "anor": {
+      "category": "familier",
+      "name": "Anor",
+      "url": "https://www.lemondededuralas.org/t2780-event-5e-anniversairela-bataille-de-l-oasis",
+      "stats": [
+        "—",
+        "—",
+        "—"
+      ],
+      "traits": [],
+      "note": "Aigle géant de Dougal Keane. Emblème des Gardiens. Les bonus appartiennent à son porteur."
+    },
+    "lyllith-von-driss": {
+      "category": "compagnon",
+      "name": "Lyllith Von Driss",
+      "url": "https://www.lemondededuralas.org/t6671-tabasser-pour-avoir-des-informations-pw-carmina-ashaisha-cyrus-lariela",
+      "stats": [
+        717,
+        518,
+        "136 (-20%) (-60/t)"
+      ],
+      "note": "Compagnonne de Carmina Von Darken. Valeurs et effets du combat cité.",
+      "traits": [
+        [
+          "Lame Cœurs",
+          "Les effets de vitalité gagnent 10 %.",
+          "active"
+        ],
+        [
+          "Deck d’invocation",
+          "Invoque un à quatre chatons démoniaques selon le tour, dans la limite de dix en jeu.",
+          "active"
+        ],
+        [
+          "Fureur Von Darken",
+          "Le cœur renforce ici les critiques de l’équipe de 12,5 %.",
+          "active"
+        ],
+        [
+          "Robe interplanaire",
+          "Les invocations gagnent 50 par statistique.",
+          "active"
+        ],
+        [
+          "Chausses aux cent visages",
+          "Les invocations gagnent 50 par statistique.",
+          "active"
+        ]
+      ]
+    },
+    "zu-kun-gal": {
+      "category": "compagnon",
+      "name": "Zu'kun Gal",
+      "url": "https://www.lemondededuralas.org/t5975-fiche-gig-gal-nam-kal",
+      "stats": [
+        2415,
+        553,
+        959
+      ],
+      "note": "Compagnon de Gig’gal Nam’kal. Valeurs de la fiche du personnage.",
+      "traits": [
+        [
+          "Schadenfreude",
+          "À chaque réussite, un allié gagne 3 % par statistique, ou 5 % sur un critique.",
+          "active"
+        ],
+        [
+          "Corde de conjuration",
+          "À chaque réussite, les dégâts de la cible diminuent de 3 %, ou de 5 % sur un critique.",
+          "active"
+        ],
+        [
+          "Sag-ush",
+          "Les coups critiques gagnent 38 %.",
+          "active"
+        ]
+      ]
+    },
+    "ki-gar": {
+      "category": "compagnon",
+      "name": "Ki-Gar",
+      "url": "https://www.lemondededuralas.org/t5989-le-comptoir-de-zev",
+      "stats": [
+        925,
+        253,
+        423
+      ],
+      "note": "Compagnon de Kli-Cti. Valeurs de l’exemple du Comptoir de Zev.",
+      "traits": [
+        [
+          "Back to You",
+          "Renvoie 40 dégâts par attaque subie (45 ☼).",
+          "active"
+        ],
+        [
+          "Conception de géni",
+          "Bushi augmente les effets de 12,5 %.",
+          "active"
+        ],
+        [
+          "Installation ensablée",
+          "Les échecs critiques renforcent la résistance de l’équipe, sauf dans les Mers et Océans.",
+          "active"
+        ],
+        [
+          "Organisme hors du commun",
+          "Réduit d’un quart les pertes de statistiques par tour.",
+          "active"
+        ],
+        [
+          "Armement d’épaule",
+          "Invoque une tourelle curative et protectrice.",
+          "active"
+        ]
+      ]
+    },
+    "chat-demoniaque": {
+      "category": "invocation",
+      "name": "Chat démoniaque",
+      "url": "https://www.lemondededuralas.org/t6671-tabasser-pour-avoir-des-informations-pw-carmina-ashaisha-cyrus-lariela",
+      "stats": [
+        165,
+        150,
+        "150 (-60/t)"
+      ],
+      "note": "Invocation de Lyllith. Le chaton démoniaque de ce combat est blanc et porte de longues griffes.",
+      "traits": []
+    },
+    "cop-01": {
+      "category": "invocation",
+      "name": "Cop-01",
+      "url": "https://www.lemondededuralas.org/t5989-le-comptoir-de-zev",
+      "stats": [
+        3850,
+        "250 (313☼)",
+        "250 (313☼)"
+      ],
+      "note": "Tourelle de Kli-Cti. Valeurs de l’exemple du Comptoir de Zev.",
+      "traits": [
+        [
+          "Brume curative",
+          "Les alliés hors invocations récupèrent 200 points de vitalité chaque tour (250 ☼).",
+          "active"
+        ],
+        [
+          "Phalange",
+          "La tourelle protège Kli-Cti des attaques tant qu’elle reste en état de marche. Les bonus de vitesse sont ignorés.",
+          "active"
+        ]
+      ]
+    },
+    "armement-ki-gar": {
+      "category": "invocation",
+      "name": "Armement d’épaule de Ki-Gar",
+      "url": "https://www.lemondededuralas.org/t5989-le-comptoir-de-zev",
+      "stats": [
+        1733,
+        "125 (141☼)",
+        "125 (141☼)"
+      ],
+      "note": "Tourelle de Ki-Gar. Valeurs de l’exemple du Comptoir de Zev.",
+      "traits": [
+        [
+          "Brume curative",
+          "Les alliés hors invocations récupèrent 100 points de vitalité chaque tour (113 ☼).",
+          "active"
+        ],
+        [
+          "Phalange",
+          "Protège Ki-Gar tant que la tourelle reste opérationnelle. Les bonus de vitesse sont ignorés.",
+          "active"
+        ]
+      ]
+    },
+    "poupee": {
+      "category": "invocation",
+      "name": "Poupée",
+      "url": "https://www.lemondededuralas.org/t5885-combat-sslozmek-hann-contre-carmina-von-darken-melhyndil",
+      "stats": [
+        150,
+        150,
+        170
+      ],
+      "note": "Deck d’invocation de Carmina. Valeurs du premier tour contre Sslozmek Hann.",
+      "traits": []
+    },
+    "roi-des-lames": {
+      "category": "invocation",
+      "name": "Roi des Lames",
+      "url": "https://www.lemondededuralas.org/t5885-combat-sslozmek-hann-contre-carmina-von-darken-melhyndil",
+      "stats": [
+        1050,
+        300,
+        50
+      ],
+      "note": "Valeurs du premier tour contre Sslozmek Hann. La carte de base donne 1 000, 250 et 0.",
+      "traits": [
+        [
+          "Tarot Toro",
+          "Les alliés hors invocations gagnent 10 % de dégâts au début du combat, puis 5 % à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "dame-des-lames": {
+      "category": "invocation",
+      "name": "Dame des Lames",
+      "url": "https://www.lemondededuralas.org/t63-liste-des-equipements-disponibles",
+      "stats": [
+        1000,
+        250,
+        0
+      ],
+      "note": "Carte de cœur, statistiques de base.",
+      "traits": [
+        [
+          "Tarot Toro",
+          "Les alliés hors invocations gagnent 10 % de vitalité au début du combat, puis 5 % à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "valet-des-lames": {
+      "category": "invocation",
+      "name": "Valet des Lames",
+      "url": "https://www.lemondededuralas.org/t63-liste-des-equipements-disponibles",
+      "stats": [
+        500,
+        500,
+        500
+      ],
+      "note": "Carte de trèfle, statistiques fixes.",
+      "traits": []
+    },
+    "lame-tranchante": {
+      "category": "invocation",
+      "name": "Lame tranchante",
+      "url": "https://www.lemondededuralas.org/t63-liste-des-equipements-disponibles",
+      "stats": [
+        "5 × niv.",
+        "5 × niv.",
+        "5 × niv."
+      ],
+      "note": "Royal invoque une lame chaque tour. Le niveau de l’arlequin détermine ses statistiques.",
+      "traits": []
+    },
+    "poupee-sanguine": {
+      "category": "invocation",
+      "name": "Poupée sanguine",
+      "url": "https://www.lemondededuralas.org/t7029-combat-carmina-v-s-kli-cti",
+      "stats": [
+        320,
+        320,
+        320
+      ],
+      "traits": [],
+      "note": "Invocation de Carmina contre Kli-Cti. Valeurs du combat cité."
     }
   }
 }

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="../hud.css">
+<title>Dùralas · PNJ et renforts</title>
+<style>
+:root{color-scheme:dark;--serif:Georgia,serif;--gold:#e4c487;--line:#665235;--paper:#f5e6ca}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 63% 0%,#31291966,transparent 58%) fixed,#101113;color:#dfd7c6;font:14px/1.45 'Segoe UI',sans-serif}
+main{width:min(962px,95%);margin:auto;padding:16px 0 32px}
+header,nav,.tools,.group,.buttons,.search,.paging,footer{display:flex;align-items:center;gap:10px}
+header{border-bottom:1px solid var(--line);padding-bottom:12px;gap:13px;flex-wrap:wrap}
+header>div{margin-right:auto}
+svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header svg{color:var(--gold);width:40px;height:46px;stroke-width:1.3}
+small{font-size:10px;font-weight:600;letter-spacing:.21em;color:var(--gold);text-transform:uppercase}
+h1{font:400 clamp(24px,4vw,31px)/1.15 var(--serif);margin:2px 0 0;color:var(--paper)}
+a,button,select{font:500 13px/1.3 'Segoe UI',sans-serif;color:#e8d1a9;border:1px solid #554832;background:#24211d;border-radius:4px;padding:8px 12px;text-decoration:none;cursor:pointer}
+nav a:first-child{background:linear-gradient(#e9cf9c,#bf965b);color:#24190e;border-color:#e4bf79}
+a:hover,button:enabled:hover,select:hover{border-color:var(--gold);filter:brightness(1.13)}
+a:focus-visible,button:focus-visible,select:focus-visible,.search:focus-within{outline:2px solid #ffdc97;outline-offset:2px;z-index:1}
+.tools{position:sticky;top:0;z-index:3;gap:10px 14px;flex-wrap:wrap;padding:12px 0;margin:0 0 8px;min-width:0;background:#141517fa;border:0;border-bottom:1px solid #554832}
+.tools:disabled{opacity:.6}
+.search{min-width:0;flex:1;background:#0d0e10;border:1px solid #4f4538;border-radius:4px;padding-inline:10px;gap:7px;color:var(--gold)}
+#searchBar{display:flex;align-items:center;width:100%;gap:8px}
+#searchBar select,#reset{height:36px;padding:7px 9px;min-width:0}
+#category{width:185px}
+#group{width:195px}
+#portrait{width:172px}
+#reset{color:#d5c3a0;background:transparent}
+#reset:disabled{opacity:.52;cursor:default}
+#hint{flex:1;min-width:200px;margin:0;color:#dabb85}
+#details{color:#b8ae99}
+#count{min-width:0}
+#width{margin-left:auto}
+.search input{padding:7px 0;min-height:34px;background:none;border:0;outline:0;color:#efe7d9;font:inherit;width:100%;min-width:0}
+.search input::placeholder{color:#aba497}
+.group,.buttons{color:#c6bba6;font-size:13px}
+.buttons{gap:0;isolation:isolate}
+.buttons button{background:#1b1b1b;color:#c9c1b3;border-color:#4b4030;border-radius:0;min-width:36px;min-height:36px;margin-left:-1px;padding:7px 11px}
+.buttons button:first-child{border-radius:4px 0 0 4px;margin-left:0}
+.buttons button:last-child{border-radius:0 4px 4px 0}
+.buttons button[aria-pressed=true]{color:#ffdc95;background:#403425;border-color:#927243;z-index:1}
+.buttons button:hover{color:var(--paper);border-color:#b09565;z-index:2}
+.buttons button:focus-visible{z-index:3}
+output{color:#dbbf8f;font-size:13px}
+.paging{justify-content:space-between;margin:9px auto;flex-wrap:wrap}
+.paging nav{margin-left:auto;gap:5px;width:auto}
+.paging button,.paging select{padding:4px 7px;min-height:33px}
+.paging button{min-width:35px;font:21px/1 var(--serif)}
+.paging button:disabled{opacity:.42;cursor:default}
+.info{margin:0 0 10px;color:#b8ae99;font-size:13px}
+.references .race{font:italic 15px var(--serif);color:var(--paper);margin-right:auto}
+.references .missing{color:#f2bd84;background:#35291d;border-radius:4px;padding:3px 7px;font-size:12px}
+.references .note{font-size:13px;line-height:1.55}
+.references .edit{color:var(--gold)}
+header nav{flex-wrap:wrap;max-width:100%}
+#notice{text-align:center;color:#e5ca9b;font:18px/1.5 var(--serif);margin:44px auto}
+#cards{margin:auto;position:relative;background:linear-gradient(115deg,#171517,#0f0f11 65%);border:1px solid var(--line);box-shadow:inset 0 0 22px #0006}
+#cards.mobile{max-width:390px}
+#cards:before,#cards:after{content:'';position:absolute;z-index:1;pointer-events:none;border:solid #c59445;width:38px;height:25px}
+#cards:before{top:5px;left:5px;border-width:1px 0 0 1px}
+#cards:after{bottom:5px;right:5px;border-width:0 1px 1px 0}
+article{position:relative}
+article:not([hidden])~article:before{display:block;position:absolute;content:'';height:1px;left:2%;right:2%;top:0;background:linear-gradient(90deg,transparent,#756141 9%,#51463280 65%,transparent)}
+.references{margin:0 30px;padding:0 0 16px;display:flex;flex-wrap:wrap;gap:7px 19px;align-items:center;color:#b8ae99;font-size:13px;overflow-wrap:anywhere}
+.mobile .references{margin-inline:17px}
+.references p{margin:0;flex-basis:100%}
+.references a{padding:3px 0;border:none;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8f7448}
+.references a:hover{color:#fff3d4}
+.postbody{padding:18px 30px 4px;color:#dbcca8;font:15px/1.5 'Philosopher',Arial,sans-serif;overflow-wrap:anywhere}
+.mobile .postbody{padding-inline:17px}
+.postbody+.postbody{position:relative}
+.postbody+.postbody:before{content:'';position:absolute;left:3%;top:0;width:72%;border-top:1px dashed #74613f66}
+.postbody .pnj{color:#ebc27f}
+.postbody .invocation{color:#a7c7f1}
+.postbody .familier{color:#96d8b1}
+.postbody .compagnon{color:#dfbaf4}
+.postbody .vitalité{color:#40be70}
+.postbody .vitesse{color:#fc0}
+.postbody .dégâts{color:#ff4238}
+.postbody ul{margin:.5em 0;padding-left:22px}
+.postbody [data-fdc]>span.bestiaire-champ:has(+ul),.postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
+.postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
+.postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
+.postbody [data-fdc] li.capacité_spéciale{padding-block:6px!important}
+.postbody [data-fdc] li.capacité_spéciale:before{margin-top:2px!important}
+footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13px}
+@media(max-width:935px){
+  .tools{gap:8px 12px}
+  #searchBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .search{grid-column:1/4}
+  #searchBar select{width:100%}
+  #reset{grid-area:1/4}
+  #portrait{grid-column:3/5}
+  #hint{min-width:145px;font-size:12px}
+}
+@media(max-width:690px){
+  main{padding-block:12px}
+  header{gap:10px}
+  nav{width:100%;gap:7px}
+  nav a{padding:7px 9px}
+  .tools{padding-block:9px;gap:8px}
+  #searchBar{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .search{padding-inline:7px}
+  #searchBar select{padding-inline:4px;font-size:12px}
+  #hint{flex-basis:100%;order:3}
+  .group>span{display:none}
+  .buttons button{padding:7px 9px;min-width:33px}
+  .postbody{padding-inline:17px}
+  .references{margin-inline:17px;gap:8px 15px}
+  .references .race{flex-basis:100%}
+  .paging{gap:5px}
+}
+@media(max-width:520px){
+  .tools{position:static}
+  #searchBar{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .search{grid-column:1/4}
+  #reset{grid-area:1/4;font-size:12px;padding-inline:1px}
+  #portrait{grid-column:1/5}
+  #group{grid-column:3/5}
+  #category{grid-column:1/3}
+  #searchBar select{padding-inline:7px}
+  .paging nav{gap:3px}
+  .paging button,.paging select{padding-inline:4px}
+  .paging button{min-width:31px}
+  .buttons button{padding-inline:6px;min-width:29px;font-size:12px}
+  .search input,output,.paging select{font-size:12px}
+}
+@media(max-width:620px){
+  header nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:6px}
+  header nav a{grid-column:span 2;display:grid;place-items:center;min-height:36px;font-size:12px;padding:6px 3px;text-align:center}
+  header nav a:nth-child(n+4){grid-column:span 3}
+}
+@media(max-height:520px){.tools{position:static}}
+</style>
+</head>
+<body>
+<main id="haut">
+<header>
+<svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
+<div><small>Dùralas · Combat</small><h1>PNJ et renforts</h1></div>
+<nav><a href="../editeur/">Atelier</a><a href="../joueurs/">Joueurs</a><a href="../bestiaire/">Bestiaire</a><a href="../simulateur/">Simulateur</a><a href="./sources/">Originaux et crédits</a></nav>
+</header>
+<fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
+  <div id="searchBar">
+  <label class="search">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="search" autocomplete="off" placeholder="Nom, alias ou groupe…" aria-label="Rechercher par nom, alias, groupe ou catégorie">
+  </label>
+  <select id="category" aria-label="Filtrer par catégorie"></select>
+  <select id="group" aria-label="Filtrer par groupe ou race"></select>
+  <select id="portrait" aria-label="Filtrer par présence du portrait"></select>
+  <button id="reset" type="button" disabled>Réinitialiser</button>
+  </div>
+  <p class="info" id="hint"><span id="freshness" role="status"></span> <span id="details"></span></p>
+  <div class="group"><span>Capacités</span>
+    <div id="amount" class="buttons" role="group" aria-label="Capacités de la fiche ou nombre d’exemples">
+      <button type="button" data-count="fiche" aria-pressed="true">Fiche</button>
+      <button type="button" data-count="0" aria-label="0 capacité" aria-pressed="false">0</button>
+      <button type="button" data-count="4" aria-label="4 capacités" aria-pressed="false">4</button>
+      <button type="button" data-count="12" aria-label="12 capacités" aria-pressed="false">12</button>
+      <button type="button" data-count="compare" aria-label="Comparer les fiches avec 0 et 4 capacités" aria-pressed="false">0 et 4</button>
+    </div>
+  </div>
+  <div class="buttons" id="width" role="group" aria-label="Largeur des fiches">
+    <button type="button" data-width="large" aria-pressed="true">Large</button>
+    <button type="button" data-width="mobile" aria-pressed="false">Mobile</button>
+  </div>
+</fieldset>
+<div class="paging" id="pages" hidden>
+  <output id="count" for="search category group portrait"></output>
+  <nav aria-label="Pages des PNJ et renforts">
+    <button type="button" aria-label="Page précédente">‹</button>
+    <select aria-label="Numéro de page"></select>
+    <button type="button" aria-label="Page suivante">›</button>
+  </nav>
+</div>
+<noscript>Active JavaScript pour afficher les portraits.</noscript>
+<p id="notice" role="status">Chargement des portraits…</p>
+<section id="cards" aria-label="Fiches de combat" hidden></section>
+<div class="paging" id="endPages" hidden></div>
+<footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
+</main>
+<script>
+(async function(){
+  'use strict';
+  const el=id=>document.getElementById(id);
+  const cards=el('cards'),tools=el('tools'),notice=el('notice');
+  const root=new URL('../',location.href).href;
+  const categories=new Map([['pnj','PNJ'],['invocation','Invocation'],['compagnon','Compagnon'],['familier','Familier']]);
+  const groups=new Map(),initial=new URL(location.href).searchParams.get('portrait');
+  const rows=[],pageSize=12;
+  const selectors=['category','group','portrait'];
+  const collator=new Intl.Collator('fr',{sensitivity:'base',numeric:true});
+  let matches=[],shown=[],pageNumber=1,focus=null,count='fiche',date='',hud;
+  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
+  const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
+  const examples=[
+    ['active','Garde','Réduit les dégâts du premier coup reçu pendant le tour.'],
+    ['imblocable','Ténacité','Permet de résister à une entrave.'],
+    ['utilisée','Riposte','Cette action a déjà été utilisée.'],
+    ['inactive','Élan','La vitesse augmente au prochain tour.'],
+    ['active','Précision','Améliore les chances de toucher la cible.'],
+    ['bloquée','Parade','La protection est suspendue ce tour-ci.'],
+    ['imblocable','Instinct','Détecte un adversaire dissimulé.'],
+    ['active','Endurance','Restaure une partie de la vitalité perdue.'],
+    ['inactive','Fureur','Se déclenche à mi-vie.'],
+    ['utilisée','Esquive','La première attaque a été évitée.'],
+    ['volée','Renfort','L’adversaire bénéficie de cet effet.'],
+    ['active','Dernier souffle','La puissance augmente au dernier tour.']
+  ];
+  function add(parent,tag,css,text){
+    const n=document.createElement(tag);
+    if(css)n.className=css;
+    if(text!=null)n.textContent=String(text);
+    parent.append(n);
+    return n;
+  }
+  function readSheet(raw){
+    if(!raw||(!Array.isArray(raw.stats)&&!Array.isArray(raw.traits)))return null;
+    const stats=[0,1,2].map(i=>{
+      const value=Array.isArray(raw.stats)?raw.stats[i]:null;
+      return Number.isFinite(value)||typeof value==='string'&&value.trim()&&!/^[-–—]$/.test(value.trim())?value:'—';
+    });
+    const states=['active','imblocable','utilisée','bloquée','volée','inactive'];
+    const traits=Array.isArray(raw.traits)?raw.traits.filter(t=>Array.isArray(t)&&typeof t[0]==='string'&&t[0].trim()):[];
+    return {
+      stats,
+      traits:traits.map(([title,text,state])=>[states.includes(state)?state:'active',title,typeof text==='string'?text:'']),
+      note:typeof raw.note==='string'?raw.note:''
+    };
+  }
+  function message(row,traits){
+    const {box:parent,name,sheet}=row;
+    const n=traits.length;
+    const post=add(parent,'div','postbody');
+    post.setAttribute('aria-label',name+' · '+n+(n>1?' capacités':' capacité'));
+    add(post,'span','titre','Combat').hidden=true;
+    add(post,'strong',row.category,name);
+    post.append(' : ');
+    const [hp,speed,damage]=sheet?.stats||['—','—','—'];
+    add(post,'strong','vitalité',hp);
+    for(const [label,value] of [['Vitesse',speed],['Dégâts',damage]]){
+      add(post,'br');
+      add(post,'span','bestiaire-champ',label);
+      post.append(' : ');
+      add(post,'strong',label.toLowerCase(),value);
+    }
+    if(n){
+      add(post,'br');
+      add(post,'span','bestiaire-champ','Capacités spéciales');
+      post.append(' : ');
+      const ul=add(post,'ul');
+      for(const [state,title,text] of traits){
+        const li=add(ul,'li','capacité_spéciale '+state);
+        add(li,'em','',title);
+        if(text)li.append(' : '+text);
+      }
+    }
+    hud.enhance(post);
+    // Une entrée vide reste sans image même si un nom approchant existe.
+    if(!row.hasArt)post.querySelector('.fdc-art')?.remove();
+  }
+  function sourceURL(value){
+    return typeof value==='string'&&/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*(?:rpgsheet)?|t[1-9]\d*(?:p\d+)?(?:-[\p{L}\d%_-]+)?)(?:#\d+)?$/u.test(value)?value:'';
+  }
+  function references(row){
+    const bar=add(row.box,'div','references');
+    if(row.sheet?.note)add(bar,'p','note',row.sheet.note);
+    const category=categories.get(row.category);
+    add(bar,'span','race',category+(row.group&&row.group!==key(category)?' · '+row.race:''));
+    if(!row.hasArt)add(bar,'span','missing','Sans portrait');
+    if(row.url){
+      const source=add(bar,'a','forum','Source ↗');
+      source.href=row.url;source.target='_blank';source.rel='noopener noreferrer';
+      source.setAttribute('aria-label','Source de la fiche de '+row.name);
+    }
+    const edit=add(bar,'a','edit',row.hasArt?'Ajuster le portrait':'Ajouter un portrait');
+    edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
+    edit.setAttribute('aria-label',edit.textContent+' de '+row.name);
+  }
+  function render(){
+    for(const row of shown){
+      row.box.replaceChildren();
+      if(count==='fiche')message(row,row.sheet?.traits||[]);
+      else for(const n of count==='compare'?[0,4]:[Number(count)])message(row,examples.slice(0,n));
+      references(row);
+    }
+    const incomplete=shown.some(row=>!row.sheet||row.sheet.stats.includes('—'));
+    el('freshness').textContent=count==='fiche'?
+      date?'Relevé du '+date+'.':'Données du relevé indisponibles.':
+      count==='compare'?'Sans capacité, puis avec quatre exemples.':
+      count==='0'?'Capacités masquées.':'Capacités d’exemple.';
+    el('details').textContent=incomplete?'Un tiret indique une valeur manquante.':'';
+  }
+  function showPage(number,scroll=true){
+    const total=matches.length,pages=Math.ceil(total/pageSize);
+    pageNumber=Math.max(1,Math.min(pages,number));
+    const start=(pageNumber-1)*pageSize;
+    const next=matches.slice(start,start+pageSize);
+    if(shown.length!==next.length||shown.some((r,i)=>next[i]!==r)){
+      for(const row of shown)row.box=null;
+      cards.replaceChildren();
+      shown=next;
+      for(const row of shown){
+        row.box=add(cards,'article');
+        row.box.setAttribute('aria-label',row.name);
+      }
+      render();
+    }
+    const range=pages>1?(start+1)+'–'+(start+shown.length)+' sur ':'';
+    el('count').textContent=range+total+(total===1?' fiche':' fiches');
+    for(const nav of document.querySelectorAll('.paging nav')){
+      nav.hidden=pages<=1;
+      const [prev,next]=nav.querySelectorAll('button');
+      prev.disabled=pageNumber===1;
+      next.disabled=pageNumber>=pages;
+      const select=nav.querySelector('select');
+      select.replaceChildren();
+      for(let i=1;i<=pages;i++){
+        const opt=add(select,'option','','Page '+i+' sur '+pages);
+        opt.value=String(i);
+        if(i===pageNumber)opt.selected=true;
+      }
+    }
+    el('endPages').hidden=pages<=1;
+    cards.hidden=!total;
+    notice.hidden=!!total;
+    notice.textContent=total?'':'Aucune fiche trouvée. Modifie la recherche ou réinitialise les filtres.';
+    if(scroll&&window.scrollY>0)el('haut').scrollIntoView();
+  }
+  function filter(scroll=true){
+    const q=fold(el('search').value);
+    const found=rows.filter(row=>row.keys.some(k=>k.includes(q)));
+    // Chaque menu compte les résultats disponibles en tenant compte des deux autres.
+    function accepts(row,except){
+      return selectors.every(id=>id===except||!el(id).value||el(id).value===row[id]);
+    }
+    matches=focus?[focus]:found.filter(row=>accepts(row));
+    for(const id of selectors){
+      const counts=new Map();
+      for(const row of found)if(accepts(row,id)){
+        counts.set('',(counts.get('')||0)+1);
+        counts.set(row[id],(counts.get(row[id])||0)+1);
+      }
+      for(const opt of el(id).options)opt.textContent=opt.dataset.title+' ('+(counts.get(opt.value)||0)+')';
+    }
+    el('reset').disabled=!el('search').value&&!selectors.some(id=>el(id).value);
+    showPage(1,scroll);
+  }
+  function update(){
+    if(initial&&focus){
+      const url=new URL(location.href);
+      url.searchParams.delete('portrait');
+      window.history?.replaceState(null,'',url);
+    }
+    focus=null;filter();
+  }
+  function options(id,all,list){
+    const select=el(id);
+    for(const [k,text] of [['',all],...list]){
+      const opt=add(select,'option','',text);
+      opt.value=k;opt.dataset.title=text;
+    }
+    select.onchange=update;
+  }
+  function setupPages(){
+    options('category','Catégories',[...categories].map(([id,name])=>[id,id==='pnj'?name:name+'s']));
+    options('group','Tous les groupes',[...groups].sort((a,b)=>collator.compare(a[1],b[1])));
+    options('portrait','Tous les portraits',[['with','Avec portrait'],['without','Sans portrait']]);
+    el('search').oninput=update;
+    el('reset').onclick=()=>{
+      el('search').value='';
+      for(const id of selectors)el(id).value='';
+      update();
+    };
+    focus=rows.find(p=>p.id===initial)||null;
+    if(focus)el('search').value=focus.name;
+    const bottom=el('pages').querySelector('nav').cloneNode(true);
+    bottom.setAttribute('aria-label','Pages en bas de la galerie');
+    el('endPages').append(bottom);
+    for(const nav of document.querySelectorAll('.paging nav')){
+      const [prev,next]=nav.querySelectorAll('button');
+      prev.onclick=()=>showPage(pageNumber-1);
+      next.onclick=()=>showPage(pageNumber+1);
+      const select=nav.querySelector('select');
+      select.onchange=()=>showPage(Number(select.value));
+    }
+    filter(false);
+  }
+  function visibleRow(){
+    if(!(window.scrollY>0))return;
+    const rect=tools.getBoundingClientRect();
+    if(rect.top<=1)return shown.find(r=>r.box.getBoundingClientRect().bottom>rect.bottom+6);
+  }
+  function switcher(id,action){
+    const buttons=el(id).querySelectorAll('button');
+    for(const chosen of buttons)chosen.onclick=()=>{
+      if(chosen.getAttribute('aria-pressed')==='true')return;
+      const anchor=visibleRow();
+      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
+      action(chosen.dataset);
+      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
+    };
+  }
+  async function json(url){
+    const response=await fetch(url,{cache:'no-cache',credentials:'omit'});
+    if(!response.ok)throw Error();
+    return response.json();
+  }
+  try{
+    const cfg=await json('../config.json');
+    if(cfg.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
+    const [registry,source]=await Promise.all([
+      json('../data/portraits.json?v='+cfg.revision),
+      json('../data/fiches.json?v='+cfg.revision).catch(()=>null)
+    ]);
+    if(registry.version!==1||!Array.isArray(registry.portraits))throw Error();
+    const fiches=source?.version===1&&source.fiches&&typeof source.fiches==='object'?source.fiches:{};
+    date=typeof source?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(source.date)?source.date.split('-').reverse().join('/'):'';
+    for(const p of registry.portraits){
+      if(!categories.has(p.category)||typeof p.name!=='string'||!p.name.trim())continue;
+      const aliases=Array.isArray(p.aliases)?p.aliases.filter(a=>typeof a==='string'):[];
+      const raw=Object.hasOwn(fiches,p.id)?fiches[p.id]:null;
+      // Éviter d’attribuer l’ancienne fiche à une entrée réutilisant le même identifiant.
+      const linked=raw&&(!raw.name||[p.name,...aliases].some(n=>key(n)===key(raw.name)))&&(!raw.category||raw.category===p.category);
+      const sheet=linked?readSheet(raw):null;
+      const url=linked?sourceURL(raw.url):'';
+      const race=typeof p.race==='string'&&p.race.trim()?p.race.trim():'Groupe non précisé';
+      const group=key(race),category=p.category;
+      const keys=[p.name,...aliases,race,categories.get(category)+(category==='pnj'?'':'s')].map(fold);
+      groups.set(group,race);
+      rows.push({id:p.id,name:p.name,sheet,url,keys,race,group,category,hasArt:!!p.src,portrait:p.src?'with':'without'});
+    }
+    if(!rows.length){notice.textContent='La galerie ne contient encore aucune fiche.';return}
+    rows.sort((a,b)=>collator.compare(a.name,b.name));
+    const script=document.createElement('script');
+    script.setAttribute('data-simulateur','');
+    script.src='../hud.js?v='+cfg.revision;
+    try{
+      await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)});
+      hud=script.duralasPreview(registry,root,cfg.revision);
+    }finally{script.remove()}
+    setupPages();
+    el('pages').hidden=false;
+    tools.disabled=false;
+    switcher('amount',choice=>{count=choice.count;render()});
+    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
+  }catch{
+    cards.hidden=true;
+    el('pages').hidden=el('endPages').hidden=true;
+    notice.hidden=false;
+    notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';
+  }
+})();
+</script>
+</body>
+</html>

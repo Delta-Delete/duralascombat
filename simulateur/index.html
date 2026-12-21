@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dùralas · Simulateur de combat</title>
-<link rel="stylesheet" href="../hud.css?v=3.4.0">
+<link rel="stylesheet" href="../hud.css?v=3.5.0">
 <style>
 :root{color-scheme:dark;--serif:Georgia,'Times New Roman',serif;--gold:#e4c487;--paper:#f6e8cd;--muted:#b3ada3;--line:#53442f;--border:#38342e;--ink:#131316}
 *{box-sizing:border-box}
@@ -153,9 +153,16 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   .tabs svg{width:14px}#count{font-size:11px}footer{margin-top:12px}
 }
 @media(max-width:370px){.tabs svg{display:none}nav a{flex:auto}#count{display:none}.bar{flex-wrap:wrap}}
+header nav{max-width:100%}
+@media(max-width:1000px){header{flex-wrap:wrap}}
+@media(max-width:620px){
+  header nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:6px}
+  header nav a{grid-column:span 2;display:grid;place-items:center;min-height:36px;font-size:12px;padding:6px 3px;text-align:center}
+  header nav a:nth-child(n+4){grid-column:span 3}
+}
 @media(forced-colors:active){#paint{display:none}.code.ready #source{color:CanvasText}}
 </style>
-<script defer src="./simulateur.js?v=3.4.0"></script>
+<script defer src="./simulateur.js?v=3.5.0"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -168,8 +175,8 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 <main>
 <header>
 <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
-<div><div class="kicker">Dùralas · V3.4</div><h1>Simulateur de combat</h1></div>
-<nav aria-label="Navigation"><a href="../editeur/" target="_blank" rel="noopener">Atelier</a><a href="../joueurs/" target="_blank" rel="noopener">Joueurs</a><a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire</a><a href="../">Accueil</a></nav>
+<div><div class="kicker">Dùralas · V3.5</div><h1>Simulateur de combat</h1></div>
+<nav aria-label="Navigation"><a href="../editeur/" target="_blank" rel="noopener">Atelier</a><a href="../joueurs/" target="_blank" rel="noopener">Joueurs</a><a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire</a><a href="../renforts/" target="_blank" rel="noopener">PNJ et renforts</a><a href="../">Accueil</a></nav>
 </header>
 <noscript>Active JavaScript pour essayer un message de combat.</noscript>
 <div class="grid">

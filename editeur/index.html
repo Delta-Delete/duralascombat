@@ -38,9 +38,10 @@ button.subtle:disabled{opacity:.38}
 :focus-visible{outline:2px solid #e6bf78;outline-offset:3px}
 input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--gold);cursor:pointer;flex:none}
 .shell{max-width:1390px;margin:auto;padding:0 clamp(14px,3vw,42px)}
-.mast{justify-content:space-between;padding:22px 0 19px;border-bottom:1px solid var(--rim2);position:relative}
+.mast{justify-content:space-between;flex-wrap:wrap;padding:22px 0 19px;border-bottom:1px solid var(--rim2);position:relative}
 .mast:after{content:'';position:absolute;width:7px;height:7px;bottom:-5px;left:50%;border:1px solid #ad8b57;background:#32271b;transform:rotate(45deg)}
 .brand{gap:15px}
+nav{flex-wrap:wrap}
 .emblem{width:46px;height:55px;stroke-width:1.25;color:var(--gold)}
 .kicker{font-size:10px;font-weight:650;letter-spacing:.21em;text-transform:uppercase;line-height:1.45;color:var(--gold);margin-bottom:4px;overflow-wrap:anywhere}
 .kicker b{margin-inline:4px;color:#987f5b}
@@ -128,6 +129,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:0;backg
 .postbody .créature{color:#d7ad75}
 .postbody .chevalier{color:#e8896b}
 .postbody .dragon{color:#a1bbec}
+.postbody :is(.invocation,.familier,.compagnon){color:#81d1bd}
+.postbody .pnj{color:#efc28b}
 .postbody [data-fdc]>span.bestiaire-champ:has(+ul,+ol),.postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
 .postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée){color:#b7ad9e}
 .postbody [data-fdc] li.capacité_spéciale:hover>em:first-child{color:#fff0c1}
@@ -139,7 +142,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:0;backg
 .sheetActions button{padding:5px 9px;color:var(--text)}
 .sheetActions svg{width:14px;height:14px;color:var(--gold)}
 .sheetCredit a,nav a{color:var(--gold);text-underline-offset:3px;text-decoration-color:#776042}
-nav a{font-size:13px;margin-inline-end:4px}
+nav a{font-size:13px;margin-inline-end:4px;white-space:nowrap}
 .sheetCredit a:hover,nav a:hover{color:#fff3d4}
 #sheetStatus{font-size:13px;color:var(--gold);margin-top:9px}
 #sheetInput{resize:vertical;min-height:110px}
@@ -239,12 +242,13 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="shell">
 <header class="mast">
 <div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
-<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.4</span>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V3.5</span>
 <h1>Atelier des portraits</h1></div></div>
 <nav aria-label="Registre local">
 <a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
 <a href="../joueurs/" target="_blank" rel="noopener">Joueurs ↗</a>
 <a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
+<a href="../renforts/" target="_blank" rel="noopener">Renforts ↗</a>
 <button id="reloadSite">Recharger le site</button><button id="importer"><svg><use href="#upload"/></svg>Importer</button>
 <button id="exporter"><svg><use href="#download"/></svg>Exporter</button>
 </nav>
@@ -342,7 +346,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <div class="pair"><label>Catégorie<select id="category"></select></label>
 <label>Race ou type<input id="race" maxlength="80" placeholder="Ex. Thérianthrope"></label></div>
 <label id="playerField" hidden>Profil du forum · facultatif<input id="playerId" maxlength="120" placeholder="Ex. 909 ou https://www.lemondededuralas.org/u909"></label>
-<p class="hint" id="sourceHint" hidden></p>
+<p class="hint" id="sourceHint"></p>
 <label>Autres noms reconnus<textarea id="aliases" rows="3" placeholder="Un alias par ligne"></textarea></label>
 <p class="hint">Ajoute ici les variantes du nom que les arbitres utilisent dans les combats.</p>
 <p role="alert" class="error" id="identityError"></p>
@@ -409,9 +413,11 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     if(aliases.has(name))return aliases.get(name);
     return variants.get(words(fold(name)));
   }
-  const extras=new Set(['invocation','familier','compagnon']);
-  const prefix=/^(?:(invocation|familier|compagnon) *: *|\[(invocation|familier|compagnon)\] +)/;
-  const suffix=/ +(?:\((invocation|familier|compagnon)\)|\[(invocation|familier|compagnon)\])$/;
+  const extras=new Set(['pnj','invocation','familier','compagnon']);
+  const prefix=/^(?:(pnj|invocation|familier|compagnon) *: *|\[ *(pnj|invocation|familier|compagnon) *\] *)/;
+  const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;
+  const rally=/\( *ralliement *\)$/;
+  const tower=/\( *(tour (?:blanche|noire)) *\)$/;
   // Numéro explicite, éventuellement suivi d'un surnom comme « Mammouth 1 - Pachydermine ».
   const numbered=/(?: (\d{1,3})|(?:#|№|n[°º]) *(\d{1,3})|\( *(\d{1,3}) *\)|\[ *(\d{1,3}) *\])(?: [-–—] (\p{L}[\p{L}\p{M}' -]{0,49}))?$/u;
   function identify(s){
@@ -419,19 +425,37 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     if(!name||name.length>240)return name;
     const direct=lookup(name);
     if(direct!==undefined)return direct||name;
-    const tag=prefix.exec(name)||suffix.exec(name);
-    const role=tag&&(tag[1]||tag[2]);
-    const base=tag?name.replace(tag[0],''):name;
-    let id=tag?lookup(base):undefined;
-    if(id===undefined){
-      const number=numbered.exec(base);
-      if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
-      if(number[5]&&lookup(number[5])!==undefined)return name;
-      id=lookup(base.slice(0,number.index).trim());
+    // Un seul rôle, un seul numéro et un seul état explicite. Ne jamais retirer
+    // une parenthèse quelconque, qui peut distinguer deux portraits homonymes.
+    let base=name,role='',hasNumber=false,hasRally=false;
+    for(let i=0;i<3;i++){
+      const start=prefix.exec(base),tag=start||suffix.exec(base);
+      if(tag&&!role){
+        role=tag[1]||tag[2];
+        base=(start?base.slice(tag[0].length):base.slice(0,tag.index)).trim();
+      }else if(!hasRally&&rally.test(base)){
+        hasRally=true;
+        base=base.replace(rally,'').trim();
+      }else if(!hasNumber){
+        // « Adepte du Dragon 2 (Tour Blanche) » garde toujours sa tour.
+        const location=tower.exec(base);
+        const stem=location?base.slice(0,location.index).trim():base;
+        const number=numbered.exec(stem);
+        if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
+        if(number[5]&&lookup(number[5])!==undefined)return name;
+        hasNumber=true;
+        base=stem.slice(0,number.index).trim()+(location?' ('+location[1]+')':'');
+      }else return name;
+      const id=lookup(base);
+      if(id===undefined)continue;
+      // Une ambiguïté ou une catégorie incompatible suspend la recherche.
+      // Un compte de joueur n'est jamais une solution de repli.
+      const category=presets.get(id)?.category;
+      if(hasRally&&category!=='pnj')return name;
+      if(category==='bestiaire'&&role!=='pnj')return id;
+      return extras.has(category)&&(!role||role===category)?id:name;
     }
-    // Un numéro ou un rôle n'est jamais un indice suffisant pour attribuer un portrait de joueur.
-    const category=presets.get(id)?.category;
-    return category==='bestiaire'||(role?role===category:extras.has(category))?id:name;
+    return name;
   }
   // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
@@ -463,7 +487,7 @@ window.createHUD=function(portraits){const window={DuralasPortraits:portraits};
     img.setAttribute('alt','');
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
-    if(p.category==='bestiaire'||(p.category==='joueur'&&key(p.name)!=='vahresh')){
+    if(p.category==='bestiaire'||extras.has(p.category)||(p.category==='joueur'&&key(p.name)!=='vahresh')){
       // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
       img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);
       img.setAttribute('loading','lazy');
@@ -917,7 +941,7 @@ return window.DuralasHUD;};
 /* Validation commune aux sauvegardes des MJ et au fichier d'essai. */
 (function (global) {
   'use strict';
-  const categories = {joueur:'Joueurs', bestiaire:'Bestiaire', pnj:'PNJ', invocation:'Invocations', familier:'Familiers'};
+  const categories = {joueur:'Joueurs', bestiaire:'Bestiaire', pnj:'PNJ', invocation:'Invocations', familier:'Familiers', compagnon:'Compagnons'};
   const maxBytes = 8 * 1024 * 1024;
   const maxBackup = 96 * 1024 * 1024;
   const clean = s => s.normalize('NFC').trim().replace(/\s+/g,' ');
@@ -1058,8 +1082,10 @@ return window.DuralasHUD;};
   global.AtelierLocal={open};
 })(window);
 
-window.HUDOriginaux={"dilon": ["webp", "c66101d531112fafa0938c882176db9271a98e7ff1a24fa41caba65144884320"], "urion-fordrannoir": ["jpg", ""], "eyara-kilab": ["png", ""], "baldwin-nuussian": ["jpg", ""], "alba": ["jpg", ""], "nymeris": ["png", ""], "raziel": ["png", ""], "jenaelynn": ["jpg", ""], "zev": ["jpg", ""], "urua": ["jpg", ""], "jack-moinow": ["png", ""], "gealbhan": ["jpg", ""], "gig-gal-nam-kal": ["jpg", ""], "melhyndil": ["jpg", ""], "shelzee": ["jpg", ""], "kin": ["png", ""], "hilda-alfdottir": ["png", ""], "noxya": ["png", ""], "castielle": ["png", ""], "shae-elendris": ["jpg", ""], "gaspard": ["jpg", ""], "vladimir": ["jpg", "0508183d1267b15a3dae111f941d6c900a2407fafa90441be0c09df3e9839844"], "ehawee": ["png", ""], "rowtag": ["jpg", ""], "lariela": ["jpg", ""], "sslozmek-hann": ["jpg", ""], "ragnor-lupusanghren": ["jpg", ""], "kahunaruku": ["jpg", ""], "constantin-von-darken": ["png", ""], "doebroksh": ["jpg", ""], "holith": ["jpg", "20bdfe4498fad06cc5266c5812d67f565f268dd8001c7706ecf2dccd6fbbe6d6"], "mia": ["jpg", ""], "eressea-calenardhon": ["jpg", ""], "fyr-olafsson": ["jpg", ""], "nirlakh": ["jpg", ""], "k-illa": ["jpg", ""], "doemino": ["jpg", ""], "lashgob": ["jpg", ""], "myhv-trenheth": ["jpg", ""], "ingvar": ["jpg", ""], "toz": ["jpg", ""], "elenar": ["jpg", ""], "samy": ["jpg", ""], "ashaisha": ["png", ""], "oralia": ["jpg", ""], "mayar-dal-salan": ["jpg", ""], "yor": ["png", ""], "asmodeum": ["jpg", ""], "garzvorgh-dit-kalevala": ["png", ""], "serina-cendrelame": ["png", ""], "sobek-e-grey": ["jpg", ""], "elijah-arturson": ["jpg", ""], "carmina-von-darken": ["png", ""], "alyena-ombrenuit": ["jpg", ""], "mon": ["png", ""], "tamel-alona": ["jpg", ""], "ludmilla": ["png", ""], "grumdir-marteau-d-argent": ["png", ""], "selsya-asa": ["png", ""], "mohana-dharitri": ["jpg", ""], "redaka": ["jpg", ""], "holy": ["jpg", ""], "kli-cti": ["jpg", ""], "esprit-de-kahan": ["jpg", ""], "menexthan": ["png", ""], "moradund-marteau-de-fer": ["jpg", ""], "sylhsilscesth": ["png", ""], "cthonyak-chathoth": ["jpg", ""], "khenty-imentyou": ["jpg", ""], "azriel": ["jpg", ""], "shakti-vhahweyar": ["png", ""], "fynn": ["png", ""], "cyrus": ["jpg", ""], "feanor": ["jpg", ""], "kromek-cric-et-chaine": ["jpg", ""], "adraxya": ["jpg", ""], "baalumeth": ["png", ""], "arhiann": ["jpg", ""], "thalwe-ithrildor": ["png", ""], "kael": ["png", ""], "ariette": ["jpg", ""], "mainea": ["jpg", ""], "eilathan": ["jpg", ""], "axe": ["jpg", ""], "klohpin": ["png", ""], "melo": ["jpg", ""], "svetlanna-czerwenka": ["jpg", ""], "volk-urivius": ["jpg", ""], "valkor": ["jpg", ""], "philyros": ["jpg", ""], "niobe": ["png", ""], "caelan": ["jpg", ""], "aube-kel-il": ["jpg", ""], "chen": ["jpg", ""], "aeden": ["jpg", ""], "zegion": ["jpg", ""], "adiel-van-cullen": ["jpg", ""], "lewiss": ["jpg", ""], "veronia-pyraethus": ["jpg", ""], "keel": ["jpg", ""], "singalia": ["jpg", ""], "xeris": ["jpg", ""], "asriel-otenshi": ["jpg", ""], "dame-ara": ["png", ""], "charlotte-roseline-iii": ["png", ""], "azrash": ["jpg", ""], "elizabeth-pot-en-beurre": ["png", ""], "eithur-heilun": ["png", ""], "marania": ["jpg", ""], "devlin-mieszko": ["png", ""], "qo-o": ["jpg", ""], "hecate-selene": ["jpg", ""], "khaon-vesh": ["jpg", ""], "liora-naarn": ["jpg", ""], "cylicia-condoris": ["png", ""], "jorun-tete-de-pioche": ["jpg", ""], "ceinwynn": ["jpg", ""], "evelynne-lagrace": ["png", ""], "gwyaralda-marteau-de-fer": ["png", ""], "doppel": ["jpg", ""], "circe-andirral": ["jpg", ""], "ekyo": ["jpg", ""], "silver-nazumi": ["jpg", ""], "loup": ["jpg", "2ed6d759de1724eacb7b6cabf0f1c513641acd749bca6916e7a51a65b6590761"], "oeil": ["png", "ae62b9945ad1e2108f5f8b08af3896448b1d2f8e63b2f5529e92b77012fcc85b"], "reine": ["png", "446c4ad8d4097b74977c4652aef3146048a3e1a3aa160f9f4952c5870b16e1dd"], "dragon": ["jpg", "cc89eb34f092b0afd65f1f080941752e7f0ff4761f341cdfa15ae953c43efc22"], "farfadet": ["jpg", "106e45cba12f98624fc313a011c4628a767c7fdb7980ceffb71e4f10f61d5b2f"], "guepes-geantes": ["jpg", "c451ec875777ca87411eed3bed312efb114ae8fd5fb2637326fd1eb621b687e5"], "renard-neuf-queues": ["jpg", "78231f6528a26a3bbf668626e25305466ba5e53a6a078a0d94e6254a0745c6f1"], "arbre-ensorcele": ["jpg", "bb3fce3628fa703db4d9ff60ff4f36dac7e2b442c30764c3e0e3acf475c0ebac"], "hibours": ["jpg", "76b1dc76efc3ae17cedb6c569e144a64a0b079a405512fcd13a4ceeae919bcc9"], "banshee": ["jpg", "9cecd19fd44538136620c63b473f4f6893676f129c299cf112f3963f6ef7a4ea"], "golem-racine": ["jpg", "a3a952700d4294ccfc6aa3c242686a706b16b1022524f54ea30b71138e61cdc2"], "lynx-des-neiges": ["jpg", "6c3a67453a1d32e3221498a21c78c12b7fd5f04118165d650b30564b1c49dbad"], "mammouth": ["jpg", "690ee0b4897a5d930b076c1542f7cafea28de0125a5bfb4801a2768467b337bf"], "wyverne-albinos": ["jpg", "7fa92ff55c25837cddfd1913b6c26583c45eebcf65690ccff38cbd4bca14f2b3"], "tigre": ["jpg", "0087db45a5b91116a6b38a26df530447fe9f43ef39082dc269d9cf12bcb36baa"], "triceratops": ["jpg", "16333b972b068dbc91cc0764edb0d3ce3edb5f8e4e09adee93b384e68ea99ad3"], "tyrannosaure": ["jpg", "7cdeec01d32a4a1b10c4c53eb449215bef6a7341c47f9db9cb20959884eec432"], "fantome-barbe-grise": ["jpg", "25f078ded2eb39420802f345222bcd51d0099d2c110d38eb48c74458c7621cd4"], "cryomentule": ["jpg", "f48765bcbb48d0f60956c97b3a46b2eff4e56e0a01a2c313173a56709559c3a6"], "wyrm": ["jpg", "6e5624f57ee31304896401eb1cc5daa5edb7dec65586f1aed4c7964d359fa65f"], "balrog": ["jpg", "b65457316e7fe5edfc30ee95f5bcbb0c04234274e5191bb9df7558d3ea536fb2"], "cyclope": ["jpg", "f25eacd1ad21345866599baf9983d9794fe627686935b185b166eb03ecf7a191"], "requin-abyssal": ["jpg", "7f1eca51d72f1b7138595056b45fe8f8b55e4707f4ca22ec3d7ee61e3c1e2a33"], "hydre-mers-maudites": ["jpg", "a2b596e7466b0f541472b624ad62e679b140f662bf32b4a227314007961d10fb"], "korrigan": ["png", ""], "renard": ["jpg", ""], "sanglier": ["jpg", ""], "essaim-d-abeilles": ["jpg", ""], "mouss-queterre": ["jpg", ""], "licorne": ["jpg", ""], "fee": ["jpg", ""], "nuckelavee": ["jpg", ""], "corbeau": ["jpg", ""], "sombral": ["jpg", ""], "coureur": ["jpg", ""], "mortuata": ["jpg", ""], "kirin": ["jpg", ""], "cerf-royal": ["jpg", ""], "esprit-protecteur": ["jpg", ""], "les-dames-etoilees": ["jpg", ""], "troll-des-forets": ["jpg", ""], "pandursen": ["jpg", ""], "affen-d-osakaima": ["jpg", ""], "razmautte-guetteur": ["jpg", ""], "spriggan": ["jpg", ""], "elementaire-originel": ["png", ""], "pabilsag-um-silvae": ["jpg", ""], "pabilsag-um-silvae-divinite": ["jpg", ""], "dragon-vert-ancestral": ["png", ""], "phenix-vert-ancestral": ["jpg", ""], "renard-nordique": ["jpg", ""], "okapal": ["jpg", ""], "chichiga": ["jpg", ""], "alfe-marbre": ["jpg", ""], "alfe-lumineux": ["jpg", ""], "fee-nordique": ["jpg", ""], "manegarm-fleur": ["jpg", ""], "manegarm-de-cristal": ["jpg", ""], "manegarm-maudit": ["jpg", ""], "manegarm-scarificateur": ["jpg", ""], "licorne-nordique": ["jpg", ""], "demon-de-glace": ["jpg", ""], "ours-blanc": ["jpg", ""], "panthere-des-neiges": ["jpg", ""], "krkonose": ["jpg", ""], "kirin-nordique": ["jpg", ""], "rhinoceros-laineux": ["jpg", ""], "voltigeur-des-glaces": ["jpg", ""], "yeti": ["jpg", ""], "troll-des-glaces": ["jpg", ""], "creuse-neige": ["jpg", ""], "soldat-revenant-de-givre": ["jpg", ""], "momir": ["jpg", ""], "goule-revenante-de-givre": ["jpg", ""], "sorcier-revenant-de-givre": ["png", ""], "chef-de-guerre-revenant-de-givre": ["jpg", ""], "progeniture-de-fragor": ["jpg", ""], "sven": ["jpg", ""], "grendel": ["jpg", ""], "zmei": ["jpg", ""], "la-fille-du-houx": ["jpg", ""], "dortmund-guetteur": ["jpg", ""], "phenix-rouge-ancestral": ["jpg", ""], "singe-volant": ["jpg", ""], "ahlik": ["jpg", ""], "talos": ["jpg", ""], "archeopteryx": ["jpg", ""], "tigre-des-cavernes": ["jpg", ""], "smilodon": ["jpg", ""], "perroquet": ["jpg", ""], "utahraptor": ["jpg", ""], "barde-maudit": ["jpg", ""], "arlequine-maudite": ["jpg", ""], "akaton": ["webp", ""], "sectaire-de-tsara-stangarheltopek": ["jpg", ""], "umber-hulk": ["jpg", ""], "ankylosaure": ["jpg", ""], "stegosaure": ["jpg", ""], "elephant-de-wysteria": ["jpg", ""], "wyverne": ["jpg", ""], "accromentule": ["jpg", ""], "quetzacoatlus": ["jpg", ""], "golem-asstek": ["jpg", ""], "brachiosaure": ["jpg", ""], "spinosaure": ["jpg", ""], "troll-de-wysteria": ["jpg", ""], "diplodocus": ["jpg", ""], "amphicoelias": ["jpg", ""], "gargoulue": ["jpg", ""], "paresseux-demoniaque": ["jpg", ""], "vynotyx": ["jpg", ""], "hurleur-des-lonnes": ["jpg", ""], "tsara-stangarheltopek": ["webp", ""], "vynotyx-primaire": ["jpg", ""], "emy-nona-guetteur": ["jpg", ""], "phenix-marron-ancestral": ["jpg", ""], "phenix-d-ether-ancestral": ["jpg", ""], "larva": ["jpg", ""], "dartique": ["jpg", ""], "pitiponk": ["jpg", ""], "reine-dartique": ["jpg", ""], "vyakaran": ["jpg", ""], "seigneur-des-marais": ["jpg", ""], "vergil": ["jpg", ""], "le-joueur-de-sen": ["jpg", ""], "croqueur": ["jpg", ""], "devoreur": ["jpg", ""], "golem-oublie": ["jpg", ""], "troll-des-marais": ["jpg", ""], "keyruek": ["jpg", ""], "demon-de-la-rose": ["jpg", ""], "gardien-du-coeur": ["jpg", ""], "anaconda-feroce": ["jpg", ""], "beholder": ["jpg", ""], "srathen": ["jpg", ""], "asgoth": ["jpg", ""], "coeur-du-marais": ["jpg", ""], "shelob-reine-des-arachnides": ["jpg", ""], "ssaspachio": ["jpg", ""], "dragon-violet-ancestral": ["png", ""], "phenix-violet-ancestral": ["webp", ""], "blango": ["jpg", ""], "chevelure-d-argent": ["jpg", ""], "monopode": ["jpg", ""], "guigny-porte-poisse": ["jpg", ""], "pierre-carnivore": ["jpg", ""], "loup-prehistorique-des-montagnes": ["jpg", ""], "dahut": ["jpg", ""], "elementaire-d-eau-douce": ["jpg", ""], "aigle": ["jpg", ""], "manegarm-sombre": ["jpg", ""], "pegase": ["jpg", ""], "griffon": ["jpg", ""], "fee-des-glaces": ["jpg", ""], "cherubin": ["png", ""], "serrubin": ["png", ""], "duergar": ["jpg", ""], "grizzly": ["jpg", ""], "ours": ["jpg", ""], "peryton": ["png", ""], "dugril": ["jpg", ""], "troll-des-montagnes": ["jpg", ""], "grouiiaaaks-le-sanglier-furax": ["jpg", ""], "la-dame-du-lac-fresha": ["jpg", ""], "demi-balrog": ["jpg", ""], "ilmatar-renegat": ["jpg", ""], "in-iffuge-le-dernier-maitre-de-l-incendie": ["jpg", ""], "phenix-bleu-ancestral": ["jpg", ""], "rongeurs-d-os": ["jpg", ""], "requin-renard": ["jpg", ""], "basilic-abyssal": ["jpg", ""], "sitlanteen-pnj": ["jpg", ""], "kana-honuz": ["jpg", ""], "mana-o": ["jpg", ""], "sirene-et-triton": ["jpg", ""], "blergh": ["jpg", ""], "martyagr": ["jpg", ""], "elementaire-d-eau": ["jpg", ""], "kelpi-des-mers": ["jpg", ""], "isonade": ["png", ""], "teeban": ["jpg", ""], "raie-manta-volante": ["jpg", ""], "raie-manta-geante": ["jpg", ""], "octonchire": ["jpg", ""], "requin-de-sang": ["jpg", ""], "requin-d-agwae": ["jpg", ""], "hippocampe-geant": ["png", ""], "reine-blergh": ["jpg", ""], "megalodon": ["jpg", ""], "kahan-le-porteur-de-draupnir": ["jpg", ""], "melpomena-la-muse": ["jpg", ""], "kraken-la-tempete": ["jpg", ""], "nadsuhydr-calamite-de-l-eau-forme-offensive-pnj": ["jpg", ""], "dragon-bleu-ancestral": ["jpg", ""], "ma": ["jpg", ""], "lunatishee": ["png", ""], "elementaire-forestier": ["png", ""], "licorne-noire-du-sanctuaire": ["png", ""], "felonil-le-banni": ["png", ""], "malfaiteur-du-desert": ["jpg", ""], "siffleuse-du-desert": ["jpg", ""], "executeur-du-desert": ["jpg", ""], "salomon": ["jpg", ""], "mimics": ["png", ""], "lindworm": ["png", ""], "gardien-de-la-ruche": ["png", ""], "brotleksia-reine-de-la-ruche": ["png", ""], "chevalier-d-heishvaldd": ["jpg", ""], "fleau-d-heishvaldd": ["jpg", ""], "evisceratrice-d-heishvaldd": ["jpg", ""], "hallebardier-d-heishvaldd": ["jpg", ""], "heldrik-seigneur-de-l-ordre-d-heishvaldd": ["jpg", ""]};
-window.HUDJoueurs={"dilon": "1", "urion-fordrannoir": "919", "eyara-kilab": "775", "baldwin-nuussian": "400", "alba": "859", "nymeris": "896", "raziel": "907", "jenaelynn": "937", "zev": "880", "urua": "536", "jack-moinow": "781", "gealbhan": "879", "gig-gal-nam-kal": "877", "melhyndil": "819", "shelzee": "881", "kin": "941", "hilda-alfdottir": "804", "noxya": "928", "castielle": "876", "shae-elendris": "836", "gaspard": "948", "vladimir": "926", "ehawee": "556", "rowtag": "624", "lariela": "478", "sslozmek-hann": "746", "ragnor-lupusanghren": "133", "kahunaruku": "910", "constantin-von-darken": "875", "doebroksh": "487", "holith": "933", "mia": "955", "eressea-calenardhon": "417", "fyr-olafsson": "310", "nirlakh": "962", "k-illa": "726", "doemino": "620", "lashgob": "557", "myhv-trenheth": "895", "ingvar": "491", "toz": "621", "elenar": "732", "samy": "870", "ashaisha": "843", "oralia": "927", "mayar-dal-salan": "943", "yor": "698", "asmodeum": "899", "garzvorgh-dit-kalevala": "56", "serina-cendrelame": "960", "sobek-e-grey": "463", "elijah-arturson": "677", "carmina-von-darken": "833", "alyena-ombrenuit": "758", "mon": "934", "tamel-alona": "658", "ludmilla": "666", "grumdir-marteau-d-argent": "178", "selsya-asa": "130", "mohana-dharitri": "79", "redaka": "745", "holy": "406", "kli-cti": "874", "esprit-de-kahan": "361", "menexthan": "446", "moradund-marteau-de-fer": "12", "sylhsilscesth": "741", "cthonyak-chathoth": "601", "khenty-imentyou": "883", "azriel": "511", "shakti-vhahweyar": "159", "fynn": "925", "cyrus": "851", "feanor": "842", "kromek-cric-et-chaine": "950", "adraxya": "433", "baalumeth": "839", "arhiann": "479", "thalwe-ithrildor": "866", "kael": "730", "ariette": "903", "mainea": "939", "eilathan": "954", "axe": "291", "klohpin": "929", "melo": "938", "svetlanna-czerwenka": "858", "volk-urivius": "513", "valkor": "951", "philyros": "688", "niobe": "466", "caelan": "825", "aube-kel-il": "853", "chen": "551", "aeden": "662", "zegion": "949", "adiel-van-cullen": "706", "lewiss": "684", "veronia-pyraethus": "296", "keel": "192", "singalia": "628", "xeris": "935", "asriel-otenshi": "865", "dame-ara": "682", "charlotte-roseline-iii": "578", "azrash": "835", "elizabeth-pot-en-beurre": "632", "eithur-heilun": "274", "marania": "709", "devlin-mieszko": "942", "qo-o": "873", "hecate-selene": "886", "khaon-vesh": "940", "liora-naarn": "916", "cylicia-condoris": "454", "jorun-tete-de-pioche": "871", "ceinwynn": "821", "evelynne-lagrace": "931", "gwyaralda-marteau-de-fer": "902", "doppel": "553", "circe-andirral": "646", "ekyo": "324", "silver-nazumi": "923"};
+window.HUDOriginaux={"dilon": ["webp", "c66101d531112fafa0938c882176db9271a98e7ff1a24fa41caba65144884320"], "urion-fordrannoir": ["jpg", ""], "eyara-kilab": ["png", ""], "baldwin-nuussian": ["jpg", ""], "alba": ["jpg", ""], "nymeris": ["png", ""], "raziel": ["png", ""], "jenaelynn": ["jpg", ""], "zev": ["jpg", ""], "urua": ["jpg", ""], "jack-moinow": ["png", ""], "gealbhan": ["jpg", ""], "gig-gal-nam-kal": ["jpg", ""], "melhyndil": ["jpg", ""], "shelzee": ["jpg", ""], "kin": ["png", ""], "hilda-alfdottir": ["png", ""], "noxya": ["png", ""], "castielle": ["png", ""], "shae-elendris": ["jpg", ""], "gaspard": ["jpg", ""], "vladimir": ["jpg", "0508183d1267b15a3dae111f941d6c900a2407fafa90441be0c09df3e9839844"], "ehawee": ["png", ""], "rowtag": ["jpg", ""], "lariela": ["jpg", ""], "sslozmek-hann": ["jpg", ""], "ragnor-lupusanghren": ["jpg", ""], "kahunaruku": ["jpg", ""], "constantin-von-darken": ["png", ""], "doebroksh": ["jpg", ""], "holith": ["jpg", "20bdfe4498fad06cc5266c5812d67f565f268dd8001c7706ecf2dccd6fbbe6d6"], "mia": ["jpg", ""], "eressea-calenardhon": ["jpg", ""], "fyr-olafsson": ["jpg", ""], "nirlakh": ["jpg", ""], "k-illa": ["jpg", ""], "doemino": ["jpg", ""], "lashgob": ["jpg", ""], "myhv-trenheth": ["jpg", ""], "ingvar": ["jpg", ""], "toz": ["jpg", ""], "elenar": ["jpg", ""], "samy": ["jpg", ""], "ashaisha": ["png", ""], "oralia": ["jpg", ""], "mayar-dal-salan": ["jpg", ""], "yor": ["png", ""], "asmodeum": ["jpg", ""], "garzvorgh-dit-kalevala": ["png", ""], "serina-cendrelame": ["png", ""], "sobek-e-grey": ["jpg", ""], "elijah-arturson": ["jpg", ""], "carmina-von-darken": ["png", ""], "alyena-ombrenuit": ["jpg", ""], "mon": ["png", ""], "tamel-alona": ["jpg", ""], "ludmilla": ["png", ""], "grumdir-marteau-d-argent": ["png", ""], "selsya-asa": ["png", ""], "mohana-dharitri": ["jpg", ""], "redaka": ["jpg", ""], "holy": ["jpg", ""], "kli-cti": ["jpg", ""], "esprit-de-kahan": ["jpg", ""], "menexthan": ["png", ""], "moradund-marteau-de-fer": ["jpg", ""], "sylhsilscesth": ["png", ""], "cthonyak-chathoth": ["jpg", ""], "khenty-imentyou": ["jpg", ""], "azriel": ["jpg", ""], "shakti-vhahweyar": ["png", ""], "fynn": ["png", ""], "cyrus": ["jpg", ""], "feanor": ["jpg", ""], "kromek-cric-et-chaine": ["jpg", ""], "adraxya": ["jpg", ""], "baalumeth": ["png", ""], "arhiann": ["jpg", ""], "thalwe-ithrildor": ["png", ""], "kael": ["png", ""], "ariette": ["jpg", ""], "mainea": ["jpg", ""], "eilathan": ["jpg", ""], "axe": ["jpg", ""], "klohpin": ["png", ""], "melo": ["jpg", ""], "svetlanna-czerwenka": ["jpg", ""], "volk-urivius": ["jpg", ""], "valkor": ["jpg", ""], "philyros": ["jpg", ""], "niobe": ["png", ""], "caelan": ["jpg", ""], "aube-kel-il": ["jpg", ""], "chen": ["jpg", ""], "aeden": ["jpg", ""], "zegion": ["jpg", ""], "adiel-van-cullen": ["jpg", ""], "lewiss": ["jpg", ""], "veronia-pyraethus": ["jpg", ""], "keel": ["jpg", ""], "singalia": ["jpg", ""], "xeris": ["jpg", ""], "asriel-otenshi": ["jpg", ""], "dame-ara": ["png", ""], "charlotte-roseline-iii": ["png", ""], "azrash": ["jpg", ""], "elizabeth-pot-en-beurre": ["png", ""], "eithur-heilun": ["png", ""], "marania": ["jpg", ""], "devlin-mieszko": ["png", ""], "qo-o": ["jpg", ""], "hecate-selene": ["jpg", ""], "khaon-vesh": ["jpg", ""], "liora-naarn": ["jpg", ""], "cylicia-condoris": ["png", ""], "jorun-tete-de-pioche": ["jpg", ""], "ceinwynn": ["jpg", ""], "evelynne-lagrace": ["png", ""], "gwyaralda-marteau-de-fer": ["png", ""], "doppel": ["jpg", ""], "circe-andirral": ["jpg", ""], "ekyo": ["jpg", ""], "silver-nazumi": ["jpg", ""], "dougal-keane": ["png", ""], "loup": ["jpg", "2ed6d759de1724eacb7b6cabf0f1c513641acd749bca6916e7a51a65b6590761"], "oeil": ["png", "ae62b9945ad1e2108f5f8b08af3896448b1d2f8e63b2f5529e92b77012fcc85b"], "reine": ["png", "446c4ad8d4097b74977c4652aef3146048a3e1a3aa160f9f4952c5870b16e1dd"], "dragon": ["jpg", "cc89eb34f092b0afd65f1f080941752e7f0ff4761f341cdfa15ae953c43efc22"], "farfadet": ["jpg", "106e45cba12f98624fc313a011c4628a767c7fdb7980ceffb71e4f10f61d5b2f"], "guepes-geantes": ["jpg", "c451ec875777ca87411eed3bed312efb114ae8fd5fb2637326fd1eb621b687e5"], "renard-neuf-queues": ["jpg", "78231f6528a26a3bbf668626e25305466ba5e53a6a078a0d94e6254a0745c6f1"], "arbre-ensorcele": ["jpg", "bb3fce3628fa703db4d9ff60ff4f36dac7e2b442c30764c3e0e3acf475c0ebac"], "hibours": ["jpg", "76b1dc76efc3ae17cedb6c569e144a64a0b079a405512fcd13a4ceeae919bcc9"], "banshee": ["jpg", "9cecd19fd44538136620c63b473f4f6893676f129c299cf112f3963f6ef7a4ea"], "golem-racine": ["jpg", "a3a952700d4294ccfc6aa3c242686a706b16b1022524f54ea30b71138e61cdc2"], "lynx-des-neiges": ["jpg", "6c3a67453a1d32e3221498a21c78c12b7fd5f04118165d650b30564b1c49dbad"], "mammouth": ["jpg", "690ee0b4897a5d930b076c1542f7cafea28de0125a5bfb4801a2768467b337bf"], "wyverne-albinos": ["jpg", "7fa92ff55c25837cddfd1913b6c26583c45eebcf65690ccff38cbd4bca14f2b3"], "tigre": ["jpg", "0087db45a5b91116a6b38a26df530447fe9f43ef39082dc269d9cf12bcb36baa"], "triceratops": ["jpg", "16333b972b068dbc91cc0764edb0d3ce3edb5f8e4e09adee93b384e68ea99ad3"], "tyrannosaure": ["jpg", "7cdeec01d32a4a1b10c4c53eb449215bef6a7341c47f9db9cb20959884eec432"], "fantome-barbe-grise": ["jpg", "25f078ded2eb39420802f345222bcd51d0099d2c110d38eb48c74458c7621cd4"], "cryomentule": ["jpg", "f48765bcbb48d0f60956c97b3a46b2eff4e56e0a01a2c313173a56709559c3a6"], "wyrm": ["jpg", "6e5624f57ee31304896401eb1cc5daa5edb7dec65586f1aed4c7964d359fa65f"], "balrog": ["jpg", "b65457316e7fe5edfc30ee95f5bcbb0c04234274e5191bb9df7558d3ea536fb2"], "cyclope": ["jpg", "f25eacd1ad21345866599baf9983d9794fe627686935b185b166eb03ecf7a191"], "requin-abyssal": ["jpg", "7f1eca51d72f1b7138595056b45fe8f8b55e4707f4ca22ec3d7ee61e3c1e2a33"], "hydre-mers-maudites": ["jpg", "a2b596e7466b0f541472b624ad62e679b140f662bf32b4a227314007961d10fb"], "korrigan": ["png", ""], "renard": ["jpg", ""], "sanglier": ["jpg", ""], "essaim-d-abeilles": ["jpg", ""], "mouss-queterre": ["jpg", ""], "licorne": ["jpg", ""], "fee": ["jpg", ""], "nuckelavee": ["jpg", ""], "corbeau": ["jpg", ""], "sombral": ["jpg", ""], "coureur": ["jpg", ""], "mortuata": ["jpg", ""], "kirin": ["jpg", ""], "cerf-royal": ["jpg", ""], "esprit-protecteur": ["jpg", ""], "les-dames-etoilees": ["jpg", ""], "troll-des-forets": ["jpg", ""], "pandursen": ["jpg", ""], "affen-d-osakaima": ["jpg", ""], "razmautte-guetteur": ["jpg", ""], "spriggan": ["jpg", ""], "elementaire-originel": ["png", ""], "pabilsag-um-silvae": ["jpg", ""], "pabilsag-um-silvae-divinite": ["jpg", ""], "dragon-vert-ancestral": ["png", ""], "phenix-vert-ancestral": ["jpg", ""], "renard-nordique": ["jpg", ""], "okapal": ["jpg", ""], "chichiga": ["jpg", ""], "alfe-marbre": ["jpg", ""], "alfe-lumineux": ["jpg", ""], "fee-nordique": ["jpg", ""], "manegarm-fleur": ["jpg", ""], "manegarm-de-cristal": ["jpg", ""], "manegarm-maudit": ["jpg", ""], "manegarm-scarificateur": ["jpg", ""], "licorne-nordique": ["jpg", ""], "demon-de-glace": ["jpg", ""], "ours-blanc": ["jpg", ""], "panthere-des-neiges": ["jpg", ""], "krkonose": ["jpg", ""], "kirin-nordique": ["jpg", ""], "rhinoceros-laineux": ["jpg", ""], "voltigeur-des-glaces": ["jpg", ""], "yeti": ["jpg", ""], "troll-des-glaces": ["jpg", ""], "creuse-neige": ["jpg", ""], "soldat-revenant-de-givre": ["jpg", ""], "momir": ["jpg", ""], "goule-revenante-de-givre": ["jpg", ""], "sorcier-revenant-de-givre": ["png", ""], "chef-de-guerre-revenant-de-givre": ["jpg", ""], "progeniture-de-fragor": ["jpg", ""], "sven": ["jpg", ""], "grendel": ["jpg", ""], "zmei": ["jpg", ""], "la-fille-du-houx": ["jpg", ""], "dortmund-guetteur": ["jpg", ""], "phenix-rouge-ancestral": ["jpg", ""], "singe-volant": ["jpg", ""], "ahlik": ["jpg", ""], "talos": ["jpg", ""], "archeopteryx": ["jpg", ""], "tigre-des-cavernes": ["jpg", ""], "smilodon": ["jpg", ""], "perroquet": ["jpg", ""], "utahraptor": ["jpg", ""], "barde-maudit": ["jpg", ""], "arlequine-maudite": ["jpg", ""], "akaton": ["webp", ""], "sectaire-de-tsara-stangarheltopek": ["jpg", ""], "umber-hulk": ["jpg", ""], "ankylosaure": ["jpg", ""], "stegosaure": ["jpg", ""], "elephant-de-wysteria": ["jpg", ""], "wyverne": ["jpg", ""], "accromentule": ["jpg", ""], "quetzacoatlus": ["jpg", ""], "golem-asstek": ["jpg", ""], "brachiosaure": ["jpg", ""], "spinosaure": ["jpg", ""], "troll-de-wysteria": ["jpg", ""], "diplodocus": ["jpg", ""], "amphicoelias": ["jpg", ""], "gargoulue": ["jpg", ""], "paresseux-demoniaque": ["jpg", ""], "vynotyx": ["jpg", ""], "hurleur-des-lonnes": ["jpg", ""], "tsara-stangarheltopek": ["webp", ""], "vynotyx-primaire": ["jpg", ""], "emy-nona-guetteur": ["jpg", ""], "phenix-marron-ancestral": ["jpg", ""], "phenix-d-ether-ancestral": ["jpg", ""], "larva": ["jpg", ""], "dartique": ["jpg", ""], "pitiponk": ["jpg", ""], "reine-dartique": ["jpg", ""], "vyakaran": ["jpg", ""], "seigneur-des-marais": ["jpg", ""], "vergil": ["jpg", ""], "le-joueur-de-sen": ["jpg", ""], "croqueur": ["jpg", ""], "devoreur": ["jpg", ""], "golem-oublie": ["jpg", ""], "troll-des-marais": ["jpg", ""], "keyruek": ["jpg", ""], "demon-de-la-rose": ["jpg", ""], "gardien-du-coeur": ["jpg", ""], "anaconda-feroce": ["jpg", ""], "beholder": ["jpg", ""], "srathen": ["jpg", ""], "asgoth": ["jpg", ""], "coeur-du-marais": ["jpg", ""], "shelob-reine-des-arachnides": ["jpg", ""], "ssaspachio": ["jpg", ""], "dragon-violet-ancestral": ["png", ""], "phenix-violet-ancestral": ["webp", ""], "blango": ["jpg", ""], "chevelure-d-argent": ["jpg", ""], "monopode": ["jpg", ""], "guigny-porte-poisse": ["jpg", ""], "pierre-carnivore": ["jpg", ""], "loup-prehistorique-des-montagnes": ["jpg", ""], "dahut": ["jpg", ""], "elementaire-d-eau-douce": ["jpg", ""], "aigle": ["jpg", ""], "manegarm-sombre": ["jpg", ""], "pegase": ["jpg", ""], "griffon": ["jpg", ""], "fee-des-glaces": ["jpg", ""], "cherubin": ["png", ""], "serrubin": ["png", ""], "duergar": ["jpg", ""], "grizzly": ["jpg", ""], "ours": ["jpg", ""], "peryton": ["png", ""], "dugril": ["jpg", ""], "troll-des-montagnes": ["jpg", ""], "grouiiaaaks-le-sanglier-furax": ["jpg", ""], "la-dame-du-lac-fresha": ["jpg", ""], "demi-balrog": ["jpg", ""], "ilmatar-renegat": ["jpg", ""], "in-iffuge-le-dernier-maitre-de-l-incendie": ["jpg", ""], "phenix-bleu-ancestral": ["jpg", ""], "rongeurs-d-os": ["jpg", ""], "requin-renard": ["jpg", ""], "basilic-abyssal": ["jpg", ""], "sitlanteen-pnj": ["jpg", ""], "kana-honuz": ["jpg", ""], "mana-o": ["jpg", ""], "sirene-et-triton": ["jpg", ""], "blergh": ["jpg", ""], "martyagr": ["jpg", ""], "elementaire-d-eau": ["jpg", ""], "kelpi-des-mers": ["jpg", ""], "isonade": ["png", ""], "teeban": ["jpg", ""], "raie-manta-volante": ["jpg", ""], "raie-manta-geante": ["jpg", ""], "octonchire": ["jpg", ""], "requin-de-sang": ["jpg", ""], "requin-d-agwae": ["jpg", ""], "hippocampe-geant": ["png", ""], "reine-blergh": ["jpg", ""], "megalodon": ["jpg", ""], "kahan-le-porteur-de-draupnir": ["jpg", ""], "melpomena-la-muse": ["jpg", ""], "kraken-la-tempete": ["jpg", ""], "nadsuhydr-calamite-de-l-eau-forme-offensive-pnj": ["jpg", ""], "dragon-bleu-ancestral": ["jpg", ""], "ma": ["jpg", ""], "lunatishee": ["png", ""], "elementaire-forestier": ["png", ""], "licorne-noire-du-sanctuaire": ["png", ""], "felonil-le-banni": ["png", ""], "malfaiteur-du-desert": ["jpg", ""], "siffleuse-du-desert": ["jpg", ""], "executeur-du-desert": ["jpg", ""], "salomon": ["jpg", ""], "mimics": ["png", ""], "lindworm": ["png", ""], "gardien-de-la-ruche": ["png", ""], "brotleksia-reine-de-la-ruche": ["png", ""], "chevalier-d-heishvaldd": ["jpg", ""], "fleau-d-heishvaldd": ["jpg", ""], "evisceratrice-d-heishvaldd": ["jpg", ""], "hallebardier-d-heishvaldd": ["jpg", ""], "heldrik-seigneur-de-l-ordre-d-heishvaldd": ["jpg", ""], "adepte-du-dragon-tour-noire": ["png", ""], "assassin-de-la-confrerie-noire": ["png", ""], "executeur": ["png", ""], "zephalia": ["jpg", ""], "pillard-swen-jah": ["jpg", ""], "cavalier-swen-jah": ["jpg", ""], "elephant-de-guerre-swen-jah": ["jpg", ""], "seigneur-de-guerre-swen-jah": ["jpg", ""], "adepte-du-dragon-tour-blanche": ["png", ""], "entache-pardonne": ["png", ""], "purificateur": ["png", ""], "kalheb": ["jpg", ""], "paysan-nordien": ["jpg", ""], "halvor-wilhelm": ["jpg", ""], "eivind-forsberg": ["jpg", ""], "kjeld-odegard": ["jpg", ""], "groa": ["jpg", ""], "gunvor-skeggadottir": ["jpg", ""], "uwe-nystrom": ["jpg", ""], "kaalv-volundarson-lofgren": ["jpg", ""], "eydis-volundardottir-lofgren": ["jpg", ""], "volundr-lofgren": ["jpg", ""], "dara": ["jpg", ""], "chenglei-fuhua": ["jpg", ""], "chanveasna-punlok": ["jpg", ""], "isamu": ["jpg", ""], "eui-gan": ["jpg", ""], "circaen": ["jpg", ""], "anor": ["jpg", ""], "lyllith-von-driss": ["png", ""], "zu-kun-gal": ["png", ""], "ki-gar": ["png", ""]};
+window.HUDJoueurs={"dilon": "1", "urion-fordrannoir": "919", "eyara-kilab": "775", "baldwin-nuussian": "400", "alba": "859", "nymeris": "896", "raziel": "907", "jenaelynn": "937", "zev": "880", "urua": "536", "jack-moinow": "781", "gealbhan": "879", "gig-gal-nam-kal": "877", "melhyndil": "819", "shelzee": "881", "kin": "941", "hilda-alfdottir": "804", "noxya": "928", "castielle": "876", "shae-elendris": "836", "gaspard": "948", "vladimir": "926", "ehawee": "556", "rowtag": "624", "lariela": "478", "sslozmek-hann": "746", "ragnor-lupusanghren": "133", "kahunaruku": "910", "constantin-von-darken": "875", "doebroksh": "487", "holith": "933", "mia": "955", "eressea-calenardhon": "417", "fyr-olafsson": "310", "nirlakh": "962", "k-illa": "726", "doemino": "620", "lashgob": "557", "myhv-trenheth": "895", "ingvar": "491", "toz": "621", "elenar": "732", "samy": "870", "ashaisha": "843", "oralia": "927", "mayar-dal-salan": "943", "yor": "698", "asmodeum": "899", "garzvorgh-dit-kalevala": "56", "serina-cendrelame": "960", "sobek-e-grey": "463", "elijah-arturson": "677", "carmina-von-darken": "833", "alyena-ombrenuit": "758", "mon": "934", "tamel-alona": "658", "ludmilla": "666", "grumdir-marteau-d-argent": "178", "selsya-asa": "130", "mohana-dharitri": "79", "redaka": "745", "holy": "406", "kli-cti": "874", "esprit-de-kahan": "361", "menexthan": "446", "moradund-marteau-de-fer": "12", "sylhsilscesth": "741", "cthonyak-chathoth": "601", "khenty-imentyou": "883", "azriel": "511", "shakti-vhahweyar": "159", "fynn": "925", "cyrus": "851", "feanor": "842", "kromek-cric-et-chaine": "950", "adraxya": "433", "baalumeth": "839", "arhiann": "479", "thalwe-ithrildor": "866", "kael": "730", "ariette": "903", "mainea": "939", "eilathan": "954", "axe": "291", "klohpin": "929", "melo": "938", "svetlanna-czerwenka": "858", "volk-urivius": "513", "valkor": "951", "philyros": "688", "niobe": "466", "caelan": "825", "aube-kel-il": "853", "chen": "551", "aeden": "662", "zegion": "949", "adiel-van-cullen": "706", "lewiss": "684", "veronia-pyraethus": "296", "keel": "192", "singalia": "628", "xeris": "935", "asriel-otenshi": "865", "dame-ara": "682", "charlotte-roseline-iii": "578", "azrash": "835", "elizabeth-pot-en-beurre": "632", "eithur-heilun": "274", "marania": "709", "devlin-mieszko": "942", "qo-o": "873", "hecate-selene": "886", "khaon-vesh": "940", "liora-naarn": "916", "cylicia-condoris": "454", "jorun-tete-de-pioche": "871", "ceinwynn": "821", "evelynne-lagrace": "931", "gwyaralda-marteau-de-fer": "902", "doppel": "553", "circe-andirral": "646", "ekyo": "324", "silver-nazumi": "923", "dougal-keane": "9"};
+window.HUDRenforts={"adepte-du-dragon-tour-noire": "pnj", "assassin-de-la-confrerie-noire": "pnj", "executeur": "pnj", "zephalia": "pnj", "pillard-swen-jah": "pnj", "cavalier-swen-jah": "pnj", "elephant-de-guerre-swen-jah": "pnj", "seigneur-de-guerre-swen-jah": "pnj", "adepte-du-dragon-tour-blanche": "pnj", "entache-pardonne": "pnj", "purificateur": "pnj", "kalheb": "pnj", "paysan-nordien": "pnj", "halvor-wilhelm": "pnj", "eivind-forsberg": "pnj", "kjeld-odegard": "pnj", "groa": "pnj", "gunvor-skeggadottir": "pnj", "uwe-nystrom": "pnj", "kaalv-volundarson-lofgren": "pnj", "eydis-volundardottir-lofgren": "pnj", "volundr-lofgren": "pnj", "dara": "pnj", "chenglei-fuhua": "pnj", "chanveasna-punlok": "pnj", "isamu": "pnj", "eui-gan": "pnj", "circaen": "pnj", "anor": "familier", "lyllith-von-driss": "compagnon", "zu-kun-gal": "compagnon", "ki-gar": "compagnon", "chat-demoniaque": "invocation", "cop-01": "invocation", "armement-ki-gar": "invocation", "poupee": "invocation", "roi-des-lames": "invocation", "dame-des-lames": "invocation", "valet-des-lames": "invocation", "lame-tranchante": "invocation", "poupee-sanguine": "invocation"};
+window.HUDAlias={"constantin-von-darken": ["Constantïn"], "carmina-von-darken": ["Reine Saigneuse", "La Reine Saigneuse"], "sslozmek-hann": ["Le Pèlerin"]};
 // Export statique du registre et de ses images. ZIP standard sans recompression.
 (function (global) {
   'use strict';
@@ -1229,7 +1255,7 @@ window.lireSite=async function(mergeOnly=false){
   }finally{clearTimeout(timer);control.abort()}
 };
 
-/* Complète une sauvegarde validée avec les lots et les nouveaux joueurs. */
+/* Complète une sauvegarde validée sans écraser les retouches du staff. */
 (function (global) {
   'use strict';
   // Réglages livrés jusqu’à la V3.2. Un seul écart protège tout le cadrage local.
@@ -1240,38 +1266,56 @@ window.lireSite=async function(mergeOnly=false){
     ['vladimir', [2,53,36,68,true,false,false]]
   ]);
   const roster = () => global.HUDJoueurs || {};
-  const seen = data => new Set(Array.isArray(data.seenPlayers) ? data.seenPlayers : []);
+  const extras = () => global.HUDRenforts || {};
+  const aliases = () => global.HUDAlias || {};
+  const categories = new Set(['pnj','invocation','familier','compagnon']);
+  const extraKey = id => 'portrait:' + id;
+  const aliasKey = (id, name) => 'alias:' + id + ':' + name;
+  function additions() {
+    const list = Object.keys(extras()).filter(id => categories.has(extras()[id])).map(extraKey);
+    for (const [id, names] of Object.entries(aliases())) {
+      if (Object.hasOwn(roster(), id)) for (const name of names) list.push(aliasKey(id, name));
+    }
+    return list;
+  }
+  const markers = () => [...Object.keys(roster()), ...additions()];
+  const seen = data => new Set([
+    ...(Array.isArray(data.seenPlayers) ? data.seenPlayers : []),
+    ...(Array.isArray(data.seenAdditions) ? data.seenAdditions : [])
+  ]);
 
-  // Seul le JSON de l’atelier conserve les joueurs déjà proposés. Les suppressions
-  // restent donc effectives, y compris si le registre ne contient plus de joueur.
+  // Ces marqueurs appartiennent à la sauvegarde de l’atelier, jamais au ZIP public.
+  // Un alias retiré après migration ne doit pas revenir à chaque ouverture.
   function remember(data, ids, Registre) {
     const list = Object.keys(roster()).filter(id => ids.has(id));
-    if (list.length) {
-      data.seenPlayers = list;
-      if (new Blob([JSON.stringify(data)]).size > Registre.maxBackup)
-        throw Error('Sauvegarde supérieure à 96 Mo. Allège les images ou utilise des liens HTTPS.');
-    }
+    const extra = additions().filter(key => ids.has(key));
+    if (list.length) data.seenPlayers = list;
+    if (extra.length) data.seenAdditions = extra;
+    if ((list.length || extra.length) && new Blob([JSON.stringify(data)]).size > Registre.maxBackup)
+      throw Error('Sauvegarde supérieure à 96 Mo. Allège les images ou utilise des liens HTTPS.');
     return data;
   }
   function validate(raw, Registre) {
     return remember(Registre.validate(raw), seen(raw), Registre);
   }
   function fromSite(data, Registre) {
-    return remember(data, new Set(Object.keys(roster())), Registre);
+    return remember(data, new Set(markers()), Registre);
   }
   function remove(data, id, Registre) {
     const known = seen(data);
     known.add(id);
+    known.add(extraKey(id));
+    if (Object.hasOwn(aliases(), id)) for (const name of aliases()[id]) known.add(aliasKey(id, name));
     return remember({version:1,portraits:data.portraits.filter(p=>p.id!==id)},known,Registre);
   }
   function pendingPlayers(data) {
     const known = seen(data);
-    return Object.keys(roster()).some(id => !known.has(id));
+    return markers().some(id => !known.has(id));
   }
   function pending(data) {
     return pendingPlayers(data) || Array.from({length:9},(_,i)=>i+1).some(lot=>!data.portraits.some(p=>p.lot===lot));
   }
-  function combine(local, online, Registre, playersOnly = false) {
+  function combine(local, online, Registre, skipLots = false) {
     const copy = p => ({...p, aliases: [...p.aliases]});
     const data = {version: 1, portraits: []};
     const ids = new Map(), names = new Map(), profiles = new Set(), conflicts = [];
@@ -1293,7 +1337,7 @@ window.lireSite=async function(mergeOnly=false){
     }
     // Une seule fiche du lot suffit. Les suppressions individuelles sont volontaires.
     for (const p of online.portraits) {
-      if (playersOnly || !p.lot || present.has(p.lot)) continue;
+      if (skipLots || !p.lot || present.has(p.lot)) continue;
       if (!missing.has(p.lot)) missing.set(p.lot, []);
       missing.get(p.lot).push(p);
     }
@@ -1323,30 +1367,34 @@ window.lireSite=async function(mergeOnly=false){
       tagged += matches.length;
     }
 
-    const known = seen(local), players = roster();
+    const known = seen(local), players = roster(), others = extras(), updates = aliases();
     for (const incoming of online.portraits) {
-      const {id,forumId,name} = incoming;
-      if (incoming.category !== 'joueur' || !forumId || known.has(id) ||
-          !Object.hasOwn(players,id) || players[id] !== forumId) continue;
+      const {id,forumId,name,category} = incoming;
+      const player = category === 'joueur';
+      const marker = player ? id : extraKey(id);
+      if (known.has(marker)) continue;
+      if (player) {
+        if (!forumId || !Object.hasOwn(players,id) || players[id] !== forumId) continue;
+      } else if (!categories.has(category) || !Object.hasOwn(others,id) || others[id] !== category) continue;
       const current = ids.get(id.toLowerCase());
       if (current) {
-        if (current.id !== id || current.category !== 'joueur' ||
+        if (current.id !== id || current.category !== category ||
             Registre.key(current.name) !== Registre.key(name) ||
-            (current.forumId ? current.forumId !== forumId : profiles.has(forumId))) {
+            (player && (current.forumId ? current.forumId !== forumId : profiles.has(forumId)))) {
           conflicts.push(name);
           continue;
         }
-        if (!current.forumId) {
+        if (player && !current.forumId) {
           current.forumId = forumId;
           profiles.add(forumId);
           tagged++;
         }
-        const defaults = legacy.get(id);
+        const defaults = player && legacy.get(id);
         if (defaults && current.src && current.src === incoming.src &&
             fields.every((k,i)=>current[k] === defaults[i])) {
           for (const k of fields) current[k] = incoming[k];
         }
-      } else if (!legacy.has(id) && !profiles.has(forumId)) {
+      } else if (!player || (!legacy.has(id) && !profiles.has(forumId))) {
         if (keys(incoming).some(key=>names.has(key))) {
           conflicts.push(name);
           continue;
@@ -1354,7 +1402,33 @@ window.lireSite=async function(mergeOnly=false){
         append(incoming);
         added++;
       }
-      known.add(id);
+      known.add(marker);
+    }
+
+    // Un ajout de nom ne reçoit jamais les autres réglages du site. Le numéro de
+    // profil seul ne suffit pas lorsqu’un compte est réutilisé pour un autre rôle.
+    for (const {id, name, category, forumId, aliases: published} of online.portraits) {
+      if (category !== 'joueur' || !forumId || players[id] !== forumId ||
+          !known.has(id) || !Object.hasOwn(updates,id)) continue;
+      const current = ids.get(id.toLowerCase());
+      for (const alias of updates[id]) {
+        const marker = aliasKey(id, alias), key = Registre.key(alias);
+        if (known.has(marker) || !published.some(s => Registre.key(s) === key)) continue;
+        if (current) {
+          if (current.id !== id || current.category !== category || current.forumId !== forumId ||
+              Registre.key(current.name) !== Registre.key(name) ||
+              (names.has(key) ? names.get(key) !== current : current.aliases.length >= 40)) {
+            if (!conflicts.includes(name)) conflicts.push(name);
+            continue;
+          }
+          if (!names.has(key)) {
+            current.aliases.push(alias);
+            names.set(key, current);
+            tagged++;
+          }
+        }
+        known.add(marker);
+      }
     }
     // Deux registres valides peuvent dépasser ensemble les limites de l'atelier.
     Registre.validate(data);
@@ -1867,6 +1941,7 @@ let book;
 const sessions=new Map(),pages=new Map(),pendingReads=new Map(),manual=new Set(),messages=new Map();
 const sheetKey=p=>JSON.stringify([p.id,R.key(p.name),p.category,p.forumId||'',p.aliases]);
 const forum='https://www.lemondededuralas.org/';
+const canRefresh=p=>p.category==='joueur'||p.category==='bestiaire';
 async function loadBook(){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
   try{
@@ -1880,10 +1955,16 @@ function sheetFor(p){
   const s=book&&Object.hasOwn(book.fiches,p.id)&&book.fiches[p.id];
   if(!s||typeof s.name!=='string'||R.key(s.name)!==R.key(p.name)||!Array.isArray(s.stats)||s.stats.length!==3||
     !Array.isArray(s.traits)||!s.traits.every(t=>Array.isArray(t)&&t.length>=2)||
-    !/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(s.url))return null;
-  const player=s.url.startsWith(forum+'u');
-  if(p.category!==(player?'joueur':'bestiaire')||p.forumId&&s.url!==forum+'u'+p.forumId+'rpgsheet')return null;
-  return s;
+    typeof s.url!=='string'||!s.url.startsWith(forum))return null;
+  const path=s.url.slice(forum.length);
+  // Les sources des renforts sont des références de lecture. Un ancien sujet
+  // ou un compte PNJ ne doit pas être interprété comme une fiche de joueur.
+  if(Object.hasOwn(global.HUDRenforts||{},p.id)){
+    if(global.HUDRenforts[p.id]!==p.category||canRefresh(p))return null;
+    return /^(?:u[1-9]\d*rpgsheet|t[1-9]\d*(?:p\d+)?-[a-zA-Z0-9_-]+(?:#\d+)?)$/.test(path)?s:null;
+  }
+  if(p.category==='joueur')return /^u[1-9]\d*rpgsheet$/.test(path)&&(!p.forumId||path==='u'+p.forumId+'rpgsheet')?s:null;
+  return p.category==='bestiaire'&&/^t556-bestiaire-de-duralas(?:#\d+)?$/.test(path)?s:null;
 }
 function sourceURL(p){
   if(p.category==='joueur'&&p.forumId)return forum+'u'+p.forumId+'rpgsheet';
@@ -1893,9 +1974,11 @@ function describe(p,base,current){
   const link=$('sheetLink'),reset=$('resetSheet'),refresh=$('refreshSheet');
   const url=sourceURL(p),key=sheetKey(p);
   if(url)link.href=url;else link.removeAttribute('href');
-  link.hidden=refresh.hidden=!url;
+  link.textContent=canRefresh(p)?'Fiche du forum ↗':'Source du forum ↗';
+  link.hidden=!url;
+  refresh.hidden=!url||!canRefresh(p);
   reset.hidden=!current;reset.textContent=base?'Revenir au relevé':'Revenir à l’exemple';
-  refresh.disabled=pendingReads.has(key);
+  refresh.disabled=refresh.hidden||pendingReads.has(key);
   const extra=count<0?'':' · Simulation à '+count+' capacité'+(count===1?'':'s');
   $('sheetOrigin').textContent=(current?current.origin:base?'Relevé du '+book.date.split('-').reverse().join('/')+
     (base.traits.length?' · Effets résumés':''):(url?'Sans relevé':'Sans fiche liée')+' · Valeurs d’exemple')+extra;
@@ -1924,6 +2007,7 @@ $('resetSheet').onclick=()=>{
 };
 // Une page commune à toutes les créatures. Seul Actualiser force une nouvelle lecture.
 async function readSheet(force){
+  if(!canRefresh(draft))return;
   const p=draft,key=sheetKey(p),url=sourceURL(p).split('#')[0],api=global.DuralasSources;
   if(!url||pendingReads.has(key)||(!force&&manual.has(key)))return;
   let page=pages.get(url);
@@ -1972,7 +2056,7 @@ function preview(){
   describe(p,base,current);
   const row=sheet?[example.stats?.[0]||'créature',...sheet.stats]:['créature',1000,250,250];
   const tones={humain:'humain','géant':'géant','thérianthrope':'thérianthrope',dragon:'dragon',chevalier:'chevalier'};
-  const tone=Object.hasOwn(tones,R.key(p.race))?tones[R.key(p.race)]:row[0];
+  const tone=Object.hasOwn(tones,R.key(p.race))?tones[R.key(p.race)]:(canRefresh(p)?row[0]:p.category);
   const abilities=count<0?(sheet?.traits||[]):[...(sheet?.traits||[]),...global.AtelierEffets].slice(0,count);
   box.replaceChildren();
   function tag(parent,kind,css,text){
@@ -2021,9 +2105,9 @@ segments('viewport',d=>$('scene').classList.toggle('mobile',d.device==='mobile')
 function profileHelp(){
   const kind=$('category').value;
   $('playerField').hidden=kind!=='joueur';
-  $('sourceHint').hidden=!['joueur','bestiaire'].includes(kind);
   $('sourceHint').textContent=kind==='bestiaire'?'L’aperçu cherche le nom et ses alias dans le bestiaire public.':
-    'L’aperçu peut lire la fiche publique du joueur. Son numéro est inclus dans le registre exporté.';
+    kind==='joueur'?'L’aperçu peut lire la fiche publique du joueur. Son numéro est inclus dans le registre exporté.':
+    'L’aperçu utilise le relevé disponible. Tu peux aussi coller une fiche pour essayer les valeurs d’un combat.';
 }
 $('category').onchange=profileHelp;
 function profile(create){
@@ -2169,9 +2253,10 @@ $('pickBackup').onchange=async()=>{
       try{
         const merged=fusion.combine(next,await global.lireSite(true),R,true);
         next=merged.data;
-        if(merged.added)message+=' Le site complète cette sauvegarde avec '+merged.added+' joueur'+(merged.added===1?'':'s')+'.';
+        if(merged.added)message+=' Le site complète cette sauvegarde avec '+merged.added+' nouvelle'+(merged.added===1?' fiche.':'s fiches.');
+        if(merged.tagged)message+=' Les profils et alias reconnus sont complétés sans remplacer tes réglages.';
         if(merged.conflicts.length)message+=' Les fiches locales sont prioritaires. Vérifie les noms et alias de '+merged.conflicts.join(', ')+'.';
-      }catch{message=' Les nouveaux joueurs restent à ajouter à la prochaine ouverture.'}
+      }catch{message=' Les ajouts du site seront à vérifier à la prochaine ouverture.'}
     }
     for(const p of next.portraits)if(p.src.startsWith('data:'))await inspect(p.src);
     const n=next.portraits.length,links=next.portraits.filter(p=>p.src.startsWith('https:')).length;
@@ -2197,7 +2282,7 @@ async function start(){
     try{
       const merged=global.DuralasFusion.combine(data,await global.lireSite(true),R);
       data=merged.data;
-      if(merged.conflicts.length)warn('Les retouches sont conservées. Certains joueurs ou lots restent à ajouter. Vérifie les noms et alias de '+merged.conflicts.join(', ')+'.');
+      if(merged.conflicts.length)warn('Les retouches sont conservées. Certaines fiches restent à ajouter. Vérifie les noms et alias de '+merged.conflicts.join(', ')+'.');
     }catch{warn('La copie locale est intacte. Les nouveaux portraits n’ont pas pu être ajoutés.')}
   }
   if(!data){

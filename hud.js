@@ -51,7 +51,10 @@
       indexer(name);
       verifier(Array.isArray(aliases)&&aliases.length<=40);
       aliases.forEach(indexer);
-      if(p.src==='')continue;
+      if(p.src===''){
+        portraits.push({name,aliases,src:'',category:p.category});
+        continue;
+      }
       verifier(typeof p.src==='string'&&entre(ratio,.01,100)&&entre(x,0,100)&&entre(y,0,100)&&entre(zoom,45,230));
       verifier([mirror,paper,overflow].every(v=>typeof v==='boolean'));
       const chemin=p.src.match(/^(?:art|uploads)\/([a-z0-9_-]+)\.(?:png|webp|jpg)$/i) ||
@@ -101,9 +104,11 @@
     if(aliases.has(name))return aliases.get(name);
     return variants.get(words(fold(name)));
   }
-  const extras=new Set(['invocation','familier','compagnon']);
-  const prefix=/^(?:(invocation|familier|compagnon) *: *|\[(invocation|familier|compagnon)\] +)/;
-  const suffix=/ +(?:\((invocation|familier|compagnon)\)|\[(invocation|familier|compagnon)\])$/;
+  const extras=new Set(['pnj','invocation','familier','compagnon']);
+  const prefix=/^(?:(pnj|invocation|familier|compagnon) *: *|\[ *(pnj|invocation|familier|compagnon) *\] *)/;
+  const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;
+  const rally=/\( *ralliement *\)$/;
+  const tower=/\( *(tour (?:blanche|noire)) *\)$/;
   // Numéro explicite, éventuellement suivi d'un surnom comme « Mammouth 1 - Pachydermine ».
   const numbered=/(?: (\d{1,3})|(?:#|№|n[°º]) *(\d{1,3})|\( *(\d{1,3}) *\)|\[ *(\d{1,3}) *\])(?: [-–—] (\p{L}[\p{L}\p{M}' -]{0,49}))?$/u;
   function identify(s){
@@ -111,19 +116,37 @@
     if(!name||name.length>240)return name;
     const direct=lookup(name);
     if(direct!==undefined)return direct||name;
-    const tag=prefix.exec(name)||suffix.exec(name);
-    const role=tag&&(tag[1]||tag[2]);
-    const base=tag?name.replace(tag[0],''):name;
-    let id=tag?lookup(base):undefined;
-    if(id===undefined){
-      const number=numbered.exec(base);
-      if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
-      if(number[5]&&lookup(number[5])!==undefined)return name;
-      id=lookup(base.slice(0,number.index).trim());
+    // Un seul rôle, un seul numéro et un seul état explicite. Ne jamais retirer
+    // une parenthèse quelconque, qui peut distinguer deux portraits homonymes.
+    let base=name,role='',hasNumber=false,hasRally=false;
+    for(let i=0;i<3;i++){
+      const start=prefix.exec(base),tag=start||suffix.exec(base);
+      if(tag&&!role){
+        role=tag[1]||tag[2];
+        base=(start?base.slice(tag[0].length):base.slice(0,tag.index)).trim();
+      }else if(!hasRally&&rally.test(base)){
+        hasRally=true;
+        base=base.replace(rally,'').trim();
+      }else if(!hasNumber){
+        // « Adepte du Dragon 2 (Tour Blanche) » garde toujours sa tour.
+        const location=tower.exec(base);
+        const stem=location?base.slice(0,location.index).trim():base;
+        const number=numbered.exec(stem);
+        if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
+        if(number[5]&&lookup(number[5])!==undefined)return name;
+        hasNumber=true;
+        base=stem.slice(0,number.index).trim()+(location?' ('+location[1]+')':'');
+      }else return name;
+      const id=lookup(base);
+      if(id===undefined)continue;
+      // Une ambiguïté ou une catégorie incompatible suspend la recherche.
+      // Un compte de joueur n'est jamais une solution de repli.
+      const category=presets.get(id)?.category;
+      if(hasRally&&category!=='pnj')return name;
+      if(category==='bestiaire'&&role!=='pnj')return id;
+      return extras.has(category)&&(!role||role===category)?id:name;
     }
-    // Un numéro ou un rôle n'est jamais un indice suffisant pour attribuer un portrait de joueur.
-    const category=presets.get(id)?.category;
-    return category==='bestiaire'||(role?role===category:extras.has(category))?id:name;
+    return name;
   }
   // La lisibilité se règle une seule fois pour les joueurs et le bestiaire.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
@@ -155,7 +178,7 @@
     img.setAttribute('alt','');
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
-    if(p.category==='bestiaire'||(p.category==='joueur'&&key(p.name)!=='vahresh')){
+    if(p.category==='bestiaire'||extras.has(p.category)||(p.category==='joueur'&&key(p.name)!=='vahresh')){
       // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
       img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);
       img.setAttribute('loading','lazy');

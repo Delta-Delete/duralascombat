@@ -470,15 +470,15 @@
       if(p?.src){
         found++;
         add(row,'span',hud.key(name)===hud.key(p.name)?'Portrait reconnu':'Portrait de '+p.name,'good');
-        if(id){
-          const link=add(row,'a','Ajuster ↗');
-          link.href='../editeur/?portrait='+encodeURIComponent(id);
-          link.target='_blank';link.rel='noopener';
-          link.setAttribute('aria-label','Ajuster le portrait de '+p.name);
-        }
       }else{
         missing.add(name);
-        add(row,'span','Sans portrait','alert');
+        add(row,'span',id?'Fiche reconnue · Sans portrait':'Sans portrait','alert');
+      }
+      if(id){
+        const link=add(row,'a',p.src?'Ajuster ↗':'Ajouter un portrait ↗');
+        link.href='../editeur/?portrait='+encodeURIComponent(id);
+        link.target='_blank';link.rel='noopener';
+        link.setAttribute('aria-label',(p.src?'Ajuster':'Ajouter')+' le portrait de '+p.name);
       }
       if(c.hasAttribute('data-partial'))note(name+' · Les capacités restent dans leur format d’origine.');
     }

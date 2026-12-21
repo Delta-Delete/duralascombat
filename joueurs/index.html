@@ -51,7 +51,7 @@ output{color:#dbbf8f;font-size:13px}
 .references button[aria-disabled=true]{opacity:.66;cursor:progress}
 .references .source{margin-right:auto}
 .references .source:not(.error){font-variant-numeric:tabular-nums}
-header nav{flex-wrap:wrap}
+header nav{flex-wrap:wrap;max-width:100%}
 #notice{text-align:center;color:#e5ca9b;font:18px/1.5 var(--serif);margin:44px auto}
 #cards{margin:auto;position:relative;background:linear-gradient(115deg,#171517,#0f0f11 65%);border:1px solid var(--line);box-shadow:inset 0 0 22px #0006}
 #cards.mobile{max-width:390px}
@@ -120,6 +120,11 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
   .paging button,.paging select{padding-inline:4px}
   .paging button{min-width:31px}
 }
+@media(max-width:620px){
+  header nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:6px}
+  header nav a{grid-column:span 2;display:grid;place-items:center;min-height:36px;font-size:12px;padding:6px 3px;text-align:center}
+  header nav a:nth-child(n+4){grid-column:span 3}
+}
 @media(max-height:460px){.tools{position:static}}
 </style>
 </head>
@@ -128,7 +133,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <header>
 <svg viewBox="0 0 52 60" aria-hidden="true"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></svg>
 <div><small>Dùralas · Combat</small><h1>Portraits des joueurs</h1></div>
-<nav><a href="../editeur/">Atelier des portraits</a><a href="../suivi-joueurs/">Suivi des joueurs</a><a href="../bestiaire/">Bestiaire</a><a href="../simulateur/">Simulateur</a></nav>
+<nav><a href="../editeur/">Atelier</a><a href="../suivi-joueurs/">Suivi des joueurs</a><a href="../bestiaire/">Bestiaire</a><a href="../renforts/">PNJ et renforts</a><a href="../simulateur/">Simulateur</a></nav>
 </header>
 <fieldset class="tools" id="tools" aria-label="Affichage des portraits" disabled>
   <label class="search">
