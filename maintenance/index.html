@@ -437,7 +437,6 @@ function parse(html){
   const template=global.document.createElement('template');
   template.innerHTML=html;
   const doc=template.content,seen=new Set(),cards=[];
-  for(const br of doc.querySelectorAll('br'))br.replaceWith('\n');
   let url=topic,incomplete=0;
   for(const node of doc.querySelectorAll('a[name],article.creature-card')){
     if(node.matches('a')){
@@ -446,6 +445,10 @@ function parse(html){
       continue;
     }
     const field=selector=>clean(node.querySelector('.'+selector)?.textContent);
+    // Le premier relevé utilisait textContent, sans séparateur pour les <br>.
+    // Conserver ces frontières pour l'affichage sans produire un écart de texte.
+    const rawStats=field('data-stats'),rawAbilities=field('data-abilities');
+    for(const br of node.querySelectorAll('br'))br.replaceWith('\n');
     const name=field('creature-name'),family=clean(node.getAttribute('data-category'))||field('data-family');
     const stats=field('data-stats'),abilities=field('data-abilities');
     if(!name||name.length>250||!family||!stats||stats.length>2048||abilities.length>40000){incomplete++;continue}
@@ -453,7 +456,7 @@ function parse(html){
     const signature=JSON.stringify([key(name),key(family),image,key(stats),key(abilities)]);
     if(seen.has(signature))continue;
     seen.add(signature);
-    cards.push({name,family,stats,abilities,image,url});
+    cards.push({name,family,stats,abilities,rawStats,rawAbilities,image,url});
   }
   if(!cards.length)throw Error('Aucune fiche lisible dans le bestiaire. Vérifie la page du forum.');
   // Le navigateur répare automatiquement les balises d’une réponse tronquée.
@@ -475,11 +478,13 @@ function compare(ref,card){
   };
   diff('Nom',ref.name,card.name);
   diff('Famille',ref.family,card.family);
-  const old=stats(ref.stats),live=stats(card.stats);
-  if(old&&live)['Vitalité','Vitesse','Dégâts'].forEach((label,i)=>diff(label,old[i],live[i]));
-  else diff('Statistiques',summary(ref.stats),summary(card.stats));
+  const old=stats(ref.stats),live=stats(card.stats),raw=stats(card.rawStats);
+  if(old&&live)['Vitalité','Vitesse','Dégâts'].forEach((label,i)=>{
+    if(!raw||key(old[i])!==key(raw[i]))diff(label,old[i],live[i]);
+  });
+  else if(key(ref.stats)!==key(card.rawStats))diff('Statistiques',summary(ref.stats),summary(card.stats));
   const effects=s=>/^[./…–—-]*$/.test(clean(s))?'Aucune':clean(s);
-  diff('Capacités',effects(ref.abilities),effects(card.abilities));
+  if(key(ref.abilities)!==key(card.rawAbilities))diff('Capacités',effects(ref.abilities),effects(card.abilities));
   // Les chemins d’images sont sensibles à la casse.
   const original=picture(ref.image);
   if(original!==card.image)changes.push(detail('Illustration',original,card.image||'Lien manquant ou illisible'));
@@ -585,7 +590,7 @@ const types={new:'Hors registre',avatar:'Avatar différent',identity:'Identité 
 const ranking=['identity','missing','review','new','avatar','changed'];
 const labels={complete:'Vérifié',pending:'Lecture en cours',error:'Indisponible',partial:'Lecture partielle',cancel:'Interrompu'};
 const normalize=v=>String(v||'').trim().normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/[’‘ʼ]/g,"'");
-const number=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
+const number=(n,one,many=one+'s')=>n+' '+(n<2?one:many);
 const player=p=>p.category==='joueur';
 const allowed=id=>/^[1-9]\d{0,8}$/.test(String(id));
 const nameOrder=new Intl.Collator('fr',{sensitivity:'base',numeric:true});
