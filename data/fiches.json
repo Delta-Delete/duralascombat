@@ -536,6 +536,3939 @@
       ],
       "note": "Vitalité et dégâts par tête. L’hydre commence le combat avec trois têtes.",
       "image": "https://i.servimg.com/u/f49/17/68/26/48/hydre_10.jpg"
+    },
+    "korrigan": {
+      "name": "Korrigan",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        110,
+        100,
+        45
+      ],
+      "traits": [
+        [
+          "Vol",
+          "À la fin du 3e tour, le Korrigan s’empare de la meilleure arme du joueur et s’en sert.",
+          "active"
+        ]
+      ]
+    },
+    "renard": {
+      "name": "Renard",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        140,
+        150,
+        35
+      ],
+      "traits": [
+        [
+          "Rage",
+          "Si le renard survit jusqu’au 5e tour, chaque joueur qu’il a touché perd 150 de vitalité.",
+          "active"
+        ]
+      ]
+    },
+    "sanglier": {
+      "name": "Sanglier",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        370,
+        250,
+        170
+      ],
+      "traits": [
+        [
+          "Charge",
+          "La charge du 1er tour inflige 200 points de dégâts.",
+          "active"
+        ],
+        [
+          "Apprivoisement",
+          "Le taux d’apprivoisement gagne 15 % sur une réussite, 20 % sur un critique et perd 10 % sur un échec critique. À zéro, la créature s’enfuit.",
+          "active"
+        ]
+      ],
+      "note": "Taux d’apprivoisement 60 %."
+    },
+    "essaim-d-abeilles": {
+      "name": "Essaim d'abeilles",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "Niv. × 10",
+        250,
+        100
+      ],
+      "traits": [],
+      "note": "La vitalité est égale au niveau des joueurs multiplié par 10."
+    },
+    "mouss-queterre": {
+      "name": "Mouss'Queterre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        300,
+        300,
+        150
+      ],
+      "traits": [
+        [
+          "Lilliput",
+          "La cible perd la moitié de ses dégâts de base, même si elle est corrompue.",
+          "active"
+        ],
+        [
+          "Tous pour un !",
+          "Dès que 3 Mouss’Queterres combattent ensemble, leurs statistiques doublent.",
+          "active"
+        ],
+        [
+          "Apprivoisement",
+          "Le taux d’apprivoisement gagne 15 % sur une réussite, 20 % sur un critique et perd 10 % sur un échec critique. À zéro, la créature s’enfuit.",
+          "active"
+        ]
+      ],
+      "note": "Taux d’apprivoisement 70 %."
+    },
+    "licorne": {
+      "name": "Licorne",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "1 vie",
+        600,
+        150
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 80 %."
+    },
+    "fee": {
+      "name": "Fée",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "1 vie",
+        600,
+        150
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "sourceName": "fée",
+      "note": "Statistiques fixes. Taux de vitalité 80 %."
+    },
+    "nuckelavee": {
+      "name": "Nuckelavee",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        500,
+        180,
+        100
+      ],
+      "traits": [
+        [
+          "Aura pestilentielle",
+          "Tous les 2 tours, chaque joueur perd 70 points de vitalité et 70 de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "corbeau": {
+      "name": "Corbeau",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "3 vies",
+        850,
+        325
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 50 %."
+    },
+    "sombral": {
+      "name": "Sombral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "2 vies",
+        720,
+        180
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 70 %."
+    },
+    "coureur": {
+      "name": "Coureur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        500,
+        200,
+        85
+      ],
+      "traits": [
+        [
+          "Griffes acérées",
+          "La blessure fait perdre 20 points de vitalité par tour à la cible.",
+          "active"
+        ]
+      ]
+    },
+    "mortuata": {
+      "name": "Mortuata",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        700,
+        400,
+        400
+      ],
+      "traits": [
+        [
+          "Pulsion prédatrice",
+          "Chaque tour ajoute 100 points à sa vitesse et 100 à ses dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "kirin": {
+      "name": "Kirin",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        750,
+        900,
+        200
+      ],
+      "traits": [
+        [
+          "Paralysie foudroyante",
+          "Au premier coup reçu, la cible subit une paralysie qui réduit de moitié ses dégâts du tour suivant. Cet effet ne se déclenche qu’une fois.",
+          "active"
+        ]
+      ]
+    },
+    "cerf-royal": {
+      "name": "Cerf royal",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15518",
+      "stats": [
+        "3 vies",
+        800,
+        375
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ],
+        [
+          "Feinte",
+          "Le cerf frappe double à sa première attaque.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux d’apprivoisement 50 %."
+    },
+    "esprit-protecteur": {
+      "name": "Esprit protecteur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        "4 vies",
+        1000,
+        400
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux d’apprivoisement 50 %."
+    },
+    "les-dames-etoilees": {
+      "name": "Les Dames Étoilées",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        2400,
+        1200,
+        600
+      ],
+      "traits": [
+        [
+          "Arcanes étoilées",
+          "Chaque tour, les ennemis des Dames perdent 12 points de dégâts.",
+          "active"
+        ]
+      ],
+      "sourceName": "Les Dames Etoilées"
+    },
+    "troll-des-forets": {
+      "name": "Troll des forêts",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        4500,
+        500,
+        1050
+      ],
+      "traits": [
+        [
+          "Pieds empoisonnés",
+          "Le poison diminue de 20 % la vitesse et les dégâts des adversaires.",
+          "active"
+        ]
+      ]
+    },
+    "pandursen": {
+      "name": "Pandürsen",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        2222,
+        1111,
+        888
+      ],
+      "traits": [
+        [
+          "Pandürsen",
+          "Lance le dé de thérianthrope.",
+          "active"
+        ],
+        [
+          "Pugiliste",
+          "Au départ, la mante peut s’activer contre les furtifs, insectes, arachnides ou crustacés (vitalité ×2, vitesse −10 %), le serpent contre les classes magiques, dragons, dinosaures ou reptiles (vitesse ×2, dégâts −10 %). Le lièvre vise les classes spéciales, spectres, morts-vivants ou démons (dégâts ×2, vitalité −10 %), le singe les aventuriers ou abominations (statistiques −10 %).",
+          "active"
+        ],
+        [
+          "Poing du Panda",
+          "Sur un critique, la cible étourdie perd son prochain tour.",
+          "active"
+        ]
+      ]
+    },
+    "affen-d-osakaima": {
+      "name": "Äffen d'Osakaïma",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        2422,
+        1311,
+        1088
+      ],
+      "traits": [
+        [
+          "Äffen",
+          "Lance le dé de thérianthrope.",
+          "active"
+        ],
+        [
+          "Connaissance de la forêt",
+          "L’Äffen commence le combat avec 20 % de plus dans chaque statistique.",
+          "active"
+        ]
+      ]
+    },
+    "razmautte-guetteur": {
+      "name": "Razmaütte (Guetteur)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        1000,
+        1450,
+        500
+      ],
+      "traits": [
+        [
+          "Thérianthrope",
+          "Lance le dé de thérianthrope.",
+          "active"
+        ],
+        [
+          "Embuscade",
+          "Au 1er tour, le Guetteur peut viser le même adversaire avec 2 dés, quelle que soit sa vitesse.",
+          "active"
+        ],
+        [
+          "Cape d\"invisibilité",
+          "Pendant 2 tours, seuls les coups critiques peuvent atteindre le Guetteur.",
+          "active"
+        ]
+      ]
+    },
+    "spriggan": {
+      "name": "Spriggan",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        3600,
+        1400,
+        1200
+      ],
+      "traits": [
+        [
+          "Ronces empoisonnées",
+          "Le poison des ronces retire 180 de vitalité par tour à toute cible touchée. Un ensorceleur ne peut pas le bloquer.",
+          "active"
+        ],
+        [
+          "La rose a des épines, sentez-les",
+          "Au moins 4 créatures tirées au sort sur la carte accompagnent la Spriggan et restent après son K.O. Les ensorceleurs ne peuvent pas empêcher leur venue.",
+          "active"
+        ],
+        [
+          "Hardcore",
+          "Chaque personnage en mode Hardcore fait apparaître 2 enveloppes viciées, chacune remplaçant 2 alliés.",
+          "active"
+        ]
+      ]
+    },
+    "elementaire-originel": {
+      "name": "Élémentaire originel",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        8888,
+        999,
+        1666
+      ],
+      "traits": [
+        [
+          "Barrière élémentaire",
+          "Les éléments et le dé de mage restent sans effet, même en cas de blocage. Seul le doublement des dégâts des ensorceleurs disparaît si la barrière est bloquée.",
+          "active"
+        ],
+        [
+          "Puissance des éléments",
+          "Chaque cible touchée perd 250 points dans chaque statistique par tour, sans cumul.",
+          "active"
+        ],
+        [
+          "Attaque multi-élémentaire",
+          "Tous les 5 tours, la cible perd 3 333 points de vitalité au lieu de 1 666.",
+          "active"
+        ]
+      ],
+      "sourceName": "Elémentaire originel"
+    },
+    "pabilsag-um-silvae": {
+      "name": "Pabilsag Ûm Silvaë",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        4000,
+        3000,
+        2000
+      ],
+      "traits": [
+        [
+          "Hybride",
+          "Utilise le dé d’hybride.",
+          "active"
+        ],
+        [
+          "Pugiliste",
+          "Plusieurs postures peuvent s’activer automatiquement. Le chêne donne vitalité ×2 et vitesse −10 % contre les furtifs, insectes ou arachnides, le tilleul vitesse ×2 et dégâts −10 % contre les classes magiques, dragons ou dinosaures, et le frêne dégâts ×2 et vitalité −10 % contre les classes spéciales, spectres ou morts-vivants.",
+          "imblocable"
+        ],
+        [
+          "Armure centaurienne",
+          "Autorise une attaque de plus.",
+          "active"
+        ],
+        [
+          "Zénitude",
+          "Renoncer à attaquer réduit de 45 % les dégâts des prochaines attaques subies. L’effet peut s’activer à tout moment, même dès l’ouverture si le Pugiliste l’annonce avant le combat.",
+          "active"
+        ],
+        [
+          "Coeur de Sylfaën",
+          "Chaque ennemi perd 700 de vitalité par tour.",
+          "active"
+        ]
+      ],
+      "sourceName": "Pabilsag Ûm Silvaë",
+      "sourceCategory": "Humanoïdes"
+    },
+    "pabilsag-um-silvae-divinite": {
+      "name": "Pabilsag Ûm Silvaë (divinité)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        15000,
+        999,
+        1500
+      ],
+      "traits": [
+        [
+          "Protection divine",
+          "Atténue de 25 % les dégâts et les effets négatifs reçus.",
+          "imblocable"
+        ],
+        [
+          "Magie divine",
+          "Aux tours pairs, l’attaque se fait avec le dé de mage.",
+          "imblocable"
+        ],
+        [
+          "Appel du Bambou",
+          "Sous 5 000 de vitalité, le katana de bambou porte les dégâts à 2 000.",
+          "active"
+        ],
+        [
+          "Résistance boisée",
+          "Après chaque attaque à laquelle il survit, le combattant gagne 111 de vitalité et 111 de vitesse.",
+          "active"
+        ]
+      ],
+      "sourceName": "Pabilsag Ûm Silvaë",
+      "sourceCategory": "Divinités"
+    },
+    "dragon-vert-ancestral": {
+      "name": "Dragon vert ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        30000,
+        5000,
+        2500
+      ],
+      "traits": [
+        [
+          "Créature Légendaire",
+          "Après avoir vaincu un boss ou archi-boss de la zone, attirez le dragon avec une potion de protection dragonnique. Le Cri du dragon ou la présence d’un membre de la Garde Zéphyr dispense de la potion.",
+          "active"
+        ],
+        [
+          "Calme millénaire",
+          "Ignore paralysie, malus de statistiques et dégâts indirects, poison compris. Les joueurs peuvent réduire les dégâts reçus de 90 % au maximum.",
+          "imblocable"
+        ],
+        [
+          "Puissance ancestrale",
+          "Les statistiques doublent dès 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Protection dragonnique",
+          "Pendant les 2 premiers tours, le dragon encaisse 60 % de dégâts en moins.",
+          "imblocable"
+        ],
+        [
+          "Sortilège",
+          "Aux tours pairs, l’attaque se fait avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Aura des bois",
+          "Dès le premier coup reçu, la cible perd 500 de vitesse par tour.",
+          "active"
+        ]
+      ]
+    },
+    "phenix-vert-ancestral": {
+      "name": "Phénix vert ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15522",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Créature Légendaire",
+          "Après avoir vaincu un boss ou archi-boss de la zone, surprenez le phénix avec une potion de dissimulation. Le Cri du dragon ou la présence d’un membre de la Garde Zéphyr dispense de la potion.",
+          "active"
+        ],
+        [
+          "Calme millénaire",
+          "Ignore paralysie, malus de statistiques et dégâts indirects, poison compris. Les joueurs peuvent réduire les dégâts reçus de 90 % au maximum.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Les statistiques doublent dès 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal laisse le phénix à 1 point de vie et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "Aux tours pairs, l’attaque se fait avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Aura des bois",
+          "Dès le premier coup reçu, la cible perd 500 de vitesse par tour.",
+          "active"
+        ]
+      ]
+    },
+    "renard-nordique": {
+      "name": "Renard nordique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        140,
+        150,
+        35
+      ],
+      "traits": [
+        [
+          "Rage",
+          "Si le renard survit aux 5 premiers tours, chaque joueur qu’il a touché perd 150 de vitalité.",
+          "active"
+        ]
+      ]
+    },
+    "okapal": {
+      "name": "Okapal",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        200,
+        150,
+        40
+      ],
+      "traits": [
+        [
+          "Charge",
+          "La charge du 1er tour inflige 70 points de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "chichiga": {
+      "name": "Chichiga",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        250,
+        25,
+        25
+      ],
+      "traits": [
+        [
+          "Présage de noyade",
+          "Chaque échec critique retire 10 % aux statistiques, jusqu’à 50 % au total, 40 % avec un ensorceleur ou 20 % avec Savoir-faire. Un coup critique efface le malus et accorde +20 % pendant 1 tour, sans cumul.",
+          "active"
+        ]
+      ]
+    },
+    "alfe-marbre": {
+      "name": "Alfe marbré",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        250,
+        200,
+        50
+      ],
+      "traits": []
+    },
+    "alfe-lumineux": {
+      "name": "Alfe lumineux",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        450,
+        400,
+        75
+      ],
+      "traits": [
+        [
+          "Créature sacrée",
+          "Deux Fées nordiques l’accompagnent, plus une par personnage en mode Hardcore.",
+          "active"
+        ]
+      ]
+    },
+    "fee-nordique": {
+      "name": "Fée nordique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        "1 vie",
+        600,
+        150
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. Le taux d’apprivoisement varie de +15 % sur réussite, +20 % sur critique ou −10 % sur échec critique, avec fuite à zéro.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 80 %."
+    },
+    "manegarm-fleur": {
+      "name": "Manegarm fleur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        500,
+        300,
+        200
+      ],
+      "traits": [
+        [
+          "Écogarde",
+          "Les renforts forestiers dépendent du rang du chasseur, de novice (≤ 180 PV) à apprenti (180–500), compagnon (500–1 600), expert (2 compagnons), maître (1 600–3 800) puis maître absolu (maître + compagnon). Chaque personnage Hardcore ajoute une créature du palier précédent et un ensorceleur peut rétrograder d’un rang 1 chasseur, ou 2 avec spécialité, hors maîtres absolus.",
+          "active"
+        ]
+      ]
+    },
+    "manegarm-de-cristal": {
+      "name": "Manegarm de cristal",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        600,
+        200,
+        150
+      ],
+      "traits": [
+        [
+          "Ami des Nordiques",
+          "Le manegarm ajoute sa vitesse à celle du Nordique, prend les coups mortels à sa place et frappe avec lui à 50 %, 100 % ou 150 % de ses dégâts selon l’échec critique, la réussite ou le critique. Il reçoit un renfort par adversaire hors bestiaire ou hostile au Grand Nord et par personnage Hardcore, dont 1 blocable par un ensorceleur, ou 2 avec spécialité.",
+          "active"
+        ]
+      ]
+    },
+    "manegarm-maudit": {
+      "name": "Manegarm maudit",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1800,
+        300,
+        "30%"
+      ],
+      "traits": [
+        [
+          "Corrompu",
+          "Lance le dé des Corrompus et reçoit un renfort par Alfe lumineux tué par ses ennemis et par personnage Hardcore. Un ensorceleur peut bloquer 1 arrivée, ou 2 avec spécialité.",
+          "active"
+        ],
+        [
+          "Maudit du Nord",
+          "Chaque Nordique lui ajoute 300 de vitalité, ou 600 et un renfort pour un dignitaire du Haut Nord ou un milicien à 60 en politique minimum. Face au plus haut responsable, ses statistiques de base doublent, sauf le pourcentage de dégâts.",
+          "imblocable"
+        ]
+      ]
+    },
+    "manegarm-scarificateur": {
+      "name": "Manegarm scarificateur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        2200,
+        500,
+        800
+      ],
+      "traits": [
+        [
+          "Alpha",
+          "Face à un ennemi qui a plus de vie que lui ou à un joueur Hardcore, il ne subit que 25 % des dégâts et peut frapper tous les ennemis plus lents. Un ensorceleur protège 1 joueur, 2 avec spécialité, mais en Hardcore seule l’attaque d’opportunité peut être évitée.",
+          "active"
+        ],
+        [
+          "Rivalité du pouvoir",
+          "Un manegarm arrive par créature tuée avant le combat et par joueur Hardcore, avec 1 arrivée blocable par un ensorceleur ou 2 avec spécialité. Ils frappent avant les autres monstres avec −25 % sur cible partagée et, au premier K.O. hors invocation, le vainqueur récupère toute sa vie et s’enrage contre tous tandis que les autres fuient sans bonus.",
+          "active"
+        ]
+      ]
+    },
+    "licorne-nordique": {
+      "name": "Licorne nordique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        800,
+        800,
+        300
+      ],
+      "traits": [
+        [
+          "Frappe boréale",
+          "La magie de sa corne immunise la licorne contre les renvois de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "demon-de-glace": {
+      "name": "Démon de glace",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1000,
+        600,
+        350
+      ],
+      "traits": []
+    },
+    "ours-blanc": {
+      "name": "Ours blanc",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        2200,
+        700,
+        800
+      ],
+      "traits": [
+        [
+          "Frappe déstabilisante",
+          "Si l’ours frappe un joueur qui vient de faire un échec critique, celui-ci ne peut pas attaquer au tour suivant.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes."
+    },
+    "panthere-des-neiges": {
+      "name": "Panthère des neiges",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1200,
+        800,
+        600
+      ],
+      "traits": [
+        [
+          "Approche furtive",
+          "La panthère ouvre le tour avec +50 % de dégâts, puis reste invisible jusqu’à sa seconde attaque en fin de tour à +25 % de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "krkonose": {
+      "name": "Krkonoše",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1200,
+        450,
+        150
+      ],
+      "traits": [
+        [
+          "Petit tas",
+          "Chaque coup scinde la cible en 2 et le nouveau fragment conserve la vitalité restante et la faculté de se diviser, sans butin ni bonus supplémentaire. Un ensorceleur peut empêcher la division d’un fragment, ou de 2 avec spécialité.",
+          "active"
+        ]
+      ]
+    },
+    "kirin-nordique": {
+      "name": "Kirin nordique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1250,
+        1100,
+        350
+      ],
+      "traits": [
+        [
+          "Paralysie boréale",
+          "Au 1er tour, les dégâts ennemis diminuent de moitié. Chaque tour suivant rend 10 % des dégâts de départ.",
+          "active"
+        ]
+      ]
+    },
+    "rhinoceros-laineux": {
+      "name": "Rhinocéros laineux",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        1600,
+        300,
+        1400
+      ],
+      "traits": []
+    },
+    "voltigeur-des-glaces": {
+      "name": "Voltigeur des glaces",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        2200,
+        900,
+        800
+      ],
+      "traits": [
+        [
+          "Attaque surprise",
+          "Le Voltigeur ouvre le combat avec 1 200 dégâts, puis attaque normalement dès le tour suivant.",
+          "active"
+        ],
+        [
+          "Venin paralysant",
+          "La cible perd tout son tour par paralysie. Face à un seul ennemi, l’effet se déclenche un tour sur deux.",
+          "active"
+        ]
+      ]
+    },
+    "yeti": {
+      "name": "Yéti",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        3400,
+        450,
+        700
+      ],
+      "traits": [
+        [
+          "Pilosité de feu",
+          "La magie de Kar’Magûl, les attaques des technophiles et celles de feu, dont les sorts des mages, infligent 25 % de dégâts en plus.",
+          "active"
+        ],
+        [
+          "La morsure du Yéti",
+          "Tous les 2 tours, la morsure inflige 25 % de dégâts supplémentaires et réduit de 25 % les dégâts de la cible au tour suivant. Un ensorceleur peut protéger 1 allié, ou 2 avec spécialité.",
+          "active"
+        ],
+        [
+          "Yéti empaleur",
+          "À 25 % de vitalité, l’adversaire est empalé à la place de l’attaque du tour. Un ensorceleur peut protéger 1 allié, ou 2 avec spécialité.",
+          "active"
+        ],
+        [
+          "Rage",
+          "Chaque joueur Hardcore déclenche 2 tours de rage durant lesquels le Yéti subit 50 % de dégâts en moins, gagne 50 % de vitesse et 25 % de dégâts. Il encaisse ensuite 25 % de dégâts supplémentaires pendant 1 tour.",
+          "active"
+        ]
+      ]
+    },
+    "troll-des-glaces": {
+      "name": "Troll des glaces",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        6500,
+        450,
+        1250
+      ],
+      "traits": [
+        [
+          "Pet de glace",
+          "Le troll diminue de 10 % toutes les statistiques ennemies.",
+          "active"
+        ]
+      ]
+    },
+    "creuse-neige": {
+      "name": "Creuse-neige",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        5500,
+        250,
+        800
+      ],
+      "traits": [
+        [
+          "Tempête de neige",
+          "Dès le 1er tour, les joueurs ne conservent qu’un tiers de leur vitesse.",
+          "active"
+        ]
+      ]
+    },
+    "soldat-revenant-de-givre": {
+      "name": "Soldat revenant de givre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15523",
+      "stats": [
+        400,
+        200,
+        300
+      ],
+      "traits": [
+        [
+          "Serviteur",
+          "Tant qu’au moins un soldat revenant de givre tient debout, le chef de guerre des revenants de givre ne subit aucun dégât.",
+          "active"
+        ]
+      ]
+    },
+    "momir": {
+      "name": "Mømir",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        7800,
+        975,
+        1170
+      ],
+      "traits": [
+        [
+          "Voix de Mømir",
+          "Sa voix étourdit les joueurs et réduit leurs dégâts de 25 %.",
+          "active"
+        ],
+        [
+          "Protection nordique",
+          "Dès 4 joueurs, Mømir reçoit le renfort de 3 manegarms de cristal.",
+          "active"
+        ]
+      ]
+    },
+    "goule-revenante-de-givre": {
+      "name": "Goule revenante de givre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        400,
+        1500,
+        200
+      ],
+      "traits": []
+    },
+    "sorcier-revenant-de-givre": {
+      "name": "Sorcier revenant de givre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        1500,
+        700,
+        400
+      ],
+      "traits": [
+        [
+          "Sorcier",
+          "Chaque sorcier manie le dé de mage ou de guérisseur, bloque une capacité par ennemi ou invoque un totem de givre imblocable (2 000 PV, vitesse et dégâts nuls, immunisé aux critiques, 1 PV minimum tant que son maître vit). Le totem réduit la vitesse ennemie de 10 % au tour 1 et les dégâts reçus par les chefs de guerre de 20 % au tour 2. Un ensorceleur peut bloquer un de ces effets.",
+          "active"
+        ],
+        [
+          "Chef de guerre",
+          "Un sorcier promu chef de guerre conserve son pouvoir et son arme en butin. Chaque joueur hardcore lui confère un pouvoir de plus.",
+          "imblocable"
+        ]
+      ]
+    },
+    "chef-de-guerre-revenant-de-givre": {
+      "name": "Chef de guerre revenant de givre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        4000,
+        600,
+        600
+      ],
+      "traits": [
+        [
+          "Immortel",
+          "Un coup fatal le laisse à 1 PV et le protège des dégâts jusqu’à la fin du tour.",
+          "active"
+        ],
+        [
+          "Chef de guerre",
+          "Au moins 4 soldats l’accompagnent et 3 autres arrivent tous les 3 tours. Chaque joueur hardcore ajoute un soldat au départ et à chaque renfort.",
+          "active"
+        ]
+      ]
+    },
+    "progeniture-de-fragor": {
+      "name": "Progéniture de Fragor",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        5000,
+        1000,
+        1000
+      ],
+      "traits": [
+        [
+          "Piétinement",
+          "Chaque attaque frappe tout le groupe.",
+          "active"
+        ],
+        [
+          "Survie",
+          "Un coup mortel le laisse à 1 PV.",
+          "active"
+        ]
+      ],
+      "sourceName": "Progéniture de Fragor {Boss provisoire}"
+    },
+    "sven": {
+      "name": "Sven",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        8000,
+        1400,
+        1200
+      ],
+      "traits": [
+        [
+          "Troupe givrée",
+          "Sven amène au moins 3 serviteurs corrompus (800 PV, 300 de vitesse, 200 de dégâts), plus 1 par joueur hardcore. Un ensorceleur peut en écarter 1, ou 2 avec Savoir-faire.",
+          "active"
+        ],
+        [
+          "Migration d'esprit",
+          "À sa mort, Sven prend le corps du plus puissant serviteur vivant avec ses stats de base et passe un tour sans attaquer. Sans serviteur, il garde 1 PV. Dans les deux cas, il est invulnérable jusqu’à la fin du tour.",
+          "active"
+        ]
+      ]
+    },
+    "grendel": {
+      "name": "Grendel",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        9600,
+        600,
+        1400
+      ],
+      "traits": [
+        [
+          "Visiteurs bruyants",
+          "Le risque de rencontre augmente tous les 5 messages. Chaque chant ou cri lui donne 200 PV, 50 de vitesse et 25 de dégâts. Le virtuose perd la moitié de ses partitions, arrondie au supérieur, puis 1 par tour. Un ensorceleur en protège 1 ou 2 selon sa spécialité.",
+          "active"
+        ],
+        [
+          "Gobage",
+          "Dès le tour 2, Grendel avale une cible tous les 3 tours, tous les 2 en hardcore. Un critique immédiat libère la victime avec 50 % de dégâts en plus. Sinon, ses réussites et critiques infligent 25 % et 50 % des dégâts, elle perd 10 % de ses PV initiaux par tour et 10 % de plus par échec critique, qui rend 20 % de vitalité à Grendel. Un ensorceleur bloque le gobage 1 ou 2 tours.",
+          "active"
+        ]
+      ]
+    },
+    "zmei": {
+      "name": "Zmeï",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        18000,
+        1800,
+        1800
+      ],
+      "traits": [
+        [
+          "Froid mordant",
+          "Le froid retire 20 % de vitalité et de vitesse. Un ensorceleur météorologique peut le bloquer, un bracelet météorologique protège son porteur.",
+          "active"
+        ],
+        [
+          "Souffle de glace",
+          "Aux tours pairs, chaque joueur subit 2 200 dégâts et perd 100 de vitesse. Un ensorceleur peut le bloquer 1 tour, ou 2 avec la spécialisation adaptée.",
+          "active"
+        ],
+        [
+          "Puissance ancestrale",
+          "Ses statistiques doublent dès 5 adversaires, invocations initiales comprises.",
+          "active"
+        ]
+      ],
+      "sourceName": "Zmeï {Boss}"
+    },
+    "la-fille-du-houx": {
+      "name": "La Fille du Houx",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        19000,
+        3600,
+        3650
+      ],
+      "traits": [
+        [
+          "Épines du Houx",
+          "Au premier tour, elle frappe tout le groupe avec 25 % de dégâts en plus et provoque un saignement de 200 PV par tour.",
+          "imblocable"
+        ],
+        [
+          "Holly",
+          "Elle récupère 1 000 PV tous les 2 tours.",
+          "active"
+        ],
+        [
+          "Ilex Aurora",
+          "Un échec critique adverse interrompt le tour des joueurs et lui donne une nouvelle attaque.",
+          "active"
+        ],
+        [
+          "Présence divine",
+          "Si elle survit 7 tours, elle disparaît et le combat s’achève sur une faible récompense.",
+          "imblocable"
+        ]
+      ],
+      "sourceName": "La Fille du Houx {Archi-Boss}"
+    },
+    "dortmund-guetteur": {
+      "name": "Dörtmund (Guetteur)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        1850,
+        1470,
+        900
+      ],
+      "traits": [
+        [
+          "Embuscade",
+          "Au tour 1, il peut lancer 2 dés contre la même cible, quelle que soit sa vitesse.",
+          "active"
+        ],
+        [
+          "Compagnons",
+          "Nya et Hyena combattent à ses côtés, même après son K.O. Chaque félin a 1 050 PV, 700 de vitesse et 550 de dégâts.",
+          "imblocable"
+        ],
+        [
+          "Humain",
+          "Il utilise le dé humain.",
+          "active"
+        ]
+      ]
+    },
+    "phenix-rouge-ancestral": {
+      "name": "Phénix rouge ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15524",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Le phénix résiste aux baisses de statistiques, aux dégâts indirects, au poison et aux paralysies.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Ses statistiques doublent dès 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal le laisse à 1 PV et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "Aux tours pairs, il attaque avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Aura brûlante",
+          "Dès la première touche, la cible perd 500 PV par tour.",
+          "active"
+        ]
+      ]
+    },
+    "singe-volant": {
+      "name": "Singe volant",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        "2 vies",
+        800,
+        200
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, toute réussite ou tout critique retire une vie. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique. À zéro, la créature fuit.",
+          "active"
+        ],
+        [
+          "Attaque aérienne",
+          "Son attaque initiale inflige 400 dégâts.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 65 %."
+    },
+    "ahlik": {
+      "name": "Ahlik",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        2400,
+        "Vit. +1",
+        955
+      ],
+      "traits": [
+        [
+          "Intangibilité",
+          "Les dégâts reçus diminuent de 25 %.",
+          "imblocable"
+        ],
+        [
+          "Hypersensibilité",
+          "Dès la première touche, la cible perd 100 points dans chaque statistique par tour.",
+          "active"
+        ]
+      ],
+      "note": "La vitesse dépasse de 1 celle du joueur ou du groupe."
+    },
+    "talos": {
+      "name": "Talos",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        800,
+        800,
+        400
+      ],
+      "traits": [
+        [
+          "Embrochement",
+          "La cible touchée inflige moitié moins de dégâts jusqu’à la fin du combat.",
+          "active"
+        ]
+      ]
+    },
+    "archeopteryx": {
+      "name": "Archéoptéryx",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        "3 vies",
+        800,
+        375
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, toute réussite ou tout critique retire une vie. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique. À zéro, la créature fuit.",
+          "active"
+        ],
+        [
+          "Feinte",
+          "Sa première attaque compte deux fois.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux d’apprivoisement 50 %."
+    },
+    "tigre-des-cavernes": {
+      "name": "Tigre des cavernes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        1444,
+        800,
+        800
+      ],
+      "traits": [
+        [
+          "Mode hardcore",
+          "En hardcore, attaquer ce tigre en attire 2 autres aux statistiques identiques.",
+          "active"
+        ]
+      ]
+    },
+    "smilodon": {
+      "name": "Smilodon",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        1200,
+        1200,
+        800
+      ],
+      "traits": []
+    },
+    "perroquet": {
+      "name": "Perroquet",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        "3 vies",
+        800,
+        400
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, toute réussite ou tout critique retire une vie. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique. À zéro, la créature fuit.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 55 %."
+    },
+    "utahraptor": {
+      "name": "Utahraptor",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        1500,
+        1000,
+        500
+      ],
+      "traits": []
+    },
+    "barde-maudit": {
+      "name": "Barde maudit",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        1810,
+        1120,
+        700
+      ],
+      "traits": [
+        [
+          "Humain",
+          "Il utilise le dé humain.",
+          "imblocable"
+        ],
+        [
+          "Virtuose maudit",
+          "Chaque réussite frappe tous les adversaires. Le barde peut jouer une partition par tour.",
+          "active"
+        ],
+        [
+          "Partition — Partition personnelle",
+          "Face à un ensorceleur, le barde et ses alliés gagnent 50 points dans chaque statistique par tour.",
+          "active"
+        ],
+        [
+          "Partition — L'hymne à la joie",
+          "Le barde et ses alliés gagnent 250 de vitesse et de dégâts pendant 3 tours. Réutilisable tous les 6 tours.",
+          "active"
+        ],
+        [
+          "Partition — Mòlìhuā",
+          "Dès l’activation et jusqu’à la fin du combat, une plante ensorcelée à 200 dans chaque statistique rejoint le barde à chaque tour et ses critiques gagnent 25 %.",
+          "active"
+        ],
+        [
+          "Partition — Zéphyr & Zénith",
+          "Au prochain tour, les attaques ennemies soignent l’équipe à hauteur des dégâts, sauf les critiques qui frappent normalement. Réutilisable tous les 5 tours.",
+          "active"
+        ],
+        [
+          "Partition — Musique tempête-tueuse",
+          "Dès l’activation, un adversaire aléatoire est paralysé chaque tour jusqu’à la fin du combat. Une cible unique ne l’est qu’un tour sur deux.",
+          "active"
+        ],
+        [
+          "Partition — Requiem",
+          "Une seule fois par combat, un critique met la cible K.O. et inflige les dégâts du barde à ses autres adversaires.",
+          "active"
+        ],
+        [
+          "Partition — Ablution",
+          "Au prochain tour, les réussites ennemies deviennent des échecs critiques, les critiques de simples réussites et les échecs critiques coûtent 150 PV au lanceur. Réutilisable tous les 6 tours.",
+          "active"
+        ],
+        [
+          "Maître de l'air",
+          "Avec 7 partitions sur son instrument, le barde gagne 50 % dans chaque statistique.",
+          "active"
+        ]
+      ]
+    },
+    "arlequine-maudite": {
+      "name": "Arlequine maudite",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        2130,
+        1500,
+        515
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "Elle utilise le dé abyssal.",
+          "imblocable"
+        ],
+        [
+          "Télépathie",
+          "Elle commence avec un lion géant doté de 500 PV, 400 de vitesse et 200 de dégâts.",
+          "active"
+        ],
+        [
+          "Arlequin maudit",
+          "Le dé de lame arlequine détermine les effets des decks en jeu.",
+          "imblocable"
+        ],
+        [
+          "Decktarash",
+          "Chaque tour, la lame applique 3 fois le niveau de l’arlequine. Le pique réduit les dégâts ennemis, le cœur soigne les alliés, le carreau ralentit tout le monde et le trèfle ralentit les alliés.",
+          "active"
+        ],
+        [
+          "Lame Royale",
+          "Chaque ennemi qui perd pour la première fois la moitié de ses PV initiaux empoisonne son équipe. Chaque poison retire 5 fois le niveau de l’arlequine en PV par tour et se cumule.",
+          "active"
+        ],
+        [
+          "Deck d'invocation",
+          "Aux tours 1 à 4, elle appelle respectivement 1, 2, 3 et 4 Sournoiseries à 100 dans chaque statistique. Limitées à 10 simultanément, elles disparaissent à son K.O.",
+          "active"
+        ],
+        [
+          "Tarot du Soleil Levant",
+          "Selon la lame initiale, les critiques alliés gagnent 0 % au trèfle, 25 % au cœur, 50 % au pique, 75 % au carreau ou 100 % à la lame royale.",
+          "active"
+        ],
+        [
+          "Piège",
+          "Un échec critique contre elle ou ses invocations renvoie 33 % de ses propres dégâts à l’attaquant.",
+          "active"
+        ]
+      ]
+    },
+    "akaton": {
+      "name": "Akaton",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        2000,
+        350,
+        500
+      ],
+      "traits": [
+        [
+          "Appel des ombres",
+          "Une ombre par joueur rejoint l’Akaton au départ, plus une seule ombre si au moins un joueur est en hardcore.",
+          "active"
+        ],
+        [
+          "Hara-Kiri",
+          "Le troisième échec critique d’un joueur le met aussitôt K.O.",
+          "active"
+        ]
+      ]
+    },
+    "sectaire-de-tsara-stangarheltopek": {
+      "name": "Sectaire de Tsara'stangarheltopek",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        2000,
+        600,
+        400
+      ],
+      "traits": [
+        [
+          "Cohésion sectaire",
+          "La présence d’au moins un adversaire hardcore attire 2 sectaires supplémentaires.",
+          "active"
+        ]
+      ]
+    },
+    "umber-hulk": {
+      "name": "Umber-Hulk",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        2400,
+        800,
+        800
+      ],
+      "traits": [
+        [
+          "Jet d'acide",
+          "Le joueur perd 200 de vitesse tous les 2 tours.",
+          "active"
+        ]
+      ]
+    },
+    "ankylosaure": {
+      "name": "Ankylosaure",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        3000,
+        150,
+        400
+      ],
+      "traits": [
+        [
+          "Queue dangereuse",
+          "Son attaque triple tous les 3 tours.",
+          "active"
+        ]
+      ]
+    },
+    "stegosaure": {
+      "name": "Stégosaure",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        3500,
+        300,
+        200
+      ],
+      "traits": [
+        [
+          "Queue piquante",
+          "Quiconque lui inflige un critique subit le triple des dégâts à la prochaine frappe reçue.",
+          "active"
+        ]
+      ]
+    },
+    "elephant-de-wysteria": {
+      "name": "Éléphant de Wystéria",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        3580,
+        375,
+        1040
+      ],
+      "traits": []
+    },
+    "wyverne": {
+      "name": "Wyverne",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        3800,
+        1400,
+        750
+      ],
+      "traits": [
+        [
+          "Pics toxiques",
+          "Chaque touche ajoute un poison cumulable de 30 PV par tour.",
+          "active"
+        ]
+      ]
+    },
+    "accromentule": {
+      "name": "Accromentule",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        3900,
+        1500,
+        600
+      ],
+      "traits": [
+        [
+          "Venin",
+          "Après une touche, la victime perd 150 PV par tour.",
+          "active"
+        ]
+      ]
+    },
+    "quetzacoatlus": {
+      "name": "Quetzacoatlus",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        9000,
+        2000,
+        2400
+      ],
+      "traits": [
+        [
+          "Vol rapide",
+          "Un tour sur deux, seuls les critiques peuvent l’atteindre.",
+          "active"
+        ],
+        [
+          "Anti-paralysie",
+          "La paralysie reste sans effet sur lui.",
+          "active"
+        ],
+        [
+          "Air vitalesque",
+          "À partir du tour 3, il gagne 250 PV et 250 de dégâts à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "golem-asstek": {
+      "name": "Golem Asstèk",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        5500,
+        500,
+        800
+      ],
+      "traits": [
+        [
+          "Danse du soleil",
+          "Les adversaires désorientés perdent 10 % de chaque statistique par tour.",
+          "active"
+        ]
+      ]
+    },
+    "brachiosaure": {
+      "name": "Brachiosaure",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        6000,
+        500,
+        500
+      ],
+      "traits": [
+        [
+          "Tremblement de terre",
+          "Chaque attaque frappe tous les adversaires.",
+          "imblocable"
+        ]
+      ]
+    },
+    "spinosaure": {
+      "name": "Spinosaure",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        13000,
+        2400,
+        2400
+      ],
+      "traits": [
+        [
+          "Aura de colère",
+          "Sa vitesse progresse de 10 % à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "troll-de-wysteria": {
+      "name": "Troll de Wystéria",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15525",
+      "stats": [
+        6500,
+        750,
+        800
+      ],
+      "traits": [
+        [
+          "Absorption dangereuse",
+          "Chaque attaque reçue augmente ses dégâts de 25 %, soit 200 points.",
+          "active"
+        ],
+        [
+          "Putréfaction avancée",
+          "Au départ, les joueurs perdent 20 % de chaque statistique, y compris l’absorption des corrompus.",
+          "active"
+        ],
+        [
+          "Sang chaud",
+          "Chaque critique reçu lui donne 100 de vitesse et 100 de dégâts.",
+          "active"
+        ]
+      ],
+      "sourceName": "Troll de Wystéria {Boss}"
+    },
+    "diplodocus": {
+      "name": "Diplodocus",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        7500,
+        650,
+        650
+      ],
+      "traits": [
+        [
+          "Tremblement de terre",
+          "Chaque attaque frappe tous les adversaires.",
+          "imblocable"
+        ]
+      ]
+    },
+    "amphicoelias": {
+      "name": "Amphicoelias",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        20000,
+        1200,
+        1600
+      ],
+      "traits": [
+        [
+          "Tremblement de terre",
+          "Chaque attaque frappe tous les adversaires.",
+          "imblocable"
+        ]
+      ]
+    },
+    "gargoulue": {
+      "name": "Gargoulue",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        "100%",
+        500,
+        "25%"
+      ],
+      "traits": [
+        [
+          "Fange gastrique",
+          "Rencontrée une seule fois par RP, elle commence à 100 % de vitalité et perd 10 points sur une réussite, 15 sur un critique. Chaque frappe retire 25 % des PV initiaux de la cible, jusqu’à 50 % en deux coups si la cible est trois fois plus lente.",
+          "imblocable"
+        ],
+        [
+          "Régurgitation",
+          "Elle récupère 10 % de vitalité au début des tours 3, 6 et 9.",
+          "active"
+        ]
+      ]
+    },
+    "paresseux-demoniaque": {
+      "name": "Paresseux démoniaque",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        10000,
+        400,
+        800
+      ],
+      "traits": [
+        [
+          "Combat par phases",
+          "Les 5 phases se succèdent à raison d’une par tour, puis le cycle reprend.",
+          "active"
+        ],
+        [
+          "Phase 1 — Martèlement",
+          "Avant les joueurs, il inflige à chacun 150 dégâts par adversaire, invocations comprises. Après leur riposte, une cible subit 800 dégâts de plus.",
+          "active"
+        ],
+        [
+          "Phase 2 — Souffle ardent",
+          "Après les joueurs, il inflige 700 dégâts à chacun ayant fait un échec critique, ou 1 000 pour deux échecs. Sa cible reçoit aussi les dégâts du paresseux.",
+          "active"
+        ],
+        [
+          "Phase 3 — Sommeil",
+          "Il récupère 50 % de sa vie, soit 5 000 PV, puis les joueurs frappent à demi-puissance.",
+          "active"
+        ],
+        [
+          "Phase 4 — Haute toxicité",
+          "Il empoisonne tout le groupe pour 200 dégâts par tour pendant 2 tours. Après les attaques des joueurs, une cible subit 800 dégâts de plus.",
+          "active"
+        ],
+        [
+          "Phase 5 — Appel de la Jungle",
+          "Dès le début du tour, 2 créatures aléatoires de Mazonie l’accompagnent et attaquent avec lui. La présence d’un joueur hardcore en ajoute une.",
+          "active"
+        ],
+        [
+          "Limite d'Ensorceleur",
+          "Un ensorceleur peut bloquer 1 phase sur 5, ou 2 avec la spécialisation adaptée.",
+          "active"
+        ]
+      ],
+      "sourceName": "Paresseux démoniaque {Boss}"
+    },
+    "vynotyx": {
+      "name": "Vynotyx",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        14000,
+        3000,
+        1000
+      ],
+      "traits": [
+        [
+          "Prédation du Vynotyx",
+          "Dans la Caverne mystérieuse, il peut surprendre les groupes de 4 ou 5 joueurs et cible en priorité les soutiens et les personnages fragiles.",
+          "active"
+        ],
+        [
+          "Marque du Vynotyx",
+          "Après une défaite ou 2 mois réels sans victoire contre lui, la marque réduit les PV de moitié jusqu’à une victoire en RP. En hardcore, une nouvelle défaite coûte 2 vies au porteur.",
+          "active"
+        ],
+        [
+          "Armure renforcée",
+          "Les critiques deviennent de simples réussites, sauf ceux des technophiles lorsque le Vynotyx passe sous 33 % de vitalité (2 310 PV).",
+          "active"
+        ]
+      ]
+    },
+    "hurleur-des-lonnes": {
+      "name": "Hurleur des Lonnes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        9000,
+        1200,
+        750
+      ],
+      "traits": [
+        [
+          "Hurlement",
+          "Le cri touche automatiquement tous ses adversaires, deux fois sous 400 de vitesse. Un ensorceleur ou une capacité de blocage peut limiter le cri à une victime par tour.",
+          "active"
+        ],
+        [
+          "Impact vocal",
+          "Tous les 3 tours, une réussite simple renvoie au joueur 25 % de ses propres dégâts.",
+          "active"
+        ],
+        [
+          "Charge du minotaure",
+          "Tous les 5 tours, il charge une seule cible au hasard et lui retire 1 250 PV.",
+          "active"
+        ]
+      ],
+      "sourceName": "Hurleur des Lonnes {Boss}"
+    },
+    "tsara-stangarheltopek": {
+      "name": "Tsara'stangarheltopek",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        16000,
+        1500,
+        1800
+      ],
+      "traits": [
+        [
+          "Maître des Cieux",
+          "Il gagne 500 de vitesse par tour. Il attaque 3 fois une cible 4 fois plus lente, et 4 fois une cible 5 fois plus lente.",
+          "imblocable"
+        ],
+        [
+          "Vitalité divine",
+          "Il récupère 2 500 PV tous les 2 tours.",
+          "imblocable"
+        ],
+        [
+          "Fanatisme",
+          "Un nouveau sectaire arrive à chaque tour.",
+          "active"
+        ],
+        [
+          "Messager du Chaos",
+          "Tous les 3 tours, le plus expérimenté des arlequins, corrompus et virtuoses adverses attaque un allié de son choix.",
+          "active"
+        ]
+      ]
+    },
+    "vynotyx-primaire": {
+      "name": "Vynotyx primaire",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        22000,
+        700,
+        1600
+      ],
+      "traits": [
+        [
+          "Protection de l'Alpha",
+          "Deux Vynotyx combattent à ses côtés.",
+          "imblocable"
+        ],
+        [
+          "Bouclier de la Nature",
+          "Les critiques ne le blessent pas et chaque échec critique lui rend 300 PV.",
+          "active"
+        ],
+        [
+          "Prédation absolue",
+          "Au premier passage à 6 000 PV, il sacrifie un Vynotyx pour revenir à 22 000 PV et quadrupler sa vitesse actuelle. Sans Vynotyx vivant, l’effet échoue.",
+          "active"
+        ],
+        [
+          "Tête de groupe",
+          "À sa mort, ses congénères quittent le combat.",
+          "active"
+        ]
+      ],
+      "sourceName": "Vynotyx primaire {ARCHI-BOSS}"
+    },
+    "emy-nona-guetteur": {
+      "name": "Emy Nona (Guetteur)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        1700,
+        2400,
+        600
+      ],
+      "traits": [
+        [
+          "Célérité",
+          "Elle lance 3 dés contre un adversaire 4 fois plus lent et 4 dés contre un adversaire 5 fois plus lent.",
+          "active"
+        ],
+        [
+          "Humain",
+          "Elle utilise le dé humain.",
+          "active"
+        ]
+      ]
+    },
+    "phenix-marron-ancestral": {
+      "name": "Phénix marron ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Le phénix résiste aux baisses de statistiques, aux dégâts indirects, au poison et aux paralysies.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Ses statistiques doublent dès 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal le laisse à 1 PV et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "Aux tours pairs, il attaque avec le dé de mage.",
+          "active"
+        ],
+        [
+          "Aura de la terre",
+          "Il gagne 170 points dans chaque statistique à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "phenix-d-ether-ancestral": {
+      "name": "Phénix d'éther ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15526",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Sérénité millénaire",
+          "Le phénix résiste aux baisses de statistiques, aux dégâts indirects, au poison et aux paralysies.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Ses statistiques doublent dès 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal le laisse à 1 PV et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Enchantement",
+          "Il neutralise une capacité de chaque adversaire.",
+          "active"
+        ],
+        [
+          "Aura d'éther",
+          "Ses dégâts augmentent de 500 par tour.",
+          "active"
+        ]
+      ]
+    },
+    "larva": {
+      "name": "Larva",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        30,
+        50,
+        40
+      ],
+      "traits": [
+        [
+          "Spores corrosives",
+          "En mourant, Larva explose et libère un poison qui retire 10 PV par tour.",
+          "active"
+        ]
+      ]
+    },
+    "dartique": {
+      "name": "Dartique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        50,
+        100,
+        70
+      ],
+      "traits": [
+        [
+          "Drain de vie",
+          "Chaque touche lui rend 10 PV.",
+          "active"
+        ]
+      ]
+    },
+    "pitiponk": {
+      "name": "Pitiponk",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        300,
+        200,
+        75
+      ],
+      "traits": [
+        [
+          "Brouillard dense",
+          "Le brouillard réduit la vitesse de 20 % jusqu’à la fin du combat.",
+          "active"
+        ]
+      ]
+    },
+    "reine-dartique": {
+      "name": "Reine dartique",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        500,
+        100,
+        150
+      ],
+      "traits": [
+        [
+          "Reine pondeuse",
+          "Au moins deux dartiques l’accompagnent et deux autres arrivent au tour 3.",
+          "active"
+        ],
+        [
+          "Drain de vie royal",
+          "Chaque coup porté par la reine lui rend 50 PV, chaque coup de ses dartiques lui en rend 10.",
+          "active"
+        ]
+      ]
+    },
+    "vyakaran": {
+      "name": "Vyakaran",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        800,
+        600,
+        900
+      ],
+      "traits": []
+    },
+    "seigneur-des-marais": {
+      "name": "Seigneur des marais",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        1000,
+        500,
+        500
+      ],
+      "traits": []
+    },
+    "vergil": {
+      "name": "Vergil",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        1000,
+        300,
+        400
+      ],
+      "traits": [
+        [
+          "Folie",
+          "En cas d’échec critique, les alliés du joueur subissent chacun la moitié de ses dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "le-joueur-de-sen": {
+      "name": "Le joueur de Sen",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        2000,
+        "Vit. +1",
+        500
+      ],
+      "traits": [],
+      "note": "La vitesse dépasse de 1 celle du joueur ou du groupe."
+    },
+    "croqueur": {
+      "name": "Croqueur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        2200,
+        200,
+        500
+      ],
+      "traits": [
+        [
+          "Mains baladeuses",
+          "Le Croqueur inflige ses dégâts à tous les joueurs.",
+          "active"
+        ]
+      ]
+    },
+    "devoreur": {
+      "name": "Dévoreur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        2300,
+        110,
+        450
+      ],
+      "traits": []
+    },
+    "golem-oublie": {
+      "name": "Golem oublié",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        2500,
+        800,
+        1500
+      ],
+      "traits": [
+        [
+          "Enchaîné",
+          "Un tour sur deux, ses chaînes retirent 350 de vitesse à chaque adversaire.",
+          "active"
+        ]
+      ]
+    },
+    "troll-des-marais": {
+      "name": "Troll des marais",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        5100,
+        600,
+        900
+      ],
+      "traits": [
+        [
+          "Odeur putride",
+          "Ses adversaires infligent 20 % de dégâts en moins.",
+          "active"
+        ]
+      ]
+    },
+    "keyruek": {
+      "name": "Keyruek",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        4000,
+        600,
+        800
+      ],
+      "traits": [
+        [
+          "Mépris des Faibles",
+          "Keyruek vise en priorité la cible qui a le moins de PV. S’il tue un joueur hors invocation, il fuit et le combat s’arrête.",
+          "active"
+        ]
+      ]
+    },
+    "demon-de-la-rose": {
+      "name": "Démon de la rose",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        900,
+        450,
+        450
+      ],
+      "traits": [
+        [
+          "Prolifération des ronces",
+          "Deux autres démons de la rose arrivent dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Fleurs sauvages",
+          "Ses statistiques doublent dès qu’un aventurier de niveau 20 ou plus participe au combat.",
+          "active"
+        ]
+      ]
+    },
+    "gardien-du-coeur": {
+      "name": "Gardien du Cœur",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        2500,
+        1000,
+        0
+      ],
+      "traits": [
+        [
+          "Drainage",
+          "Il absorbe 5 % de la vitalité de base de chaque adversaire.",
+          "active"
+        ],
+        [
+          "Esprit gardien",
+          "S’il vit encore au tour 3, un second Gardien du Cœur le rejoint.",
+          "active"
+        ]
+      ]
+    },
+    "anaconda-feroce": {
+      "name": "Anaconda féroce",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        8000,
+        1000,
+        1300
+      ],
+      "traits": [
+        [
+          "Prédateur solitaire",
+          "Un seul anaconda affronte au plus deux personnages. Dans la vase, la vitesse de chacun et celle de l’équipe plafonnent à 999.",
+          "imblocable"
+        ],
+        [
+          "Constrictor",
+          "Dès le tour 2, il enserre une seule cible, celle qui a le plus de PV, sans redirection possible. Privée d’attaque, elle perd 10 % de ses PV maximaux par tour sans réduction et lance un seul dé sans dégâts par tour pour se libérer sur un critique.",
+          "imblocable"
+        ]
+      ]
+    },
+    "beholder": {
+      "name": "Beholder",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        14000,
+        1400,
+        1400
+      ],
+      "traits": [
+        [
+          "Cycle de capacités",
+          "Le cycle commence par une vitesse divisée par 2 pour la cible au tour 1. Au tour 2, la cible attaque un allié, puis au tour 3, chaque joueur subit 1 400 dégâts.",
+          "active"
+        ],
+        [
+          "Limite d'Ensorceleur",
+          "Un ensorceleur peut neutraliser un seul tour du cycle sur les trois.",
+          "active"
+        ]
+      ]
+    },
+    "srathen": {
+      "name": "Srathen",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        8000,
+        1300,
+        1200
+      ],
+      "traits": [
+        [
+          "Présence terrifiante",
+          "À chaque tour, ses adversaires perdent 20 % de vitesse.",
+          "active"
+        ],
+        [
+          "Miasme",
+          "Le Srathen récupère 800 PV par tour.",
+          "active"
+        ],
+        [
+          "Invocations gluantes",
+          "À la fin du tour 3, deux sphères tentaculaires le rejoignent avec chacune 600 PV, 700 de vitesse et 200 de dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "asgoth": {
+      "name": "Asgoth",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        41000,
+        1000,
+        2400
+      ],
+      "traits": [
+        [
+          "Ferveur du Gardien",
+          "Le Beholder rejoint Asgoth quand on l’affronte.",
+          "imblocable"
+        ],
+        [
+          "Défense démoniaque",
+          "Sa vitesse et ses dégâts ne peuvent pas baisser. Son armure reste vulnérable aux réductions.",
+          "imblocable"
+        ],
+        [
+          "Tortionnaire démoniaque",
+          "Dès qu’un joueur cumule au moins 4 800 dégâts reçus depuis le début du combat, toutes sources confondues, il passe son prochain tour.",
+          "active"
+        ]
+      ]
+    },
+    "coeur-du-marais": {
+      "name": "Cœur du Marais",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        30000,
+        1,
+        0
+      ],
+      "traits": [
+        [
+          "Drainage",
+          "Il absorbe 15 % de chaque statistique de chaque ennemi et peut frapper dès la fin du tour 1.",
+          "imblocable"
+        ],
+        [
+          "Esprits gardiens",
+          "Au tour 3, si le Cœur reste actif, deux Gardiens du Cœur viennent le défendre.",
+          "active"
+        ],
+        [
+          "Aura mystique",
+          "Au tour 1, il subit 25 % de dégâts en moins.",
+          "active"
+        ]
+      ]
+    },
+    "shelob-reine-des-arachnides": {
+      "name": "Shelob, Reine des arachnides",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        18000,
+        900,
+        "50%"
+      ],
+      "traits": [
+        [
+          "Corruption",
+          "Ses dégâts et sa régénération valent chacun 50 % de sa vitalité actuelle.",
+          "imblocable"
+        ],
+        [
+          "Résidu anti-magie",
+          "Au début du combat, chaque statistique baisse de 20 % pour les classes spéciales et magiques et augmente de 20 % pour les aventurières et furtives.",
+          "active"
+        ],
+        [
+          "Barrière toxique",
+          "Shelob subit 25 % de dégâts en moins.",
+          "active"
+        ]
+      ],
+      "sourceName": "Shelob, Reine des arachnides {Archi-boss provisoire}"
+    },
+    "ssaspachio": {
+      "name": "Ssaspaçhio",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        14000,
+        1110,
+        1800
+      ],
+      "traits": [
+        [
+          "Humain",
+          "Il lance le dé Naga.",
+          "imblocable"
+        ],
+        [
+          "Animiste",
+          "Il appelle 5 Nagas revenants (1 400 PV, 111 de vitesse, 180 de dégâts). Tant qu’il en reste, ils le rendent intouchable, mais cette protection peut être bloquée.",
+          "active"
+        ],
+        [
+          "Robe de l'archi-mage",
+          "Il dispose d’un dé de plus à chaque tour.",
+          "active"
+        ],
+        [
+          "Aura exaltée",
+          "Tant que l’aura tient, elle protège sa vitalité et annule les effets négatifs.",
+          "active"
+        ],
+        [
+          "Pierre philosophale maudite",
+          "Lui et ses invocations gagnent 200 dans chaque statistique par tour.",
+          "active"
+        ],
+        [
+          "Conjuration",
+          "Si un conjurateur bloque ou vole au moins une de ses capacités, il gagne 1 000 en vitalité et en dégâts au début du combat.",
+          "imblocable"
+        ]
+      ],
+      "sourceName": "Ssaspaçhio {Archi-Boss provisoire}",
+      "note": "Aura exaltée de 2333 points."
+    },
+    "dragon-violet-ancestral": {
+      "name": "Dragon violet ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        30000,
+        5000,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Il est immunisé contre les paralysies, les malus de statistiques et les dégâts indirects, poison compris.",
+          "imblocable"
+        ],
+        [
+          "Puissance ancestrale",
+          "Ses statistiques doublent à partir de 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Protection dragonnique",
+          "Aux tours 1 et 2, il subit 60 % de dégâts en moins.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "Il attaque au dé Mage les tours pairs.",
+          "active"
+        ],
+        [
+          "Aura empoisonnée",
+          "Dès qu’une cible est touchée pour la première fois, elle perd 170 dans chaque statistique par tour.",
+          "active"
+        ]
+      ]
+    },
+    "phenix-violet-ancestral": {
+      "name": "Phénix violet ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15527",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Il est immunisé contre les paralysies, les malus de statistiques et les dégâts indirects, poison compris.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Ses statistiques doublent à partir de 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal le laisse à 1 PV et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Sortilège",
+          "Il attaque au dé Mage les tours pairs.",
+          "active"
+        ],
+        [
+          "Aura empoisonnée",
+          "Dès qu’une cible est touchée pour la première fois, elle perd 170 dans chaque statistique par tour.",
+          "active"
+        ]
+      ]
+    },
+    "blango": {
+      "name": "Blango",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        100,
+        60,
+        50
+      ],
+      "traits": [
+        [
+          "Force de la meute",
+          "Chaque Blango du groupe ajoute 50 à chacune des statistiques de tous les Blangos.",
+          "active"
+        ]
+      ]
+    },
+    "chevelure-d-argent": {
+      "name": "Chevelure d'argent",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        4444,
+        2000,
+        800
+      ],
+      "traits": [
+        [
+          "Griffes aiguisées",
+          "Chaque attaque inflige en plus 10 % de la vitalité affichée par la cible au début du combat.",
+          "imblocable"
+        ],
+        [
+          "Coup de massue improvisée",
+          "Les tours impairs, ses attaques frappent deux adversaires.",
+          "active"
+        ],
+        [
+          "Cri glaçant",
+          "À la fin des tours pairs, la vitesse de tous ses adversaires, invocations comprises, est divisée. Le diviseur n’est pas précisé.",
+          "active"
+        ]
+      ]
+    },
+    "monopode": {
+      "name": "Monopode",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        300,
+        200,
+        150
+      ],
+      "traits": [
+        [
+          "Toujours deux, mais sur un pied",
+          "Deux Monopodes par joueur, hors compagnons, participent au combat sans augmenter le butin.",
+          "imblocable"
+        ],
+        [
+          "Courage, fuyons",
+          "Un Monopode seul en début de tour prend la fuite et le groupe perd le butin.",
+          "active"
+        ]
+      ]
+    },
+    "guigny-porte-poisse": {
+      "name": "Guignÿ Porte-Poisse",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        800,
+        1800,
+        400
+      ],
+      "traits": [
+        [
+          "Nain",
+          "Elle lance le dé Nain.",
+          "imblocable"
+        ],
+        [
+          "« À moi mes serviteurs ! »",
+          "Ses 3 automates empêchent Guignÿ d’attaquer et d’être ciblée. Éliminez Gladiator (4 000/1 500/527, dégâts des classes magiques divisés par 2 jusqu’à passer sous 2 000 PV) et le Toasteur (8 000/200/850) avant Bertha (3 500/1/600, attaque imblocable sur tous les joueurs aux tours impairs).",
+          "imblocable"
+        ],
+        [
+          "Armure de fortune",
+          "Tant que ses automates la protègent, elle gagne 250 de vitalité par tour.",
+          "active"
+        ]
+      ]
+    },
+    "pierre-carnivore": {
+      "name": "Pierre carnivore",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "3 tours",
+        "-",
+        "-"
+      ],
+      "traits": [
+        [
+          "Un caillou qui a la dalle",
+          "Chaque tour, lancez le dé de race ou de classe. Un échec critique vous fait avaler, une réussite ne change rien et un critique libère un allié englouti, jusqu’à la fin du tour 3 ou jusqu’à ce que tous les joueurs soient avalés.",
+          "active"
+        ]
+      ]
+    },
+    "loup-prehistorique-des-montagnes": {
+      "name": "Loup préhistorique des montagnes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        250,
+        280,
+        75
+      ],
+      "traits": []
+    },
+    "dahut": {
+      "name": "Dahut",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "-",
+        350,
+        350
+      ],
+      "traits": [
+        [
+          "Être surnaturel",
+          "Pour vaincre le Dahut, un joueur doit réussir 3 critiques sur ses 3 dés de race du tour, avec un bracelet critique autorisé dès le tour 3 pour compléter le jet. Sinon, le Dahut fuit à la fin du tour 5 et la défaite n’entraîne pas de prison.",
+          "imblocable"
+        ]
+      ]
+    },
+    "elementaire-d-eau-douce": {
+      "name": "Élémentaire d'eau douce",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        300,
+        150,
+        75
+      ],
+      "traits": [
+        [
+          "Soigneur",
+          "Il peut renoncer à son attaque pour rendre 100 % de ses dégâts en PV à un autre élémentaire d’eau douce.",
+          "active"
+        ]
+      ]
+    },
+    "aigle": {
+      "name": "Aigle",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "3 vies",
+        900,
+        300
+      ],
+      "traits": [
+        [
+          "Frappe chirurgicale",
+          "À la fin du tour 3, sa cible subit 900 dégâts et perd 20 % de sa puissance d’attaque.",
+          "active"
+        ]
+      ]
+    },
+    "manegarm-sombre": {
+      "name": "Manegarm sombre",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        500,
+        200,
+        300
+      ],
+      "traits": [
+        [
+          "Obscurité",
+          "Il fuit les Nordiques sombres, mais contre les Stryges blancs, Elfes, Protecteurs, Guérisseurs, Gardiens de Stellaraë ou zéphyriens et Dragonniers, il peut frapper deux fois, double ses dégâts et divise ceux reçus par 2. Un ensorceleur bloque 1 des 2 renforts (+1 avec spécialité), la fiche ajoutant « +1 par personnage hardcore » sans autre précision.",
+          "active"
+        ]
+      ]
+    },
+    "pegase": {
+      "name": "Pégase",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "2 vies",
+        800,
+        200
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique, avec fuite à 0 %.",
+          "active"
+        ],
+        [
+          "Attaque aérienne",
+          "Sa première attaque inflige 400 dégâts.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 65 %."
+    },
+    "griffon": {
+      "name": "Griffon",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "3 vies",
+        1000,
+        350
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique, avec fuite à 0 %.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux d’apprivoisement 60 %."
+    },
+    "fee-des-glaces": {
+      "name": "Fée des glaces",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        650,
+        350,
+        150
+      ],
+      "traits": [
+        [
+          "Froid mordant",
+          "Dès la première touche, la cible perd 20 de vitesse par tour.",
+          "active"
+        ]
+      ]
+    },
+    "cherubin": {
+      "name": "Chérubin",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        350,
+        500,
+        275
+      ],
+      "traits": [
+        [
+          "Trop mignon",
+          "Le Chérubin subit 50 % de dégâts en moins, sauf face aux Stryges noirs.",
+          "active"
+        ]
+      ]
+    },
+    "serrubin": {
+      "name": "Serrubin",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        275,
+        500,
+        350
+      ],
+      "traits": [
+        [
+          "Malicieux",
+          "Il frappe deux fois, sauf face aux Stryges blancs.",
+          "active"
+        ]
+      ]
+    },
+    "duergar": {
+      "name": "Duergar",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        750,
+        300,
+        200
+      ],
+      "traits": [
+        [
+          "Charge",
+          "Sa charge du tour 1 inflige 280 dégâts.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes."
+    },
+    "grizzly": {
+      "name": "Grizzly",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        2200,
+        500,
+        1000
+      ],
+      "traits": [
+        [
+          "Frappe déstabilisante",
+          "Si le Grizzly frappe un joueur qui a fait un échec critique, ce joueur ne peut pas attaquer au tour suivant.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes."
+    },
+    "ours": {
+      "name": "Ours",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "3 vies",
+        500,
+        600
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique, avec fuite à 0 %.",
+          "active"
+        ],
+        [
+          "Frappe de l'ours",
+          "L’attaque initiale de l’ours compte double.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux de vitalité 50 %."
+    },
+    "peryton": {
+      "name": "Peryton",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        "4 vies",
+        1000,
+        400
+      ],
+      "traits": [
+        [
+          "Capture/Apprivoisement",
+          "En combat ou en capture, une réussite ou un critique coûte une vie à la créature. En apprivoisement, le taux varie de +15 % sur une réussite, +20 % sur un critique et −10 % sur un échec critique, avec fuite à 0 %.",
+          "active"
+        ]
+      ],
+      "note": "Statistiques fixes. Taux d’apprivoisement 50 %."
+    },
+    "dugril": {
+      "name": "Dùgril",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        1250,
+        250,
+        800
+      ],
+      "traits": [
+        [
+          "Coup ahurissant",
+          "Tous les trois tours, il frappe l’ensemble de ses adversaires.",
+          "active"
+        ]
+      ]
+    },
+    "troll-des-montagnes": {
+      "name": "Troll des montagnes",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        6000,
+        750,
+        1050
+      ],
+      "traits": [
+        [
+          "Haleine glaciale",
+          "Ses adversaires perdent 20 % de vitalité.",
+          "active"
+        ]
+      ]
+    },
+    "grouiiaaaks-le-sanglier-furax": {
+      "name": "Grouiiaaaks, le sanglier furax",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        1700,
+        1500,
+        700
+      ],
+      "traits": [
+        [
+          "Charge pondérale",
+          "Au tour 1, sa charge inflige 1 000 dégâts, ou 2 000 si la cible est trois fois moins rapide.",
+          "active"
+        ],
+        [
+          "Fourrure épaisse",
+          "Il ne subit qu’un tiers des dégâts et ignore les contrecoups et renvois.",
+          "active"
+        ]
+      ]
+    },
+    "la-dame-du-lac-fresha": {
+      "name": "La Dame du Lac Fresha",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        9000,
+        2000,
+        1800
+      ],
+      "traits": [
+        [
+          "Vent glacial",
+          "Chaque tour, les joueurs perdent 120 PV et 120 de vitesse.",
+          "active"
+        ],
+        [
+          "Bouclier aqueux",
+          "Elle récupère 500 PV à chaque tour.",
+          "active"
+        ],
+        [
+          "Immunité spectrale",
+          "Aucun effet ne peut réduire son attaque ou sa vitesse.",
+          "active"
+        ]
+      ],
+      "sourceName": "La Dame du Lac Fresha {BOSS}"
+    },
+    "demi-balrog": {
+      "name": "Demi-Balrog",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15529",
+      "stats": [
+        6666,
+        900,
+        1250
+      ],
+      "traits": [
+        [
+          "Fuyez, pauvre fou",
+          "Sous 500 PV, il s’enfuit en laissant un objet.",
+          "active"
+        ]
+      ]
+    },
+    "ilmatar-renegat": {
+      "name": "Ilmatar renégat",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        9000,
+        800,
+        2000
+      ],
+      "traits": [
+        [
+          "Géant",
+          "Il lance le dé Géant.",
+          "imblocable"
+        ],
+        [
+          "Instoppable",
+          "Ses dégâts et sa vitesse ne peuvent pas être réduits.",
+          "imblocable"
+        ],
+        [
+          "Souffle de givre",
+          "Les tours pairs, une attaque supplémentaire inflige 1 000 dégâts et retire 500 de vitesse à tous ses adversaires. Même à vitesse triple, cette attaque ne peut pas être relancée.",
+          "imblocable"
+        ],
+        [
+          "Rarement seul",
+          "Une créature aléatoire du bestiaire le rejoint, puis une de plus à partir de 4 joueurs, de 6 joueurs et ainsi de suite.",
+          "imblocable"
+        ],
+        [
+          "Affamé",
+          "Chaque adversaire mis K.O. lui rend 1 000 de vitalité, sauf s’il s’agit d’une invocation.",
+          "active"
+        ],
+        [
+          "Réserve stratégique",
+          "La première fois qu’il passe sous 4 500 PV sans être K.O., il récupère 4 500 de vitalité. Un ensorceleur, un conjurateur ou 3 coups critiques reçus pendant le combat peuvent empêcher ce soin.",
+          "active"
+        ]
+      ]
+    },
+    "in-iffuge-le-dernier-maitre-de-l-incendie": {
+      "name": "In'Iffuge, le dernier Maître de l'Incendie",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        "-",
+        "-",
+        "-"
+      ],
+      "traits": [
+        [
+          "Humain",
+          "Il lance le dé Humain.",
+          "imblocable"
+        ],
+        [
+          "Combat à haute température",
+          "Les joueurs commencent et utilisent uniquement leur dé racial, au choix pour les Djöllfulins. La jauge de feu remplace les statistiques et démarre à 70 %, avec −5 % par réussite, les effets critiques habituels, victoire à 0 % et défaite à 100 %.",
+          "imblocable"
+        ],
+        [
+          "Maître du feu",
+          "Son lance-flammes ajoute 5 % par tour à la jauge, avec les effets habituels des coups et échecs critiques.",
+          "imblocable"
+        ],
+        [
+          "Propagation",
+          "Le feu progresse spontanément de 10 % par tour.",
+          "imblocable"
+        ],
+        [
+          "Protection contre la fumée",
+          "Après chaque jet, même sur un échec critique, les porteurs de respirateur et les Djöllfulins retirent encore 3 % à la jauge.",
+          "imblocable"
+        ]
+      ],
+      "note": "Barre d’incendie à 70 %."
+    },
+    "phenix-bleu-ancestral": {
+      "name": "Phénix bleu ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15530",
+      "stats": [
+        27500,
+        7500,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Il est immunisé contre les paralysies, les malus de statistiques et les dégâts indirects, poison compris.",
+          "imblocable"
+        ],
+        [
+          "Sagesse ancestrale",
+          "Ses statistiques doublent à partir de 4 adversaires, chaque compagnon comptant pour 0,5.",
+          "imblocable"
+        ],
+        [
+          "Résurrection du Phénix",
+          "Un coup fatal le laisse à 1 PV et le rend intouchable jusqu’au début du tour suivant.",
+          "active"
+        ],
+        [
+          "Guérison",
+          "Les tours pairs, il peut lancer le dé Soin à la place de son attaque.",
+          "active"
+        ],
+        [
+          "Aura aqueuse",
+          "Son aura lui rend 500 de vitalité à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "rongeurs-d-os": {
+      "name": "Rongeurs d'os",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        400,
+        600,
+        200
+      ],
+      "traits": []
+    },
+    "requin-renard": {
+      "name": "Requin renard",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        500,
+        700,
+        600
+      ],
+      "traits": []
+    },
+    "basilic-abyssal": {
+      "name": "Basilic abyssal",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        800,
+        800,
+        500
+      ],
+      "traits": [
+        [
+          "Pic venimeux",
+          "Après une touche, la victime perd 200 points de vitalité par tour.",
+          "active"
+        ]
+      ]
+    },
+    "sitlanteen-pnj": {
+      "name": "Sitlantéen (PNJ)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1100,
+        1400,
+        355
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "Le Sitlantéen lance le dé Abyssal.",
+          "active"
+        ],
+        [
+          "Télépathie",
+          "Un Rongeur d’os répond à son appel.",
+          "active"
+        ]
+      ]
+    },
+    "kana-honuz": {
+      "name": "Kana'Honuz",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        3222,
+        311,
+        1388
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "Kana’Honuz lance le dé Abyssal.",
+          "imblocable"
+        ],
+        [
+          "Abyssal",
+          "Il appelle une tortue (320/30/130) qui disparaît dès qu’il tombe K.O.",
+          "active"
+        ],
+        [
+          "Carapace épaisse",
+          "Sa carapace absorbe la moitié des dégâts reçus.",
+          "imblocable"
+        ],
+        [
+          "Corps d'acier",
+          "Aux tours 1 et 2, chaque adversaire ne peut lancer qu’un dé contre lui.",
+          "active"
+        ]
+      ]
+    },
+    "mana-o": {
+      "name": "Mana'O",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1600,
+        300,
+        800
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "Le Mana’O lance le dé Abyssal.",
+          "active"
+        ],
+        [
+          "Meute",
+          "Trois jeunes Mana’Os (800/150/400) l’accompagnent et lancent le dé Abyssal.",
+          "imblocable"
+        ],
+        [
+          "Toxine d'oursin",
+          "Chaque coup réussi ajoute à la cible une perte de 50 points par statistique et par tour.",
+          "active"
+        ]
+      ]
+    },
+    "sirene-et-triton": {
+      "name": "Sirène et triton",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1600,
+        1000,
+        500
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "La sirène ou le triton lance le dé Abyssal.",
+          "active"
+        ],
+        [
+          "Chœur marin",
+          "Deux autres membres du chœur l’accompagnent avec les mêmes statistiques et pouvoirs.",
+          "imblocable"
+        ],
+        [
+          "Télépathie",
+          "Dès le début du combat, un Polochon ou un Traversin (200/100/50) rejoint le groupe.",
+          "active"
+        ],
+        [
+          "Vocaliste virtuose",
+          "Chaque attaque réussie frappe tous les combattants.",
+          "imblocable"
+        ],
+        [
+          "Chant des sirènes",
+          "Un joueur qui fait un échec critique reste paralysé au tour suivant.",
+          "active"
+        ]
+      ]
+    },
+    "blergh": {
+      "name": "Blergh",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1500,
+        150,
+        200
+      ],
+      "traits": [
+        [
+          "Carapace renforcée",
+          "Les coups critiques n’ont aucun effet sur le Blergh.",
+          "active"
+        ]
+      ]
+    },
+    "martyagr": {
+      "name": "Martyagr",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1500,
+        400,
+        400
+      ],
+      "traits": []
+    },
+    "elementaire-d-eau": {
+      "name": "Élémentaire d'eau",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1500,
+        500,
+        500
+      ],
+      "traits": [
+        [
+          "Pluie reconstituante",
+          "L’élémentaire récupère 100 points de vitalité par tour.",
+          "active"
+        ]
+      ]
+    },
+    "kelpi-des-mers": {
+      "name": "Kelpi des mers",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1600,
+        500,
+        300
+      ],
+      "traits": [
+        [
+          "Renfort hippique",
+          "Face à au moins trois joueurs, le Kelpi reçoit l’aide d’un second Kelpi.",
+          "imblocable"
+        ]
+      ]
+    },
+    "isonade": {
+      "name": "Isonade",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        2000,
+        400,
+        800
+      ],
+      "traits": [
+        [
+          "Caché sous les vagues",
+          "L’Isonade attaque en premier, même face à Vigueur. Si cette attaque touche, la cible perd la moitié de sa vitesse et de ses dégâts.",
+          "imblocable"
+        ],
+        [
+          "Avis de tempête",
+          "Tous les trois tours (3, 6, 9…), seuls les coups critiques peuvent l’atteindre.",
+          "active"
+        ]
+      ]
+    },
+    "teeban": {
+      "name": "Teeban",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        2500,
+        600,
+        800
+      ],
+      "traits": []
+    },
+    "raie-manta-volante": {
+      "name": "Raie manta volante",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        "3 vies",
+        1260,
+        960
+      ],
+      "traits": []
+    },
+    "raie-manta-geante": {
+      "name": "Raie manta géante",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        6000,
+        1400,
+        1320
+      ],
+      "traits": [
+        [
+          "Dard empoisonné",
+          "La cible touchée perd 15 % de sa vitalité par tour.",
+          "active"
+        ],
+        [
+          "Aspiration aqueuse",
+          "Chaque échec critique adverse retire à tous les joueurs 5 % de leur vitesse de base, jusqu’à 25 % au total.",
+          "active"
+        ]
+      ]
+    },
+    "octonchire": {
+      "name": "Octonchire",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        1500,
+        800,
+        300
+      ],
+      "traits": [
+        [
+          "Vives tentacules",
+          "L’Octonchire porte huit attaques de 300 dégâts par tour. S’il est trois fois plus rapide qu’un joueur, il le frappe une fois de plus.",
+          "imblocable"
+        ]
+      ]
+    },
+    "requin-de-sang": {
+      "name": "Requin de sang",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        5000,
+        800,
+        2500
+      ],
+      "traits": [
+        [
+          "Soif insatiable",
+          "Chaque touche ajoute un saignement de 50 points de vitalité par tour. Le requin récupère autant de vitalité que sa victime en perd ainsi.",
+          "imblocable"
+        ],
+        [
+          "Frénésie sanguinaire",
+          "Chaque fois qu’un joueur ou un allié, invocation comprise, perd de la vitalité par saignement, le requin gagne 50 en vitesse et en dégâts.",
+          "active"
+        ]
+      ]
+    },
+    "requin-d-agwae": {
+      "name": "Requin d'Agwaë",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        2500,
+        600,
+        1250
+      ],
+      "traits": [
+        [
+          "Alliance",
+          "Les requins attaquent à trois, ou à quatre si au moins un joueur est en mode hardcore.",
+          "imblocable"
+        ],
+        [
+          "Peau dure",
+          "Ni les malus de dégâts, même progressifs, ni les protections des joueurs ne réduisent les dégâts infligés par ces requins.",
+          "imblocable"
+        ]
+      ]
+    },
+    "hippocampe-geant": {
+      "name": "Hippocampe géant",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        10000,
+        1600,
+        1500
+      ],
+      "traits": [
+        [
+          "Abysse",
+          "Au premier tour, seule une attaque éclairée par une fiole de lumière peut le toucher. La fiole ne profite qu’à son utilisateur.",
+          "imblocable"
+        ],
+        [
+          "Poison",
+          "Une cible touchée perd 10 fois son niveau en vitalité jusqu’à la fin du combat.",
+          "active"
+        ],
+        [
+          "Présence terrifiante",
+          "Durant tout le combat, les critiques adverses deviennent des coups réussis et les coups réussis deviennent des échecs critiques.",
+          "active"
+        ]
+      ]
+    },
+    "reine-blergh": {
+      "name": "Reine Blergh",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        8000,
+        600,
+        1000
+      ],
+      "traits": [
+        [
+          "Carapace renforcée",
+          "Immunisée aux critiques, la reine revient à sa première mort avec 75 % de sa vitalité (6 000/600/1 000). Elle subit alors les critiques et sa deuxième mort est définitive.",
+          "imblocable"
+        ],
+        [
+          "Reine de ruche",
+          "Trois Blerghz (1 500/150/200), insensibles aux critiques, l’escortent, plus un par personnage en mode hardcore. Un autre arrive tous les trois tours.",
+          "active"
+        ]
+      ],
+      "sourceName": "Reine Blergh {Boss}"
+    },
+    "megalodon": {
+      "name": "Mégalodon",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        22000,
+        900,
+        2000
+      ],
+      "traits": [
+        [
+          "Maître de l'océan",
+          "Dans les Océans, une rencontre aléatoire avec le Mégalodon peut survenir à tout moment si le RP réunit au moins quatre participants.",
+          "active"
+        ],
+        [
+          "Combattant aguerri",
+          "Le Mégalodon est immunisé contre les coups critiques.",
+          "active"
+        ]
+      ],
+      "sourceName": "Mégalodon {Boss}"
+    },
+    "kahan-le-porteur-de-draupnir": {
+      "name": "Kähan, le porteur de Draupnir",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        2400,
+        800,
+        500
+      ],
+      "traits": [
+        [
+          "Abyssal",
+          "Kähan lance le dé Abyssal et combat avec une créature locale dont la vitesse est divisée par deux.",
+          "active"
+        ],
+        [
+          "Draupnir",
+          "Il peut sacrifier 33 % de sa vitalité (1 608 restants) pour créer un double qui disparaît à sa mort.",
+          "active"
+        ],
+        [
+          "Ensorceleur",
+          "Il neutralise une capacité de chaque adversaire.",
+          "active"
+        ]
+      ],
+      "sourceName": "Kähan, le porteur de Draupnir {BOSS provisoire}"
+    },
+    "melpomena-la-muse": {
+      "name": "Melpoména (La Muse)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        35000,
+        1500,
+        1500
+      ],
+      "traits": [
+        [
+          "Equipe de soutien",
+          "Trois tortues marines (3 000/600/600) rejoignent automatiquement Melpoména.",
+          "imblocable"
+        ],
+        [
+          "Appel à l'aide",
+          "Trois autres tortues marines (3 000/600/600) arrivent tous les trois tours.",
+          "active"
+        ],
+        [
+          "Chant poétique",
+          "Tous les dix tours, le chant étourdit l’ensemble des aventuriers et leur fait perdre un tour.",
+          "active"
+        ]
+      ],
+      "sourceName": "Melpoména (La Muse) {Archi-Boss}"
+    },
+    "kraken-la-tempete": {
+      "name": "Kraken (La Tempête)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#15531",
+      "stats": [
+        26000,
+        666,
+        1600
+      ],
+      "traits": [
+        [
+          "Corps tentaculaires",
+          "Huit tentacules apparaissent automatiquement, chacun avec 3 000 en vitalité, 300 en vitesse et 500 en dégâts.",
+          "imblocable"
+        ],
+        [
+          "Régénération progressive",
+          "Tous les trois tours, un tentacule repousse avec les mêmes statistiques.",
+          "active"
+        ],
+        [
+          "Musique tempétueuse",
+          "Sous 2 000 de vitalité, le Kraken multiplie par dix sa vitesse et ses dégâts actuels, malus compris.",
+          "active"
+        ]
+      ],
+      "sourceName": "Kraken (La Tempête) {Archi-Boss}"
+    },
+    "nadsuhydr-calamite-de-l-eau-forme-offensive-pnj": {
+      "name": "Nadsûhydr, Calamité de l’eau (forme offensive)",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#16916",
+      "stats": [
+        30000,
+        1600,
+        1600
+      ],
+      "traits": [
+        [
+          "Bulles foudroyantes",
+          "Par tour, chaque ennemi perd 150 points de vitalité et la Calamité en gagne 300.",
+          "active"
+        ],
+        [
+          "Survie sous-marine",
+          "Un coup fatal laisse la Calamité à 1 point de vitalité jusqu’à la fin du tour.",
+          "active"
+        ],
+        [
+          "Tentacules calamiteuses",
+          "Dès cinq adversaires, morts ou vifs et hors invocations, la Calamité gagne 300 points dans chaque statistique par tour.",
+          "imblocable"
+        ]
+      ],
+      "sourceName": "Nadsûhydr, Calamité de l'eau - forme offensive (PNJ) {Archi-Boss provisoire}"
+    },
+    "dragon-bleu-ancestral": {
+      "name": "Dragon bleu ancestral",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#16916",
+      "stats": [
+        30000,
+        5000,
+        2500
+      ],
+      "traits": [
+        [
+          "Calme millénaire",
+          "Le dragon est immunisé contre la paralysie, les malus de statistiques et les dégâts indirects, poison compris.",
+          "imblocable"
+        ],
+        [
+          "Puissance ancestrale",
+          "Ses statistiques doublent dès quatre adversaires, chaque compagnon comptant pour un demi.",
+          "imblocable"
+        ],
+        [
+          "Protection dragonnique",
+          "Le dragon absorbe 60 % des dégâts reçus aux tours 1 et 2.",
+          "active"
+        ],
+        [
+          "Guérison",
+          "À chaque tour pair, le dragon peut remplacer son attaque par un lancer du dé Soin.",
+          "active"
+        ],
+        [
+          "Aura aqueuse",
+          "Le dragon récupère 500 points de vitalité à chaque tour.",
+          "active"
+        ]
+      ]
+    },
+    "ma": {
+      "name": "Ma",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#16916",
+      "stats": [
+        17000,
+        799,
+        1500
+      ],
+      "traits": [
+        [
+          "Protection divine",
+          "La protection de Ma atténue de 25 % les dégâts et les effets négatifs reçus.",
+          "imblocable"
+        ],
+        [
+          "Magie divine",
+          "Aux tours pairs, Ma attaque avec le dé Mage.",
+          "imblocable"
+        ],
+        [
+          "Appel de l'océan",
+          "Sous 5 600 de vitalité, Ma sort son hameçon et passe à 999 en vitesse et 1 750 en dégâts.",
+          "active"
+        ],
+        [
+          "Résistance aérienne",
+          "Après chaque attaque à laquelle il survit, Ma récupère 50 points dans chaque statistique.",
+          "active"
+        ]
+      ]
+    },
+    "lunatishee": {
+      "name": "Lunatishee",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        400,
+        200,
+        200
+      ],
+      "traits": []
+    },
+    "elementaire-forestier": {
+      "name": "Élémentaire forestier",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        600,
+        300,
+        300
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Un Lunatishee (400/200/200) rejoint l’élémentaire dès le début du combat.",
+          "imblocable"
+        ]
+      ]
+    },
+    "licorne-noire-du-sanctuaire": {
+      "name": "Licorne noire du Sanctuaire",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        1200,
+        600,
+        600
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "La licorne commence le combat avec un Élémentaire forestier (600/300/300).",
+          "imblocable"
+        ]
+      ]
+    },
+    "felonil-le-banni": {
+      "name": "Félönil, le Banni",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        "Niv. × 100",
+        700,
+        300
+      ],
+      "traits": [
+        [
+          "Écorce maudite",
+          "Félönil gagne 200 en dégâts par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Sève corrompue",
+          "Félönil gagne 200 en vitalité par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Enracinement protecteur",
+          "Après avoir subi un coup critique, Félönil devient intouchable pour le reste du tour.",
+          "imblocable"
+        ],
+        [
+          "Renfort",
+          "Une Licorne noire du Sanctuaire (1 200/600/600) accompagne Félönil dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Mode Hardcore",
+          "Si au moins un joueur est en mode hardcore, deux Licornes noires du Sanctuaire viennent en renfort.",
+          "active"
+        ]
+      ],
+      "note": "La vitalité est égale au niveau des joueurs multiplié par 100."
+    },
+    "malfaiteur-du-desert": {
+      "name": "Malfaiteur du désert",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        400,
+        200,
+        200
+      ],
+      "traits": []
+    },
+    "siffleuse-du-desert": {
+      "name": "Siffleuse du désert",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        600,
+        300,
+        300
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "La Siffleuse commence le combat avec un Malfaiteur du désert (400/200/200).",
+          "imblocable"
+        ]
+      ]
+    },
+    "executeur-du-desert": {
+      "name": "Exécuteur du désert",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        1200,
+        600,
+        600
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Une Siffleuse du désert (600/300/300) rejoint l’Exécuteur dès le début du combat.",
+          "imblocable"
+        ]
+      ]
+    },
+    "salomon": {
+      "name": "Salomon",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        "Niv. × 100",
+        700,
+        300
+      ],
+      "traits": [
+        [
+          "Tueur du désert",
+          "Salomon gagne 200 en dégâts par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Eau de l'Oasis",
+          "Salomon gagne 200 en vitalité par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Tempête du désert",
+          "À 50 % de vitalité, Salomon déclenche une tempête qui aveugle ses adversaires et réduit leurs dégâts de moitié pendant un tour.",
+          "imblocable"
+        ],
+        [
+          "Renfort",
+          "Un Exécuteur du désert (1 200/600/600) accompagne Salomon dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Mode Hardcore",
+          "Si au moins un joueur est en mode hardcore, deux Exécuteurs du désert viennent en renfort.",
+          "active"
+        ]
+      ],
+      "note": "La vitalité est égale au niveau des joueurs multiplié par 100."
+    },
+    "mimics": {
+      "name": "Mimics",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        400,
+        200,
+        200
+      ],
+      "traits": []
+    },
+    "lindworm": {
+      "name": "Lindworm",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        600,
+        300,
+        300
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Le Lindworm commence le combat avec un Mimics (400/200/200).",
+          "imblocable"
+        ]
+      ]
+    },
+    "gardien-de-la-ruche": {
+      "name": "Gardien de la Ruche",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        1200,
+        600,
+        600
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Un Lindworm (600/300/300) rejoint le Gardien dès le début du combat.",
+          "imblocable"
+        ]
+      ]
+    },
+    "brotleksia-reine-de-la-ruche": {
+      "name": "Brötleksia, Reine de la Ruche",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        "Niv. × 100",
+        700,
+        300
+      ],
+      "traits": [
+        [
+          "Tentacules vitalesques",
+          "La reine gagne 200 points de vitalité à chaque tour.",
+          "active"
+        ],
+        [
+          "Colère insectoïde",
+          "Les dégâts de la reine augmentent de 200 par tour.",
+          "active"
+        ],
+        [
+          "Vivacité",
+          "La reine est immunisée contre la paralysie.",
+          "imblocable"
+        ],
+        [
+          "Renfort",
+          "Un Gardien de la Ruche (1 200/600/600) accompagne la reine dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Mode Hardcore",
+          "Si au moins un joueur est en mode hardcore, deux Gardiens de la Ruche viennent en renfort.",
+          "active"
+        ]
+      ],
+      "note": "La vitalité est égale au niveau des joueurs multiplié par 100."
+    },
+    "chevalier-d-heishvaldd": {
+      "name": "Chevalier d'Heishvaldd",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        400,
+        200,
+        200
+      ],
+      "traits": []
+    },
+    "fleau-d-heishvaldd": {
+      "name": "Fléau d'Heishvaldd",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        600,
+        150,
+        450
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Le Fléau commence le combat avec un Chevalier d’Heishvaldd (600/150/450).",
+          "imblocable"
+        ]
+      ]
+    },
+    "evisceratrice-d-heishvaldd": {
+      "name": "Éviscératrice d’Heishvaldd",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        450,
+        450,
+        300
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Un Chevalier d’Heishvaldd (600/150/450) rejoint l’Éviscératrice dès le début du combat.",
+          "imblocable"
+        ]
+      ],
+      "sourceName": "Eviscératrice d'Heishvaldd"
+    },
+    "hallebardier-d-heishvaldd": {
+      "name": "Hallebardier d'Heishvaldd",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        1200,
+        600,
+        600
+      ],
+      "traits": [
+        [
+          "Renfort",
+          "Au début du combat, le hasard désigne son renfort parmi le Fléau et l’Éviscératrice d’Heishvaldd.",
+          "imblocable"
+        ]
+      ]
+    },
+    "heldrik-seigneur-de-l-ordre-d-heishvaldd": {
+      "name": "Heldrik, Seigneur de l'Ordre d'Heishvaldd",
+      "url": "https://www.lemondededuralas.org/t556-bestiaire-de-duralas#125773",
+      "stats": [
+        "Niv. × 100",
+        700,
+        300
+      ],
+      "traits": [
+        [
+          "Volonté d'acier",
+          "Heldrik gagne 200 en vitalité par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Fermeté",
+          "Heldrik gagne 200 en dégâts par tour, sauf si un ensorceleur bloque ce gain.",
+          "active"
+        ],
+        [
+          "Renforts cuirassés",
+          "À 50 % de vitalité, Heldrik appelle deux Hallebardiers d’Heishvaldd supplémentaires.",
+          "imblocable"
+        ],
+        [
+          "Renfort",
+          "Un Hallebardier d’Heishvaldd (1 200/600/600) accompagne Heldrik dès le début du combat.",
+          "imblocable"
+        ],
+        [
+          "Mode Hardcore",
+          "Si au moins un joueur est en mode hardcore, deux Hallebardiers viennent en renfort.",
+          "active"
+        ]
+      ],
+      "note": "La vitalité est égale au niveau des joueurs multiplié par 100."
     }
   }
 }

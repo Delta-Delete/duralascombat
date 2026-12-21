@@ -89,6 +89,7 @@ async function get(url){
 try{
   const [html,reg,data]=await Promise.all([get(base).then(r=>r.text()),get('../data/portraits.json').then(r=>r.json()),get('../data/fiches.json').then(r=>r.json())]);
   const template=document.createElement('template');template.innerHTML=html;
+  for(const br of template.content.querySelectorAll('br'))br.replaceWith('\n');
   const known=new Map();
   for(const p of reg.portraits.filter(p=>p.category==='bestiaire')){
     const sheet=data.fiches?.[p.id],cat=sheet?.sourceCategory||'';

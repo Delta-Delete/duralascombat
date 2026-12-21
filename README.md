@@ -1,8 +1,8 @@
-# Dùralas · HUD de combat V3
+# Dùralas · HUD de combat V3.1
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-La V3 ajoute **20 portraits de créatures** aux huit portraits existants. L’atelier propose ainsi 28 fiches avec les statistiques et les capacités relevées le 21/12/2026. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
+La V3.1 ajoute 188 portraits. Le registre rassemble **212 créatures et 4 joueurs**. Le relevé du 21/12/2026 couvre les 221 cartes publiques du bestiaire, dont neuf répétitions. **Le JavaScript à installer dans Forumactif reste celui de la V2.6.** Si l’administration l’a déjà installé, aucune nouvelle intervention n’est nécessaire. Le mode `essai` et ses dix sujets restent inchangés.
 
 ## Les adresses à distinguer
 
@@ -14,12 +14,19 @@ GitHub Pages publie le contenu de la branche [gh-pages](https://github.com/Delta
 | [Site du HUD](https://delta-delete.github.io/duralascombat/) | Comparer un message de démonstration et son rendu |
 | [Installation](https://delta-delete.github.io/duralascombat/installation/) | Copier le script Forumactif et préparer les changements de diffusion |
 | [Atelier des portraits](https://delta-delete.github.io/duralascombat/editeur/) | Cadrer les images et exporter un registre |
-| [Galerie du bestiaire](https://delta-delete.github.io/duralascombat/bestiaire/) | Examiner les 20 nouvelles créatures et comparer les cadrages |
+| [Galerie du bestiaire](https://delta-delete.github.io/duralascombat/bestiaire/) | Rechercher une créature parmi les 212 portraits, filtrer par lot et comparer les cadrages |
+| [Suivi du bestiaire](https://delta-delete.github.io/duralascombat/suivi/) | Repérer les nouvelles fiches du forum qui attendent un portrait et exporter le relevé |
 | [Configuration](https://delta-delete.github.io/duralascombat/config.json) | Vérifier le mode de diffusion publié |
 
 Dans l’archive décompressée, ouvrir `duralascombat/installation/index.html` pour retrouver le script et préparer une configuration, même hors ligne. Les boutons de génération et de téléchargement préparent les fichiers sur ton appareil. Ils n’envoient rien à GitHub ou à Forumactif.
 
 ## Vérifier les cadrages avec les fiches du forum
+
+Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. Les illustrations du HUD sont stockées dans `art/`. L’atelier charge les nouveaux fichiers à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.
+
+Deux cartes du forum portent le nom **Pabilsag Ûm Silvaë**. Dans un combat, ce nom seul désigne la forme humanoïde. Écrire **Pabilsag Ûm Silvaë (divinité)** pour l’autre forme. Les deux utilisent les balises habituelles. L’aperçu les distingue par leur catégorie sur le forum.
+
+Pour les créatures dont les valeurs dépendent du groupe, l’aperçu conserve la formule. Quand une statistique est absente, un tiret remplace la valeur. Les précisions telles que le taux d’apprivoisement, les statistiques fixes ou la barre d’incendie sont indiquées sous la fiche.
 
 La galerie et l’atelier s’ouvrent en mode **Fiche**. Les données de départ proviennent de `data/fiches.json`, le relevé du 21/12/2026. Les descriptions des capacités y sont résumées. Les liens vers le forum permettent de consulter les textes complets et les valeurs les plus récentes. Dans les vrais combats, le HUD conserve les chiffres, les bonus et les capacités saisis par l’arbitre, même s’ils diffèrent de l’aperçu.
 
@@ -41,7 +48,7 @@ Les données actualisées ou collées restent temporaires, séparément pour cha
 
 1. Le site est déjà publié à la racine de `gh-pages`. Pour le reconstruire à partir de l’archive, conserver la structure du dossier `duralascombat/`. Les dossiers de développement peuvent rester en local.
 2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit.
-3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier que le registre initial contient 28 portraits et que la galerie présente les 20 nouvelles créatures. L’adresse de configuration doit afficher un JSON dont le mode initial est `essai`.
+3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier que le registre initial contient 216 portraits et que la galerie présente 212 créatures. L’adresse de configuration doit afficher un JSON dont le mode initial est `essai`.
 4. Vérifier qui peut modifier le dépôt. Le JavaScript hébergé sera exécuté dans les pages du forum. Réserver les droits d’écriture aux personnes de confiance et conserver une possibilité de couper le script depuis Forumactif. Les pages, les portraits et les données de ce dépôt public sont accessibles à tous. Ne jamais y déposer d’identifiants.
 
 ## Intervention unique de l’administration
@@ -72,14 +79,14 @@ Le script préserve les signatures, les citations, les extraits de code, les fic
 
 ## Mettre à jour un portrait
 
-À l’ouverture, l’atelier complète automatiquement une ancienne sauvegarde locale avec les nouveaux portraits disponibles sur le site. Une sauvegarde de huit portraits reçoit ainsi les 20 nouvelles créatures. Les images, les alias et les cadrages déjà retouchés sont conservés. Si un nom, un alias ou un identifiant entre en conflit avec une autre fiche, l’ajout concerné est écarté pour préserver la copie locale.
+À l’ouverture, l’atelier ajoute à une ancienne sauvegarde locale les lots entièrement absents. Les images, les alias et les cadrages déjà retouchés sont conservés. Les suppressions individuelles restent en vigueur tant qu’au moins une fiche du lot est présente. Un lot supprimé en entier réapparaît à la prochaine ouverture. Lorsqu’un nom, un alias ou un identifiant entre en conflit avec une fiche existante, le lot concerné attend la correction du conflit. Les autres lots sont disponibles normalement.
 
 Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du site. La commande **Recharger le site** remplace la copie locale après confirmation. Avant de l’utiliser pour récupérer les retouches d’un autre MJ, exporter une sauvegarde JSON de son travail.
 
 1. Ouvrir le portrait, déplacer la cible, vérifier le rendu en mode **Fiche** puis avec 0, 4 et 12 capacités, et enregistrer.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
-3. Dans **Exporter**, choisir le paquet pour le forum. Publier le contenu extrait, avec `data/portraits.json` et les images de `art/`. Les liens HTTPS externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.0.0` à `3.0.1`. Publier la révision en même temps que les fichiers ou en dernier.
+3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant le dossier `art/` existant. Le paquet inclut le registre et les nouvelles images importées. Les originaux des lots 2 à 9 restent sur le site. Les liens HTTPS externes restent des liens.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `3.1.0` à `3.1.1`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet réservé au staff, utiliser l’iframe facultative fournie par l’outil d’installation si le forum autorise ce HTML. Un lien direct convient aussi. La publication en un clic depuis l’atelier reste une évolution ultérieure.
 
@@ -87,7 +94,7 @@ L’éditeur ne donne pas de droits GitHub. Pour l’afficher dans un sujet rés
 
 Si le HUD ne s’affiche pas, vérifier le mode, le numéro du sujet, le paramètre d’essai, les autorisations et l’absence de second script. Le site doit être accessible en HTTPS et permettre les lectures depuis le domaine du forum. Si les fichiers essentiels ne chargent pas, le message conserve sa présentation d’origine. Un portrait absent laisse la fiche sans illustration. La feuille de style doit conserver son commentaire final `/* duralas-hud:2.6 */`.
 
-Dans l’archive complète, le dossier `v3/` contient les sources du premier lot de portraits, le relevé des fiches et les modules de fusion et de lecture des données du forum. Les tests `test-fusion.mjs` et `test-sources.mjs` vérifient notamment la préservation des retouches et la lecture de fiches en texte ou en HTML.
+Dans l’archive complète, le dossier `v3/` contient les données de l’atelier. Le fichier `bestiaire.json` réunit les coordonnées des lots 2 à 9, les liens et les résumés. Pour reconstruire le site, conserver les originaux dans `duralascombat/art/`. Les tests `test-fusion.mjs` et `test-sources.mjs` vérifient notamment la préservation des retouches et la lecture de fiches en texte ou en HTML.
 
 Depuis la racine de l’archive complète, avec Python 3 et Node.js 22, les commandes suivantes reconstruisent la distribution et vérifient son fonctionnement sans publier.
 
@@ -96,6 +103,7 @@ python diffusion/build.py
 node diffusion/test-moteur.mjs
 node diffusion/test-installation.mjs
 node diffusion/test-site.mjs
+node diffusion/test-bestiaire.mjs
 node v3/test-fusion.mjs
 node v3/test-sources.mjs
 ```
