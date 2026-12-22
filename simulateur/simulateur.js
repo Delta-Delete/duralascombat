@@ -618,7 +618,7 @@
         }
       }
     }
-    const orphan=[...post.querySelectorAll('strong.vitalité,span.vitalité')].filter(n=>!n.closest('[data-fdc],code,blockquote,.code,pre,li'));
+    const orphan=[...post.querySelectorAll('strong.vitalité,span.vitalité')].filter(n=>!n.closest('[data-fdc],[data-fdc-effect],code,blockquote,.code,pre,li'));
     if(orphan.length)note(plural(orphan.length,'valeur')+' de vitalité hors fiche. Vérifie le nom, les classes et l’ordre des statistiques.');
     if(missing.size){
       const list=[...missing].slice(0,4).join(', ')+(missing.size>4?'…':'');

@@ -1387,7 +1387,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       yield n;
     }
   }
-  const versus=s=>/^(contre|vs\.?)\s*:?$/i.test((s||'').trim());
+  const versus=s=>/^(contre|versus|vs\.?)\s*:?$/i.test((s||'').trim());
   // Ne modifier ni les liens de mention, ni les autres titres du message.
   const ornaments=new WeakMap();
   const combatTitle=/\b(?:combat|duel|vs|contre|tour\s*\d+|t\.?\s*\d+)\b/i;
@@ -1505,7 +1505,31 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
-  const skip=n=>line(n)||blank(n)||separator(n)||legends.has(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
+  // Le Mirage à PV seuls protège le combattant qui possède cette capacité.
+  // Ne jamais accepter une fiche incomplète sur la seule foi de son nom.
+  const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect';
+  function markMirage(card){
+    const name=step(card);
+    if(!is(name,'strong.bestiaire-nom')||!active(name)||name.children.length||
+       key(name.textContent)!=='mirage'||!line(name.previousSibling)||
+       name.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(name.nextSibling.data))return;
+    const hp=name.nextSibling.nextSibling;
+    if(!is(hp,vital)||!active(hp)||hp.children.length||stat(hp)!=='vitalité'||
+       integer(hp.textContent)===null||(hp.nextSibling&&!line(hp.nextSibling))||
+       name.hasAttribute('data-fdc-effect')||hp.hasAttribute('data-fdc-effect'))return;
+    const next=step(hp);
+    if(next&&!boundary(next)&&!(is(next,'[data-fdc]')&&originals.has(next)))return;
+    for(const li of card.querySelectorAll(liSelector)){
+      const title=li.firstElementChild;
+      if(li.parentElement?.parentElement!==card||!is(li.parentElement,'ol,ul')||
+         !is(title,'em')||title.children.length||trim(title.textContent)!=='mirage'||
+         title.closest('[hidden],[inert],.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]'))continue;
+      decorate(name,'data-fdc-effect','mirage');
+      decorate(hp,'data-fdc-effect','mirage');
+      break;
+    }
+  }
+  const skip=n=>line(n)||blank(n)||separator(n)||effect(n)||legends.has(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
     (is(n,'img[data-fdc-lame]')&&ornaments.has(n))||
     (is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
   // Un bloc regroupant son bandeau et ses fiches délimite le camp.
@@ -1614,6 +1638,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
     if(cards.length)decorateCamps(root,cards);
+    for(const card of cards)markMirage(card);
     const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre');
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
@@ -1747,7 +1772,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     root.querySelectorAll('[data-fdc-legend]').forEach(el=>{
       if(legends.has(el)){legends.delete(el);el.remove()}
     });
-    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule],[data-fdc-state]').forEach(el=>{
+    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule],[data-fdc-state],[data-fdc-effect]').forEach(el=>{
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);
@@ -1790,7 +1815,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       if(active(n)&&!n.closest('li')&&/^(vitesse|dégâts?)$/.test(trim(n.textContent)))return true;
     }
     for(const hp of root.querySelectorAll(vital)){
-      if(!active(hp)||hp.closest('li'))continue;
+      if(!active(hp)||hp.closest('li')||effect(hp))continue;
       const name=hp.previousElementSibling;
       // Un double à PV seuls conserve sa ligne et ne fournit aucune vitesse.
       // Son propriétaire doit exister dans ce même bloc.
@@ -1818,7 +1843,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       }
       const hunt=centeredHunt(root);
       const count=render(root,hunt);
-      if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')))return reject(root);
+      if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root);
       if((count&&incomplete(root))||rules.some(n=>!ornaments.has(n)))return reject(root);
       const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
       for(const card of cards){

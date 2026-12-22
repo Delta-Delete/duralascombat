@@ -139,6 +139,8 @@ Le HUD reconnaît également les traques qui utilisent un titre centré « Débu
 
 Une liste de capacités identifiées peut suivre directement les dégâts. Un seul retour à la ligne neutre entre le nom et les points de vie est accepté avec le deux-points. Une « Image de … » avec ses seuls points de vie conserve sa ligne quand le personnage est déjà identifié dans le même bloc. Les vitesses saisies par le juge restent prioritaires.
 
+Une ligne « Mirage » suivie de sa vitalité reste visible comme protection si elle suit directement une fiche portant la capacité du même nom. Elle ne compte ni comme combattant ni dans la vitesse du camp. Le HUD reconnaît également « Versus » dans le séparateur de combat.
+
 ## Anciens combats
 
 L’[extrait de la Clairière des Centaures](https://delta-delete.github.io/duralascombat/simulateur/?exemple=clairiere) montre les pictos d’Eressëa et du Seigneur de guerre. Sur le forum, les balises `i.icon` placées immédiatement avant le nom restent devant lui, dans le même ordre, avec leurs classes et leur titre. Le thème du forum fournit les pictos et les couleurs de race. Le simulateur reprend les images d’origine pour `commandant` et `boss`. Les autres pictos dépendent du thème.
@@ -271,7 +273,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.0` à `4.7.1`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.2` à `4.7.3`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
