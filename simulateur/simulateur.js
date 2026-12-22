@@ -581,11 +581,15 @@
     for(const c of cards){
       const name=c.querySelector('.fdc-head > strong').textContent.trim();
       const auxiliary=c.dataset.fdcEffect==='auxiliaire';
-      const p=auxiliary?null:hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
+      const original=!!c.querySelector('.fdc-original img');
+      const p=auxiliary||original?null:hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
       const row=add($('matches'),'li','');
       add(row,'b',name+(out?' · K.O.':c.dataset.retired==='1'?' · Fiche barrée':''));
       if(out)ko++;
-      if(auxiliary){
+      if(original){
+        found++;
+        add(row,'span','Portrait du message','good');
+      }else if(auxiliary){
         add(row,'span','Vitalité seule · Hors du calcul de vitesse');
       }else if(p?.src){
         found++;

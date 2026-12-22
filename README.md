@@ -1,10 +1,16 @@
-# Dùralas · HUD de combat V4.7
+# Dùralas · HUD de combat V4.8
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
 La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
 
 **Le mode général est configuré.** Dès que le lanceur V2.6 est installé dans Forumactif, les lecteurs autorisés voient automatiquement les combats reconnus dans tous les sujets, hors sections exclues. Les dix sujets restent en mémoire pour un éventuel retour au mode d’essai. L’administration peut désactiver le seul script « Dùralas · HUD de combat » pour revenir à la présentation d’origine au prochain rechargement.
+
+## Anciens combats
+
+La version 4.8 reconnaît aussi les mentions « 0 KO » et « Aucune capacité spéciale », certains titres à tiret et les séparateurs historiques. Les portraits de tournoi placés au-dessus du nom apparaissent en médaillon. Les noms de camps en minuscules peuvent servir de libellés de vitesse quand le titre confirme le nom du groupe. Seule une demande explicite de calcul automatique remplace une vitesse saisie.
+
+Les fiches adverses en texte brut sont reconnues dans un combat déjà identifié, après la séparation des camps et une vitesse de groupe. Gardez les balises habituelles pour les nouveaux combats. Les passages ambigus, les spoilers et les engins de siège restent en dehors de cette conversion. Une fiche barrée dont la vitalité reste positive est signalée comme retirée.
 
 ## Vérifier le registre
 
@@ -283,7 +289,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.2` à `4.7.3`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.3` à `4.8.0`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -318,6 +324,10 @@ node diffusion/test-lecture-archives.mjs
 node diffusion/test-compatibilite.mjs
 node diffusion/test-legende.mjs
 node diffusion/test-traques.mjs
+node diffusion/test-formats.mjs
+node diffusion/test-balises.mjs
+node diffusion/test-tournois.mjs
+node diffusion/test-texte-brut.mjs
 node diffusion/test-statistiques.mjs
 node diffusion/test-protections.mjs
 node diffusion/test-sujets.mjs

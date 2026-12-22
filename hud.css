@@ -467,4 +467,8 @@ details.guide-fdc[data-fdc-legend]{
   .guide-fdc[data-fdc-legend]>summary{min-height:32px}
 }
 
+/* Tournois anciens. Le portrait choisi par le juge accompagne le nom. */
+div[data-fdc] .fdc-head>strong>.fdc-original{display:inline-block;vertical-align:middle;line-height:0;margin-inline-end:.42em}
+div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;width:40px!important;height:40px!important;width:clamp(34px,6cqw,46px)!important;height:clamp(34px,6cqw,46px)!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 20%;border:1px solid #aa874f!important;border-radius:50%;background:#151314;box-shadow:0 0 0 2px #151314;font-size:0}
+
 /* duralas-hud:2.6 */
