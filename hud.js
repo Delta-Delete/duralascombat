@@ -118,9 +118,9 @@
     if(!name||name.length>240)return name;
     const direct=lookup(name);
     if(direct!==undefined)return direct||name;
-    // Un seul rôle, un seul numéro et un seul état explicite. Ne jamais retirer
+    // Un seul rôle, un seul indice et un seul état explicite. Ne jamais retirer
     // une parenthèse quelconque, qui peut distinguer deux portraits homonymes.
-    let base=name,role='',hasNumber=false,hasRally=false;
+    let base=name,role='',hasIndex=false,hasLetter=false,hasRally=false;
     for(let i=0;i<3;i++){
       const start=prefix.exec(base),tag=start||suffix.exec(base);
       if(tag&&!role){
@@ -129,21 +129,26 @@
       }else if(!hasRally&&rally.test(base)){
         hasRally=true;
         base=base.replace(rally,'').trim();
-      }else if(!hasNumber){
+      }else if(!hasIndex){
         // « Adepte du Dragon 2 (Tour Blanche) » garde toujours sa tour.
         const location=tower.exec(base);
         const stem=location?base.slice(0,location.index).trim():base;
         const number=numbered.exec(stem);
-        if(!number||!Number(number[1]||number[2]||number[3]||number[4]))return name;
-        if(number[5]&&lookup(number[5])!==undefined)return name;
-        hasNumber=true;
-        base=stem.slice(0,number.index).trim()+(location?' ('+location[1]+')':'');
+        // Les groupes de pillards utilisent une lettre isolée à la place du numéro.
+        const index=number||/ [a-z]$/.exec(stem);
+        if(!index)return name;
+        if(number&&!Number(number[1]||number[2]||number[3]||number[4]))return name;
+        if(number?.[5]&&lookup(number[5])!==undefined)return name;
+        hasIndex=true;
+        hasLetter=!number;
+        base=stem.slice(0,index.index).trim()+(location?' ('+location[1]+')':'');
       }else return name;
       const id=lookup(base);
       if(id===undefined)continue;
       // Une ambiguïté ou une catégorie incompatible suspend la recherche.
       // Un compte de joueur n'est jamais une solution de repli.
       const category=presets.get(id)?.category;
+      if(hasLetter&&category!=='pnj'&&category!=='bestiaire')return name;
       if(hasRally&&category!=='pnj')return name;
       if(category==='bestiaire'&&role!=='pnj')return id;
       return extras.has(category)&&(!role||role===category)?id:name;
@@ -258,9 +263,17 @@
     return is(n,'strong[class]') && key(n.textContent) && !stats.some(s=>n.classList.contains(s)) && !is(n,'.bestiaire-champ,.equipe');
   }
   // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
-  function heading(hp,root){
+  function heading(hp,root,hunt){
     let start=hp.previousElementSibling, end=hp, name=start, role=null;
     if(!start)return;
+    // Un retour Forumactif entre le nom et les PV ne doit pas masquer le nom.
+    // N'accepter qu'un seul retour neutre et un seul deux-points.
+    if(line(start)){
+      const prev=start.previousElementSibling;
+      if(start.attributes.length||!bareName(prev)||step(prev)!==hp||
+         !/^\s*:\s*$/.test(range(prev,hp).slice(1,-1).map(n=>n.textContent).join('')))return;
+      name=start=prev;
+    }
     // Dans certaines anciennes fiches le rôle est entre le nom et les PV.
     if(is(start,'strong,em')&&!start.children.length&&/^(PNJ|Invocation)$/i.test(start.textContent.trim())&&
        start.previousSibling?.nodeType===3&&/^\s*\{\s*$/.test(start.previousSibling.data)&&
@@ -275,8 +288,8 @@
     const plain=!role&&is(name,'strong')&&!name.attributes.length&&!name.children.length&&
       name.textContent.trim().length>0&&name.textContent.length<=100&&
       name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
-      name.parentElement.querySelectorAll('div.titrerace').length>=2&&
-      Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent));
+      (hunt?.contains(name)||name.parentElement.querySelectorAll('div.titrerace').length>=2&&
+      Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent)));
     const out=ko(effective(hp));
     const parents=[];
     if(!role&&!plain&&!bareName(name)){
@@ -337,6 +350,9 @@
   }
   function readField(val,label,kind){
     const after=notes(val);
+    if(kind==='vitalité'&&!after.length&&val.nextSibling?.nodeType===3&&
+       /^\s*\[[^\[\]\n]{1,70}\]\s*$/.test(val.nextSibling.data)&&!separator(val.nextSibling)&&
+       line(val.nextSibling.nextSibling))after.push(val.nextSibling);
     return {val,label,kind,after,end:after[after.length-1]||val};
   }
   const marker=t=>/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
@@ -389,8 +405,19 @@
     }
     if(rows.length)return {label,last,rows};
   }
+  function untitledList(list){
+    return is(list,'ul,ol')&&!list.attributes.length&&list.children.length&&
+      Array.from(list.childNodes).every(n=>is(n,liSelector)||line(n)||blank(n))&&
+      list.querySelector(liSelector)&&!list.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')&&
+      !unsafe([list]);
+  }
   function abilities(label,prior){
     if(!is(label,header)){
+      if(untitledList(label)){
+        const title=label.ownerDocument.createElement('span');
+        title.className='bestiaire-champ';title.textContent='Capacités spéciales';
+        return {label:title,last:label,list:label};
+      }
       // Une liste de bonus sans titre suit parfois les dégâts. N'accepter
       // que des effets « intitulé : description » après un gain par tour.
       if(is(label,'ul')&&!label.attributes.length&&label.children.length&&
@@ -414,7 +441,16 @@
       return {last:prior,none:true,partial:true};
     if(first?.nodeType===3 && marker(first.data))return {last:first,none:true};
     if(is(first,'ul,ol')){
-      const items=Array.from(first.children).filter(el=>el.matches('li'));
+      // Une mise en forme BBCode peut envelopper les éléments de liste.
+      // Les sous-listes et les citations n'établissent jamais une capacité.
+      const items=Array.from(first.querySelectorAll('li')).filter(el=>{
+        let parent=el.parentElement;
+        while(parent!==first){
+          if(!is(parent,'span,em,i,b,s,strike,del')||parent.attributes.length)return false;
+          parent=parent.parentElement;
+        }
+        return true;
+      });
       const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
       const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
       if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus')))return;
@@ -440,14 +476,25 @@
        (is(first,'i,em')&&/^\s*[-–—]\s*\S/.test(first.textContent)&&!first.querySelector('.bestiaire-champ,.combat-séparation,.bestiaire-séparation')))
       return {last:prior,none:true,partial:true};
   }
-  function parse(hp,root){
+  function parse(hp,root,hunt){
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
-    const head=heading(hp,root);
+    const head=heading(hp,root,hunt);
     if(!head)return;
     const health=readField(hp,null,'vitalité');
     let prior=head.end===hp?health.end:head.end;
     const fields=[];
     let label=step(prior);
+    // Une aura épuisée peut être barrée indépendamment du combattant.
+    if(is(label,'span')&&!label.attributes.length&&label.childNodes.length===1){
+      const crossed=label.firstElementChild;
+      if(is(crossed,strike)&&!crossed.attributes.length&&crossed.children.length===2&&
+         is(crossed.firstElementChild,header)&&trim(crossed.firstElementChild.textContent)==='aura'&&
+         stat(crossed.lastElementChild)==='aura'&&step(crossed.firstElementChild)===crossed.lastElementChild&&
+         crossed.firstChild===crossed.firstElementChild&&crossed.lastChild===crossed.lastElementChild){
+        fields.push({kind:'aura',crossed:label});
+        prior=label;label=step(prior);
+      }
+    }
     if(is(label,'strong.aura,span.aura')&&stat(label)==='aura'&&/^\d[\d\s]*$/.test(label.textContent.trim())&&
        !label.children.length&&label.previousSibling?.nodeType===3&&!label.previousSibling.data.trim()&&
        label.previousSibling.previousSibling===prior){
@@ -460,16 +507,26 @@
       const field=readField(val,label,kind);
       fields.push(field);prior=field.end;label=step(prior);
     }
-    while(is(label,header)){
+    while(is(label,header)||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
       const val=step(label),kind=stat(val);
       if(!kind)break;
       if(!labels[kind]?.test(trim(label.textContent))||fields.some(f=>f.kind===kind))return;
-      const f=readField(val,label,kind);
+      let caption=label;
+      if(label.nodeType===3){
+        caption=hp.ownerDocument.createElement('span');
+        caption.className='bestiaire-champ';caption.textContent=label.textContent.trim();
+      }
+      const f=readField(val,caption,kind);
       fields.push(f);prior=f.end;label=step(prior);
     }
     const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts');
     if(core.length!==2||core[0].kind!=='vitesse')return;
-    const tail=abilities(label,prior);
+    let note=null;
+    if(is(label,'i,em')&&!label.attributes.length&&!label.children.length&&
+       /^\s*\([^()]{1,150}\)\s*$/.test(label.textContent)&&is(step(label),header)){
+      note=prior=label;label=step(prior);
+    }
+    let tail=abilities(label,prior);
     if(!tail)return;
     if(tail.implicit){
       if(![health,...fields].some(f=>f.after.some(n=>is(n,'span.récompense'))))return;
@@ -485,8 +542,14 @@
       if(Array.from(head.crossed.childNodes).some(n=>!content.has(n)&&!line(n)&&!blank(n)))return;
       head.parents.push(outer,head.crossed);
       nodes=[outer];
+      // Les statistiques seules sont barrées, la liste reste hors de la barre.
+      const next=step(outer);
+      if(tail.none&&!tail.partial&&untitledList(next)){
+        nodes=range(outer,next);
+        tail=abilities(next,outer);
+      }
     }
-    return {...head,...tail,health,fields,nodes};
+    return {...head,...tail,health,fields,nodes,note};
   }
   // Les éléments d'origine sont déplacés, sans recopier leurs attributs ou leur contenu.
   function replaceGroup(nodes,markerName,parents=[]){
@@ -578,6 +641,7 @@
       }
       row.append(stats);stats.append(reading(health));
       for(const field of fields){
+        if(field.crossed){sub.append(field.crossed);continue}
         if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
         else{
           const item=doc.createElement('span');
@@ -586,6 +650,7 @@
         }
       }
       if(sub.children.length)wrap.append(sub);
+      if(card.note)wrap.append(card.note);
       if(none)wrap.dataset.empty='1';
       else{
         const ul=list||doc.createElement('ul');
@@ -615,6 +680,7 @@
   const official=/^vitesse(?: totale)? (?:de l'|d'|de |)équipe$/i;
   const plainTeam=/^(vitesse[^:\n]{1,80}\s*:\s*)(\d[\d \u00a0\u202f]*|auto)$/i;
   const named=/^(?:[Vv]itesse|VITESSE) (?:des? |du |de la |de l['’])?[A-ZÀ-ÖØ-ÞŒ][\p{L}\d’' .-]{1,60}$/u;
+  const sideSpeed=/^vitesse (du joueur|des (?:joueurs|ennemis|alliés|adversaires))$/i;
   const integer=s=>{
     if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(s.trim()))return null;
     const v=Number(s.replace(/\s+/g,''));
@@ -623,7 +689,7 @@
   function groupLabel(text,explicit,combat){
     const t=text.trim().replace(/\s*:\s*$/,'');
     if(!t||t.length>90)return false;
-    return explicit||official.test(trim(t))||(combat&&named.test(t));
+    return explicit||official.test(trim(t))||(combat&&(named.test(t)||sideSpeed.test(t)));
   }
   function teamLine(value,root,combat){
     if(value.closest(excluded)||stat(value)!=='vitesse'||value.closest(strike))return;
@@ -639,8 +705,10 @@
       nodes=[el];
     }else{
       const label=step(value,'previousSibling');
-      if(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3)||
-          !groupLabel(label.textContent,is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe'),combat))return;
+      const heading=combat&&is(label,header)&&!label.children.length&&
+        /^(?:vitesse du joueur|vitesse des [\p{L}’'-]{2,36})$/iu.test(trim(label.textContent));
+      if(!heading&&(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3)||
+          !groupLabel(label.textContent,is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe'),combat)))return;
       nodes=range(label,value);
       if(nodes.some(line))return;
       split=true;
@@ -695,6 +763,24 @@
   const opposition=n=>is(n,'div.titre2,div.combat-séparation,div.bestiaire-séparation')||inlineRule(n);
   const camps='div.titrerace,strong.equipe';
   const historical='div.titre2,div.combat-séparation,div.bestiaire-séparation,div[style],center[style]';
+  // Traques en BBCode : le bloc doit posséder titre, deux camps et séparateur.
+  // Un « versus » dans le récit ne doit jamais suffire à activer le HUD.
+  function centeredHunt(root){
+    for(const sep of root.querySelectorAll('div[align="center"]')){
+      if(!active(sep)||sep.childNodes.length!==1||sep.firstChild.nodeType!==3||
+         !/^[-–—]{2,}\s*versus\s*[-–—]{2,}$/i.test(sep.textContent.trim()))continue;
+      const block=sep.parentElement;
+      const title=Array.from(block.children).find(n=>is(n,'div[align="center"]')&&!n.children.length&&
+        active(n)&&/^(début|tour\s+\d+)\s+du combat\b/i.test(n.textContent.trim())&&n.textContent.length<=180);
+      if(!title)continue;
+      const sides=range(title,sep);
+      if(!sides.length)continue;
+      const speeds=Array.from(block.children).filter(n=>is(n,fast)&&active(n)&&n.previousSibling?.nodeType===3);
+      if(speeds.some(n=>sides.includes(n)&&trim(n.previousSibling.data)==='vitesse du joueur')&&
+         speeds.some(n=>trim(n.previousSibling.data)==='vitesse des ennemis'&&range(sep,n).length))
+        return {block,title,sep};
+    }
+  }
   function decorate(el,attr,value='1'){
     if(el.hasAttribute(attr))return;
     const replacements=[];
@@ -869,15 +955,26 @@
       }finally{if(!group)item.append(...tail)}
     }
   }
-  function render(root){
+  function render(root,hunt){
     if(!root || root.closest?.(excluded))return 0;
     if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
     if(/mort/i.test(root.textContent))readDeaths(root);
     for(const hp of Array.from(root.querySelectorAll(vital))){
-      const card=parse(hp,root);
+      const card=parse(hp,root,hunt?.block);
       if(card)build(card);
     }
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    if(hunt&&cards.length){
+      const {block,title,sep}=hunt;
+      const entries=Array.from(block.querySelectorAll('[data-fdc],div[align="center"]')).filter(n=>n===sep||cards.includes(n));
+      if(entries.indexOf(sep)<1||entries.at(-1)===sep)return reject(root);
+      decorateTitle(title,cards);
+      const saved=decorate(sep,'data-fdc-versus');
+      if(saved){
+        const old=sep.firstChild,word=sep.ownerDocument.createTextNode('Versus');
+        saved.push([word,old]);old.replaceWith(word);compactEdges(sep);
+      }
+    }
     if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
     if(cards.length)decorateCamps(root,cards);
     const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre');
@@ -1058,6 +1155,11 @@
     for(const hp of root.querySelectorAll(vital)){
       if(!active(hp)||hp.closest('li'))continue;
       const name=hp.previousElementSibling;
+      // Un double à PV seuls conserve sa ligne et ne fournit aucune vitesse.
+      // Son propriétaire doit exister dans ce même bloc.
+      if(bareName(name)&&/^image de /i.test(name.textContent.trim())&&line(hp.nextSibling)&&
+         Array.from(hp.parentElement.children).some(n=>originals.has(n)&&
+           n.dataset.personnage===key(name.textContent.trim().slice(9))))continue;
       if(bareName(name)&&step(name)===hp&&hp.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(hp.previousSibling.data))return true;
     }
     return false;
@@ -1077,7 +1179,9 @@
            !simpleRule(n)||(n.textContent.trim()&&!versus(n.textContent))))return reject(root);
         for(const sep of rules)if(!active(sep))freeDuel(root,sep);
       }
-      const count=render(root);
+      const hunt=centeredHunt(root);
+      const count=render(root,hunt);
+      if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')))return reject(root);
       if((count&&incomplete(root))||rules.some(n=>!ornaments.has(n)))return reject(root);
       const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
       for(const card of cards){
@@ -1102,6 +1206,8 @@
   // Le lanceur sur le forum est plus strict que le banc d'essai hors ligne.
   function enhancePost(root){
     if(!root.matches('.postbody')||root.closest(excluded))return 0;
+    const done=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    if(done.length)return done.length;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>!n.closest(excluded));
     if(!heads.length&&!Array.from(root.querySelectorAll('strong[class]')).some(n=>!n.closest(excluded)&&deathText(n)))return 0;
     const proof=Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe,.titre,em,i,'+historical)).some(n=>{
@@ -1118,7 +1224,7 @@
       const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
-    if(!proof)return 0;
+    if(!proof&&!(heads.length>=2&&centeredHunt(root)))return 0;
     // Les galeries de portraits amorcent le rendu avec une fiche et un titre masqué.
     const gallery=root.hasAttribute('aria-label')&&root.querySelector('span.titre[hidden]');
     const count=enhance(root,{showLegend:!gallery});

@@ -133,6 +133,12 @@ Le juge conserve `<li class="capacité_spéciale">`. Seules les classes ajoutée
 
 Si les classes se cumulent, « Volé » a priorité sur « Bloqué », puis viennent « Utilisé » et « Inactif ». Les mentions particulières `blocage`, `exorcisme`, `dérobade`, `non_applicable` et `non_réalisable` restent gérées par le forum.
 
+## Traques et anciennes mises en page
+
+Le HUD reconnaît également les traques qui utilisent un titre centré « Début du combat » ou « Tour 2 du combat », un « VERSUS » centré entre tirets et les deux lignes de vitesse du joueur et des ennemis. Dans ce contexte, les noms en gras et les libellés de vitesse et dégâts en texte simple suffisent si les trois valeurs conservent leurs classes. Les lettres A, B, C… peuvent distinguer des exemplaires d’un même PNJ ou d’une créature.
+
+Une liste de capacités identifiées peut suivre directement les dégâts. Un seul retour à la ligne neutre entre le nom et les points de vie est accepté avec le deux-points. Une « Image de … » avec ses seuls points de vie conserve sa ligne quand le personnage est déjà identifié dans le même bloc. Les vitesses saisies par le juge restent prioritaires.
+
 ## Anciens combats
 
 L’[extrait de la Clairière des Centaures](https://delta-delete.github.io/duralascombat/simulateur/?exemple=clairiere) montre les pictos d’Eressëa et du Seigneur de guerre. Sur le forum, les balises `i.icon` placées immédiatement avant le nom restent devant lui, dans le même ordre, avec leurs classes et leur titre. Le thème du forum fournit les pictos et les couleurs de race. Le simulateur reprend les images d’origine pour `commandant` et `boss`. Les autres pictos dépendent du thème.
@@ -299,6 +305,7 @@ node diffusion/test-archives.mjs
 node diffusion/test-lecture-archives.mjs
 node diffusion/test-compatibilite.mjs
 node diffusion/test-legende.mjs
+node diffusion/test-traques.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
 node diffusion/test-annuaire.mjs
