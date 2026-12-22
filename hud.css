@@ -482,7 +482,9 @@ div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;wi
   text-indent:0;text-transform:none;text-align:left;
 }
 .postbody span[data-fdc-loot]{
-  display:flex!important;align-items:baseline;gap:6px 12px;
+  /* La ligne de base du premier pseudo-élément est le bas du coffre.
+     Aligner les deux premières lignes de texte, y compris si le gain se replie. */
+  display:flex!important;align-items:flex-start;gap:6px 12px;
   padding:6px 9px 7px 8px!important;margin:3px 0 7px!important;
   background:var(--liseret) top left/100% 1px no-repeat,linear-gradient(95deg,#9d692322 0%,#98713d0e 51%,transparent 93%)!important;
 }
@@ -522,7 +524,7 @@ div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;wi
 }
 .postbody div[data-fdc] li[data-fdc-loot-item]::before,.postbody div[data-fdc] li[data-fdc-loot-item]::marker{content:none!important;display:none!important}
 .postbody div[data-fdc] li[data-fdc-loot-item] [data-fdc-loot]{margin-bottom:1px!important}
-.postbody :is(s,del,strike) [data-fdc-loot] .fdc-loot-content{text-decoration:line-through;text-decoration-thickness:1px}
+/* Le barré du juge se propage déjà au contenu. Éviter un deuxième trait. */
 @media (max-width:520px){
  .postbody span[data-fdc-loot]{column-gap:9px;padding-inline:4px!important}
  .postbody [data-fdc-loot]>.fdc-loot-title{gap:4px;font-size:14px!important}
