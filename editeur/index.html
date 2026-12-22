@@ -1253,6 +1253,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
   function undo(wrap){
     const state=originals.get(wrap);
     if(!state||!wrap.parentNode)return;
+    state.stopPortrait?.();
     for(const row of state.extracted||[])row.source.prepend(...row.original);
     for(const [p,children] of state.saved)p.replaceChildren(...children);
     wrap.replaceWith(...state.nodes);
@@ -1294,6 +1295,42 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       }
     }
     return {value,note};
+  }
+  // Certains hébergeurs ont supprimé l'avatar du tournoi. Ne remplacer
+  // que les images cassées et les trois vignettes de remplacement vérifiées.
+  function medallion(wrap,name,media,profile){
+    const doc=wrap.ownerDocument,original=doc.createElement('span');
+    const image=is(media,'img')?media:media.firstElementChild,state=originals.get(wrap);
+    original.className='fdc-original';
+    original.append(media);name.prepend(original);
+    function stop(){
+      image.removeEventListener('load',inspect);
+      image.removeEventListener('error',fallback);
+    }
+    function fallback(){
+      stop();
+      if(!profile?.src){original.remove();return}
+      const copy=doc.createElement('img');
+      copy.alt='';copy.draggable=false;
+      copy.style.objectPosition=limit(profile.x,0,100)+'% '+limit(profile.y,0,100)+'%';
+      copy.onerror=()=>original.remove();
+      if(media!==image)state.saved.push([media,[image]]);
+      original.dataset.fdcFallback='1';
+      image.replaceWith(copy);
+      copy.src=profile.src;
+    }
+    function inspect(){
+      const obsolete=/^https:\/\/2img\.net\/u\/2816\/72\/75\/34\/avatars\/(?:400-27|406-33|406-80)\.jpg(?:[?#]|$)/i;
+      if(image.naturalWidth===0||image.naturalWidth===128&&image.naturalHeight===128&&
+         obsolete.test(image.getAttribute('src')))fallback();
+      else stop();
+    }
+    state.stopPortrait=stop;
+    if(image.complete)inspect();
+    else{
+      image.addEventListener('load',inspect);
+      image.addEventListener('error',fallback);
+    }
   }
   function build(card){
     const {name,out,nodes,health,fields,label,none,list,loose,parents}=card;
@@ -1352,11 +1389,8 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       if(out)wrap.dataset.ko='1';
       if(card.retired)wrap.dataset.retired='1';
       if(card.partial)wrap.dataset.partial='1';
-      if(card.media){
-        const original=doc.createElement('span');
-        original.className='fdc-original';
-        original.append(card.media);name.prepend(original);
-      }else if(profile?.src)illustration(wrap,profile);
+      if(card.media)medallion(wrap,name,card.media,profile);
+      else if(profile?.src)illustration(wrap,profile);
       const row=doc.createElement('div'),stats=doc.createElement('div'),sub=doc.createElement('div');
       row.className='fdc-head';stats.className='fdc-stats';sub.className='fdc-extras';
       wrap.append(row);row.append(name);

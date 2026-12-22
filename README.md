@@ -8,7 +8,7 @@ La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/re
 
 ## Anciens combats
 
-La version 4.8 reconnaît aussi les mentions « 0 KO » et « Aucune capacité spéciale », certains titres à tiret et les séparateurs historiques. Les portraits de tournoi placés au-dessus du nom apparaissent en médaillon. Les noms de camps en minuscules peuvent servir de libellés de vitesse quand le titre confirme le nom du groupe. Seule une demande explicite de calcul automatique remplace une vitesse saisie.
+La version 4.8 reconnaît aussi les mentions « 0 KO » et « Aucune capacité spéciale », certains titres à tiret et les séparateurs historiques. Les portraits de tournoi placés au-dessus du nom apparaissent en médaillon. Si l’image d’origine manque ou correspond à l’une des trois vignettes grises identifiées, le HUD reprend le portrait du registre quand il existe. Sinon le nom s’affiche seul. Les noms de camps en minuscules peuvent servir de libellés de vitesse quand le titre confirme le nom du groupe. Seule une demande explicite de calcul automatique remplace une vitesse saisie.
 
 Les fiches adverses en texte brut sont reconnues dans un combat déjà identifié, après la séparation des camps et une vitesse de groupe. Gardez les balises habituelles pour les nouveaux combats. Les passages ambigus, les spoilers et les engins de siège restent en dehors de cette conversion. Une fiche barrée dont la vitalité reste positive est signalée comme retirée.
 

@@ -588,7 +588,7 @@
       if(out)ko++;
       if(original){
         found++;
-        add(row,'span','Portrait du message','good');
+        add(row,'span','Portrait en médaillon','good');
       }else if(auxiliary){
         add(row,'span','Vitalité seule · Hors du calcul de vitesse');
       }else if(p?.src){
