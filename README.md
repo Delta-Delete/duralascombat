@@ -114,7 +114,7 @@ L’aperçu conserve l’alignement centré et les fonds de bloc écrits avec un
 
 ## Légende du combat
 
-Chaque message de combat reconnu reçoit une légende sous ses fiches. Le rappel replié affiche une fois chaque état présent dans le tour et regroupe « Imblocable utilisé » avec « Utilisé ». Le bouclier brisé reste visible sur la capacité et dans la légende ouverte. Sur petit écran, toucher « Légende » pour lire tous les libellés, les trois statistiques et les trois immunités.
+Chaque message de combat reconnu reçoit une légende sous ses fiches. Le rappel replié affiche une fois chaque état présent dans le tour et regroupe « Imblocable utilisé » avec « Utilisé ». Le bouclier brisé reste visible sur la capacité et dans la légende ouverte. Sur petit écran, toucher « Légende » pour lire tous les libellés, les statistiques et les trois immunités.
 
 [Essayer le rappel dans le simulateur](https://delta-delete.github.io/duralascombat/simulateur/?exemple=legende)
 
@@ -133,11 +133,21 @@ Le juge conserve `<li class="capacité_spéciale">`. Seules les classes ajoutée
 
 Si les classes se cumulent, « Volé » a priorité sur « Bloqué », puis viennent « Utilisé » et « Inactif ». Les mentions particulières `blocage`, `exorcisme`, `dérobade`, `non_applicable` et `non_réalisable` restent gérées par le forum.
 
+## Annotations, Aura et noms libres
+
+Les précisions comme « météo glaciale » se placent sous le nombre. Une ancienne valeur barrée reste visible et les bonus courts comme « (+20%) » restent à côté de la valeur. Si la place manque, une statistique entière peut passer à la ligne suivante avec son icône. Le HUD conserve les commentaires et les valeurs saisis par le juge, sans recalculer les effets.
+
+L’Aura apparaît entre la vitalité et la vitesse avec son propre orbe dans la fiche et dans la légende ouverte. Le code habituel `<span class="bestiaire-champ">Aura</span> : <strong class="aura">2000</strong>` suffit. Une aura barrée reste barrée. Elle ne modifie ni le statut K.O. ni la vitesse du camp. « Aura exaltée » conserve sa précision.
+
+Un nom libre en gras peut ouvrir une fiche complète avec le séparateur de combat habituel. Le registre sert à retrouver une illustration. Une fiche inconnue reste lisible sans portrait.
+
+Après une fiche complète, une ligne isolée comme `<strong class="hybride">Image de Dame Ara</strong> : <strong class="vitalité">1000</strong>` reçoit le même style de nom et de vitalité. Le nom peut aussi être écrit en gras sans classe. Cette fiche à PV seuls ne reçoit ni portrait, ni vitesse, ni dégâts. Son absence de vitesse ne coupe pas le calcul du camp. Si la suite contient une statistique incomplète, le HUD laisse le message intact.
+
 ## Traques et anciennes mises en page
 
 Le HUD reconnaît également les traques qui utilisent un titre centré « Début du combat » ou « Tour 2 du combat », un « VERSUS » centré entre tirets et les deux lignes de vitesse du joueur et des ennemis. Dans ce contexte, les noms en gras et les libellés de vitesse et dégâts en texte simple suffisent si les trois valeurs conservent leurs classes. Les lettres A, B, C… peuvent distinguer des exemplaires d’un même PNJ ou d’une créature.
 
-Une liste de capacités identifiées peut suivre directement les dégâts. Un seul retour à la ligne neutre entre le nom et les points de vie est accepté avec le deux-points. Une « Image de … » avec ses seuls points de vie conserve sa ligne quand le personnage est déjà identifié dans le même bloc. Les vitesses saisies par le juge restent prioritaires.
+Une liste de capacités identifiées peut suivre directement les dégâts. Un seul retour à la ligne neutre entre le nom et les points de vie est accepté avec le deux-points. Les vitesses saisies par le juge restent prioritaires.
 
 Une ligne « Mirage » suivie de sa vitalité reste visible comme protection si elle suit directement une fiche portant la capacité du même nom. Elle ne compte ni comme combattant ni dans la vitesse du camp. Le HUD reconnaît également « Versus » dans le séparateur de combat.
 
@@ -308,6 +318,8 @@ node diffusion/test-lecture-archives.mjs
 node diffusion/test-compatibilite.mjs
 node diffusion/test-legende.mjs
 node diffusion/test-traques.mjs
+node diffusion/test-statistiques.mjs
+node diffusion/test-protections.mjs
 node diffusion/test-sujets.mjs
 node diffusion/test-atelier.mjs
 node diffusion/test-annuaire.mjs

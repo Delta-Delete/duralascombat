@@ -580,11 +580,14 @@
     let found=0,ko=0;
     for(const c of cards){
       const name=c.querySelector('.fdc-head > strong').textContent.trim();
-      const p=hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
+      const auxiliary=c.dataset.fdcEffect==='auxiliaire';
+      const p=auxiliary?null:hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
       const row=add($('matches'),'li','');
       add(row,'b',name+(out?' · K.O.':c.dataset.retired==='1'?' · Fiche barrée':''));
       if(out)ko++;
-      if(p?.src){
+      if(auxiliary){
+        add(row,'span','Vitalité seule · Hors du calcul de vitesse');
+      }else if(p?.src){
         found++;
         add(row,'span',hud.key(name)===hud.key(p.name)?'Portrait reconnu':'Portrait de '+p.name,'good');
       }else{

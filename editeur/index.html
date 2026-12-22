@@ -920,13 +920,14 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       name=start=start.previousElementSibling;
       if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
     }else if(step(start)!==hp)return;
-    // Dans certaines batailles, des invocations n'ont pas de classe de race.
-    // Exiger un nom simple et le contexte d'une bataille à camps nommés.
+    // Un nom libre sans classe peut ouvrir une fiche complète dans un combat attesté.
+    // Un nom en gras ne suffit jamais à lui seul à déclencher le HUD.
     const plain=!role&&is(name,'strong')&&!name.attributes.length&&!name.children.length&&
       name.textContent.trim().length>0&&name.textContent.length<=100&&
       name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
-      (hunt?.contains(name)||name.parentElement.querySelectorAll('div.titrerace').length>=2&&
-      Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent)));
+      (hunt?.contains(name)||Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe')).some(active)||
+       name.parentElement.querySelectorAll('div.titrerace').length>=2&&
+       Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent)));
     const out=ko(effective(hp));
     const parents=[];
     if(!role&&!plain&&!bareName(name)){
@@ -973,7 +974,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     for(let n=value.nextSibling;n&&nodes.length<7;n=n.nextSibling){
       if(n.nodeType!==3 && !is(n,'font,.stat-bonus,.stat-malus,em,i,b')&&
          !(is(n,'span.récompense')&&!n.children.length&&/^\s*\d[\d\s]*%?\s*$/.test(n.textContent))&&!statAside(n))break;
-      if(is(n,'i.icon')||is(n,'*')&&n.querySelector('.vitalité,.vitesse,.dégâts,.bestiaire-champ,br,hr,ul,li,div'))break;
+      if(is(n,'i.icon')||is(n,'*')&&n.querySelector('.vitalité,.vitesse,.dégâts,.aura,.absorption,.bestiaire-champ,br,hr,ul,li,div'))break;
       nodes.push(n);
       const s=nodes.map(t=>t.textContent).join('').trim();
       if(s.length>100)break;
@@ -1128,7 +1129,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
          is(crossed.firstElementChild,header)&&trim(crossed.firstElementChild.textContent)==='aura'&&
          stat(crossed.lastElementChild)==='aura'&&step(crossed.firstElementChild)===crossed.lastElementChild&&
          crossed.firstChild===crossed.firstElementChild&&crossed.lastChild===crossed.lastElementChild){
-        fields.push({kind:'aura',crossed:label});
+        fields.push({kind:'aura',crossed,val:crossed.lastElementChild,label:crossed.firstElementChild,after:[]});
         prior=label;label=step(prior);
       }
     }
@@ -1217,9 +1218,35 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     return first===start?[]:range(first,start.previousSibling);
   }
+  // Isoler le commentaire du nombre sans interpréter le récit d'un joueur.
+  // Une ancienne valeur barrée peut précéder la valeur courante. Un bonus
+  // court (+20 %, -3/t) reste à sa place. Ne jamais couper une balise.
+  function statComment(v,children){
+    const text=v.textContent;
+    if(!/\p{L}/u.test(text)||text.length>2048)return;
+    const match=/^\s*(?:[+−-]?\d[\d\s.,]*(?:[➽➤➜→⇒»⟶>]|->)\s*)?[+−-]?\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?%?/u.exec(text);
+    if(!match)return;
+    const rest=text.slice(match[0].length);
+    if(!/^(?:\s|[({\[➽➤➜→⇒»⟶])/u.test(rest)||!/[\p{L}]{2}/u.test(rest)||
+       /^\s*(?:vies?|pv|points?|tours?|\([+−-]?[\d\s.,%]+\/\s*tour\))\s*$/i.test(rest))return;
+    let offset=match[0].length;
+    const value=[],note=[];
+    for(const node of children){
+      const size=node.textContent.length;
+      if(!offset)note.push(node);
+      else if(offset>=size){value.push(node);offset-=size}
+      else{
+        if(node.nodeType!==3)return;
+        value.push(node.data.slice(0,offset));
+        note.push(node.data.slice(offset));
+        offset=0;
+      }
+    }
+    return {value,note};
+  }
   function build(card){
     const {name,out,nodes,health,fields,label,none,list,loose,parents}=card;
-    const doc=name.ownerDocument,id=key(name.textContent),profile=getProfile(id);
+    const doc=name.ownerDocument,id=key(name.textContent),profile=card.auxiliary?null:getProfile(id);
     const icons=insignia(nodes[0]);
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
     if(card.emptyBefore)originals.get(wrap).emptyBefore=card.emptyBefore;
@@ -1229,18 +1256,31 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       const antiBonus=both||v.classList.contains('anti-bonus');
       const antiMalus=both||v.classList.contains('anti-malus');
       const ward=(antiBonus||antiMalus)&&['vitalité','vitesse','dégâts'].includes(f.kind);
-      const rich=v.children.length||f.after.length;
       const children=Array.from(v.childNodes);
-      if(rich||ward)originals.get(wrap).saved.push([v,children]);
-      if(rich){
+      const caption=!f.crossed&&statComment(v,children);
+      const exalted=f.kind==='aura'&&/exaltée/i.test(f.label.textContent);
+      const rich=v.children.length||f.after.length||caption||exalted;
+      const saved=originals.get(wrap).saved;
+      if(rich||ward||f.crossed)saved.push([v,children]);
+      if(f.crossed){
+        // Réutiliser la barre de l'aura épuisée sur le nombre, sans barrer le combattant.
+        saved.push([f.crossed,Array.from(f.crossed.childNodes)],[f.crossed.parentNode,[f.crossed]]);
+        f.crossed.replaceChildren(...children);
+        v.append(f.crossed);
+      }else if(rich){
         const inner=doc.createElement('span');
         inner.className='fdc-reading';
-        inner.append(...children);
-        if(f.after.length){
+        inner.append(...(caption?caption.value:children));
+        if(caption||f.after.length||exalted){
           const note=doc.createElement('span');note.className='fdc-note';
-          note.append(...f.after);inner.append(note);
+          if(caption)note.append(...caption.note);
+          if(exalted)note.append(' Exaltée');
+          note.append(...f.after);
+          if(caption||exalted||note.textContent.length>16||/\p{L}{3}/u.test(note.textContent.replace(/\btour\b/gi,'')))
+            note.classList.add('fdc-caption');
+          inner.append(note);
         }
-        v.append(inner);
+        v.replaceChildren(inner);
         wrap.dataset.annotated='1';
       }
       if(ward){
@@ -1255,7 +1295,8 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       return v;
     }
     try{
-      wrap.className=id==='vahresh'?'FdCVahresh':'FdCBase';
+      wrap.className=!card.auxiliary&&id==='vahresh'?'FdCVahresh':'FdCBase';
+      if(card.auxiliary)wrap.dataset.fdcEffect='auxiliaire';
       wrap.dataset.personnage=id;
       if(out)wrap.dataset.ko='1';
       if(card.retired)wrap.dataset.retired='1';
@@ -1278,8 +1319,11 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       }
       row.append(stats);stats.append(reading(health));
       for(const field of fields){
-        if(field.crossed){sub.append(field.crossed);continue}
-        if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
+        if(field.kind==='aura'){
+          // L'aura protège les PV et suit toujours le cœur, même si elle est écrite après les dégâts.
+          const value=reading(field);
+          health.val.after(value);
+        }else if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
         else{
           const item=doc.createElement('span');
           const text=field.label.nodeType===3?field.label.textContent.replace(/^\s*[-–—]\s*/,'').replace(/:\s*$/,''):field.label;
@@ -1505,28 +1549,54 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
-  // Le Mirage à PV seuls protège le combattant qui possède cette capacité.
-  // Ne jamais accepter une fiche incomplète sur la seule foi de son nom.
-  const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect';
-  function markMirage(card){
-    const name=step(card);
-    if(!is(name,'strong.bestiaire-nom')||!active(name)||name.children.length||
-       key(name.textContent)!=='mirage'||!line(name.previousSibling)||
-       name.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(name.nextSibling.data))return;
-    const hp=name.nextSibling.nextSibling;
-    if(!is(hp,vital)||!active(hp)||hp.children.length||stat(hp)!=='vitalité'||
-       integer(hp.textContent)===null||(hp.nextSibling&&!line(hp.nextSibling))||
-       name.hasAttribute('data-fdc-effect')||hp.hasAttribute('data-fdc-effect'))return;
-    const next=step(hp);
-    if(next&&!boundary(next)&&!(is(next,'[data-fdc]')&&originals.has(next)))return;
+  // Un double ou une protection peut être décrit par son seul nom et ses PV.
+  // N'accepter que des lignes isolées à la suite d'une vraie fiche, jusqu'à la
+  // prochaine fiche ou à la fin du camp. Une vitesse isolée reste une erreur.
+  const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect'||
+    (originals.has(n)&&n.dataset?.fdcEffect==='auxiliaire');
+  function hasMirage(card){
     for(const li of card.querySelectorAll(liSelector)){
       const title=li.firstElementChild;
-      if(li.parentElement?.parentElement!==card||!is(li.parentElement,'ol,ul')||
-         !is(title,'em')||title.children.length||trim(title.textContent)!=='mirage'||
-         title.closest('[hidden],[inert],.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]'))continue;
-      decorate(name,'data-fdc-effect','mirage');
-      decorate(hp,'data-fdc-effect','mirage');
-      break;
+      if(li.parentElement?.parentElement===card&&is(li.parentElement,'ol,ul')&&
+         is(title,'em')&&!title.children.length&&trim(title.textContent)==='mirage'&&
+         !title.closest('[hidden],[inert],.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]'))return true;
+    }
+    return false;
+  }
+  function readProtections(card){
+    if(!originals.has(card)||card.closest('[hidden],[inert],li,ul,ol,s,del,strike'))return;
+    const rows=[];
+    let name=step(card);
+    while(is(name,'strong')&&line(name.previousSibling)){
+      const label=key(name.textContent),colon=name.nextSibling,hp=colon?.nextSibling;
+      if(!active(name)||!label||label.length>100||name.children.length||
+         (name.attributes.length&&!bareName(name))||name.hasAttribute('data-fdc-effect')||
+         !/^\s*:\s*$/.test(colon?.data||'')||colon.nodeType!==3||
+         !is(hp,vital)||!active(hp)||hp.children.length||stat(hp)!=='vitalité'||
+         integer(hp.textContent)===null||(hp.nextSibling&&!line(hp.nextSibling))||
+         hp.hasAttribute('data-fdc-effect'))return;
+      const next=step(hp),between=is(next,'[data-fdc]')&&originals.has(next);
+      // Le Mirage conserve sa vérification particulière et sa ligne d'effet.
+      if(label==='mirage'){
+        if(rows.length||!is(name,'.bestiaire-nom')||!hasMirage(card)||
+           (next&&!boundary(next)&&!between))return;
+        decorate(name,'data-fdc-effect','mirage');
+        decorate(hp,'data-fdc-effect','mirage');
+        return;
+      }
+      rows.push({auxiliary:true,name,health:{kind:'vitalité',val:hp,after:[]},
+        fields:[],parents:[],nodes:[name,colon,hp],none:true});
+      name=next;
+      if(!name||boundary(name)||between){
+        // Entre deux fiches, le libellé est libre. En bout de camp, conserver
+        // les contrôles d'appartenance des images et des mirages.
+        if(!between&&(hasMirage(card)||rows.some(row=>{
+          const id=key(row.name.textContent);
+          return id.startsWith('image de ')&&id.slice(9)!==card.dataset.personnage;
+        })))return;
+        for(const row of rows)build(row);
+        return;
+      }
     }
   }
   const skip=n=>line(n)||blank(n)||separator(n)||effect(n)||legends.has(n)||(is(n,'[data-fdc-sep]')&&originals.has(n))||
@@ -1624,6 +1694,7 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
       const card=parse(hp,root,hunt?.block);
       if(card)build(card);
     }
+    for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     if(hunt&&cards.length){
       const {block,title,sep}=hunt;
@@ -1638,7 +1709,6 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     }
     if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
     if(cards.length)decorateCamps(root,cards);
-    for(const card of cards)markMirage(card);
     const combat=cards.length>=2&&!!root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre');
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
@@ -1748,7 +1818,9 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     const line=keys(summary,'fdc-brief',stateNames.filter(([key])=>seen.has(key)));
     if(seen.size>4)line.classList.add('fdc-many');
     add(summary,'span','fdc-caret').setAttribute('aria-hidden','true');
-    keys(section('Statistiques'),'fdc-values',statNames);
+    const values=statNames.slice();
+    if(root.querySelector('[data-fdc] .fdc-stats > .aura'))values.splice(1,0,['a','Aura']);
+    keys(section('Statistiques'),'fdc-values',values);
     keys(section('États des capacités'),'fdc-states',stateNames);
     const wards=add(section('Immunités des statistiques'),'span','wardGuide');
     for(const [key,name] of wardNames){
@@ -1817,11 +1889,6 @@ window.createHUD=function(portraits,opacity){const window={DuralasPortraits:port
     for(const hp of root.querySelectorAll(vital)){
       if(!active(hp)||hp.closest('li')||effect(hp))continue;
       const name=hp.previousElementSibling;
-      // Un double à PV seuls conserve sa ligne et ne fournit aucune vitesse.
-      // Son propriétaire doit exister dans ce même bloc.
-      if(bareName(name)&&/^image de /i.test(name.textContent.trim())&&line(hp.nextSibling)&&
-         Array.from(hp.parentElement.children).some(n=>originals.has(n)&&
-           n.dataset.personnage===key(name.textContent.trim().slice(9))))continue;
       if(bareName(name)&&step(name)===hp&&hp.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(hp.previousSibling.data))return true;
     }
     return false;

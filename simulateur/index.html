@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: https://2img.net https://i.servimg.com https://zupimages.net https://i.ibb.co https://i.imgur.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Dùralas · Simulateur de combat</title>
-<link rel="stylesheet" href="../hud.css?v=4.7.2">
+<link rel="stylesheet" href="../hud.css?v=4.7.3">
 <style>
 :root{color-scheme:dark;--serif:Georgia,'Times New Roman',serif;--gold:#e4c487;--paper:#f6e8cd;--muted:#b3ada3;--line:#53442f;--border:#38342e;--ink:#131316}
 *{box-sizing:border-box}
@@ -115,7 +115,8 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 .postbody [data-fdc-team] strong.vitesse{color:#ffd565}
 .postbody [data-ko] strong.vitalité{color:#eca398}
 .postbody .fdc-extras{color:#f5dcad}
-.postbody :is(.aura,.absorption){color:#fff4db}
+.postbody .absorption{color:#fff4db}
+.postbody .aura{color:#5fc8ff}
 .postbody [data-fdc]>span.bestiaire-champ:has(+ul,+ol),
 .postbody [data-fdc] li.capacité_spéciale>em:first-child{color:#f4cd85}
 .postbody [data-fdc] li.capacité_spéciale:is(.inactive,.utilisée,.bloquée,.volée){color:#b7ad9e}
@@ -172,7 +173,7 @@ header nav{max-width:100%}
 }
 @media(forced-colors:active){#paint{display:none}.code.ready #source{color:CanvasText}}
 </style>
-<script defer src="./simulateur.js?v=4.7.2"></script>
+<script defer src="./simulateur.js?v=4.7.3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
