@@ -471,4 +471,67 @@ details.guide-fdc[data-fdc-legend]{
 div[data-fdc] .fdc-head>strong>.fdc-original{display:inline-block;vertical-align:middle;line-height:0;margin-inline-end:.42em}
 div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;width:40px!important;height:40px!important;width:clamp(34px,6cqw,46px)!important;height:clamp(34px,6cqw,46px)!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 20%;border:1px solid #aa874f!important;border-radius:50%;background:#151314;box-shadow:0 0 0 2px #151314;font-size:0}
 
+/* Le butin ouvre une ligne compacte sous la fiche. Le forum garde les couleurs
+   des objets et les liens, même si le juge barre les gains. */
+.postbody [data-fdc-loot],.postbody [data-fdc-rewards]{
+  --coffre:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0NCIgdmlld0JveD0iMCAwIDQ4IDQ0IiBmaWxsPSJub25lIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iLjI4IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZjVjMyIvPjxzdG9wIG9mZnNldD0iLjI5IiBzdG9wLWNvbG9yPSIjZTdiYzcwIi8+PHN0b3Agb2Zmc2V0PSIuNjIiIHN0b3AtY29sb3I9IiM5ZDY4MzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmU0YTMiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjYWQ3NjQwIi8+PHN0b3Agb2Zmc2V0PSIuMzQiIHN0b3AtY29sb3I9IiM2MjQwMjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyNTE3MGYiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxwYXRoIGQ9Ik01IDM4VjIxSDN2LTZRNCA2IDEyIDZoMjRxOCAwIDkgOXY2aC0ydjE3eiIgZmlsbD0iIzIyMTYwZCIgc3Ryb2tlPSIjMjkxOTBkIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTQgMTl2LTRxMC05IDEwLTloMjBxMTAgMCAxMCA5djR6TTYgMjJoMzZ2MTVINnoiIGZpbGw9InVybCgjdykiIHN0cm9rZT0idXJsKCNnKSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz4KPHBhdGggZD0iTTYgMTRoMzZNNyAyOWgzNCIgc3Ryb2tlPSIjMzExYzBjIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNMTAgMTl2LTRxMC02IDQtOWg0cS00IDMtNCA5djR6bTI4IDB2LTRxMC02LTQtOWgtNHE0IDMgNCA5djR6TTEwIDIxaDR2MTZoLTR6bTI0IDBoNHYxNmgtNHpNNCAxOGg0MHY0SDR6TTUgMzVoMzh2M0g1eiIgZmlsbD0idXJsKCNnKSIvPgo8cGF0aCBkPSJNMjQgMTNsNyA4LTcgOS03LTl6IiBmaWxsPSIjNGEyZDE2IiBzdHJva2U9IiNmZmRmOTIiIHN0cm9rZS13aWR0aD0iMS42Ii8+CjxwYXRoIGQ9Ik0yNCAxN2wzIDQtMyA1LTMtNXoiIGZpbGw9IiNmZmRkOGEiLz48cGF0aCBkPSJNNiAxMHEyLTQgNy00aDIxIiBzdHJva2U9IiNmZmYxYmEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTM3IDFsMS41IDUuMkw0NCA4bC01LjUgMS40TDM3IDE1bC0xLjYtNS42TDMwIDhsNS40LTEuOHoiIGZpbGw9IiNmZmY5Y2QiLz48L3N2Zz4K");
+  --liseret:linear-gradient(90deg,transparent 0,#bb905b69 14px,#bb905b30 64%,transparent 100%);
+  box-sizing:border-box;position:relative;max-width:100%;
+  color:#e4d7ba;font:normal 14px/1.48 Georgia,'Times New Roman',serif;
+  white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;text-shadow:0 1px 2px #000;
+  text-indent:0;text-transform:none;text-align:left;
+}
+.postbody span[data-fdc-loot]{
+  display:flex!important;align-items:baseline;gap:6px 12px;
+  padding:6px 9px 7px 8px!important;margin:3px 0 7px!important;
+  background:var(--liseret) top left/100% 1px no-repeat,linear-gradient(95deg,#9d692322 0%,#98713d0e 51%,transparent 93%)!important;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title,.postbody [data-fdc-rewards]{
+  color:#efcd8d!important;font:small-caps bold 15px/1.35 Georgia,'Times New Roman',serif!important;
+  letter-spacing:.045em;white-space:nowrap;display:inline-flex!important;align-items:center;
+  text-decoration:none;flex:none;gap:7px;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title:before,.postbody [data-fdc-rewards]:before{
+  content:"";display:inline-block;width:20px;height:19px;flex:none;
+  background:var(--coffre) center/contain no-repeat;align-self:center;filter:drop-shadow(0 1px 1px #000);
+}
+.postbody [data-fdc-loot]:not([data-solo])>.fdc-loot-title:after,.postbody [data-fdc-rewards]:after{
+  content:"";width:4px;height:4px;box-sizing:content-box;border:1px solid #bc9456;
+  transform:rotate(45deg);margin:0 0 0 5px;background:#a6763633;flex:none;
+}
+.postbody [data-fdc-loot]:not([data-solo]) .fdc-loot-punct{display:none!important}
+.postbody [data-fdc-loot] .fdc-loot-content{min-width:0;flex:1 1 11em;overflow-wrap:anywhere}
+.postbody [data-fdc-loot] .fdc-loot-content a{text-decoration:underline;text-underline-offset:.18em}
+.postbody [data-fdc-loot] .fdc-loot-content img{max-width:100%;height:auto;vertical-align:middle}
+.postbody [data-fdc-loot] .fdc-loot-qty{font-weight:bold;color:#f7d89a}
+.postbody [data-fdc-loot] .fdc-loot-or,.postbody [data-fdc-loot] .fdc-loot-choice{
+  color:#dbb376;font:italic 13px/1.4 Georgia,serif;text-transform:lowercase;letter-spacing:.015em
+}
+.postbody [data-fdc-loot] .fdc-loot-or{padding:0 .28em}
+.postbody div[data-fdc-rewards]{
+  box-sizing:border-box;justify-content:center;display:flex!important;
+  margin:13px 0 9px!important;padding:7px!important;border:0!important;
+  height:auto!important;width:100%!important;
+  background:var(--liseret) top left/100% 1px no-repeat,var(--liseret) bottom left/100% 1px no-repeat,
+    linear-gradient(90deg,transparent,#a77b3924,transparent)!important;
+}
+.postbody div[data-fdc-rewards]:after{display:none}
+.postbody div[data-fdc] :is(ul,ol)>li[data-fdc-loot-item]{
+  padding:0!important;margin:0!important;text-indent:0!important;list-style:none!important;
+  background:none!important
+}
+.postbody div[data-fdc] li[data-fdc-loot-item]::before,.postbody div[data-fdc] li[data-fdc-loot-item]::marker{content:none!important;display:none!important}
+.postbody div[data-fdc] li[data-fdc-loot-item] [data-fdc-loot]{margin-bottom:1px!important}
+.postbody :is(s,del,strike) [data-fdc-loot] .fdc-loot-content{text-decoration:line-through;text-decoration-thickness:1px}
+@media (max-width:520px){
+ .postbody span[data-fdc-loot]{column-gap:9px;padding-inline:4px!important}
+ .postbody [data-fdc-loot]>.fdc-loot-title{gap:4px;font-size:14px!important}
+ .postbody [data-fdc-loot] .fdc-loot-choice{font-size:12px}
+}
+.postbody [data-fdc-loot]>.fdc-loot-title>:is(u,b,em,i,strong,font,span.bestiaire-champ){
+  display:inline!important;font:inherit!important;color:inherit!important;text-decoration:none!important;
+  margin:0!important;padding:0!important;letter-spacing:inherit!important;background:none!important;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title>span.bestiaire-champ::after{content:none!important}
+
 /* duralas-hud:2.6 */

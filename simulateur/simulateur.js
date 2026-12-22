@@ -500,6 +500,17 @@
         ['bloquée','Orage','Un éclair frappe sa cible.']
       ])
     ].join('\n'),note:'Ouvre « Légende » sous le combat pour retrouver tous les symboles. Essaie de passer une capacité de bloquée à volée pour voir le rappel changer.'},
+    {id:'butin',title:'Butin et récompenses au choix',html:[
+      '<div class="titre">Dame Ara contre les Mammouths</div>',
+      card('hybride','Dame Ara',2300,183,1344,[['imblocable','Cuir de probotyre','Les dégâts subis sont réduits de 25 %.']]),
+      versus,team(),
+      card('animal','Mammouth 1 - Pachydermine',4040,350,1100),
+      '<u>Butin ?</u> 2 os dorés + 2 défenses de pachyderme',
+      card('animal','Mammouth 2 - Pachydermore',4040,350,1100),
+      '<span class="bestiaire-champ">Butin</span> : x2 défenses de pachyderme',
+      card('animal','Mammouth 3',4040,350,1100),
+      '<u>Butin ? AU CHOIX :</u> x2 os dorés OU x1 défense de pachyderme'
+    ].join('\n'),note:'Les butins sont illustratifs. Les trois vitesses restent additionnées, même quand les récompenses séparent les Mammouths.'},
     ...(window.DuralasCases||[]).map(row=>({...row,html:row.html.replace(/<br>/gi,'\n')})),
     {id:'clairiere',title:'La Clairière des Centaures',html:[
       '<div class="titre">Garde Zéphyr contre Clan Yhnfest · Tour 1</div>',
@@ -518,7 +529,7 @@
   const byId=new Map(examples.map(e=>[e.id,e]));
   for(const [i,e] of examples.entries()){
     const option=document.createElement('option');
-    option.value=e.id;option.textContent=(i<5?'Exemple · ':'Archive · ')+e.title;
+    option.value=e.id;option.textContent=(i<6?'Exemple · ':'Archive · ')+e.title;
     choice.append(option);
   }
   let hud,registry,draw=true,timer,copyTimer,undo,draft='',loadError=false;

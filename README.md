@@ -1,10 +1,27 @@
-# Dùralas · HUD de combat V4.8
+# Dùralas · HUD de combat V4.9
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
 La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
 
 **Le mode général est configuré.** Dès que le lanceur V2.6 est installé dans Forumactif, les lecteurs autorisés voient automatiquement les combats reconnus dans tous les sujets, hors sections exclues. Les dix sujets restent en mémoire pour un éventuel retour au mode d’essai. L’administration peut désactiver le seul script « Dùralas · HUD de combat » pour revenir à la présentation d’origine au prochain rechargement.
+
+## Butin et vitesse d’équipe
+
+Le [simulateur de butins](https://delta-delete.github.io/duralascombat/simulateur/?exemple=butin) montre des lignes de récompense entre plusieurs créatures. Le montant et la nature des gains restent du ressort de l’arbitre. On peut écrire le butin directement sur la ligne qui suit la fiche.
+
+```html
+Butin : x1 branche ensorcelée
+<u>Butin ?</u> 2 os dorés + 2 défenses de pachyderme
+<span class="bestiaire-champ">Butin</span> : x2 défenses de pachyderme
+<u>Butin ? AU CHOIX :</u> x2 os dorés OU x1 défense de pachyderme
+```
+
+Chaque ligne illustre une variante. Un butin reconnu conserve les liens, les mentions barrées et les conditions écrites par l’arbitre. Il ne donne aucun état de capacité et n’arrête pas le décompte des vitesses. Un titre de récompenses collectives reste distinct des gains individuels. Le texte du message enregistré ne change pas.
+
+Un total saisi reste prioritaire. Seul `auto` demande un calcul. Le moteur laisse le calcul en suspens en cas d’ambiguïté sur une vitesse ou la limite du groupe. Les K.O. et les protections Mirage ne contribuent pas au total. Un simple zéro de vitalité sans autre indication ne suffit pas pour conclure à un K.O.
+
+La version 4.9 reconnaît également des séparateurs décoratifs, des titres de quête avec deux camps confirmés, des doubles nommés, des listes mal fermées et des groupes de monstres barrés. Le moteur restaure la présentation du forum si la lecture n’est pas sûre. Corriger la balise d’origine lorsqu’un attribut HTML contient par erreur une capacité ou le début d’un autre bloc. Le HUD n’exécute pas de balisage contenu dans un attribut.
 
 ## Anciens combats
 
@@ -289,7 +306,7 @@ Sur un navigateur sans sauvegarde, l’atelier lit directement le registre du si
 1. Ouvrir le portrait, régler le cadrage et vérifier le rendu. Choisir **Enregistrer ici**. Ouvrir **Exporter** pour relire les différences avec le site.
 2. Conserver une **sauvegarde JSON** pour reprendre le travail dans l’éditeur.
 3. Dans **Exporter**, choisir le paquet pour le forum. Ajouter le contenu extrait au site en conservant les dossiers `art/`, `webp/` et `uploads/` existants. Le paquet inclut le registre et les nouvelles images importées. Une illustration qui écraserait un original du bestiaire est placée dans `uploads/`. Les WebP déjà sur le site et les images externes restent des liens.
-4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.7.3` à `4.8.0`. Publier la révision en même temps que les fichiers ou en dernier.
+4. Incrémenter la révision dans `config.json` quand des fichiers sont remplacés, par exemple de `4.8.1` à `4.9.0`. Publier la révision en même temps que les fichiers ou en dernier.
 
 L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML proposé par l’outil d’installation permet les retouches locales. La publication et la saisie du jeton sont réservées à l’atelier officiel ouvert dans son propre onglet.
 
@@ -325,6 +342,13 @@ node diffusion/test-compatibilite.mjs
 node diffusion/test-legende.mjs
 node diffusion/test-traques.mjs
 node diffusion/test-formats.mjs
+node diffusion/test-vitesses49.mjs
+node diffusion/test-groupes49.mjs
+node diffusion/test-mirages49.mjs
+node diffusion/test-duels49.mjs
+node diffusion/test-listes49.mjs
+node diffusion/test-quetes49.mjs
+node diffusion/test-butin49.mjs
 node diffusion/test-balises.mjs
 node diffusion/test-tournois.mjs
 node diffusion/test-texte-brut.mjs
