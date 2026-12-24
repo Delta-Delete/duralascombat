@@ -1,10 +1,16 @@
-# Dùralas · HUD de combat V4.9.2
+# Dùralas · HUD de combat V4.9.3
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
 La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
 
 **Le mode général est configuré.** Dès que le lanceur V2.6 est installé dans Forumactif, les lecteurs autorisés voient automatiquement les combats reconnus dans tous les sujets, hors sections exclues. Les dix sujets restent en mémoire pour un éventuel retour au mode d’essai. L’administration peut désactiver le seul script « Dùralas · HUD de combat » pour revenir à la présentation d’origine au prochain rechargement.
+
+## Fiches de statistiques des membres
+
+Dans le forum `f332` (Fiche de statistiques), un sujet ordinaire peut être rendu sans titre ou séparateur de combat. Le dernier forum du fil d’Ariane doit correspondre exactement à cette section ; le lecteur vérifie ensuite le statut du sujet dans le répertoire Forumactif. Les lignes marquées IMPORTANT, CRIÉE PUBLIQUE, les annonces et les sujets non classés restent intacts. Les archives et les autres sections ne reçoivent pas cette règle. Les nouveaux sujets ordinaires sont reconnus sans liste d’identifiants à maintenir.
+
+Les fiches de statistiques vérifiables sont présentées indépendamment. Les commentaires, listes de capacités ambiguës, tableaux d’équipement, blocs de code, citations, spoilers et signatures conservent leur contenu. Aucun total automatique n’est réécrit dans cette section. Les autres forums gardent en revanche les contrôles d’intégrité du moteur de combat.
 
 ## Butin et vitesse d’équipe
 
