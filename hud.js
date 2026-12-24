@@ -61,7 +61,7 @@
   function candidat(){
     for(const post of document.querySelectorAll('.postbody')){
       if(post.matches('div.postbody')&&post.querySelector('.titre')&&repertoireStats())return true;
-      if((post.querySelector('strong.vitalité,span.vitalité')||/mort/i.test(post.textContent))&&
+      if((post.querySelector('strong.vitalité,span.vitalité')||Array.from(post.querySelectorAll('strong[class]')).some(n=>n.nextSibling?.nodeType===3&&/^\s*:\s*(?:mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.test(n.nextSibling.data)))&&
          post.querySelector('strong.vitesse,span.vitesse')&&
          post.querySelector('strong.dégâts,span.dégâts'))return true;
       if(post.querySelector('strong.vitalité,span.vitalité')&&
@@ -1427,6 +1427,29 @@
     }
     return true;
   }
+  function internalPlayerDivider(n,team,scope){
+    // Une ligne vide entre deux joueurs n'est pas le « Versus » suivant.
+    // L'exception demande un bandeau de joueurs, des cartes complètes entre les deux
+    // repères et une opposition explicite avant tout autre bandeau de vitesse.
+    if(!is(n,'div.bestiaire-séparation[data-fdc-rule]')||n.textContent.trim()||!ornaments.has(n)||
+       !/^vitesse des (?:joueurs|aventuriers)\s*:/i.test(key(team.textContent)))return false;
+    let members=0;
+    for(const after of following(n,scope)){
+      if(is(after,'[data-fdc-team]'))return false;
+      if(is(after,'div.bestiaire-séparation[data-fdc-rule]')&&!after.textContent.trim()&&ornaments.has(after))continue;
+      if(opposition(after)&&versus(after.textContent)&&ornaments.has(after))return members>0;
+      if(boundary(after))return false;
+      if(skip(after))continue;
+      if(!is(after,'[data-fdc]')||!originals.has(after)||after.dataset.fdcEffect||
+         !after.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+      const actor=after.querySelector('.fdc-head > strong'),profile=getProfile(after.dataset.personnage);
+      if(!actor||is(actor,'.bestiaire,.bestiaire-nom,.bestiaire-créature,.créature,.creature,.monstre,.boss,.invocation,.pnj')||
+         profile&&profile.category!=='joueur'&&!extraActor(profile.category))return false;
+      members++;
+    }
+    return false;
+  }
+  function extraActor(category){return category==='compagnon'||category==='familier'}
   function compare(team){
     const state=originals.get(team);
     const published=state?.published??team.querySelector(fast)?.textContent.trim()??'';
@@ -1435,7 +1458,8 @@
     if(!state?.root||!state.root.contains(team))return result(null,'groupe');
     let uncertain='',sum=0;
     let trailingLoot=false;
-    for(const n of following(team,teamScope(team,state.root))){
+    const scope=teamScope(team,state.root);
+    for(const n of following(team,scope)){
       if(teamLoot(n)){trailingLoot=true;continue}
       if(is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim())){
         // Un butin non reconnu ne doit jamais valider une somme partielle.
@@ -1445,6 +1469,7 @@
         }
         break;
       }
+      if(internalPlayerDivider(n,team,scope))continue;
       if(boundary(n))break;
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&
          n.children.length===1&&is(n.firstElementChild,'img'))continue;
@@ -1467,11 +1492,11 @@
     if(!Number.isSafeInteger(sum))uncertain='valeur';
     return uncertain?result(null,uncertain):result(sum);
   }
-  // « Nom : MORT » ne contient pas de balise de vitalité. On utilise le
+  // « Nom : K.O. » ou « Nom : MORT » ne contient pas de balise de vitalité. On utilise le
   // même analyseur que pour les PV, avec retour exact au texte de départ.
   function deathText(name){
     const t=name.nextSibling;
-    return t?.nodeType===3 && /^\s*:\s*(mort(?:e)?)\s*$/i.exec(t.data);
+    return t?.nodeType===3 && /^\s*:\s*(mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.exec(t.data);
   }
   function readDeaths(root){
     for(const name of root.querySelectorAll('strong[class]')){
@@ -1706,10 +1731,31 @@
       }
     }
   }
+  function recognizeZeroKO(cards,fiche){
+    if(fiche)return;
+    for(const card of cards){
+      if(card.dataset.ko||card.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back'))continue;
+      const name=card.querySelector('.fdc-head > strong'),hp=card.querySelector('.fdc-stats > .vitalité');
+      if(!name||!hp||!/^0(?:\s*(?:pv|points? de vie|vies?))?\s*✟?$/i.test(effective(hp)))continue;
+      if(hp.querySelector('.fdc-note')&&hp.querySelector('.fdc-note').textContent.trim())continue;
+      const explicit=!!name.querySelector(strike)||card.dataset.retired==='1';
+      const action=Array.from(card.querySelectorAll('.fdc-stats > .vitesse,.fdc-stats > .dégâts,.fdc-stats > .absorption'));
+      const full=action.length>=2;
+      const allZero=full&&action.every(v=>/^0$/.test(effective(v)));
+      const profile=getProfile(card.dataset.personnage);
+      const invocation=name.matches('.invocation')||profile?.category==='invocation';
+      // Une épée magique intouchable peut avoir 0 à toutes les statistiques sans être K.O.
+      const invulnerable=invocation&&allZero&&(/^(?:abigaël|abigael)$/.test(key(name.textContent))||
+        /(?:arme|épée|entité) (?:magique )?intouchable/i.test(card.textContent));
+      const creature=card.dataset.healthOnly==='1'&&(name.matches('.bestiaire-nom,.créature,.creature,.monstre,.boss,.dragon,.animal')||profile?.category==='bestiaire');
+      if(!explicit&&(invulnerable||!full&&!creature))continue;
+      card.dataset.ko='1';delete card.dataset.retired;
+    }
+  }
   function render(root,hunt,fiche=false){
     if(!root || root.closest?.(excluded))return 0;
     if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
-    if(/mort/i.test(root.textContent))readDeaths(root);
+    if(Array.from(root.querySelectorAll('strong[class]')).some(n=>deathText(n)))readDeaths(root);
     for(const hp of Array.from(root.querySelectorAll(vital))){
       const card=parse(hp,root,hunt?.block,fiche);
       if(card)build(card);
@@ -1723,6 +1769,7 @@
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    recognizeZeroKO(cards,fiche);
     if(hunt&&cards.length){
       const {block,title,sep}=hunt;
       const entries=Array.from(block.querySelectorAll('[data-fdc],div[align="center"]')).filter(n=>n===sep||cards.includes(n));
@@ -1831,7 +1878,65 @@
     }
     return brief;
   }
-  function legendWarnings(root,cards){
+  function unconvertedFighters(root){
+    const guard='code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,.post-signature,.bestiaire-fiche,.fiche-personnage,.FdCBase,.FdCVahresh,.CV56,.dr56,.ny-carte-tcg,.ny-carte-front,.ny-carte-back,[hidden],[inert],[data-fdc],[data-fdc-ignore]';
+    const found=[];
+    function afterValue(value,kind){
+      let end=readField(value,null,kind).end,n=step(end);
+      // Une variation périodique peut avoir reçu la même classe que le nombre publié.
+      if(stat(n)===kind&&/^\s*[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent))n=step(n);
+      return n;
+    }
+    for(const hp of root.querySelectorAll(vital)){
+      if(hp.closest(guard)||concealed(hp,root)||!hp.closest(liSelector)||hp.hasAttribute('data-fdc-effect')||!/[0-9]/.test(hp.textContent))continue;
+      const name=hp.previousElementSibling;
+      if(!is(name,'strong[class],font[color]')||stat(name)||name.textContent.trim().length>150||!name.textContent.trim()||
+         /^(?:vitalité|vitesse|dégâts?|aura|absorption|soin|capacités spéciales|bonus)$/i.test(trim(name.textContent))||
+         hp.previousSibling?.nodeType!==3||!/^\s*:\s*$/.test(hp.previousSibling.data)||!line(name.previousSibling)&&!(blank(name.previousSibling)&&line(name.previousSibling.previousSibling))||
+         name.querySelector('br,div,ul,li,blockquote,code'))continue;
+      let field=afterValue(hp,'vitalité'),speed=false,damage=false;
+      if(is(field,'dl.codebox.spoiler')&&/^apparence\s*:?$/i.test(field.querySelector(':scope > dt')?.textContent.trim()||''))field=step(field);
+      for(let i=0;i<5&&is(field,header);i++){
+        const val=step(field),kind=stat(val),caption=trim(field.textContent);
+        if(!kind||!range(field,val).length||!/^\s*:\s*$/.test(range(field,val).slice(1,-1).map(n=>n.textContent).join('')))break;
+        if(kind==='aura'&&labels.aura.test(caption)&&!speed&&!damage&&(/\d/.test(val.textContent)||/^(?:brisée|épuisée|dissipée)$/i.test(val.textContent.trim()))){}
+        else if(kind==='vitesse'&&caption==='vitesse'&&!speed&&!damage&&/\d/.test(val.textContent))speed=true;
+        else if((kind==='dégâts'&&/^(dégâts?|absorption)$/.test(caption)||kind==='absorption'&&caption==='absorption')&&speed&&!damage&&/\d/.test(val.textContent))damage=true;
+        else break;
+        field=afterValue(val,kind);
+      }
+      if(speed&&damage)found.push(name.textContent.trim().replace(/\s+/g,' '));
+    }
+    return found;
+  }
+  function verifiedSpeedGap(root,team){
+    const state=originals.get(team),comparison=compare(team),published=integer(comparison.published);
+    if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
+       comparison.members.length<2||comparison.members.some(m=>m.out))return;
+    const scope=teamScope(team,root);
+    // Un écart affichable demande un camp simple, entièrement borné et sans membre auxiliaire.
+    if(team.parentElement!==scope||scope!==root&&scope.parentElement!==root)return;
+    const members=[];let ended=false;
+    for(let n=team.nextSibling;n;n=n.nextSibling){
+      if(internalPlayerDivider(n,team,scope))continue;
+      if(is(n,'[data-fdc-team]')&&originals.has(n)||opposition(n)&&versus(n.textContent)&&ornaments.has(n)){ended=true;break;}
+      if(teamLoot(n)||is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]')){ended=true;break;}
+      if(boundary(n))return;
+      if(skip(n))continue;
+      if(!is(n,'[data-fdc]')||!originals.has(n)||n.dataset.ko||n.dataset.retired||n.dataset.partial||n.dataset.fdcEffect||n.dataset.healthOnly)return;
+      const actor=n.querySelector('.fdc-head > strong'),profile=getProfile(n.dataset.personnage);
+      if(!actor||is(actor,'.invocation,.compagnon,.familier,.pnj')||profile&&extras.has(profile.category)||
+         /(?:\b(?:invocation|compagnon|familier)\b)/i.test(n.querySelector('.fdc-role')?.textContent||''))return;
+      members.push(actor.textContent.trim());
+    }
+    if(!ended&&scope!==root){
+      // Ne pas déclarer un écart si le camp peut se poursuivre après l’enveloppe HTML.
+      for(let n=scope.nextSibling;n;n=n.nextSibling)if(!blank(n)&&!line(n)&&!is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]'))return;
+    }
+    if(members.length!==comparison.members.length||members.some((name,i)=>name!==comparison.members[i].name))return;
+    return {published,total:comparison.total};
+  }
+  function legendWarnings(root,cards,fiche){
     const issues=[];
     for(const card of cards){
       if(card.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back'))continue;
@@ -1839,13 +1944,19 @@
       if(card.dataset.fdcWarning==='capacites-double')issues.push({kind:'Doublon',name,description:'Le titre « Capacités spéciales » est répété. Le doublon est masqué, les capacités sont conservées.'});
       if(card.dataset.partial)issues.push({kind:'Lecture partielle',name,description:'Les statistiques sont affichées ; les capacités non reconnues restent dans leur format d’origine.'});
     }
+    const residual=!fiche?unconvertedFighters(root):[];
+    for(const name of residual)issues.push({kind:'Fiche non convertie',name,description:'Un bloc de statistiques complet reste au format d’origine. Les autres cartes sont conservées.'});
+    if(!fiche&&!residual.length)for(const team of root.querySelectorAll('[data-fdc-team]')){
+      const gap=verifiedSpeedGap(root,team);
+      if(gap)issues.push({kind:'Écart à vérifier',name:'Vitesse d’équipe',description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
+    }
     for(const team of root.querySelectorAll('[data-fdc-team][data-calcul="indisponible"]')){
       if(!originals.has(team))continue;
       issues.push({kind:'Calcul indisponible',name:'Vitesse d’équipe',description:'La somme automatique ne peut pas être vérifiée. Aucune valeur n’est inventée.'});
     }
     return issues;
   }
-  function legend(root,last,seen,cards){
+  function legend(root,last,seen,cards,fiche){
     if(Array.from(root.querySelectorAll('.FdCLegende')).some(active))return;
     const doc=root.ownerDocument,panel=doc.createElement('details');
     panel.className='guide-fdc';
@@ -1867,7 +1978,7 @@
       add(block,'strong','fdc-key-title',name);
       return block;
     }
-    const issues=legendWarnings(root,cards);
+    const issues=legendWarnings(root,cards,fiche);
     const summary=add(panel,'summary');
     add(summary,'span','fdc-key-label','Légende');
     const line=keys(summary,'fdc-brief',stateNames.filter(([key])=>seen.has(key)));
@@ -2478,7 +2589,7 @@
       if(!count&&repairs.has(root))return reject(root);
       if(count){
         const seen=markAbilities(cards);
-        if(showLegend)legend(root,cards[cards.length-1],seen,cards);
+        if(showLegend)legend(root,cards[cards.length-1],seen,cards,fiche);
       }
       return count;
     }catch(error){restore(root);throw error}
