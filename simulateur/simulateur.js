@@ -616,6 +616,7 @@
         link.setAttribute('aria-label',(p.src?'Ajuster':'Ajouter')+' le portrait de '+p.name);
       }
       if(c.hasAttribute('data-partial'))note(name+' · Les capacités restent dans leur format d’origine.');
+      if(c.dataset.fdcWarning==='capacites-double')note(name+' · Libellé Capacités spéciales en double : corrigé à l’affichage uniquement.');
     }
     for(const [i,t] of teams.entries()){
       const r=hud.compare(t),label='Équipe '+(i+1);

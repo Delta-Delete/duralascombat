@@ -4,7 +4,7 @@
   if(!script)return;
   let enCours=false;
   function autorise(){
-    if(window.DuralasHUD||document.querySelector('[data-duralas-pilote]'))return false;
+    if(window.DuralasHUD||document.querySelector('[data-duralas-pilote]')||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return false;
     for(const a of document.querySelectorAll('.nav a[href],a.nav[href]')){
       if(a.closest('.postbody'))continue;
       if(/(?:^|\/)f(?:2|67|46|342)(?:[-/?#]|$)/.test(a.getAttribute('href')))return false;
@@ -375,14 +375,22 @@
        Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent)));
     const out=ko(effective(hp));
     const parents=[];
-    if(!role&&!plain&&!bareName(name)){
+    const colored=is(name,'font[color]')&&name.attributes.length===1&&
+      /^(?:#[0-9a-f]{3,8}|[a-z]{3,24})$/i.test(name.getAttribute('color'))&&
+      name.children.length===1&&is(name.firstElementChild,'strong')&&
+      !name.firstElementChild.attributes.length&&!name.firstElementChild.children.length&&
+      key(name.firstElementChild.textContent)&&name.textContent.length<=100&&
+      Array.from(name.childNodes).every(n=>n===name.firstElementChild||blank(n));
+    if(colored){parents.push(name);name=name.firstElementChild;}
+
+    if(!role&&!plain&&!colored&&!bareName(name)){
       if(!out)return;
       while(is(name,'span,strike,s,del') && name.children.length===1 &&
           Array.from(name.childNodes).every(n=>n.nodeType===1||blank(n))){
         parents.push(name);name=name.firstElementChild;
       }
     }
-    if((!role&&!plain&&!bareName(name))||name.closest(excluded))return;
+    if((!role&&!plain&&!colored&&!bareName(name))||name.closest(excluded))return;
     const crossed=start.parentElement;
     if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&
        !crossed.parentElement.attributes.length&&crossed.parentElement!==root&&
@@ -401,7 +409,7 @@
       parents.push(start);
     }
     if(start.parentElement?.closest(strike)||(!out&&parents.some(el=>is(el,strike))))return;
-    return {start,end,name,out,parents,role};
+    return {start,end,name,out,parents,role,colored:colored?start:null};
   }
   const labels={
     vitesse:/^vitesse$/, 'dégâts':/^dégâts?$/, aura:/^aura(?: exaltée| gardienne)?$/, absorption:/^absorption(?: de dégâts)?$/
@@ -461,6 +469,7 @@
   const noSkills=/^\s*:?\s*(?:aucun(?:e|es)?(?:\s+(?:capacit[ée]s?(?:\s+spéciales?)?|bonus))?|néant)\s*\.?\s*$/iu;
   const marker=t=>noSkills.test(t)||/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
   const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale';
+  const duplicateLabels=new WeakMap();
   const legacyTag=n=>is(n,'span.fdc-legacy-line')||/^li=(["'])capacité-spéciale\1$/iu.test(n?.localName||'');
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
@@ -536,13 +545,21 @@
       if(is(label,'ul,ol,li')||stat(label))return;
       return {last:prior,none:true};
     }
-    const first=direct?label:step(label);
+    let first=direct?label:step(label);
     if(direct){
       label=first.ownerDocument.createElement('span');
       label.className='bestiaire-champ';label.textContent='Capacités spéciales';
     }
     const title=trim(label.textContent);
     if(!/^(?:capacités? spéciales?|bonus)$/.test(title))return;
+    let duplicates=0;
+    while(!direct&&is(first,header)&&trim(first.textContent)===title&&!first.children.length&&
+          first.attributes.length===1&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)||is(n,header))){
+      duplicates++;first=step(first);
+    }
+    if(duplicates&&(!first||!is(first,'ul,ol,li')&&!marker(first.textContent)))return;
+    if(duplicates)duplicateLabels.set(label,duplicates);
+    if(!first)return {last:label.nextSibling&&blank(label.nextSibling)?label.nextSibling:label,none:true};
     if(is(first,'div.combat-séparation,div.titre2,div.bestiaire-séparation')&&simpleRule(first)&&
        (versus(first.textContent)||!first.textContent.trim())&&range(label,first).some(line))
       return {last:first.previousSibling,none:true,emptyBefore:first};
@@ -571,13 +588,16 @@
       });
       const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
       const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
-      if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus')))return;
-      if(first.querySelector('.combat-séparation,.bestiaire-séparation,.titre2,.titrerace') || (first.querySelector(vital)&&first.querySelector(fast)&&first.querySelector('.dégâts')))return;
+      if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus'&&!items.every(el=>!el.attributes.length&&el.textContent.trim()&&!el.querySelector('ul,ol,li,blockquote,q,code,pre,.spoiler,.bestiaire-champ,.vitalité,.vitesse,.dégâts')))))return;
+      if(first.querySelector('.combat-séparation,.bestiaire-séparation,.titre2,.titrerace')||
+        Array.from(first.querySelectorAll(vital)).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v)||
+        [vital,fast,'strong.dégâts,span.dégâts'].every(q=>Array.from(first.querySelectorAll(q)).some(v=>/\d/.test(v.textContent))))return;
       return {label,last:first,none,list:first};
     }
-    if(is(first,liSelector)){
+    if(is(first,liSelector)||!direct&&is(first,'li')&&!first.attributes.length){
+      const simple=n=>is(n,liSelector)||!direct&&is(n,'li')&&!n.attributes.length&&n.textContent.trim()&&!n.querySelector('ul,ol,li,.bestiaire-champ,.vitalité,.vitesse,.dégâts,blockquote,code,.spoiler');
       let last=first;
-      while(is(step(last),liSelector))last=step(last);
+      while(simple(step(last)))last=step(last);
       const loose=range(first,last);
       if(loose.some(n=>n.nodeType===1 && (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre2,.titrerace') || (n.querySelector(vital)&&n.querySelector(fast)))))return;
       if(direct&&loose.some(n=>is(n,liSelector)&&(!n.textContent.trim()||
@@ -649,7 +669,7 @@
     }
     while(is(label,header)||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
       const val=step(label),captionText=trim(label.textContent);let kind=stat(val);
-      if(fiche&&captionText==='absorption'&&kind==='dégâts'&&/^\d+(?:[.,]\d+)?%$/.test(val.textContent.trim()))kind='absorption';
+      if(captionText==='absorption'&&kind==='dégâts')kind='absorption';
       if(!kind)break;
       if((!labels[kind]?.test(captionText)&&!(fiche&&kind==='aura'&&captionText==='aura solaire'))||fields.some(f=>f.kind===kind))return;
       let caption=label;
@@ -661,7 +681,7 @@
       fields.push(f);prior=f.end;label=step(prior);
     }
     if(!fields.some(f=>f.kind==='aura'))crossedAura();
-    const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts');
+    const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts'||f.kind==='absorption'&&!fields.some(x=>x.kind==='dégâts'));
     if(core.length!==2||core[0].kind!=='vitesse')return;
     let note=null;
     if(is(label,'i,em')&&!label.attributes.length&&!label.children.length&&
@@ -686,7 +706,14 @@
       // Ne sortir du texte barré que si les deux enveloppes contiennent une
       // seule fiche entière. Un autre texte ou une autre fiche reste intact.
       const content=new Set(nodes),outer=head.crossed.parentElement;
-      if(Array.from(head.crossed.childNodes).some(n=>!content.has(n)&&!line(n)&&!blank(n)))return;
+      const rest=Array.from(head.crossed.childNodes).filter(n=>!content.has(n)&&!line(n)&&!blank(n));
+      if(rest.length){
+        // Les decks d'une fiche barrée sont parfois placés après les capacités.
+        // Déplacer uniquement les spoilers entiers qui suivent la dernière ligne.
+        if(!rest.every(n=>is(n,'dl.codebox.spoiler')&&(tail.last.compareDocumentPosition(n)&4)&&
+          !n.querySelector('form,script,style,[data-fdc]')))return;
+        head.trailingSpoilers=rest;
+      }
       head.parents.push(outer,head.crossed);
       nodes=[outer];
       // Les statistiques seules sont barrées, la liste reste hors de la barre.
@@ -712,6 +739,7 @@
     const state=originals.get(wrap);
     if(!state||!wrap.parentNode)return;
     state.stopPortrait?.();
+    state.restoreName?.();
     for(const row of state.extracted||[])row.source.prepend(...row.original);
     for(const [p,children] of state.saved)p.replaceChildren(...children);
     wrap.replaceWith(...state.nodes);
@@ -851,11 +879,18 @@
       if(out)wrap.dataset.ko='1';
       if(card.retired)wrap.dataset.retired='1';
       if(card.partial)wrap.dataset.partial='1';
+      if(label&&duplicateLabels.has(label))wrap.dataset.fdcWarning='capacites-double';
       if(card.media)medallion(wrap,name,card.media,profile);
       else if(profile?.src)illustration(wrap,profile);
       const row=doc.createElement('div'),stats=doc.createElement('div'),sub=doc.createElement('div');
       row.className='fdc-head';stats.className='fdc-stats';sub.className='fdc-extras';
       wrap.append(row);row.append(name);
+      if(card.colored){
+        const original=name.getAttribute('style');
+        name.style.color=card.colored.getAttribute('color');
+        const state=originals.get(wrap);
+        state.restoreName=()=>{if(original===null)name.removeAttribute('style');else name.setAttribute('style',original);};
+      }
       if(icons.length){
         const group=doc.createElement('span');
         group.className='fdc-insignes';
@@ -875,6 +910,14 @@
           const value=reading(field);
           health.val.after(value);
         }else if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
+        else if(field.kind==='absorption'&&!fields.some(f=>f.kind==='dégâts')){
+          const value=reading(field),caption=doc.createElement('span');
+          caption.className='fdc-absorption-label';caption.textContent=field.label.textContent.trim()+' ';
+          const state=originals.get(wrap);
+          if(!state.saved.some(([n])=>n===value))state.saved.push([value,Array.from(value.childNodes)]);
+          value.prepend(caption);
+          stats.append(value);
+        }
         else{
           const item=doc.createElement('span');
           const text=field.label.nodeType===3?field.label.textContent.replace(/^\s*[-–—]\s*/,'').replace(/:\s*$/,''):field.label;
@@ -906,6 +949,7 @@
         }
         wrap.append(label,ul);
       }
+      if(card.trailingSpoilers)wrap.append(...card.trailingSpoilers);
       return wrap;
     }catch(e){undo(wrap);throw e}
   }
@@ -1110,7 +1154,7 @@
   }
   function decorateTitle(el,cards){
     if(el.hidden||el.closest(excluded)||el.closest('[hidden],[inert]')||
-       (!combatTitle.test(el.textContent)&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+       (!combatTitle.test(el.textContent)&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());
@@ -1820,7 +1864,17 @@
       const weapon=first===item.firstChild&&is(first,strike)&&!first.attributes.length&&
         name.parentElement===first&&is(first.firstChild,'em')&&line(name.previousSibling)&&
         ko(effective(heads[0]))&&first.querySelectorAll(vital).length===1;
-      const begin=weapon?first.nextSibling:gaps(first);
+      let begin=weapon?first.nextSibling:gaps(first);
+      let embeddedTeam=false;
+      if(!weapon&&!split&&!list){
+        const speed=step(begin,'previousSibling');
+        const label=is(speed,fast)&&step(speed,'previousSibling');
+        if(is(label,'em,i')&&official.test(trim(label.textContent))&&integer(speed.textContent)!==null&&
+           speed.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(speed.previousSibling.data)&&
+           line(label.previousSibling)&&label.parentElement===item){
+          begin=gaps(label);embeddedTeam=true;
+        }
+      }
       if(!line(begin)||!begin.previousSibling)continue;
       const tail=range(begin,item.lastChild);
       if(tail.some(n=>n.nodeType===1&&n!==split&&!is(n,'br,span,strong,em,font,ul')||
@@ -1832,7 +1886,7 @@
       // Les libellés sont ceux d'une autre fiche. Ne pas laisser un triplet
       // incomplet se faire avaler par le texte de la capacité précédente.
       const damage=item.querySelectorAll('strong.dégâts,span.dégâts');
-      if(damage.length!==heads.length||item.querySelectorAll(fast).length!==heads.length+(split?1:0))return false;
+      if(damage.length!==heads.length||item.querySelectorAll(fast).length!==heads.length+(split||embeddedTeam?1:0))return false;
       if(weapon){
         const parts=range(name,first.lastChild);
         const outer=root.ownerDocument.createElement('span'),inner=root.ownerDocument.createElement('strike');
@@ -2195,7 +2249,7 @@
     // incomplète. Les mentions de stats en prose et les engins à PV seuls
     // ne sont pas des fiches de combattant.
     for(const n of root.querySelectorAll(header)){
-      if(active(n)&&!concealed(n,root)&&!n.closest('li')&&/^(vitesse|dégâts?)$/.test(trim(n.textContent)))return true;
+      if(active(n)&&!concealed(n,root)&&!n.closest('li')&&/^(vitesse|dégâts?|absorption)$/.test(trim(n.textContent)))return true;
     }
     for(const hp of root.querySelectorAll(vital)){
       if(!active(hp)||concealed(hp,root)||hp.closest('li')||effect(hp))continue;
@@ -2216,12 +2270,18 @@
          /(?:<|&lt;)(?:em|strong|span|br|div)\b/i.test(li.getAttribute('class'))))return reject(root);
       if(!repairDuels(root)||repairLists(root)===false||repairGroups(root)===false)return reject(root);
       repairQuests(root);
+      for(const list of root.querySelectorAll('ul,ol')){
+        if(!active(list)||!is(step(list,'previousSibling'),header)||!/^capacités? spéciales?$/.test(trim(step(list,'previousSibling').textContent)))continue;
+        const sep=Array.from(list.children).find(n=>is(n,'hr'));
+        if(!sep||!Array.from(list.childNodes).slice(0,Array.from(list.childNodes).indexOf(sep)).every(n=>is(n,'li')||blank(n)||line(n))||
+          !list.querySelector(':scope > li')||range(sep,list.lastChild).some(n=>is(n,'li,ul,ol')||n.nodeType===1&&n.querySelector(vital)))continue;
+        const tail=range(sep,list.lastChild);
+        saveRepair(root,()=>list.append(...tail));list.after(...tail);
+      }
       const rules=Array.from(root.querySelectorAll(legacyRule)).filter(n=>active(n)||
         (is(n.parentElement,liSelector)&&active(n.parentElement.parentElement)));
       if(rules.length){
-        const title=Array.from(root.querySelectorAll('.titre')).find(n=>active(n)&&
-          (/\b(?:combat|duel|contre|vs)\b/i.test(n.textContent)||dashedEncounter(n)||questTitles.has(n))&&!/\bbestiaire\b/i.test(n.textContent));
-        if(!title||root.querySelector('.bestiaire-fiche')||rules.some(n=>!is(n,'div')||
+        if(root.querySelector('.bestiaire-fiche')||rules.some(n=>!is(n,'div')||
            !simpleRule(n)||(n.textContent.trim()&&!versus(n.textContent))))return reject(root);
         for(const sep of rules)if(!active(sep)&&freeDuel(root,sep)===false)return reject(root);
       }
@@ -2283,7 +2343,15 @@
       const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
-    if(!fiche&&!proof&&!(heads.length>=2&&centeredHunt(root)))return 0;
+    const completeHeads=heads.filter(v=>active(v)&&!concealed(v,root)&&!v.closest('li,ul,ol')&&
+      bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v&&
+      is(step(v),header)&&trim(step(v).textContent)==='vitesse'&&stat(step(step(v)))==='vitesse'&&
+      is(step(step(step(v))),header)&&['dégâts','absorption'].includes(trim(step(step(step(v))).textContent))&&
+      ['dégâts','absorption'].includes(stat(step(step(step(step(v)))))));
+    const legacyEncounter=completeHeads.length>=2&&Array.from(root.querySelectorAll(legacyRule)).some(n=>
+      active(n)&&is(n,'div')&&simpleRule(n)&&(!n.textContent.trim()||versus(n.textContent))&&
+      completeHeads.some(v=>v.compareDocumentPosition(n)&4)&&completeHeads.some(v=>v.compareDocumentPosition(n)&2));
+    if(!fiche&&!proof&&!legacyEncounter&&!(heads.length>=2&&centeredHunt(root)))return 0;
     // Les galeries de portraits amorcent le rendu avec une fiche et un titre masqué.
     const gallery=root.hasAttribute('aria-label')&&root.querySelector('span.titre[hidden]');
     const count=enhance(root,{showLegend:!gallery,fiche});
