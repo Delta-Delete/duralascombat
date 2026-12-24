@@ -101,7 +101,9 @@
       "name": "Nymeris",
       "category": "joueur",
       "race": "Vampire",
-      "aliases": [],
+      "aliases": [
+        "Nymeris Letterford"
+      ],
       "forumId": "896",
       "src": "webp/nymeris.webp",
       "ratio": 2,
@@ -165,7 +167,9 @@
       "name": "Urua",
       "category": "joueur",
       "race": "Thérianthrope (Lowen)",
-      "aliases": [],
+      "aliases": [
+        "Urua, Comte de Sylfaën"
+      ],
       "forumId": "536",
       "src": "webp/urua.webp",
       "ratio": 1.78,
@@ -213,7 +217,9 @@
       "name": "Gig'gal Nam'kal",
       "category": "joueur",
       "race": "Entomothrope",
-      "aliases": [],
+      "aliases": [
+        "Gig'gal"
+      ],
       "forumId": "877",
       "src": "webp/gig-gal-nam-kal.webp",
       "ratio": 2,
@@ -722,7 +728,9 @@
       "name": "Ashaisha",
       "category": "joueur",
       "race": "Hybride élaphaure",
-      "aliases": [],
+      "aliases": [
+        "Asha"
+      ],
       "forumId": "843",
       "src": "webp/ashaisha.webp",
       "ratio": 2,
@@ -788,7 +796,9 @@
       "name": "Asmodeum",
       "category": "joueur",
       "race": "Satyre",
-      "aliases": [],
+      "aliases": [
+        "Asmodeum {Wyrm}"
+      ],
       "forumId": "899",
       "src": "webp/asmodeum.webp",
       "ratio": 2,
@@ -804,7 +814,9 @@
       "name": "Garzvorgh dit Kalevala",
       "category": "joueur",
       "race": "Orc",
-      "aliases": [],
+      "aliases": [
+        "Le Kalevala"
+      ],
       "forumId": "56",
       "src": "webp/garzvorgh-dit-kalevala.webp",
       "ratio": 1.755,
@@ -874,7 +886,8 @@
       "race": "Vampire",
       "aliases": [
         "Reine Saigneuse",
-        "La Reine Saigneuse"
+        "La Reine Saigneuse",
+        "Carmina Von Draken"
       ],
       "forumId": "833",
       "src": "webp/carmina-von-darken.webp",
@@ -925,7 +938,9 @@
       "name": "Tamel Alona",
       "category": "joueur",
       "race": "Stryge noir",
-      "aliases": [],
+      "aliases": [
+        "Tamel"
+      ],
       "forumId": "658",
       "src": "webp/tamel-alona.webp",
       "ratio": 2,
@@ -1287,7 +1302,9 @@
       "name": "Arhiann",
       "category": "joueur",
       "race": "Hybride",
-      "aliases": [],
+      "aliases": [
+        "Arhiann, Ensorceleuse Suprême"
+      ],
       "forumId": "479",
       "src": "webp/arhiann.webp",
       "ratio": 1.235,
@@ -1679,7 +1696,9 @@
       "name": "Xeris",
       "category": "joueur",
       "race": "Entomothrope (Arachnéen)",
-      "aliases": [],
+      "aliases": [
+        "Xeris {lvl3}"
+      ],
       "forumId": "935",
       "src": "webp/xeris.webp",
       "ratio": 2,
@@ -1711,7 +1730,9 @@
       "name": "Dame Ara",
       "category": "joueur",
       "race": "Hybride (Probotyre)",
-      "aliases": [],
+      "aliases": [
+        "Dame de fer"
+      ],
       "forumId": "682",
       "src": "webp/dame-ara.webp",
       "ratio": 2,
@@ -1891,7 +1912,9 @@
       "name": "Cylicia Condoris",
       "category": "joueur",
       "race": "Stryge blanc",
-      "aliases": [],
+      "aliases": [
+        "Cylicia"
+      ],
       "forumId": "454",
       "src": "webp/cylicia-condoris.webp",
       "ratio": 2,
