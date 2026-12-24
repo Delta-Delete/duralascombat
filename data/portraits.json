@@ -854,7 +854,9 @@
       "name": "Elijah Arturson",
       "category": "joueur",
       "race": "Humain",
-      "aliases": [],
+      "aliases": [
+        "Elijah"
+      ],
       "forumId": "677",
       "src": "webp/elijah-arturson.webp",
       "ratio": 2,
