@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4.9.4
+# Dùralas · HUD de combat V4.9.5
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -11,6 +11,8 @@ La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/re
 Dans le forum `f332` (Fiche de statistiques), un sujet ordinaire peut être rendu sans titre ou séparateur de combat. Le dernier forum du fil d’Ariane doit correspondre exactement à cette section ; le lecteur vérifie ensuite le statut du sujet dans le répertoire Forumactif. Les lignes marquées IMPORTANT, CRIÉE PUBLIQUE, les annonces et les sujets non classés restent intacts. Les archives et les autres sections ne reçoivent pas cette règle. Les nouveaux sujets ordinaires sont reconnus sans liste d’identifiants à maintenir.
 
 Tous les éléments `.titre` visibles des sujets ordinaires utilisent la direction artistique des titres du HUD, même dans un message sans fiche chiffrée. Les titres des contenus protégés restent natifs. Les fiches de statistiques vérifiables sont présentées indépendamment. Les commentaires, listes de capacités ambiguës, tableaux d’équipement, blocs de code, citations, spoilers et signatures conservent leur contenu. Aucun total automatique n’est réécrit dans cette section. Les autres forums gardent en revanche les contrôles d’intégrité du moteur de combat.
+
+Les libellés de statistiques utilisent indifféremment `span.bestiaire-champ` ou `strong.bestiaire-champ` dans les combats attestés. Les valeurs, capacités et mises en forme d’origine sont conservées ; les contrôles d’intégrité restent actifs.
 
 ## Butin et vitesse d’équipe
 

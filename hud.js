@@ -271,7 +271,7 @@
   }
   const originals = new WeakMap();
   const stats=['vitalité','vitesse','dégâts','aura','absorption'];
-  const header='span.bestiaire-champ', strike='s,strike,del';
+  const header=':is(span,strong).bestiaire-champ', strike='s,strike,del';
   const is=(n,selector)=>n?.nodeType===1 && n.matches(selector);
   const line=n=>is(n,'br');
   const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
@@ -647,7 +647,7 @@
       const field=readField(val,label,kind);
       fields.push(field);prior=field.end;label=step(prior);
     }
-    while(is(label,header)||fiche&&is(label,'strong.bestiaire-champ')||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
+    while(is(label,header)||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
       const val=step(label),captionText=trim(label.textContent);let kind=stat(val);
       if(fiche&&captionText==='absorption'&&kind==='dégâts'&&/^\d+(?:[.,]\d+)?%$/.test(val.textContent.trim()))kind='absorption';
       if(!kind)break;
