@@ -60,6 +60,7 @@
   // Même triplet minimal que dans le lecteur. La détection définitive appartient à enhancePost.
   function candidat(){
     for(const post of document.querySelectorAll('.postbody')){
+      if(post.matches('div.postbody')&&post.querySelector('.titre')&&repertoireStats())return true;
       if((post.querySelector('strong.vitalité,span.vitalité')||/mort/i.test(post.textContent))&&
          post.querySelector('strong.vitesse,span.vitesse')&&
          post.querySelector('strong.dégâts,span.dégâts'))return true;
@@ -2249,13 +2250,25 @@
       return count;
     }catch(error){restore(root);throw error}
   }
+  // Dans les sujets ordinaires du répertoire, le titre est purement visuel.
+  // Garder son contenu exact, y compris si aucun bloc de statistiques ne le suit.
+  function titresFiche(root){
+    for(const titre of root.querySelectorAll('.titre')){
+      if(active(titre)&&!concealed(titre,root))decorate(titre,'data-fdc-title');
+    }
+  }
+  function hasTitles(root){
+    return Array.from(root.querySelectorAll('.titre[data-fdc-title]')).some(t=>ornaments.get(t)?.attr==='data-fdc-title');
+  }
   // Le lanceur sur le forum est plus strict que le banc d'essai hors ligne.
   function enhancePost(root,{fiche=false}={}){
     if(!root.matches('.postbody')||root.closest(excluded)||fiche&&!root.matches('div.postbody'))return 0;
     const done=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
-    if(done.length)return done.length;
+    if(done.length){if(fiche)titresFiche(root);return done.length}
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>!n.closest(excluded));
-    if(!heads.length&&!Array.from(root.querySelectorAll('strong[class]')).some(n=>!n.closest(excluded)&&deathText(n)))return 0;
+    if(!heads.length&&!Array.from(root.querySelectorAll('strong[class]')).some(n=>!n.closest(excluded)&&deathText(n))){
+      if(fiche)titresFiche(root);return 0;
+    }
     const proof=Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe,.titre,em,i,'+historical)).some(n=>{
       // Les galeries de portraits utilisent un titre masqué comme repère de combat.
       if(n.closest(excluded)||concealed(n,root)&&!(root.hasAttribute('aria-label')&&n.matches('span.titre[hidden]')))return false;
@@ -2275,6 +2288,7 @@
     const gallery=root.hasAttribute('aria-label')&&root.querySelector('span.titre[hidden]');
     const count=enhance(root,{showLegend:!gallery,fiche});
     if(!count&&!refused.has(root))restore(root);
+    if(fiche)titresFiche(root);
     return count;
   }
 
@@ -2288,7 +2302,7 @@
       profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category,portraitOpacity});
     }
   }
-  global.DuralasHUD=Object.freeze({enhance,enhancePost,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+  global.DuralasHUD=Object.freeze({enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
 
     return window.DuralasHUD;
@@ -2345,7 +2359,7 @@
         visites.push(post);
         total+=hud.enhancePost(post,{fiche});
       }
-      if(!total){style.remove();return false}
+      if(!total&&!(fiche&&visites.some(post=>hud.hasTitles(post)))){style.remove();return false}
       window.DuralasHUD=hud;
       return true;
     }catch(e){
