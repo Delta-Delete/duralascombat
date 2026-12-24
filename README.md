@@ -1,4 +1,4 @@
-# Dùralas · HUD de combat V4.9
+# Dùralas · HUD de combat V4.9.2
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
@@ -123,7 +123,7 @@ Le 21 décembre 2026, 34 messages distincts ont été relevés sur 12 pages de 1
 | [Cthonyak et Elijah](https://www.lemondededuralas.org/t4201-duel-cthonyak-chathoth-contre-elijah-arturson) | 1 | 3 | 4 | 0 |
 | **Total** | **34** | **182** | **222** | **26** |
 
-Une fiche complète comporte une vitalité ou une mention explicite de mort, une vitesse et des dégâts. Les trois engins de siège de l’Oasis n’ont qu’une vitalité à chaque tour. Ils restent dans le texte d’origine. Un personnage peut avoir une fiche complète sans portrait.
+Une fiche de combattant comporte une vitalité ou une mention explicite de mort, une vitesse et des dégâts. Les créatures et entités identifiables dans un combat attesté peuvent également avoir une fiche à vitalité seule : un nombre de points de vie, `3500 PV`, `3 vies`, `{2 vie}`, avec ou sans capacités reconnues. Les valeurs sont conservées sans ajouter de vitesse ou de dégâts. Ces fiches ne participent pas aux sommes de vitesse. Les fiches incomplètes de joueurs et les trois engins de siège de l’Oasis gardent le traitement antérieur. Un personnage peut avoir une fiche sans portrait.
 
 Une fiche entièrement barrée à zéro point de vie est exclue de la somme, comme une fiche marquée K.O. ou MORT. Si elle est barrée avec des points de vie positifs, le calcul automatique est suspendu. Un simple zéro sans autre indication ne suffit pas pour déduire un K.O. Les mentions entre accolades comme `{PNJ}` ou `{Invocation}` sont séparées du nom pour la recherche du portrait.
 

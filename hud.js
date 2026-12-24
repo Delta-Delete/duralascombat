@@ -17,6 +17,8 @@
       if((post.querySelector('strong.vitalité,span.vitalité')||/mort/i.test(post.textContent))&&
          post.querySelector('strong.vitesse,span.vitesse')&&
          post.querySelector('strong.dégâts,span.dégâts'))return true;
+      if(post.querySelector('strong.vitalité,span.vitalité')&&
+         post.querySelector('.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe'))return true;
     }
     return false;
   }
@@ -733,7 +735,7 @@
     const {name,out,nodes,health,fields,label,none,list,loose,parents}=card;
     const doc=name.ownerDocument,id=key(name.textContent);
     const kind=card.role?.textContent.trim()||(['pnj','invocation'].find(c=>name.classList.contains(c)));
-    const candidate=card.auxiliary?null:getProfile(id);
+    const candidate=card.auxiliary&&!card.healthOnly?null:getProfile(id);
     const profile=kind&&candidate?.category==='joueur'?null:candidate;
     const icons=insignia(nodes[0]);
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
@@ -785,6 +787,7 @@
     try{
       wrap.className=!card.auxiliary&&id==='vahresh'?'FdCVahresh':'FdCBase';
       if(card.auxiliary)wrap.dataset.fdcEffect='auxiliaire';
+      if(card.healthOnly)wrap.dataset.healthOnly='1';
       wrap.dataset.personnage=id;
       if(out)wrap.dataset.ko='1';
       if(card.retired)wrap.dataset.retired='1';
@@ -1154,6 +1157,57 @@
       }
     }
   }
+  function healthOnlyValue(text){
+    const t=text.trim();
+    if(ko(t))return true;
+    const wrapped=/^\{\s*([^{}]+?)\s*\}$|^\(\s*([^()]+?)\s*\)$/.exec(t);
+    const value=(wrapped?(wrapped[1]||wrapped[2]):t).trim();
+    const match=/^(\d+(?:[ \u00a0\u202f]\d{3})*)(?:\s*(pv|points? de vie|vies?)(?:\s+restantes?)?)?$/iu.exec(value);
+    return !!match&&integer(match[1])!==null;
+  }
+  function readHealthOnly(root,hp){
+    if(!active(hp)||concealed(hp,root)||hp.closest('li,ul,ol,s,del,strike')||
+       hp.children.length||stat(hp)!=='vitalité'||!healthOnlyValue(hp.textContent))return;
+    const name=hp.previousElementSibling,colon=hp.previousSibling;
+    if(!bareName(name)||!active(name)||concealed(name,root)||name.children.length||
+       colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||colon.previousSibling!==name||
+       name.textContent.trim().length>150||!name.textContent.trim())return;
+    const id=key(name.textContent),profile=getProfile(id);
+    // Les engins restent natifs. Les images/mirages appartiennent au lecteur de protections.
+    if(/\b(?:engins?|si[eè]ge|tr[ée]buchets?|catapultes?|balistes?)\b/i.test(id)||
+       /^(?:mirage|image)(?:$| d(?:e |'))/.test(id)||profile?.category==='joueur')return;
+    if(!is(name,'.bestiaire-nom,.créature,.creature,.monstre,.boss,.dragon,.invocation,.familier,.compagnon,.pnj,.animal')&&
+       !['bestiaire','invocation','familier','compagnon','pnj'].includes(profile?.category))return;
+    // La ligne seule doit être une vraie ligne. Au moindre libellé de vitesse/dégâts
+    // orphelin, le contrôle d'intégrité habituel doit continuer à refuser le message.
+    let end=hp;
+    const unit=hp.nextSibling;
+    if(integer(hp.textContent)!==null&&unit?.nodeType===3&&
+       /^\s*(?:pv|points? de vie|vies?)(?:\s+restantes?)?\s*$/iu.test(unit.data)&&
+       (!unit.nextSibling||line(unit.nextSibling)))end=unit;
+    if(!line(end.nextSibling)&&end.nextSibling)return;
+    if(name.previousSibling&&!line(name.previousSibling)&&!blank(name.previousSibling)&&
+       !boundary(name.previousSibling)&&!is(name.previousSibling,'.titre,[data-fdc]'))return;
+    const prior=step(end),label=is(prior,header)&&/^(?:capacités? spéciales?|bonus)$/.test(trim(prior.textContent));
+    if(is(prior,header)&&!label&&!lootHeading.test(prior.textContent))return;
+    const tail=label?abilities(prior,end):{last:end,none:true};
+    if(!tail||tail.partial||tail.implicit||tail.emptyBefore||
+       (label&&!tail.label&&!tail.none))return;
+    const next=step(tail.last);
+    // Le prochain bloc doit être une limite attestée ou une autre fiche.
+    const sibling=bareName(next)&&stat(step(next))==='vitalité';
+    const limit=!next||boundary(next)||is(next,'[data-fdc],.clear,.edited,.gensmall,.signature_div,.post-signature')||
+      is(next,'span[style],font')&&concealed(next,root)||
+      is(next,header)&&lootHeading.test(next.textContent)||
+      (next?.nodeType===3&&/^\s*butins?\s*[?:]/i.test(next.data));
+    if(!sibling&&!limit)return;
+    const nodes=range(name,tail.last);
+    if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n!==hp&&
+       (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')||
+        Array.from(n.querySelectorAll(vital)).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v))))return;
+    // Un PV en nombre de vies reste la valeur publiée ; aucun zéro de vitesse/dégâts n'est créé.
+    return {name,healthOnly:true,auxiliary:true,out:ko(hp.textContent),health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,...tail};
+  }
   // Un butin identifié par le lecteur appartient à la fiche qui précède.
   const teamLoot=n=>isLoot(n);
   const inlineDivider=n=>is(n,'div[align="center"]')&&!n.children.length&&
@@ -1481,6 +1535,12 @@
       if(card)build(card);
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readPlainCamp(card);
+    const attested=Array.from(root.querySelectorAll('[data-fdc],.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe')).some(n=>
+      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||combatTitle.test(n.textContent)));
+    if(attested)for(const hp of Array.from(root.querySelectorAll(vital))){
+      const card=readHealthOnly(root,hp);
+      if(card)build(card);
+    }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     if(hunt&&cards.length){
@@ -1617,7 +1677,7 @@
     const line=keys(summary,'fdc-brief',stateNames.filter(([key])=>seen.has(key)));
     if(seen.size>4)line.classList.add('fdc-many');
     add(summary,'span','fdc-caret').setAttribute('aria-hidden','true');
-    const values=statNames.slice();
+    const values=root.querySelector('[data-fdc] .fdc-stats > .vitesse,[data-fdc] .fdc-stats > .dégâts')?statNames.slice():statNames.slice(0,1);
     if(root.querySelector('[data-fdc] .fdc-stats > .aura'))values.splice(1,0,['a','Aura']);
     keys(section('Statistiques'),'fdc-values',values);
     keys(section('États des capacités'),'fdc-states',stateNames);
