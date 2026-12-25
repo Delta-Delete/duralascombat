@@ -244,7 +244,7 @@
     humain elfe géant djöllfulin thérianthrope entomothrope stryge stryge-blanc stryge-noir vampire
     nain hybride orc peau-verte abyssal naga lycanthrope chevalier joueur pnj personnage
     humaine géante djöllfuline demi-elfe haut-elfe elfe-noir loup-garou satyre minotaure demi-orc tréorc
-    bestiaire-nom créature dragon monstre boss invocation familier monture compagnon animal adversaire
+    bestiaire-nom bestiaire-créature créature creature dragon monstre boss invocation familier monture compagnon animal adversaire
     bête loup perrack skarnien commandant clear`);
   const modificateur=/^stat-[a-zà-öø-ÿ][a-zà-öø-ÿ0-9_-]{0,31}$/u;
   const protege=mots(`signature sig postprofile quote quotecontent spoiler post-signature signature_div
@@ -593,7 +593,8 @@
       const name=c.querySelector('.fdc-head > strong').textContent.trim();
       const auxiliary=c.dataset.fdcEffect==='auxiliaire';
       const original=!!c.querySelector('.fdc-original img');
-      const p=auxiliary||original?null:hud.getProfile(name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
+      const scoped=c.hasAttribute('data-fdc-portrait'),ambiguous=scoped&&!c.dataset.fdcPortrait;
+      const p=auxiliary||original||ambiguous?null:hud.getProfile(scoped?c.dataset.fdcPortrait:name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
       const row=add($('matches'),'li','');
       add(row,'b',name+(out?' · K.O.':c.dataset.retired==='1'?' · Fiche barrée':''));
       if(out)ko++;
@@ -607,7 +608,7 @@
         add(row,'span',hud.key(name)===hud.key(p.name)?'Portrait reconnu':'Portrait de '+p.name,'good');
       }else{
         missing.add(name);
-        add(row,'span',id?'Fiche reconnue · Sans portrait':'Sans portrait','alert');
+        add(row,'span',ambiguous?'Identité ambiguë · Sans portrait':id?'Fiche reconnue · Sans portrait':'Sans portrait','alert');
       }
       if(id){
         const link=add(row,'a',p.src?'Ajuster ↗':'Ajouter un portrait ↗');
