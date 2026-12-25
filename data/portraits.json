@@ -891,7 +891,8 @@
       "aliases": [
         "Reine Saigneuse",
         "La Reine Saigneuse",
-        "Carmina Von Draken"
+        "Carmina Von Draken",
+        "Carmina"
       ],
       "forumId": "833",
       "src": "webp/carmina-von-darken.webp",
@@ -1128,7 +1129,9 @@
       "name": "Sylhsilscesth",
       "category": "joueur",
       "race": "Naga",
-      "aliases": [],
+      "aliases": [
+        "Sysilscesth"
+      ],
       "forumId": "741",
       "src": "webp/sylhsilscesth.webp",
       "ratio": 1.52,
@@ -4084,7 +4087,15 @@
       "name": "Dartique",
       "category": "bestiaire",
       "race": "Bêtes",
-      "aliases": [],
+      "aliases": [
+        "Dartique, invocation de Sslozmek",
+        "Triple dartique A1",
+        "Triple dartique A2",
+        "Triple dartique B1",
+        "Triple dartique B2",
+        "Triple dartique C1",
+        "Triple dartique C2"
+      ],
       "src": "webp/dartique.webp",
       "ratio": 1,
       "x": 45,
@@ -4116,7 +4127,11 @@
       "name": "Reine dartique",
       "category": "bestiaire",
       "race": "Bêtes",
-      "aliases": [],
+      "aliases": [
+        "Triple reine dartique A",
+        "Triple reine dartique B",
+        "Triple reine dartique C"
+      ],
       "src": "webp/reine-dartique.webp",
       "ratio": 1,
       "x": 22,
