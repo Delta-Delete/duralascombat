@@ -312,3 +312,31 @@ describe('Position du butin et état de la capacité', () => {
       assert.equal(post.querySelector('li').dataset.fdcState, undefined);
     });
 });
+
+describe('Lecture des capacités au clavier', () => {
+  for (const [classes, label, tab] of [
+    ['', 'Actif', false], ['imblocable', 'Imblocable', false],
+    ['inactive', 'Inactif', false], ['imblocable inactive', 'Imblocable inactif', false],
+    ['utilisée', 'Utilisé', true], ['imblocable utilisée', 'Imblocable utilisé', true],
+    ['utilisée bloquée', 'Bloqué', false], ['utilisée volée', 'Volé', false]
+  ]) {
+    scenario(label + ' • annoncer l’état, limiter la tabulation aux lignes réduites',
+      skills(ability(classes)), pair, post => {
+        const item = post.querySelector('li');
+        assert.equal(item.getAttribute('aria-description'), label);
+        assert.equal(item.getAttribute('tabindex'), tab ? '0' : null);
+      });
+  }
+  scenario('Conserver la priorité et la description explicites du forum', skills(
+    ability('utilisée').replace('<li ', '<li tabindex="-1" aria-description="Note de l’arbitre" ')),
+    pair, post => {
+      const item = post.querySelector('li');
+      assert.equal(item.getAttribute('aria-description'), 'Note de l’arbitre');
+      assert.equal(item.getAttribute('tabindex'), '-1');
+    });
+  scenario('Le lien de la capacité reste le seul arrêt de tabulation',
+    skills(ability('utilisée', '<em>Garde</em> : <a href="/detail">Consulter</a>')), pair, post => {
+      assert.ok(!post.querySelector('li[tabindex]'));
+      assert.equal(post.querySelector('li a')?.getAttribute('href'), '/detail');
+    });
+});

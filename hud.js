@@ -2772,6 +2772,7 @@
     ['normal','Actif'],['shield','Imblocable'],['inactive','Inactif'],['shield-inactive','Imblocable inactif'],
     ['used','Utilisé'],['shield-used','Imblocable utilisé'],['blocked','Bloqué'],['stolen','Volé']
   ];
+  const stateLabels=new Map(stateNames);
   const statNames=[['v','Vitalité'],['s','Vitesse'],['d','Dégâts']];
   const wardNames=[['open','Anti-malus'],['upper','Anti-bonus'],['closed','Anti-malus et anti-bonus']];
   function abilityState(item){
@@ -2801,6 +2802,20 @@
         if(item.hasAttribute('data-fdc-loot-item')||item.hasAttribute('data-fdc-legacy-state')||item.hasAttribute('data-fdc-legacy-note'))continue;
         const state=abilityState(item);
         if(!state||!decorate(item,'data-fdc-state',state))continue;
+        const added=ornaments.get(item);
+        // Le pictogramme seul ne donne pas son sens au lecteur d'écran.
+        // Préserver le nom et les descriptions accessibles fournis par le forum.
+        if(!item.matches('[aria-description],[aria-describedby],[aria-label],[aria-labelledby]')){
+          added.description=stateLabels.get(state);
+          item.setAttribute('aria-description',added.description);
+        }
+        // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
+        // un deuxième arrêt de tabulation, ni modifier un choix du juge.
+        if((state==='used'||state==='shield-used')&&item.matches('.utilisée:not(.inactive)')&&
+           !item.hasAttribute('tabindex')&&!item.querySelector('a[href],button,input,select,textarea,summary,[tabindex="0"]')){
+          item.setAttribute('tabindex','0');
+          added.focus=true;
+        }
         brief.add(state==='shield-used'?'used':state);
       }
     }
@@ -2974,6 +2989,8 @@
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);
+      if(state.focus&&el.getAttribute('tabindex')==='0')el.removeAttribute('tabindex');
+      if(state.description&&el.getAttribute('aria-description')===state.description)el.removeAttribute('aria-description');
       el.removeAttribute(state.attr);
       ornaments.delete(el);
     });

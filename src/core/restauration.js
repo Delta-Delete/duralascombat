@@ -8,6 +8,8 @@
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);
+      if(state.focus&&el.getAttribute('tabindex')==='0')el.removeAttribute('tabindex');
+      if(state.description&&el.getAttribute('aria-description')===state.description)el.removeAttribute('aria-description');
       el.removeAttribute(state.attr);
       ornaments.delete(el);
     });

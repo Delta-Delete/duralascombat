@@ -15,7 +15,7 @@ Sur GitHub Actions, `npm run check` lance également Chrome en mode sans interfa
 
 En local, la commande standard signale une absence de Chrome et se limite dans ce cas aux tests Node.js. Pour exiger le contrôle dans le navigateur, lancer `npm run test:chrome`. La variable `CHROME_BIN` permet d’indiquer un autre emplacement de Chrome ou de Chromium.
 
-Les [14 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplication et la restitution des éléments. Chrome vérifie aussi le focus du rappel, la conservation de la couleur du nom et la largeur de l’en-tête à 320, 375, 420, 421, 550, 595, 596, 730 et 810 px. Cette vérification utilise une feuille de thème minimale. Elle ne reproduit pas toutes les règles de Forumactif.
+Les [17 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplication et la restitution des éléments. Chrome vérifie aussi l’accès aux lignes utilisées, la légende ouverte et fermée, les liens de butin longs, la conservation de la couleur du nom et la largeur de l’en-tête à 320, 375, 420, 421, 550, 595, 596, 730 et 810 px. Cette vérification utilise une feuille de thème minimale. Elle ne reproduit pas toutes les règles de Forumactif.
 
 ## Comment lire les résultats
 

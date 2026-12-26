@@ -65,6 +65,54 @@ export function controlesDOM(document, hud, mesure = false) {
     check(post.querySelector('[data-fdc-loot] a')?.getAttribute('href') === '/os', 'Lien du butin');
   });
   const sizes = [320, 375, 420, 421, 550, 595, 596, 730, 810];
+  // Lignes utilisées, butins, libellés de légende et longues identités.
+  function fits(n, label, width) {
+    check(n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1,
+      label + ' à ' + width + ' px (' + n?.scrollWidth + '/' + n?.clientWidth + ')');
+  }
+  const many = ['', 'imblocable', 'inactive', 'imblocable inactive', 'utilisée',
+    'imblocable utilisée', 'bloquée', 'volée'].map(c =>
+    '<li class="capacité_spéciale ' + c + '"><em>Charge</em> : Effet.</li>').join('');
+  verify(title + first + cap + '<ul>' + many + '</ul>' + vs + second, 2, (post, [a]) => {
+    check(a.querySelectorAll('li[aria-description]').length === 8, 'États accessibles');
+    check(a.querySelectorAll('li[tabindex="0"]').length === 2, 'Tabulations des lignes réduites');
+    if (!mesure) return;
+    const used = a.querySelector('li[data-fdc-state="used"]');
+    used.focus();
+    check(document.activeElement === used && getComputedStyle(used).textDecorationLine === 'none',
+      'Lecture de la ligne utilisée au clavier');
+    const panel = post.querySelector('details');
+    for (const width of sizes) {
+      document.body.style.width = width + 'px';
+      fits(panel.querySelector('summary'), 'Rappel fermé', width);
+      panel.querySelector('summary').click();
+      check(panel.open, 'Ouverture de la légende');
+      fits(panel.querySelector('.fdc-states'), 'Légende complète', width);
+      panel.querySelector('summary').click();
+    }
+    document.body.removeAttribute('style');
+  });
+  const loot = '<br><u>Butin ?</u> <a href="/butin">' + 'Fragment'.repeat(12) + '</a>';
+  verify(title + perso('Orage'.repeat(15), '30000', '5000') + loot + vs + second, 2, (post, [a]) => {
+    check(post.querySelector('[data-fdc-loot] a')?.textContent === 'Fragment'.repeat(12), 'Nom du butin');
+    if (!mesure) return;
+    for (const width of sizes) {
+      document.body.style.width = width + 'px';
+      fits(a.querySelector('.fdc-head'), 'Nom sans espaces', width);
+      fits(post.querySelector('[data-fdc-loot]'), 'Lien de butin', width);
+    }
+    document.body.removeAttribute('style');
+  });
+  verify(title + first + vs + second, 2, (post, [a]) => {
+    if (!mesure) return;
+    const name = a.querySelector('.fdc-head > strong'), stats = a.querySelector('.fdc-stats');
+    for (const width of sizes.filter(w => w >= 550)) {
+      document.body.style.width = width + 'px';
+      const n = name.getBoundingClientRect(), s = stats.getBoundingClientRect();
+      check(n.right <= s.left && s.top < n.bottom && n.top < s.bottom, 'Retour prématuré des stats à ' + width);
+    }
+    document.body.removeAttribute('style');
+  });
   const complex = perso('Avatar de la guerrière de Magnésie', '<s>2875</s> → 2300 (météo glaciale)', '183');
   verify(title + complex + vs + second, 2, (post, [a]) => {
     check(a.querySelector('.dégâts')?.textContent === '1344', 'Perte de la valeur des dégâts');
