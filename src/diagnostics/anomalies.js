@@ -67,6 +67,8 @@
       const unknown=card.querySelectorAll(':scope > ul > li[data-fdc-legacy-state="unknown"]').length;
       if(unknown)issues.push({kind:'État non renseigné',name,description:unknown+' capacité'+(unknown>1?'s anciennes : leurs états ne sont':' ancienne : son état n’est')+' pas explicitement indiqué'+(unknown>1?'s':'')+'. Le texte d’origine est conservé sans pictogramme d’état.'});
     }
+    if(Array.from(root.querySelectorAll('[data-fdc-powers]')).some(n=>originals.has(n)))
+      issues.push({kind:'Attribution non précisée',name:'Capacités spéciales',description:'Plusieurs combattants précèdent ces capacités. Elles restent affichées ensemble à leur emplacement d’origine.'});
     if(partialArchives.has(root))issues.push({kind:'Tour partiellement converti',name:'Lecture des archives',description:'Des statistiques ou blocs anciens restent visibles au format d’origine. Aucun total de vitesse n’est calculé sur ce tour.'});
     const residual=!fiche?unconvertedFighters(root):[];
     for(const name of residual)issues.push({kind:'Fiche non convertie',name,description:'Un bloc de statistiques complet reste au format d’origine. Les autres cartes sont conservées.'});

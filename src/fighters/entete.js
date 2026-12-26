@@ -72,7 +72,7 @@
       const owner=start.nextSibling;
       if(!bareName(start)||owner?.nodeType!==3||owner.nextSibling!==hp||
          !/^\s*(?:compagnon|invocation)\s+d(?:e |['’])[^:<>\n]{1,60}\s*:\s*$/iu.test(owner.data)||
-         !line(start.previousSibling))return;
+         !(line(start.previousSibling)||is(start.parentElement,strike)&&start.parentElement.firstChild===start&&start.parentElement.querySelector(fast)))return;
       ownership=owner;
     }
     // Un nom libre sans classe peut ouvrir une fiche complète dans un combat attesté.
@@ -108,7 +108,7 @@
        /^\{archi-boss\}$/i.test(crossed.firstElementChild.getAttribute('title')||'')&&!crossed.firstElementChild.children.length&&
        crossed.firstElementChild.nextElementSibling===start&&range(crossed.firstElementChild,start).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
        crossed.querySelector(fast)&&newFormatAllowed(name)){
-      const down=out||zeroEffect.test(effective(hp));return {start:crossed.firstElementChild,end,name,out:down,retired:!down,role,parents,crossed,nameMark:crossed.firstElementChild};
+      const down=out||zeroEffect.test(effective(hp));return {start:crossed.firstElementChild,end,name,out:down,retired:!down,role,ownership,parents,crossed,nameMark:crossed.firstElementChild};
     }
     if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&
        !crossed.parentElement.attributes.length&&crossed.parentElement!==root&&
@@ -117,7 +117,7 @@
        Array.from(crossed.parentElement.childNodes).every(n=>n===crossed||blank(n))&&
        crossed.querySelector(fast)){
       const down=out||zeroEffect.test(effective(hp));
-      return {start,end,name,out:down,retired:!down,role,parents,crossed,nameMark};
+      return {start,end,name,out:down,retired:!down,role,ownership,parents,crossed,nameMark};
     }
     while(end.parentElement && end.parentElement!==root &&
       is(end.parentElement,'s,strike,del,span') &&

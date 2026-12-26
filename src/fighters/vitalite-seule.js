@@ -17,7 +17,10 @@
   }
   function readHealthOnly(root,hp,fiche=false){
     if(!active(hp)||concealed(hp,root)||hp.closest('li,ul,ol,s,del,strike')||
-       hp.children.length||stat(hp)!=='vitalité'||!healthOnlyValue(hp.textContent))return;
+       hp.children.length||stat(hp)!=='vitalité')return;
+    const unknown=!fiche&&/^\?{2,3}$/.test(hp.textContent.trim())&&newFormatAllowed(hp)&&archiveContext(root,true)&&
+      is(hp.previousElementSibling,'strong.bestiaire-nom')&&root.querySelector('[data-fdc] .fdc-stats > .vitesse');
+    if(!healthOnlyValue(hp.textContent)&&!unknown)return;
     const name=hp.previousElementSibling,colon=hp.previousSibling;
     if(!bareName(name)||!active(name)||concealed(name,root)||name.children.length||
        colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||colon.previousSibling!==name||
@@ -62,7 +65,13 @@
       next.querySelector('strong.vitesse,span.vitesse')&&!next.querySelector('.vitalité,.dégâts,.bestiaire-champ'))||
       (next?.nodeType===3&&/^\s*vitesse(?: totale)? (?:de l['’]|d['’]|de )équipe\s*:\s*$/i.test(next.data)&&is(step(next),'strong.vitesse,span.vitesse'))||
       (is(next,'em,i,span')&&/^vitesse(?: totale)? (?:de l['’]|d['’]|de )équipe\s*:?$/i.test(next.textContent.trim())&&is(step(next),'strong.vitesse,span.vitesse')));
-    if(!sibling&&!limit&&!teamAfter)return;
+    const mentions=unknown&&is(next,'span[style]')&&next.attributes.length===1&&
+      /^font-size:\s*1px;\s*line-height:\s*normal;?$/i.test(next.getAttribute('style'))&&
+      next.children.length&&Array.from(next.childNodes).every(n=>blank(n)||is(n,'a.mentiontag')&&!n.children.length&&
+        /^@\S/.test(n.textContent))&&!step(next);
+    if(unknown&&(!is(owner,'.combat-séparation,.bestiaire-séparation')||!simpleRule(owner)||!visibleMarker(owner,root)||
+      next&&!mentions))return;
+    if(!sibling&&!limit&&!teamAfter&&!mentions)return;
     const nodes=range(name,tail.last);
     if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n!==hp&&
        (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')||

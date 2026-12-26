@@ -4,6 +4,8 @@
     const done=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     if(done.length){if(fiche)titresFiche(root);return done.length}
     if(!fiche){
+      repairDuelForms(root);
+      repairStrikeForms(root);
       repairScopedNestedArena(root);
       repairScopedDirectTail(root);
       repairArchivePack(root);
@@ -15,6 +17,8 @@
       repairCapture(root);
       repairArchiveExtras(root);
       repairLegacyWrapped(root);
+      freeIllusion(root);
+      repairOpponentTails(root);
       repairLegacyTerrain(root);
       repairAuraTail(root);
     }

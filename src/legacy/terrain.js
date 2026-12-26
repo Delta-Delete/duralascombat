@@ -78,7 +78,7 @@
         if(is(intro,'em,i')&&!intro.attributes.length&&!intro.children.length&&/\bcommenc(?:e|ent)\s+le\s+combat[.!]?\s*$/i.test(intro.textContent)&&line(intro.previousSibling))begin=intro;
       }
       while(line(begin.previousSibling)&&!begin.previousSibling.attributes.length)begin=begin.previousSibling;
-      if(!line(begin)||!begin.previousSibling)continue;
+      if(!line(begin)||!begin.previousSibling||actorExample(range(item.firstChild,begin.previousSibling)))continue;
       const tail=range(begin,item.lastChild);
       if(!tail.length||tail.some(n=>!safeTail(n))||unsafe(tail)||tail.some(n=>is(n,'blockquote,q,pre,code,[hidden],[inert]')||
         n.nodeType===1&&!is(n,'dl.codebox.spoiler')&&n.querySelector('blockquote,q,pre,code,[data-fdc-ignore],.FdCBase,.FdCVahresh,.CV56,.dr56')))continue;
@@ -92,4 +92,5 @@
          !previous&&!is(step(item),liSelector))continue;
       saveRepair(root,()=>item.append(...tail));item.after(...tail);
     }
+    repairActorBlocks(root);
   }

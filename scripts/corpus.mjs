@@ -64,6 +64,18 @@ const reference = (file, hash) => new Map(verified('baselines/' + file + '.json'
 const prod = reference('4.20','777a74623503fee1129cc12fa9ed91782448b5836e9cce5baee50ed078422dc8');
 const dev = reference('5.0.0-dev.5','242398a8eb08844a5df41735c6d34ab5c78008a96c7e7a6234c1d422d5886e6e');
 const text = item => item.text.replace(/^:\s*/, '');
+// Compléments contrôlés sur les originaux. Vérifier également l'ancienne
+// valeur pour qu'une autre occurrence ne puisse bénéficier de cette règle.
+const additions = new Map([
+  ...['p164586','p164939','p165052'].map(id => [id, ['diablotine d', 'K.O (+50/t)', 'Vitesse150 (+50/t)Dégâts150 (+50/t)']]),
+  ['p106431', ['sournoiserie c (hélène)', '56Vitesse56Dégâts87', '(+3/tour)']]
+]);
+function expectedValue(id, k, field, prev) {
+  const change = additions.get(id);
+  if (!change || field !== 'stats' || k !== JSON.stringify([change[0], 1])) return prev[field];
+  if (prev.stats !== change[1]) throw Error('Valeur d’origine différente pour ' + id);
+  return change[1] + change[2];
+}
 const issues = new Set();
 const total = {messages:results.size, fiches:0, combatsAvecHUD:0, cartes:0, lignes:0, bandeaux:0, partielsCombat:0};
 const fingerprints = [];
@@ -85,7 +97,7 @@ for (const row of rows) {
       for (const field of ['stats','art','ko','retired']) {
         // La V4.20 laissait active une cible tombée à 0 PV avec modificateur.
         if (ref === prod && id === 'p134299' && prev.canonical === 'sournoiserie a' && field === 'ko') continue;
-        if (next[field] !== prev[field]) fail('variation de ' + field);
+        if (next[field] !== expectedValue(id, k, field, prev)) fail('variation de ' + field);
       }
       if (!containsAll(next.abilities.map(text), prev.abilities.map(text))) fail('ligne perdue ou déplacée');
     }
@@ -106,4 +118,4 @@ const checksum = sha(fingerprints.join('\n'));
 console.log(total, 'Empreinte des rendus', checksum);
 for (const issue of issues) console.error(issue);
 if (issues.size) throw Error('Écarts à analyser avant validation');
-if (checksum !== '5fa6942c613809691951c8aa93cce681b61f0c529fccfde3f88d9f6d164141b1') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');
+if (checksum !== '01822a8a56e583e092450354f574605db486497463ce46f4fd441bb4d684497c') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');

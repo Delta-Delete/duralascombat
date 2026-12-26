@@ -14,6 +14,7 @@
       if(card)build(card);
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
+    if(!fiche)isolatedMirages(root);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     detachedAbilities(root,cards,fiche);
     recognizeZeroKO(cards,fiche);

@@ -46,6 +46,28 @@
     }
     return legacyStateFlags(text);
   }
+  // Anciennes listes sans classe. Le marqueur final entre accolades doit
+  // suivre une description barrée, hors des liens et des textes masqués.
+  function usedBrace(item,whole=false){
+    if(item.attributes.length||!/\{utilisée?\}\s*$/i.test(item.textContent))return false;
+    const label=item.firstChild,colon=label?.nextSibling;
+    if(!is(label,'em')||label.attributes.length||label.children.length||!label.textContent.trim()||
+       colon?.nodeType!==3||!/^\s*:\s*/.test(colon.data))return false;
+    const before=item.textContent.replace(/\{utilisée?\}\s*$/i,'');
+    if(/[\[\]{}]|(?:^|[\s(])(imblocable|inacti[\p{L}]*|acti(?:f|ve|vée?)|bloquée?|volée?|utilisée?)(?!\p{L})/iu.test(before))return false;
+    if(whole)return item.lastChild===colon&&/^\s*:\s*\S.+\{utilisée?\}\s*$/i.test(colon.data);
+    const body=colon.nextSibling,mark=body?.nextSibling;
+    if(!/^\s*:\s*$/.test(colon.data)||!is(body,'span')||!body.textContent.trim()||mark?.nodeType!==3)return false;
+    const crossed=body.attributes.length===1&&!body.children.length&&
+      /^\s*text-decoration(?:-line)?\s*:\s*line-through\s*;?\s*$/i.test(body.getAttribute('style')||'')||
+      !body.attributes.length&&body.childNodes.length===1&&is(body.firstChild,strike)&&
+      !body.firstChild.attributes.length&&!body.firstChild.children.length;
+    if(!crossed)return false;
+    if(mark===item.lastChild)return /^\s*\.?\s*\{utilisée?\}\s*$/i.test(mark.data);
+    const tail=mark.nextSibling;
+    return /^\s*\.?\s*$/.test(mark.data)&&tail===item.lastChild&&is(tail,'strong,b')&&
+      !tail.attributes.length&&!tail.children.length&&/^\s*\{utilisée?\}\s*$/i.test(tail.textContent);
+  }
   function abilityState(item){
     // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
@@ -53,6 +75,7 @@
     // Ne jamais emprunter ce marqueur à un spoiler ou à une mention masquée.
     const flags=ownFlags(item);
     if(!item.attributes.length){
+      if(usedBrace(item))return 'used';
       if(flags.stolen)return 'stolen';
       if(flags.blocked)return 'blocked';
       if(flags.used)return flags.imblocable?'shield-used':'used';

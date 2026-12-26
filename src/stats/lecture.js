@@ -32,6 +32,37 @@
   }
   function readField(val,label,kind,fiche=false){
     const after=notes(val);
+    // Un ancien bonus par tour peut se terminer par une deuxième parenthèse.
+    // Conserver les trois nœuds, seulement devant le libellé de dégâts.
+    if(!after.length&&kind==='vitesse'&&!fiche){
+      const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
+      if(open?.nodeType===3&&/^\s*\(\s*\+\s*$/.test(open.data)&&is(amount,'span.stat-bonus')&&
+         amount.attributes.length===1&&!amount.children.length&&/^\d{1,8}$/.test(amount.textContent)&&
+         end?.nodeType===3&&/^\s*\/\s*t(?:our)?\)\)\s*$/i.test(end.data)&&line(end.nextSibling)&&
+         is(step(end),header)&&labels['dégâts'].test(trim(step(end).textContent))&&stat(step(step(end)))==='dégâts')
+        after.push(open,amount,end);
+    }
+    // Deux variations par tour sous la même couleur, parfois temporaires.
+    if(!fiche&&!after.length&&kind==='vitalité'){
+      const fx=step(val);
+      if(is(fx,'font[color]')&&fx.attributes.length===1&&!fx.children.length&&!displayHidden(fx)&&
+         line(fx.nextSibling)&&range(val,fx).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
+         /^(?:\([+−-]\d{1,8}\/tour(?: jusqu['’]au T\d{1,3})?\)\s*){2}$/i.test(fx.textContent.trim()))
+        after.push(...range(val.nextSibling,fx));
+    }
+    if(!fiche&&!after.length&&kind==='vitesse'&&val.nextSibling?.nodeType===3&&
+       /^\s*\(\d{1,8} au T\d{1,3}\]\s*$/i.test(val.nextSibling.data)&&line(val.nextSibling.nextSibling)&&
+       is(step(val.nextSibling),header)&&trim(step(val.nextSibling).textContent)==='dégâts')after.push(val.nextSibling);
+    if(!fiche&&newFormatAllowed(val)){
+      const end=after.at(-1)||val,tag=step(end);
+      if(tag&&line(tag.nextSibling)&&range(end,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
+         (kind==='vitalité'&&(is(tag,'font[color]')&&tag.attributes.length===1&&!tag.children.length&&
+           /^non paralysée?$/i.test(tag.textContent.trim())&&visibleMarker(tag,val.closest('.postbody'))||
+           tag.nodeType===3&&/^\s*\[paralysée?\]\s*$/i.test(tag.data))||
+          !after.length&&is(tag,'strong[class]')&&tag.attributes.length===1&&!tag.children.length&&!stat(tag)&&
+           /^[+−-]\d{1,6}\/tour$/i.test(tag.textContent.trim())&&visibleMarker(tag,val.closest('.postbody'))))
+        after.push(...range(end.nextSibling,tag));
+    }
     if(!after.length&&kind==='vitalité'){
       const fx=step(val);
       if(is(fx,'font,span')&&!fx.children.length&&line(fx.nextSibling)&&
@@ -66,7 +97,7 @@
     }
     if(!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
       const a=val.nextSibling,b=a?.nextSibling,c=b?.nextSibling;
-      if(a?.nodeType===3&&/^\s*\([+−-]\s*$/.test(a.data)&&is(b,'strong.vitalité,strong.vitesse,strong.dégâts')&&b.attributes.length===1&&!b.children.length&&/^\d+$/.test(b.textContent.trim())&&c?.nodeType===3&&/^\s*\/\s*t(?:our)?\s*\)\s*$/i.test(c.data)&&line(c.nextSibling))
+      if(a?.nodeType===3&&/^\s*\([+−-]\s*$/.test(a.data)&&is(b,'strong.vitalité,strong.vitesse,strong.dégâts')&&b.attributes.length===1&&!b.children.length&&/^\d+$/.test(b.textContent.trim())&&c?.nodeType===3&&/^\s*\/\s*t(?:our)?\s*\)\s*$/i.test(c.data)&&(!c.nextSibling||line(c.nextSibling)))
         after.push(a,b,c);
     }
     if(['vitalité','vitesse','dégâts','absorption','soin','aura'].includes(kind)){

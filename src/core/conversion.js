@@ -38,6 +38,7 @@
       }
       const rules=Array.from(root.querySelectorAll(legacyRule)).filter(n=>active(n)||
         (is(n.parentElement,liSelector)&&active(n.parentElement.parentElement)));
+      if(!fiche&&rules.length===2)openingRule(root,rules);
       if(rules.length){
         if(root.querySelector('.bestiaire-fiche')||rules.some(n=>!is(n,'div')||
            !simpleRule(n)||(n.textContent.trim()&&!versus(n.textContent))))return reject(root);

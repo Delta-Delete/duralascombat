@@ -7,7 +7,7 @@
     // sans exploiter ses valeurs, ses listes intérieures ou ses états.
     const forbidden=reservedZones+',.titre,.titre2,.titrerace,.combat-séparation,.bestiaire-séparation,.bestiaire-champ,'+
       '.vitalité,.vitesse,.dégâts,.aura,.absorption,.soin,.soins,.equipe,ul,ol,li,[hidden],[inert],[aria-hidden="true"]';
-    for(const node of item.querySelectorAll(forbidden))if(!node.closest('dl.codebox.spoiler'))return false;
+    for(const node of item.querySelectorAll(forbidden))if(!node.closest('dl.codebox.spoiler')&&!crossedZero(item,node))return false;
     return is(item.firstElementChild,'em,i')&&!displayHidden(item.firstElementChild)&&
       !!item.firstElementChild.textContent.trim();
   }

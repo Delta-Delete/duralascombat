@@ -35,6 +35,8 @@
   // @include render/legende.js
   // @include core/restauration.js
   // @include legacy/captures.js
+  // @include legacy/suites-duel.js
+  // @include legacy/illusions.js
   // @include legacy/terrain.js
   // @include legacy/listes.js
   // @include legacy/groupes.js
@@ -53,6 +55,8 @@
   // @include legacy/arene.js
   // @include legacy/vaisseaux.js
   // @include core/message.js
+  // @include legacy/formats-duel.js
+  // @include legacy/retraits.js
   // @include legacy/reprise.js
   // @include legacy/couleurs.js
   // @include legacy/archives-ciblees.js

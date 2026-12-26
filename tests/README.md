@@ -21,6 +21,8 @@ Les [mesures de la phase 5.1](phase51-mesures.test.mjs) ajoutent 47 scénarios, 
 
 Les [tests de la phase 5.2](../src/PHASE52.md) ajoutent les témoins de masquage, de calcul, de rattachement et de conservation des liens. Les scénarios communs mesurent aussi la visibilité des valeurs et les encarts du juge en colonne étroite.
 
+Les [tests de la phase 5.3](../src/PHASE53.md) couvrent les effets anciens, les listes qui débordent sur le camp suivant, les combattants barrés, les protections et les valeurs manquantes. Les 22 duels complémentaires ont été vérifiés à part sur leurs messages publics. Les tests de GitHub utilisent des exemples synthétiques.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.
@@ -33,7 +35,7 @@ npm run validate
 - `npm run check` vérifie l’assemblage, les exemples synthétiques et les contrôles du navigateur. Sur GitHub Actions, Chrome est obligatoire. Le ZIP privé reste hors de la CI publique.
 - `npm run test:corpus` vérifie le moteur assemblé puis rejoue les 1 465 messages. `npm run validate` enchaîne les deux suites. Sans corpus, avec un fichier altéré ou une restitution incorrecte, la validation échoue.
 - [Le rejeu](../scripts/rejeu.mjs) utilise le lecteur du simulateur puis le pilote avec les fils d’Ariane archivés. Les ressources et la réponse de l’annuaire sont locales. Chaque lien doit garder son nœud d’origine et sa destination pendant le rendu. Aucun script des messages n’est exécuté. Chaque passage contrôle aussi la stabilité et la restauration des nœuds. Une page ignorée par le pilote doit rester intacte.
-- [Le bilan](../scripts/corpus.mjs) compare les combattants, leurs occurrences, leurs lignes, statistiques, portraits et totaux publiés aux références 4.20 et 5.0.0-dev.5. Les deux écarts volontaires avec la 4.20 concernent l’intrusion sur la carte de Kli-Cti et le KO de Sournoiserie A. L’empreinte des rendus couvre également les états, alertes et calculs. Elle ne contient aucun HTML.
+- [Le bilan](../scripts/corpus.mjs) compare les combattants, leurs occurrences, leurs lignes, statistiques, portraits et totaux publiés aux références 4.20 et 5.0.0-dev.5. Les corrections historiques de Kli-Cti et du KO de Sournoiserie A restent contrôlées. Quatre fiches ont des compléments de statistiques récupérés en phase 5.3. Les valeurs d’origine et les suffixes attendus sont vérifiés séparément. L’empreinte des rendus couvre également les états, alertes et calculs. Elle ne contient aucun HTML.
 - Si l’empreinte change, analyser les résultats par message et ajouter les témoins nécessaires avant de mettre à jour la référence. Vérifier les gains et les pertes séparément. Ne jamais déposer les fragments, les résultats nominatifs ou le ZIP dans Git.
 
 ## Comment lire les résultats

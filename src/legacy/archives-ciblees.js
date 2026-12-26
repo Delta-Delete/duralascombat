@@ -301,6 +301,28 @@
         if(!root.contains(n)||Array.from(used).some(x=>x===n||x.contains(n)||n.contains(x))){restore(root);return 0}
         used.add(n);
       }
+      // Une rubrique libre après plusieurs combattants et une invocation
+      // ne désigne pas nécessairement cette dernière. Garder les puces
+      // dans un groupe autonome si la totalité de la rubrique est bornée.
+      const independent=[];
+      if(archiveHas(root,'invocationPartielle'))for(const [i,row] of rows.entries()){
+        if(!row.partial||i<2||!is(row.nodes[0],'.invocation')||!rows[i+1])continue;
+        const label=step(row.nodes.at(-1)),items=[];
+        if(!cap(label)||!visibleMarker(label,root)||label.children.length||!line(label.previousSibling))continue;
+        let next=step(label);
+        while(is(next,liSelector)&&visible(next)&&!unsafe([next])&&items.length<50&&
+            !exposedContent(next,'.vitalité,.vitesse,.dégâts,.combat-séparation,.bestiaire-séparation,.titre').length){
+          items.push(next);next=step(next);
+        }
+        if(items.length<2||!is(next,'div.combat-séparation')||!visibleMarker(next,root)||!versus(next.textContent)||
+           step(next)!==rows[i+1].nodes[0]||step(rows[i-1].nodes.at(-1))!==row.nodes[0]||
+           step(rows[i-2].nodes.at(-1))!==rows[i-1].nodes[0])continue;
+        const nodes=range(label,items.at(-1));
+        if(!nodes.length||nodes.some(n=>used.has(n)||!(n===label||items.includes(n)||blank(n)||line(n))))continue;
+        const group=replaceGroup(nodes,'data-fdc-powers'),list=make('ul','');
+        saveRepair(root,()=>undo(group));list.append(...items);group.append(label,list);
+        independent.push(group);row.partial=false;
+      }
       if(unread.length||rows.some(r=>r.partial))partialArchives.add(root);
       const cards=rows.map(buildArchive);
       recognizeZeroKO(cards,false);
@@ -311,7 +333,7 @@
           if(decorate(el,'data-fdc-versus'))compactEdges(el);
         }
       }
-      legend(root,cards.at(-1),markAbilities(cards),cards,false);
+      legend(root,cards.at(-1),markAbilities(cards.concat(independent)),cards,false);
       refused.delete(root);return cards.length;
     }catch(error){restore(root);throw error}
   }
