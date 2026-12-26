@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // Seules les références statiques sont concernées. Les requêtes à l’ouverture
 // des galeries et du simulateur lisent déjà la révision effective du manifeste.
-const pages = ['joueurs', 'bestiaire', 'renforts', 'editeur', 'simulateur'];
+const pages = ['joueurs', 'bestiaire', 'renforts', 'editeur', 'maintenance', 'simulateur'];
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const { revision } = JSON.parse(read('config.json'));
 if (typeof revision !== 'string' || !/^[\w.-]{1,80}$/.test(revision)) throw Error('Révision invalide');

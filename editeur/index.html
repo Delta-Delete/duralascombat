@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>Dùralas · Atelier des portraits</title>
-<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.8">
+<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.9">
 <style>:root{
   color-scheme:dark;--text:#eae5da;--muted:#b3ada4;--gold:#e3c18a;--rim:#443e35;--rim2:#766041;
   --serif:Georgia,'Times New Roman',serif;--panel:#191a1c;--shade:#111315;--copper:#c8a373;
@@ -703,10 +703,11 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <button id="verifyGit" class="primary">Vérifier sur GitHub</button>
 <button id="sendGit" class="primary" hidden>Publier la sélection</button></div>
 </dialog>
-<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.8"></script>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.8"></script>
-<script src="../simulateur/lecture.js?v=5.0.0-dev.5.8"></script>
-<script src="./apercu.js?v=5.0.0-dev.5.8"></script>
+<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.9"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.9"></script>
+<script src="../simulateur/lecture.js?v=5.0.0-dev.5.9"></script>
+<script src="./apercu.js?v=5.0.0-dev.5.9"></script>
+<script src="../liens-atelier.js?v=5.0.0-dev.5.9"></script>
 <script>window.AtelierExemples={"vahresh":{"stats":["thérianthrope",485,278,200],"traits":[]},"dilon":{"stats":["chevalier","3 847",677,"2 700"],"traits":[["Aura solaire","Une protection de 2 000 points absorbe les premiers coups.","imblocable"],["Écusson royal","Les dégâts augmentent de 300 par tour."]]},"holith":{"stats":["géant",396,64,348],"traits":[]},"vladimir":{"stats":["humain",168,89,93],"traits":[]},"loup":{"stats":["créature","3 vies",900,600],"traits":[["Meute","Un second loup rejoint le combat si le groupe compte au moins trois adversaires."]]},"oeil":{"stats":["créature","2 vies",720,180],"traits":[["Apprivoisement","Le taux initial est de 70 %. Un coup critique le fait progresser de 20 points."]]},"reine":{"stats":["créature",600,180,250],"traits":[["Essaim","Au moins deux guêpes géantes accompagnent la reine."]]},"dragon":{"stats":["dragon","30 000","5 000","2 500"],"traits":[["Calme millénaire","Le dragon résiste aux paralysies et aux malus de statistiques.","imblocable"],["Puissance ancestrale","Dès quatre adversaires, les statistiques du dragon doublent.","imblocable"],["Écailles de foudre","Pendant les deux premiers tours, une partie des dégâts est absorbée."],["Sortilège","Aux tours pairs, le dragon effectue une attaque magique."],["Orage","Un éclair frappe le sol aux pieds de sa cible.","inactive"]]}};
 window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors combat."],["Garde","Le prochain coup reçu est atténué.","imblocable"],["Seconde chance","Un jet manqué peut être relancé une fois.","utilisée"],["Riposte","Se déclenche à partir du troisième tour.","inactive"],["Frappe précise","Le prochain coup ignore la garde adverse.","bloquée"],["Élan","La vitesse augmente de 10 % à chaque tour."],["Sursaut","Une partie de la vitalité est récupérée.","volée"],["Célérité","Une action supplémentaire peut être jouée."],["Contretemps","La cible perd son prochain bonus de vitesse."],["Résistance","Les effets du poison sont réduits de moitié.","imblocable"],["Dernier souffle","Ce pouvoir se déclenche une seule fois.","utilisée"],["Aubaine","Une attaque critique rétablit la garde."]];
 
@@ -1083,18 +1084,32 @@ window.lireSite=async function(mergeOnly=false){
   ]);
 
   // Ces marqueurs appartiennent à la sauvegarde de l’atelier, jamais au ZIP public.
+  function removedLots(data) {
+    const lots = data?.removedLots;
+    if (lots === undefined) return new Set();
+    if (!Array.isArray(lots) || lots.length > 5000 || lots.some(n => !Number.isSafeInteger(n) || n < 1))
+      throw Error('Liste des lots supprimés invalide dans la sauvegarde.');
+    return new Set(lots);
+  }
   // Un alias retiré après migration ne doit pas revenir à chaque ouverture.
-  function remember(data, ids, Registre) {
+  function remember(data, ids, Registre, removed = new Set()) {
     const list = Object.keys(roster()).filter(id => ids.has(id));
     const extra = additions().filter(key => ids.has(key));
     if (list.length) data.seenPlayers = list;
     if (extra.length) data.seenAdditions = extra;
-    if ((list.length || extra.length) && new Blob([JSON.stringify(data)]).size > Registre.maxBackup)
+    // Un lot encore représenté se protège déjà par la présence d'une fiche.
+    // Seuls les lots vidés volontairement ont besoin d'une trace durable.
+    for (const p of data.portraits) removed.delete(p.lot);
+    if (removed.size > 5000) throw Error('Trop de lots supprimés dans la sauvegarde.');
+    if (removed.size) data.removedLots = [...removed];
+    if ((list.length || extra.length || removed.size) && new Blob([JSON.stringify(data)]).size > Registre.maxBackup)
       throw Error('Sauvegarde supérieure à 96 Mo. Allège les images ou utilise des liens HTTPS.');
     return data;
   }
-  function validate(raw, Registre) {
-    return remember(Registre.validate(raw), seen(raw), Registre);
+  function validate(raw, Registre, prior = []) {
+    const removed = removedLots(raw);
+    for (const lot of prior) removed.add(lot);
+    return remember(Registre.validate(raw), seen(raw), Registre, removed);
   }
   function fromSite(data, Registre) {
     return remember(data, new Set(markers()), Registre);
@@ -1107,17 +1122,23 @@ window.lireSite=async function(mergeOnly=false){
   }
   function remove(data, id, Registre) {
     const known = seen(data);
+    const removed = removedLots(data), portrait = data.portraits.find(p => p.id === id);
+    if (portrait?.lot) removed.add(portrait.lot);
     known.add(id);
     known.add(extraKey(id));
     if (Object.hasOwn(aliases(), id)) for (const name of aliases()[id]) known.add(aliasKey(id, name));
-    return remember(copySettings(data, data.portraits.filter(p=>p.id!==id)),known,Registre);
+    return remember(copySettings(data, data.portraits.filter(p=>p.id!==id)),known,Registre,removed);
   }
   function pendingPlayers(data) {
     const known = seen(data);
     return markers().some(id => !known.has(id));
   }
-  function pending(data) {
-    return pendingPlayers(data) || Array.from({length:16},(_,i)=>i+1).some(lot=>!data.portraits.some(p=>p.lot===lot));
+  function pending(data, online) {
+    if (pendingPlayers(data)) return true;
+    if (!online) return false;
+    const present = removedLots(data);
+    for (const p of data.portraits) present.add(p.lot);
+    return online.portraits.some(p => p.lot && !present.has(p.lot));
   }
   function combine(local, online, Registre, skipLots = false) {
     const copy = p => ({...p, aliases: [...p.aliases]});
@@ -1134,25 +1155,27 @@ window.lireSite=async function(mergeOnly=false){
       for (const key of keys(p)) names.set(key, p);
     }
 
-    const present = new Set(), missing = new Map();
+    const removed = removedLots(local), present = new Set(removed), missing = new Map();
     for (const p of local.portraits) {
       append(p);
       if (p.lot) present.add(p.lot);
     }
     // Une seule fiche du lot suffit. Les suppressions individuelles sont volontaires.
     for (const p of online.portraits) {
-      if (skipLots || !p.lot || present.has(p.lot)) continue;
+      if (!p.lot || present.has(p.lot)) continue;
       if (!missing.has(p.lot)) missing.set(p.lot, []);
       missing.get(p.lot).push(p);
     }
     for (const [lot, records] of missing) {
+      if (skipLots) continue;
       const additions = [], matches = [];
       const previousConflicts = conflicts.length;
       for (const incoming of records) {
         const existing = ids.get(incoming.id.toLowerCase());
         const otherOwner = keys(incoming).some(key => names.has(key) && names.get(key) !== existing);
         if (otherOwner || (existing && (
-          existing.id !== incoming.id ||
+          existing.id !== incoming.id || existing.category !== incoming.category ||
+          (existing.forumId && incoming.forumId && existing.forumId !== incoming.forumId) ||
           Registre.key(existing.name) !== Registre.key(incoming.name) ||
           existing.lot != null
         ))) {
@@ -1167,6 +1190,7 @@ window.lireSite=async function(mergeOnly=false){
       if (conflicts.length !== previousConflicts) continue;
       for (const p of additions) append(p);
       for (const existing of matches) existing.lot = lot;
+      missing.delete(lot); // Les lots différés ou en conflit restent en attente.
       added += additions.length;
       tagged += matches.length;
     }
@@ -1176,11 +1200,14 @@ window.lireSite=async function(mergeOnly=false){
       const {id,forumId,name,category} = incoming;
       const player = category === 'joueur';
       const marker = player ? id : extraKey(id);
-      if (known.has(marker)) continue;
+      // Une migration individuelle ne doit ni contourner un conflit de lot,
+      // ni recréer une fiche supprimée dans un lot connu.
+      if (known.has(marker) || missing.has(incoming.lot)) continue;
       if (player) {
         if (!forumId || !Object.hasOwn(players,id) || players[id] !== forumId) continue;
       } else if (!categories.has(category) || !Object.hasOwn(others,id) || others[id] !== category) continue;
       const current = ids.get(id.toLowerCase());
+      if (removed.has(incoming.lot) || (incoming.lot && !current)) {known.add(marker);continue}
       if (current) {
         if (current.id !== id || current.category !== category ||
             Registre.key(current.name) !== Registre.key(name) ||
@@ -1211,14 +1238,15 @@ window.lireSite=async function(mergeOnly=false){
 
     // Un ajout de nom ne reçoit jamais les autres réglages du site. Le numéro de
     // profil seul ne suffit pas lorsqu’un compte est réutilisé pour un autre rôle.
-    for (const {id, name, category, forumId, aliases: published} of online.portraits) {
-      if (!Object.hasOwn(updates,id)) continue;
+    for (const {id, name, category, forumId, aliases: published, lot} of online.portraits) {
+      if (missing.has(lot) || !Object.hasOwn(updates,id)) continue;
       const isPlayer = category === 'joueur';
       if (isPlayer && (!forumId || players[id] !== forumId || !known.has(id))) continue;
       const current = ids.get(id.toLowerCase());
       for (const alias of updates[id]) {
         const marker = aliasKey(id, alias), key = Registre.key(alias);
         if (known.has(marker) || !published.some(s => Registre.key(s) === key)) continue;
+        if (removed.has(lot)) {known.add(marker);continue}
         if (current) {
           if (current.id !== id || current.category !== category ||
               (isPlayer && current.forumId !== forumId) ||
@@ -1238,7 +1266,7 @@ window.lireSite=async function(mergeOnly=false){
     }
     // Deux registres valides peuvent dépasser ensemble les limites de l'atelier.
     Registre.validate(data);
-    remember(data, known, Registre);
+    remember(data, known, Registre, removed);
     return {data, added, conflicts, tagged};
   }
   global.DuralasFusion = Object.freeze({combine, validate, fromSite, remove, pendingPlayers, pending});
@@ -2071,6 +2099,20 @@ global.DuralasOutils=Object.freeze({install});
     }
     return map;
   }
+  // Les anciennes copies locales n'avaient pas de marqueur de lot supprimé.
+  // La provenance enregistrée à la première retouche contient parfois encore
+  // l'identifiant et le lot d'origine. Une simple absence ne suffit pas.
+  function deletedLots(prior,local){
+    const present=new Set(local.portraits.map(p=>p.id)),removed=new Set();
+    for(const [id,origin] of prior){
+      if(id===opacityId||origin==='absent'||present.has(id))continue;
+      try{
+        const source=Object.fromEntries(JSON.parse(origin));
+        if(source.id===id&&Number.isSafeInteger(source.lot)&&source.lot>0)removed.add(source.lot);
+      }catch{ /* Provenance non reconnue. Conserver la migration habituelle. */ }
+    }
+    return removed;
+  }
   // Conserver la version vue AVANT la première retouche, y compris d’un onglet à l’autre.
   // Une ancienne sauvegarde sans provenance n'est pas assimilée à une retouche récente.
   function track(prior,site,current,next,id){
@@ -2176,7 +2218,7 @@ global.DuralasOutils=Object.freeze({install});
     const message='Dùralas · Portraits · '+changes.join(' et ')+' · '+revision;
     return {files,rows,message,config,registry,reference,local:next,origins:marks};
   }
-  global.DuralasPublication=Object.freeze({origins,track,review,verify,build,checkedPublic});
+  global.DuralasPublication=Object.freeze({origins,deletedLots,track,review,verify,build,checkedPublic});
 })(window);
 
 /* Étape de relecture et autorisation. Le jeton ne fait jamais partie d'une fiche. */
@@ -2463,7 +2505,12 @@ let confirmAction=null,exportData=null,newIdentity=false,request=null;
 const failed=new Set(),missing=p=>!p.src||failed.has(p.src);
 const narrow=global.matchMedia?.('(max-width:934px)');
 const status=s=>$('status').textContent=s;
-function warn(s=''){$('alert').hidden=!s;$('alert').textContent=s}
+let warning='',linkWarning='';
+function warn(s=''){
+  warning=s;
+  $('alert').hidden=!warning&&!linkWarning;
+  $('alert').textContent=[warning,linkWarning].filter(Boolean).join(' ');
+}
 function lock(on){
   busy=on;
   $('workspace').toggleAttribute('inert',on);
@@ -2592,14 +2639,23 @@ $('previousCard').onclick=()=>browse(-1);
 $('nextCard').onclick=()=>browse(1);
 function select(id){
   clearSteps();viewingSite=false;placing=false;dirty=false;
-  selected=data.portraits.find(p=>p.id===id)||data.portraits[0]||null;
+  // Seule l’ouverture sans cible autorise le choix de la première fiche.
+  selected=(id===undefined?data.portraits[0]:data.portraits.find(p=>p.id===id))||null;
   draft=selected?{...selected}:null;
   paint();changed(false);if(draft)readSheet(false);
 }
 function paint(){
+  if(draft&&linkWarning){linkWarning='';warn(warning)}
   renderList();
   $('editor').hidden=!draft;$('emptyRegistry').hidden=!!draft;
-  if(!draft){$('preview').replaceChildren();$('source').removeAttribute('src');return}
+  if(!draft){
+    const available=data.portraits.length>0,empty=$('emptyRegistry');
+    empty.querySelector('h2').textContent=available?'Aucune fiche sélectionnée':'Le registre est vide';
+    empty.querySelector('p').textContent=available?'Choisis un portrait dans la liste ou crée une fiche.':'Ajoute une fiche ou importe une sauvegarde JSON.';
+    $('current').textContent='';$('preview').replaceChildren();$('source').removeAttribute('src');
+    if(available)$('library').open=true;
+    return;
+  }
   $('current').textContent=draft.name;
   $('subtitle').textContent=[R.categories[draft.category],draft.race].filter(Boolean).join('  ·  ');
   const src=$('source'),withImage=!!draft.src;
@@ -2630,7 +2686,7 @@ function controls(){
   $('point').style.left=draft.x+'%';$('point').style.top=draft.y+'%';
 }
 function hasChange(id){
-  if(!reference)return false;
+  if(!reference||!id)return false;
   if(draft?.id===id){
     const before=originalOf(draft);
     return !before||edits.changes(before,draft).length>0;
@@ -2964,17 +3020,17 @@ function profileHelp(){
     'L’aperçu utilise le relevé disponible. Tu peux aussi coller une fiche pour essayer les valeurs d’un combat.';
 }
 $('category').onchange=profileHelp;
-function profile(create){
+function profile(create,request){
   newIdentity=create;
-  const previous=create?null:draft;
+  const previous=create?request:draft;
   $('identityHeader').textContent=create?'Nouvelle fiche':'Identité du combattant';
   $('name').value=previous?.name||'';
   $('category').value=previous?.category||$('filter').value||'joueur';
   $('race').value=previous?.race||'';
   $('playerId').value=previous?.forumId||'';
-  $('playerId').placeholder=previous&&sheetFor(previous)?.url?.includes('rpgsheet')?sheetFor(previous).url:'Ex. 909 ou https://www.lemondededuralas.org/u909';
+  $('playerId').placeholder=!create&&previous&&sheetFor(previous)?.url?.includes('rpgsheet')?sheetFor(previous).url:'Ex. 909 ou https://www.lemondededuralas.org/u909';
   profileHelp();
-  $('aliases').value=previous?.aliases.join('\n')||'';
+  $('aliases').value=previous?.aliases?.join('\n')||'';
   $('identityError').textContent='';$('remove').hidden=create||!data.portraits.some(p=>p.id===draft?.id);
   $('identityDialog').showModal();$('name').focus();
 }
@@ -2997,8 +3053,10 @@ $('identityForm').onsubmit=e=>{
 $('remove').onclick=()=>{
   const old=draft.id;
   ask('Supprimer cette fiche ?','Le portrait et les alias de « '+draft.name+' » seront retirés du registre local.','Supprimer',()=>{
+    let next;
+    try{next=versionWithOpacity(fusion.remove(data,old,R))}
+    catch(error){$('identityError').textContent=error.message;return}
     $('identityDialog').close();
-    const next=versionWithOpacity(fusion?fusion.remove(data,old,R):{...data,portraits:data.portraits.filter(p=>p.id!==old)});
     commit(next,undefined,false,tracked(next,old));
   });
 };
@@ -3007,7 +3065,7 @@ $('rename').onclick=()=>profile(false);
 $('save').onclick=()=>{
   try{return commit(working(),draft.id)}catch(e){warn(e.message)}
 };
-$('undo').onclick=()=>{opacityDraft=undefined;warn();select(selected?.id)};
+$('undo').onclick=()=>{opacityDraft=undefined;warn();select(selected?.id??null)};
 $('filter').onchange=$('missing').onchange=$('onlyChanges').onchange=$('onlyCustom').onchange=$('searchBox').oninput=renderList;
 function localImage(file){
   return new Promise((resolve,reject)=>{
@@ -3160,16 +3218,21 @@ async function start(){
   narrow?.addEventListener?.('change',e=>$('library').open=!e.matches);
   store=await global.AtelierLocal.open();
   let saved;
-  try{saved=await store.read();if(saved)data=await global.migrerWebp(global.DuralasFusion.validate(saved,R))}
+  try{
+    saved=await store.read();
+    origins=pub.origins(store.origins);
+    if(saved)data=await global.migrerWebp(fusion.validate(saved,R,pub.deletedLots(origins,saved)));
+  }
   catch(e){warn('La copie locale est illisible. Le registre du site sera chargé.')}
-  if(data&&global.DuralasFusion.pending(data)){
+  if(data){
     try{
-      const merged=global.DuralasFusion.combine(data,rememberSite(await global.lireSite()),R);
-      data=merged.data;
-      if(merged.conflicts.length)warn('Les retouches sont conservées. Certaines fiches restent à ajouter. Vérifie les noms et alias de '+merged.conflicts.join(', ')+'.');
+      const online=rememberSite(await global.lireSite());
+      if(fusion.pending(data,online)){
+        const merged=fusion.combine(data,online,R);
+        data=merged.data;
+        if(merged.conflicts.length)warn('Les retouches sont conservées. Certaines fiches restent à ajouter. Vérifie les noms et alias de '+merged.conflicts.join(', ')+'.');
+      }
     }catch{warn('La copie locale est intacte. Les nouveaux portraits n’ont pas pu être ajoutés.')}
-  }else if(data){
-    try{rememberSite(await global.lireSite())}catch{}
   }
   if(!data){
     try{data=rememberSite(await global.lireSite())}
@@ -3183,24 +3246,29 @@ async function start(){
       catch(e){warn('Registre du site indisponible. Ta copie locale est conservée.');changed(dirty)}
       finally{lock(false)}
     });
-  origins=pub.origins(store.origins);
   if(reference&&(store.followOpacity||data.opacity===undefined))data=inheritOpacity(data);
   if(reference&&localOpacity()===siteOpacity())origins.delete('@opacity');
   if(!store.available){temporary=true;warn('Stockage local bloqué. Exporte ta sauvegarde JSON avant de quitter.')}
   await pending;
   compareRegistry();
-  const query=new URLSearchParams(global.location?.search||'');
-  const target=query.get('portrait'),kind=query.get('nouveau'),name=query.get('nom')?.trim();
-  select(target);lock(false);
-  // Le lien de suivi est une invitation à relire le formulaire. L’utilisateur valide la création.
-  if(target&&draft?.id!==target)warn('Cette fiche est absente de ta copie locale. Vérifie le registre avant toute retouche.');
-  if(!target&&reference&&['joueur','bestiaire'].includes(kind)&&name&&name.length<=150&&!/[\x00-\x1f]/.test(name)){
-    const account=query.get('profil'),family=query.get('famille');
-    profile(true);
-    $('name').value=name;$('category').value=kind;
-    if(kind==='joueur'&&/^[1-9]\d{0,8}$/.test(account))$('playerId').value=account;
-    if(kind==='bestiaire'&&family&&family.length<=80)$('race').value=family;
-    profileHelp();
+  let target,problem;
+  try{
+    const query=new URLSearchParams(global.location?.search||'');
+    if(!global.LiensAtelier&&query.size)throw Error('Lecture du lien indisponible. Recharge la page.');
+    target=global.LiensAtelier?.read(query);
+    if(target?.portrait&&!data.portraits.some(p=>p.id===target.portrait))
+      throw Error('Cette fiche est absente de ta copie locale. Vérifie le registre avant toute retouche.');
+    if(target?.nouveau&&!reference)throw Error('Le registre du site doit être disponible pour préparer cette fiche.');
+  }catch(error){problem=error.message}
+  // Une création annulée et un lien invalide laissent la sélection vide.
+  select(problem||target?.nouveau?null:target?.portrait);
+  lock(false);
+  if(problem){
+    linkWarning=problem;
+    warn(warning);
+  }else if(target?.nouveau){
+    // L’utilisateur confirme le formulaire avant toute création de brouillon.
+    profile(true,{name:target.nom,category:target.nouveau,forumId:target.profil,race:target.famille});
   }
   global.addEventListener('beforeunload',event=>{
     if(unsaved()||temporary||publication.sending()){event.preventDefault();event.returnValue=true}

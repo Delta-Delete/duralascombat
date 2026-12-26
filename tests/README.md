@@ -31,6 +31,8 @@ La [phase 5.7](../src/PHASE57.md) contrôle toutes les pages des [galeries](phas
 
 La [phase 5.8](../src/PHASE58.md) vérifie les [statuts et totaux](phase58-statut.test.mjs), les [collages](phase58-collage.test.mjs) et le [masquage par le thème](phase58-visibilite.test.mjs). Dans Chrome, un observateur de mutations vérifie qu’une valeur masquée par son contexte n’a pas été déplacée puis remise en place.
 
+La [phase 5.9](../src/PHASE59.md) vérifie les [lots de l’atelier](phase59-lots.test.mjs), les [pages de l’annuaire](phase59-annuaire.test.mjs) et les [liens vers l’atelier](phase59-liens.test.mjs). Le [chargement local des deux outils](outils-staff.mjs) utilise des réponses simulées. Pour isoler cette phase, lancer `node --test tests/phase59-*.test.mjs`.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.

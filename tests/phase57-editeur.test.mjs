@@ -11,7 +11,8 @@ const {window}=new JSDOM(read('editeur/index.html'),{
 after(()=>window.close());
 const {document}=window;
 const scripts=[...document.querySelectorAll('script[src]')];
-const fichiers=['hud.js','sources-fiches.js','simulateur/lecture.js','editeur/apercu.js'];
+const fichiers=['hud.js','sources-fiches.js','simulateur/lecture.js','editeur/apercu.js','liens-atelier.js'];
+assert.equal(scripts.length,fichiers.length);
 for(const [i,s] of scripts.entries()){
   assert.equal(new URL(s.src).pathname,'/duralascombat/'+fichiers[i]);
   Object.defineProperty(document,'currentScript',{value:s,configurable:true});
