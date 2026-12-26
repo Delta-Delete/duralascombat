@@ -386,7 +386,7 @@ script.demarrer=function(hud,data,lecture){
       const scoped=c.hasAttribute('data-fdc-portrait'),ambiguous=scoped&&!c.dataset.fdcPortrait;
       const p=auxiliary||original||ambiguous?null:hud.getProfile(scoped?c.dataset.fdcPortrait:name),id=p&&registry.get(p.name),out=c.dataset.ko==='1';
       const row=add($('matches'),'li','');
-      add(row,'b',name+(out?' · K.O.':c.dataset.retired==='1'?' · Fiche barrée':''));
+      add(row,'b',name+(out?' · K.O.':c.dataset.fdcOffline?' · Hors service':c.dataset.retired==='1'?' · Fiche barrée':''));
       if(out)ko++;
       if(original){
         found++;
@@ -412,7 +412,7 @@ script.demarrer=function(hud,data,lecture){
     }
     for(const [i,t] of teams.entries()){
       const r=hud.compare(t),label='Équipe '+(i+1);
-      const values=r.members.map(m=>m.name+' ('+(m.out?'K.O.':m.speed)+')').join(' + ');
+      const values=r.members.map(m=>m.name+' ('+(m.offline?'Hors service':m.out?'K.O.':m.speed)+')').join(' + ');
       const line=add($('teams'),'p','');
       add(line,'b',label+' · ');
       const provided=r.published.replace(/\s+/g,'');

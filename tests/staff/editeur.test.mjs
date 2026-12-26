@@ -85,6 +85,18 @@ test('Atelier • ne pas mélanger deux fiches, reprendre une citation, ni subst
   }
 });
 
+test('Atelier • contrôler le titre du tableau et les corrections avant de reprendre une fiche de joueur',()=>{
+  const fiche=(nom,pv)=>'<table><tr><td>Portrait</td><th>Stats &amp; équipements de '+nom+'</th></tr>'+
+    '<tr><td>Vitalité</td><td>'+pv+'</td></tr><tr><td>Vitesse</td><td>1 020</td></tr>'+
+    '<tr><td>Dégâts</td><td>110 (+100/t)</td></tr></table>';
+  assert.throws(()=>apercu.coller(fiche('Bertrand','410'),model),/nom de la fiche/i);
+  for(const pv of ['<s>410</s> 350','410<br>350','410\n350']){
+    assert.throws(()=>apercu.coller(fiche('Pierre',pv),model),/statistique/i);
+    assert.throws(()=>apercu.coller('Vitalité : '+pv+'\nVitesse : 32\nDégâts : 90',model),/statistique/i);
+  }
+  assert.deepEqual(Array.from(apercu.coller(fiche('Pierre','1 230'),model).stats),[1230,1020,'110 (+100/t)']);
+});
+
 test('Atelier • conserver le cadre, le miroir et l’opacité individuelle d’une image locale puis les régler en direct',()=>{
   const src='data:image/png;base64,iVBORw0KGgo=';
   const hud=afficher(base,{...model,src,portraitOpacity:0,mirror:true});

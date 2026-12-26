@@ -228,10 +228,15 @@
     }
     const mixed=archiveMixedRows(label,first,title,abilities);
     if(mixed)return mixed;
-    const explicitArchive=archiveExplicitRows(label,first,title);
-    if(explicitArchive)return explicitArchive;
-    const extendedArchive=archiveExplicitRows(label,first,title,true);
-    if(extendedArchive)return extendedArchive;
+    const explicitArchive=archiveExplicitRows(label,first,title)||archiveExplicitRows(label,first,title,true);
+    if(explicitArchive){
+      // Une lame en texte passe aussi par le lecteur générique. Pour ce tirage,
+      // conserver la portée de l’effet barré et sa validation comme avec l’image.
+      if(combat&&!direct&&star(first)&&plainEmphasis(first.nextSibling)&&/^lame\s/i.test(trim(first.nextSibling.textContent))&&
+         /Tarot Toro\s*:\s*[♠♥♦♣]\s*:/iu.test(explicitArchive.list?.textContent)&&combatDetail(label))
+        return markedOldPowers(label,first)||explicitArchive;
+      return explicitArchive;
+    }
     const spoilerArchive=archiveSpoilerRows(label,first,title);
     if(spoilerArchive)return spoilerArchive;
     if(combat&&!direct&&(first?.nodeType===3||plainEmphasis(first)||is(first,'span')&&is(first.firstChild,strike))&&combatDetail(label)){

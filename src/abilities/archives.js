@@ -47,6 +47,11 @@
     if(rows.length<2||!archivedAbilityEnd(n))return;
     return {label,last,rows};
   }
+  // Forumactif remplace parfois l’image d’une lame par son alt. Lire la
+  // même notation dans les deux cas, sans fusionner les nœuds du message.
+  const suitImage=n=>is(n,'img.emojione')&&/^[♠♥♦♣]$/u.test(n.alt)&&!displayHidden(n)&&
+    Array.from(n.attributes).every(a=>/^(?:class|title|width|height|src|alt|loading)$/.test(a.name));
+  const suitLine=nodes=>nodes.map(n=>is(n,'img')?n.alt:n.textContent).join('').trim();
   // Les étoiles introduisent une capacité, jamais un commentaire libre.
   // Une liste mal terminée reste entièrement native. La lecture se limite
   // aux nœuds de surface, sans lire les pouvoirs cachés dans les spoilers.
@@ -77,10 +82,15 @@
         variant=true;
       }else if(abilityText(desc,/^:$/)){
         let next=desc.nextSibling;
-        if(line(next)&&is(next.nextSibling,'img.emojione')&&/^[♠♥♦♣]$/u.test(next.nextSibling.alt)&&
-           !displayHidden(next.nextSibling)&&abilityText(next.nextSibling.nextSibling,/^:$/)){
+        if(line(next)&&!next.attributes.length){
           const icon=next.nextSibling;
-          parts.push(next,icon,icon.nextSibling);next=icon.nextSibling.nextSibling;
+          if(rawProtected?.has(icon))return;
+          if(abilityText(icon,/^[♠♥♦♣]\s*:$/u))parts.push(next,icon);
+          else if((suitImage(icon)||abilityText(icon,/^[♠♥♦♣]$/u))&&
+                  abilityText(icon.nextSibling,/^:$/)&&!rawProtected?.has(icon.nextSibling))
+            parts.push(next,icon,icon.nextSibling);
+          else return;
+          next=parts.at(-1).nextSibling;
         }
         if(is(next,'span')&&!next.attributes.length&&next.childNodes.length===1&&is(next.firstChild,strike)&&
            !next.firstChild.attributes.length&&!next.firstChild.children.length&&next.firstChild.textContent.trim()){

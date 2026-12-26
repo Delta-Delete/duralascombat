@@ -42,6 +42,14 @@
       }
     }
     if(round)roundHealth(root,head,health);
+    // Le juge remplace les PV d'une tourelle arrêtée par son statut.
+    // Ni une condition à côté du champ ni une ancienne valeur ne suffisent.
+    if(!fiche&&!head.out&&!hp.children.length&&!health.after.length&&offlineStatus.test(hp.textContent.trim())&&
+       is(head.name,'.invocation,.pnj,.bestiaire-nom,.bestiaire,.bestiaire-créature')&&
+       /^(?:tourelle\b|[^()]+\(tourelle\b[^()]*\)$)/i.test(head.name.textContent.trim())){
+      health.offline=true;
+      head.retired=true;
+    }
     let prior=head.end===hp?health.end:head.end;
     const fields=[];
     let label=step(prior);

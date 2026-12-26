@@ -193,6 +193,26 @@ function scenarios(document, hud) {
       expect(root.querySelector('.fdc-stats .vitalité').textContent === '100', 'PV du pouvoir attribués au joueur');
     }});
   }
+  const reserve = status => alpha + '<span class="bestiaire-champ">Capacités spéciales</span> : ' +
+    power(status).replace('</li>', ' et <strong class="vitalité">1500</strong></li><br>');
+  for (const status of ['utilisée', 'bloquée', 'non_applicable', 'annulée', 'non_réalisable',
+    'imblocable utilisée', 'active utilisée', 'partition utilisée', 'partition non_réalisable',
+    'imblocable bloquée', 'imblocable annulée']) {
+    const post = postOf(teams(reserve(status)));
+    const item = post.querySelector('li');
+    check('deux valeurs dans ' + status, post, 'enhancePost', '', 'auto', {cards: 3, verify(expect, root) {
+      expect(item.closest('[data-fdc]') === root.querySelector('[data-fdc]'), 'puce détachée du combattant');
+      expect(item.querySelectorAll('.vitalité').length === 2, 'PV imbriqués perdus');
+      expect(hud.compare(root.querySelector('[data-fdc-team]')).total === 495, 'vitesse du camp modifiée');
+      if (status === 'imblocable utilisée') expect(item.dataset.fdcState === 'shield-used', 'double état perdu');
+    }});
+  }
+  check('classe étrangère dans une capacité barrée', postOf(teams(reserve('utilisée autre'))),
+    'enhancePost', 'li.autre', 'auto', {strike:true});
+  check('valeur masquée dans une capacité composée', postOf(teams(reserve('imblocable utilisée')
+    .replace('class="vitalité">1500', 'class="vitalité permanent">1500'))), 'enhancePost', '.permanent');
+  check('correction individuelle dans une capacité composée', postOf(teams(reserve('imblocable utilisée')
+    .replace('class="vitalité">1500', 'class="vitalité crossed">1500'))), 'enhancePost', '.crossed', 'auto', {strike:true});
   const defeated = html => '<div class="combat-vaincu">' + html + '</div>';
   for (const value of ['0','MORT','110']) {
     const post = postOf(title + defeated(alpha.replace('100',value)) + versus + beta);
@@ -270,7 +290,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
       '--headless', '--disable-background-networking', '--no-first-run', '--user-data-dir=' + join(folder, 'profil'),
       '--dump-dom', pathToFileURL(page).href
     ], {encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe']});
-    assert.ok(html.includes('>VISIBILITE/82</body>'), html.slice(-950));
+    assert.ok(html.includes('>VISIBILITE/96</body>'), html.slice(-950));
   } finally {
     rmSync(folder, {recursive: true, force: true, maxRetries: 3});
   }

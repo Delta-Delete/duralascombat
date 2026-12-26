@@ -222,6 +222,45 @@ test('Suivi • un autre nom, même déclaré en second, ne laisse aucun champ d
   }
 });
 
+test('Suivi • un titre de profil décalé dans une autre colonne identifie toujours son propriétaire',async t=>{
+  const heading=name=>'<table class="forumline"><tr><td>Portrait</td><th class="thHead">'+
+    'Stats &amp; équipements de <strong>'+name+'</strong></th></tr><tr><td colspan="2">'+basic+'</td></tr></table>';
+  const side=name=>basic.replace('<table>','<table><tr><td></td><td>'+title(name)+'</td></tr>');
+  const answers={u1rpgsheet:heading('Nuit'),u2rpgsheet:side('Aube').replace('<td>30</td>','<td></td>')};
+  const {window,scan,get,exported}=await open(t,{answers});
+  await scan();
+  for(const entry of await exported())rejected(entry,/nom de la fiche/i);
+  assert.doesNotMatch(get('list').textContent,/Elfe|Archer|410/);
+  const model=portraits.portraits[0];
+  for(const make of [heading,side]){
+    const page=window.DuralasSources.parsePage(make('Aube'));
+    assert.deepEqual(Array.from(page.parse(model).stats),[410,30,28]);
+    assert.throws(()=>page.parse({name:'Nuit'}),/nom de la fiche/i);
+  }
+});
+
+test('Suivi • les statistiques corrigées ou multiples ne sont jamais fusionnées dans le relevé',async t=>{
+  const hp=value=>basic.replace('<td>410</td>','<td>'+value+'</td>');
+  const answers={u1rpgsheet:hp('<s>410</s> 350'),u2rpgsheet:hp('410<br>350')};
+  const {window,scan,get,exported}=await open(t,{answers});
+  await scan();
+  for(const entry of await exported())rejected(entry,/statistique/i);
+  assert.doesNotMatch(get('list').textContent,/410350/);
+  const api=window.DuralasSources, model=portraits.portraits[0];
+  for(const html of [hp('<strong>410</strong><strong>350</strong>'),hp('<p>410</p><p>350</p>'),
+    hp('1 23'),hp('410').replace('<td>30</td>','<td><del>30</del>40</td>'),
+    hp('410').replace('<td>28</td>','<td>28</td><td>49</td>')]){
+    assert.throws(()=>api.parse(html,model),/statistique/i);
+    rejected(api.playerReport(html,model),/statistique/i);
+  }
+  answers.u1rpgsheet=hp('<div><img alt="410/900"></div>&nbsp;<span>(410 / 900)</span>').replace('>30<','>−1 230<');
+  answers.u2rpgsheet=hp('1&nbsp;230').replace('>28<','>30%<');
+  await scan();
+  const [first,second]=await exported();
+  assert.deepEqual(first.sheet.stats,['410/900',-1230,28]);
+  assert.deepEqual(second.sheet.stats,[1230,30,'30%']);
+});
+
 test('Suivi • le nom d’un familier dans les informations libres ne change pas le propriétaire de la fiche',async t=>{
   const withPet=content=>basic.replace('<table>','<table><tr><td>Familier</td><td>'+content+'</td></tr>');
   const answers={
@@ -236,6 +275,29 @@ test('Suivi • le nom d’un familier dans les informations libres ne change pa
     assert.deepEqual(Array.from(page.parse({name:row.name}).stats),row.sheet.stats);
     assert.throws(()=>page.parse({name:'Autre'}),/nom de la fiche/i);
   }
+});
+
+test('Suivi • après relecture le filtre et le JSON portent sur les mêmes joueurs',async t=>{
+  const partial=basic.replace('<td>30</td>','<td></td>');
+  const answers={u1rpgsheet:partial,u2rpgsheet:partial};
+  const {get,scan,filter,exported,hits}=await open(t,{answers});
+  await scan();
+  filter('search','elfe');
+  assert.equal((await exported()).length,2);
+  answers.u1rpgsheet=basic.replace('Elfe','Géant');
+  await scan();
+  assert.equal(get('list').querySelectorAll('article').length,1);
+  assert.equal(get('list').querySelector('h2').textContent,'Nuit');
+  assert.deepEqual((await exported()).map(p=>p.name),['Nuit']);
+  answers.u2rpgsheet=()=>new Response('',{status:503});
+  await scan();
+  assert.equal(get('search').value,'elfe');
+  assert.equal(get('list').childElementCount,0);
+  assert.match(get('summary').textContent,/^0 personnages/);
+  assert.ok(get('download').disabled&&get('scan').disabled);
+  filter('search','geant');
+  assert.deepEqual((await exported()).map(p=>p.name),['Aube']);
+  assert.equal(hits('u1rpgsheet').length,2);
 });
 
 test('Suivi • une ligne Nom en deux cellules contredisant le titre interdit aussi un relevé partiel',async t=>{

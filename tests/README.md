@@ -127,6 +127,7 @@ DURALAS_CORPUS="../Duralas-Corpus-Public-201-AUD008" npm run test:corpus
 | [activation/pilote](activation/pilote.test.mjs) | Modes, annuaire, exclusions, double démarrage, échecs de ressources et restauration |
 | [stats/calcul](stats/calcul.test.mjs) | Conservation des valeurs manuelles, limites d’équipe, K.O., cas ambigus et 50 groupes |
 | [rendu/cartes-et-legende](rendu/cartes-et-legende.test.mjs) | Capacités, butins, immunités, citations, mises en forme et zones réservées |
+| [Lames](archives/lames.test.mjs) et [protections](archives/protections.test.mjs) | Même lecture pour une image, un symbole seul ou fusionné au texte. Les Mirages autonomes de fin de duel restent distincts des mentions dans une capacité. |
 | [archives/exceptions](archives/exceptions.test.mjs) | Inventaire des couples sujet/message et témoins synthétiques de compatibilité |
 | [Archives](archives/) et [notes](archives/notes.test.mjs) | Formes réduites des 113 tours, témoins voisins, deuxième lecture et restauration des nœuds |
 | [Acteurs](archives/audit-acteurs.test.mjs), [capacités](archives/audit-capacites.test.mjs) et [limites](archives/audit-limites.test.mjs) | Fiches manquantes, capacités, listes séparées, captures, variations par tour et témoins négatifs |

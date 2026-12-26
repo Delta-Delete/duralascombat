@@ -68,6 +68,7 @@
       wrap.dataset.personnage=id;
       if(out)wrap.dataset.ko='1';
       if(retired)wrap.dataset.retired='1';
+      if(health.offline)wrap.dataset.fdcOffline='1';
       if(card.partial)wrap.dataset.partial='1';
       if(card.ambiguousHeading)wrap.dataset.fdcAmbiguousHeading='1';
       if(label&&(card.repeated||duplicateLabels.has(label)))wrap.dataset.fdcWarning='capacites-double';

@@ -13,9 +13,15 @@
     if(defeatedBlock(box))return true;
     // Les vraies listes sont déjà exclues de la recherche des combattants.
     // Une puce libre peut décrire une invocation avec ses propres statistiques.
-    return is(box,'li.capacité_spéciale:is(.utilisée,.annulée,.bloquée,.non_applicable,.non_réalisable)')&&
-      box.attributes.length===1&&box.classList.length===2&&!box.closest('ul,ol')&&
-      box.querySelectorAll(vital).length===1&&!box.querySelector('.titre,.combat-séparation,.vitesse-equipe');
+    if(!is(box,'li.capacité_spéciale:is(.utilisée,.annulée,.bloquée,.non_applicable,.non_réalisable)')||
+       box.attributes.length!==1||box.closest('ul,ol')||box.querySelector('.titre,.combat-séparation,.vitesse-equipe'))return false;
+    // Un état du tour peut compléter une partition, un bouclier ou la
+    // classe de base « active ». Une classe CSS inconnue reste suspecte.
+    if(box.classList.length!==2&&!(box.classList.length===3&&is(box,'.imblocable,.active,.partition')))return false;
+    const values=box.querySelectorAll(vital);
+    // Plusieurs seuils de PV sont possibles dans un même effet. Ne pas
+    // étendre cette exception à des fiches de combattants imbriquées.
+    return values.length===1||values.length>1&&Array.from(values).every(hp=>!bareName(hp.previousElementSibling));
   }
   // Un style du forum peut dépendre de la position de la statistique dans
   // le message. Une fois déplacée dans une carte, elle a déjà perdu ce contexte.

@@ -102,10 +102,12 @@
     return node;
   }
 
-  function list(){
+  function list(onlyChanges=false){
     const query=key(el('search').value), flag=el('filter').value;
-    selection=rows.filter(p=>key([p.name,p.race,p.classe].join(' ')).includes(query)&&
+    const filtered=rows.filter(p=>key([p.name,p.race,p.classe].join(' ')).includes(query)&&
       (!flag||(flag==='done')===!!p.record));
+    if(onlyChanges&&filtered.length===selection.length&&filtered.every((p,i)=>selection[i]===p))return controls();
+    selection=filtered;
     el('list').replaceChildren();
     descriptions.clear();
     const count=selection.filter(p=>p.record).length;
@@ -243,7 +245,9 @@
     }finally{
       checking.abort();
       checking=null;
-      controls();
+      // Les races et classes ont pu changer, même après un arrêt partiel.
+      // L’export doit refléter la recherche sans recharger les cartes inchangées.
+      list(true);
     }
   }
 

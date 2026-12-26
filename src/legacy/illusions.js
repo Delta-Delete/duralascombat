@@ -40,7 +40,17 @@
            !/^Mirage\s*:\s*Subit les dégâts à la place d(?:e |['’])[^:]{1,90}\.?$/i.test(item.textContent.trim()))continue;
         label=next;last=item;loose=[item];next=step(item);
       }
-      if(!is(next,'.combat-séparation,[data-fdc]')||(!originals.has(next)&&!(visibleMarker(next,root)&&versus(next.textContent))))continue;
+      // En fin de message, exiger une ligne de PV positifs déjà reconnue
+      // par readProtections sur le porteur qui la précède immédiatement.
+      const terminal=!next;
+      if(terminal){
+        if(dead||loose||!integer(hp.textContent)||!effect(name)||!effect(hp))continue;
+        if(bar!==root){
+          const end=step(bar);
+          if(!is(bar,'div')||bar.attributes.length||bar.parentElement!==root||
+             end&&(!is(end,'div.clear')||end.childNodes.length||step(end)))continue;
+        }
+      }else if(!is(next,'.combat-séparation,[data-fdc]')||(!originals.has(next)&&!(visibleMarker(next,root)&&versus(next.textContent))))continue;
       let prev=step(first,'previousSibling');
       // Italique resté ouvert entre un effet de protection et son camp.
       if(!prev&&is(first.parentElement,'em')&&!first.parentElement.attributes.length)prev=step(first.parentElement,'previousSibling');
@@ -51,7 +61,8 @@
         let found=false,actor=prev;
         while(is(actor,'[data-fdc]')&&originals.has(actor)){
           if(Array.from(actor.querySelectorAll('li')).some(li=>!li.closest(reservedZones)&&!displayHidden(li)&&readableChildren(li)&&
-             /^Mirage\s*:\s*Crée une image rémanente/i.test(li.textContent.trim()))){found=true;break}
+             (!terminal||mirageAbility(li))&&/^Mirage\s*:\s*Crée une image rémanente/i.test(li.textContent.trim()))){found=true;break}
+          if(terminal)break;
           const before=step(actor,'previousSibling');
           actor=!before&&is(actor.parentElement,'em')&&!actor.parentElement.attributes.length?
             step(actor.parentElement,'previousSibling'):before;

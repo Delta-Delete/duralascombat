@@ -49,7 +49,11 @@ Butin : x1 branche ensorcelée
 
 Chaque ligne illustre une variante. Un butin reconnu conserve les liens, les mentions barrées et les conditions écrites par l’arbitre. Il ne donne aucun état de capacité et n’arrête pas le décompte des vitesses. Un titre de récompenses collectives reste distinct des gains individuels. Le texte du message enregistré ne change pas.
 
-Un total saisi reste prioritaire. Seul `auto` demande un calcul. Les K.O. reconnus et les protections Mirage ne contribuent pas au total. Certaines écritures ambiguës peuvent encore donner un total incorrect en V4.20. Si une vitesse dépend d’un effet complexe, saisir directement le total décidé par l’arbitre.
+Un total saisi reste prioritaire. Seul `auto` demande un calcul. Les K.O. reconnus et les protections Mirage ne contribuent pas au total. Si une vitesse dépend d’un effet complexe, saisir directement le total décidé par l’arbitre.
+
+Pour une tourelle à l’arrêt, écrire `<strong class="vitalité">HORS-SERVICE</strong>` dans la fiche de l’invocation à la place du nombre de PV. La 5.23 exclut sa vitesse et conserve son statut sans lui attribuer un K.O. Si l’arrêt est conditionnel, le calcul reste en attente.
+
+Dans les anciens duels, une ligne autonome de Mirage à PV positifs peut terminer le message juste après le combattant qui crée l’image rémanente. Une mention au milieu d’une capacité reste dans son texte. Les symboles de lames ♠, ♥, ♦ et ♣ sont lus sous forme de caractères ou d’images du forum.
 
 La version 4.9 reconnaît également des séparateurs décoratifs, des titres de quête avec deux camps confirmés, des doubles nommés, des listes mal fermées et des groupes de monstres barrés. Le moteur restaure la présentation du forum si la lecture n’est pas sûre. Corriger la balise d’origine lorsqu’un attribut HTML contient par erreur une capacité ou le début d’un autre bloc. Le HUD n’exécute pas de balisage contenu dans un attribut.
 

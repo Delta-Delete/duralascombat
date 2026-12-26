@@ -47,6 +47,13 @@ test('Calcul identique sur le forum et dans les deux lecteurs de collage', () =>
     }
   }
 });
+test('Tourelle en panne • même somme après collage avec ou sans images', () => {
+  for (const published of ['auto','918']) {
+    const body = input('HORS-SERVICE', 200, published)
+      .replace('class="humain">Aube', 'class="pnj">Tourelle Nord');
+    for (const images of [true,false]) check(paste(body, images),305,published);
+  }
+});
 test('Un fragment BBCode masqué suspend une somme sans altérer la suivante', () => {
   for (const [tag, option] of [['size','0'],['size','0px'],['color','transparent'],['color','#fff0'],['color','#ab008800']]) {
     const field = '1['+tag+'='+option+']928[/'+tag+']90';

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "mode": "forum",
-  "revision": "5.22",
+  "revision": "5.0.0-dev.5.23",
   "sujets": [
     6920,
     7029,

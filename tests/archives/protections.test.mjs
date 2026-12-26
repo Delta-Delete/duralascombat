@@ -16,8 +16,8 @@ const actor = name => '<strong class="humain">' + name + '</strong> : <strong cl
 const duel = (first, second = actor('Aube')) => '<div class="titre">Combat</div><br>' +
   '<em>Vitesse totale de l’équipe : <strong class="vitesse">auto</strong></em><br>' +
   first + '<br><div class="combat-séparation">Contre</div><br>' + second;
-const protection = (name, hp) =>
-  '<strong class="invocation">' + name + '</strong> : <strong class="vitalité">' + hp + '</strong>';
+const protection = (name, hp, kind = 'invocation') =>
+  '<strong class="' + kind + '">' + name + '</strong> : <strong class="vitalité">' + hp + '</strong>';
 const mirage = protection('Mirage', 135);
 const image = protection('Image rémanente', 135) +
   '<br>* <em>Mirage</em> : Subit les dégâts à la place d’Ehawee.';
@@ -91,6 +91,55 @@ test('t4883 #125614 • un Mirage barré à zéro est K.O., le propriétaire res
     assert.deepEqual(cards.map(c => c.dataset.ko === '1'), [false, true, false]);
   });
   replay(4883, 125615, html, 2, noProtection);
+});
+
+const creation = '<br><span class="bestiaire-champ">Capacités spéciales</span> :<br>' +
+  '<li class="capacité_spéciale"><em>Mirage</em> : Crée une image rémanente du personnage.</li>';
+const finalMirage = hp => '<br><br>' + protection('Mirage', hp, 'bestiaire-nom');
+const withFooter = (html, footer) => (doc, id) => {
+  const post = message(doc, html, id);
+  post.insertAdjacentHTML('beforeend', footer);
+  return post;
+};
+
+test('Le Mirage actif qui clôt le combat conserve ses PV et la capacité du porteur', () => {
+  for (const [topic, id, hp] of [[4879, 125081, 1000], [4382, 116743, 1000], [4637, 120118, 1000], [4637, 123249, 190]]) {
+    const html = duel(actor('Aube'), actor('Iris') + creation + finalMirage(hp));
+    for (const [thread, postId] of [[topic, id], [topic, id + 1], [topic + 1, id]]) {
+      const source = postId === id ? withFooter(html, '<div class="clear"></div>') : html;
+      replay(thread, postId, source, 3, (post, [, owner, copy]) => {
+        assert.ok(checkProtection(post, 'Mirage', hp) === copy);
+        assert.equal(owner.querySelector('li').textContent, 'Mirage : Crée une image rémanente du personnage.');
+        assert.equal(owner.querySelector('li').dataset.fdcState, 'normal');
+        assert.equal(post.querySelectorAll('li').length, 1);
+      });
+    }
+  }
+});
+
+test('Une mention, une citation ou une capacité du camp opposé ne crée pas de Mirage final', () => {
+  const owner = actor('Iris') + creation;
+  const tail = finalMirage(190);
+  for (const source of [
+    duel(owner, actor('Aube') + tail),
+    duel(actor('Aube'), owner + '<br>' + actor('Lys') + creation.replace('Crée', 'Observe') + tail),
+    duel(actor('Aube'), owner.replace('Crée une image', 'Observe une image') + tail),
+    duel(actor('Aube'), owner.replace('<em>', '<em hidden>') + tail),
+    duel(actor('Aube'), owner + '<blockquote>' + tail + '</blockquote>'),
+    duel(actor('Aube'), owner + '<div hidden>' + tail + '</div>'),
+    duel(actor('Aube'), owner + tail + '<br>Récit du tour.'),
+    withFooter(duel(actor('Aube'), owner + tail), '<div class="clear"></div>Récit du tour.'),
+    duel(actor('Aube'), owner + tail.replace('190', '190 ?'))
+  ]) replayArchive(995, 234, source, post => assert.ok(!post.querySelector('[data-fdc][data-personnage="mirage"]')));
+});
+
+test('Un Mirage à zéro dans le texte de la capacité reste dans la puce', () => {
+  const nested = '<span><strike>' + finalMirage(0) + '</strike></span>';
+  const owner = actor('Iris') + creation.replace('</li>', nested + '</li>');
+  replay(995, 234, duel(actor('Aube'), owner), 2, (post, [, card]) => {
+    assert.equal(card.querySelector('li strike .vitalité').textContent, '0');
+    assert.ok(!post.querySelector('[data-fdc-effect="auxiliaire"]'));
+  });
 });
 
 function checkStates(card, archived) {

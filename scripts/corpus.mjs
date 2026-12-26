@@ -96,6 +96,7 @@ const inserted = new Map([
   ['p110277', [9]],
   ...['p110373', 'p110685'].map(id => [id, [13]]),
   // AUD-008
+  ['p116743', [2]],
   ...['p102017', 'p102095', 'p102114', 'p117251', 'p142108', 'p142153', 'p142443', 'p142580'].map(id => [id, [0]]),
   ...['p142737', 'p142948'].map(id => [id, [0]]),
   ...['p65072', 'p65398', 'p65483', 'p66364', 'p66556', 'p67482', 'p80673', 'p84705'].map(id => [id, [0, 1]]),
@@ -123,6 +124,11 @@ const additions = new Map([
 // Les références de départ précèdent la lecture des K.O. annotés.
 // Contrôler chaque occurrence, y compris celle absente des anciens relevés.
 const fallenTeams = new Set(['p164811','p165101']);
+// Le dernier effet autonome est devenu une carte sans vitesse. Aucun de
+// ces ajouts ne doit modifier les deux combattants ni absorber une capacité.
+const finalMirages = new Map([
+  ['p116743', '1000'], ['p120118', '1000'], ['p123249', '190'], ['p125081', '1000']
+]);
 const duelPortraits = new Set(['p84705','p86828','p86897','p87285']);
 // Le thème barre ces combattants sans changer les PV écrits dans le tour.
 const retirements = new Map([
@@ -158,6 +164,12 @@ for (const row of rows) {
   const fail = why => issues.add(id + ' • ' + why);
   const {cards, teams, warnings} = isolated;
   const actual = indexed(cards);
+  if (finalMirages.has(id)) {
+    const mirage = cards[2];
+    if (cards.length !== 3 || mirage.canonical !== 'mirage' || mirage.stats !== finalMirages.get(id) ||
+        mirage.ko || mirage.retired || mirage.abilities.length || mirage.art)
+      fail('Mirage de fin de duel absent ou altéré');
+  }
   for (const [name, stats] of retirements.get(id) || []) {
     const card = actual.get(JSON.stringify([name, 1]));
     if (card?.retired !== '1' || card.ko || card.stats !== stats)

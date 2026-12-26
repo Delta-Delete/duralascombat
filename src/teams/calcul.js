@@ -145,17 +145,22 @@
       const speed=n.querySelector('.fdc-head > .fdc-stats > .vitesse');
       const name=n.querySelector('.fdc-head > strong');
       if(!speed||!name){uncertain='fiche';break}
-      const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
+      const s=speed.textContent.trim(),v=integer(s);
       const hp=n.querySelector('.fdc-head > .fdc-stats > .vitalité');
+      const health=hp&&healthReading(hp);
+      const offline=n.dataset.fdcOffline==='1'&&offlineStatus.test(health?.text);
+      const out=n.dataset.ko==='1'||offline;
       if(maskedField(speed,masked)||maskedField(name,masked)||
          concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
-      else if(!hp||maskedField(hp,masked)||healthReading(hp).uncertain)uncertain='vitalité';
-      else if(n.dataset.retired==='1')uncertain='retrait';
+      else if(!hp||maskedField(hp,masked)||health.uncertain||!offline&&offlineLabel.test(health.text))uncertain='vitalité';
+      else if(n.dataset.retired==='1'&&!offline)uncertain='retrait';
       else if(!out){
         if(v===null||!simpleSpeed(speed))uncertain='modificateur';
         else sum+=v;
       }
-      members.push({name:name.textContent.trim(),out,speed:s});
+      const member={name:name.textContent.trim(),out,speed:s};
+      if(offline)member.offline=true;
+      members.push(member);
     }
     if(!members.length)return result(null,'groupe');
     if(!Number.isSafeInteger(sum))uncertain='valeur';

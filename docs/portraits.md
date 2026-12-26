@@ -34,7 +34,9 @@ Les avatars représentent la version visible lors du relevé, parfois en tenue d
 
 Dans le [suivi des joueurs](https://delta-delete.github.io/duralascombat/suivi-joueurs/), **Vérifier les fiches** charge le même lecteur de capacités que la galerie. La consultation de l’annuaire seule ne charge pas le moteur. Si la vérification s’interrompt, relance-la pour reprendre les fiches manquantes. **Exporter le relevé** conserve les états combinés et les descriptions. Pour une fiche incomplète, vérifie les champs et le motif du refus dans le JSON avant de réutiliser les valeurs.
 
-Sur la branche de développement, le suivi refuse les statistiques provenant de plusieurs tableaux et les identités contradictoires. Forumactif peut placer la race et la classe dans un second tableau de la même fiche. En cas de conflit, le relevé indique le refus et écarte les champs de la fiche. Une nouvelle lecture en échec ne conserve pas les anciennes statistiques.
+Le suivi refuse les statistiques provenant de plusieurs tableaux et les identités contradictoires, y compris si un portrait précède le titre de la fiche. Forumactif peut placer la race et la classe dans un second tableau de la même fiche. En cas de conflit, le relevé indique le refus et écarte les champs de la fiche. Une nouvelle lecture en échec ne conserve pas les anciennes statistiques.
+
+Si le suivi ou l’atelier signale une statistique ambiguë, vérifier dans la source quelle valeur retenir. Une ancienne valeur barrée ou deux nombres sur des lignes différentes peuvent provoquer ce refus. Les milliers comme `1 230`, les PV comme `410/901`, les vitesses négatives et les pourcentages restent acceptés. Après vérification, la liste et l’export tiennent compte de la race et de la classe relues.
 
 ## Vérifier les cadrages du bestiaire
 

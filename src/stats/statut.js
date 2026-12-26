@@ -26,6 +26,9 @@
   // Un même libellé est narratif dans un titre et décisif dans les PV.
   const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideCombat.words+')';
   const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
+  // Séparer le statut de la machine d'un K.O. ou d'une condition de panne.
+  const offlineLabel=/^hors(?:\s+|\s*[-‐‑]\s*)service\b/i;
+  const offlineStatus=new RegExp(offlineLabel.source+'$','i');
   const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
   // Accepter une seule précision numérique après un état complet. Le signe

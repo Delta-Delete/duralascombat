@@ -83,13 +83,10 @@
     const text=nodes=>nodes.map(n=>n.textContent).join('').trim();
     const crossed=n=>is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&
       is(n.firstChild,strike)&&!n.firstChild.attributes.length;
-    const suit=n=>is(n,'img.emojione')&&n.classList.length===1&&/^[♠♥♦♣]$/u.test(n.alt)&&
-      Array.from(n.attributes).every(a=>/^(?:class|title|width|height|src|alt|loading)$/.test(a.name))&&
-      /^https:\/\//i.test(n.getAttribute('src')||'');
     function simple(n){
       if(n.nodeType===3)return !n.data.includes('\n')&&!rawProtected?.has(n);
       if(rawProtected?.has(n))return false;
-      if(suit(n))return true;
+      if(suitImage(n)&&n.classList.length===1&&/^https:\/\//i.test(n.getAttribute('src')||''))return true;
       if(is(n,'span.poison')&&n.attributes.length===1&&!n.children.length&&/^\d{1,8}$/.test(n.textContent))return true;
       if(is(n,'font[color]')&&n.attributes.length===1&&/^\d{1,8}$/.test(n.textContent)&&!n.children.length&&
          /^(?:red|green|#[0-9a-f]{6})$/i.test(n.getAttribute('color')))return true;
@@ -111,7 +108,7 @@
         const br=parts.at(-1).nextSibling;
         if(!line(br)||br.attributes.length)return false;
         const lineParts=run(br.nextSibling);
-        if(!lineParts||!pattern.test(text(lineParts)))return false;
+        if(!lineParts||!pattern.test(suitLine(lineParts)))return false;
         parts.push(br,...lineParts);
       }
       return true;
@@ -149,7 +146,7 @@
         const next=step(parts.at(-1)),heading=detailBlock(next);
         if(heading&&/^(?:spoiler|effet)$/i.test(trim(heading.textContent))){
           parts.push(...range(parts.at(-1).nextSibling,next));
-        }else if(!continuation(parts,[/^-?\s*:\s*\S.+$/u])||!parts.some(suit))return;
+        }else if(!continuation(parts,[/^-?\s*[♠♥♦♣]\s*:\s*\S.+$/u]))return;
         if(abilityText(step(parts.at(-1)),/^\[dispara[iî]t si l['’]arlequin est k\.?o\.?\]$/i)&&
            !continuation(parts,[/^\[dispara[iî]t si l['’]arlequin est k\.?o\.?\]$/i]))return;
       }else if(/^tour 1\s*:\s*invoque\b/i.test(body)&&/deck d['’]invocation/i.test(title.textContent)){

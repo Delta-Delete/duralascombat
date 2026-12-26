@@ -61,13 +61,11 @@
           const bold=is(next,'strong')&&!next.attributes.length&&!next.children.length;
           const crossed=is(next,'span')&&!next.attributes.length&&next.childNodes.length===1&&
             is(next.firstChild,strike)&&!next.firstChild.attributes.length&&!next.firstChild.children.length;
-          const suit=is(next,'img.emojione')&&/^[♠♥♦♣]$/u.test(next.alt)&&
-            Array.from(next.attributes).every(a=>/^(?:src|alt|width|height|title|class|loading)$/.test(a.name));
-          if(!(bullet&&!parts.length||color||bold||crossed||suit)||displayHidden(next)||!readableChildren(next))return;
+          if(!(bullet&&!parts.length||color||bold||crossed||suitImage(next))||displayHidden(next)||!readableChildren(next))return;
         }
         parts.push(next);
       }
-      const text=parts.map(n=>n.textContent).join('').trim();
+      const text=suitLine(parts);
       if(!next||text.length>1200||!pattern.test(text))return;
       skipLines();
       return parts;
@@ -112,7 +110,7 @@
          !add(/^Légions - Oracle Naturel\s*:\s*Invoque .+$/iu)||
          !add(/^Légions - Deck d['’]invocation\s*:\s*L['’]effet varie selon le tour\.$/iu)))return;
       if(!(hidden?spoiler('effet'):series('deck')))return;
-      if(deck&&!add(/^Légions - Tarot Toro(?: \(Trèfles\))?\s*:\s*(?:carte à tirer|-?\s*L['’]arlequin invoque .+)$/iu))return;
+      if(deck&&!add(/^Légions - Tarot Toro(?: \(Trèfles\))?\s*:\s*(?:carte à tirer|[♠♥♦♣]?\s*-?\s*L['’]arlequin invoque .+)$/iu))return;
       if(!add(/^Deckecleon\s*:\s*L['’]effet dépend du tour\.$/iu)||!(hidden?spoiler('effet'):series('turn')))return;
       if(star(next)){
         if(!add(/^Vive le Roi\s*:\s*\+\d+% de dégâts\.\s*\[Appliqué\]$/iu,true)||

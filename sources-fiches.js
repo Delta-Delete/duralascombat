@@ -8,6 +8,7 @@
   const die = msg => {throw new Error(msg)};
   const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
   const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
+  const ambiguous = () => die('Statistique ambiguë. Vérifie les valeurs multiples ou barrées.');
   const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
   const matches = (s,m) => names(m).includes(key(s));
   const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
@@ -19,22 +20,33 @@
     template.innerHTML=html;
     return template.content;
   }
-  function words(el,{markItems=false,ignore}={}) {
+  function words(el,{markItems=false,ignore,separateNumbers=false}={}) {
     const parts=[];
+    let previous='';
+    function append(text){
+      // Ne pas souder deux nombres séparés par des balises. Un séparateur
+      // de milliers dans le texte, une barre de PV ou un bonus restent lisibles.
+      if(separateNumbers){
+        const value=text.trim();
+        if(/\d$/.test(previous)&&/^\d/.test(value))parts.push('\n');
+        if(value)previous=value;
+      }
+      parts.push(text);
+    }
     function collect(n,depth) {
       if(depth>175)die('Fiche trop imbriquée.');
       if(ignore?.has(n)){parts.push('\n');return}
-      if(n.nodeType===3){parts.push(n.data);return}
+      if(n.nodeType===3){append(n.data);return}
       const tag=n.localName;
       if(/^(?:script|style|title|noscript|template|svg|math|iframe|object|embed|audio|video|img|link|base|head)$/.test(tag))return;
       if(tag==='br'){parts.push('\n');return}
-      if(tag==='textarea'){parts.push(n.value || n.textContent || '');return}
+      if(tag==='textarea'){append(n.value || n.textContent || '');return}
       const block=/^(?:li|ul|ol|div|p|article|section|h[1-6]|tr|table|hr)$/.test(tag);
       if(block)parts.push('\n');
       if(markItems&&tag==='li')parts.push('• ');
       for(const child of n.childNodes)collect(child,depth+1);
       if(block)parts.push('\n');
-      if(tag==='td'||tag==='th')parts.push(' ');
+      if(tag==='td'||tag==='th')parts.push(ignore?'\n':' ');
     }
     if(el)collect(el,0);
     return parts.join('').split(/\r?\n/).map(compact).filter(Boolean).join('\n');
@@ -141,12 +153,18 @@
     if(groups.length>120)die('Trop de capacités. Colle une seule fiche.');
     return groups.map(playerTrait);
   }
+  function checkNumbers(text){
+    if(/\d[^\S\n]*\n\s*\d/.test(text))ambiguous();
+    for(const [digits] of text.matchAll(/\b\d+(?: +\d+)+/g))
+      if(!/^\d{1,3}(?: \d{3})+$/.test(digits))ambiguous();
+  }
   function finish(values,traits,m,creature=false) {
     let perHead=false,rate='',fixed=false;
     const notes=[];
     const stats=values.map((v,i)=>{
       let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
       if(!s||s.length>128)incomplete();
+      if(!creature)checkNumbers(v);
       if(creature){
         if(s==='-')return '-';
         if(/^\d{1,3}\s*%$/.test(s))return s.replace(/\s/g,'');
@@ -236,9 +254,9 @@
     if(heads.some(set=>new Set(set.values()).size!==1))die('Les têtes ont des valeurs différentes. Impossible de les résumer en une seule ligne.');
     return rows.join('\n');
   }
-  function checkName(text,m) {
-    const labels=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/gi;
-    for(const found of text.matchAll(labels))if(!matches(found[1],m))mismatch();
+  function checkName(text,m,titlesOnly=false) {
+    const labels=/(?:^|\n)\s*(?:(stats\s*(?:&|et)\s*[ée]quipements\s+de\s+)|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/gi;
+    for(const [,title,name] of text.matchAll(labels))if((title||!titlesOnly)&&!matches(name,m))mismatch();
   }
   function plain(text,m) {
     const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
@@ -301,6 +319,11 @@
     if(!fields)incomplete();
     return finish(fields.slice(1),traits,m,true);
   }
+  function checkStat(cells){
+    const cell=cells[1],strike='s,del,strike,[style*="line-through" i]';
+    if(cells.length!==2||cell.closest(strike)||cell.querySelector(strike))ambiguous();
+    checkNumbers(words(cell,{separateNumbers:true}));
+  }
   // Ne jamais compléter des PV avec la vitesse ou les dégâts d’un autre
   // tableau, même si les deux fiches incomplètes n’ont aucun champ en commun.
   function playerRows(doc,m) {
@@ -319,9 +342,13 @@
         values.add(tr);
         continue;
       }
-      // Un champ libre peut décrire un familier avec sa propre ligne « Nom ».
-      // Garder les tableaux englobants qui portent les titres du forum.
-      for(const cell of cells.slice(1))if(!cell.querySelector('tr'))values.add(cell);
+      // Un champ libre peut contenir le nom d’un familier. Un titre du
+      // forum engage en revanche toute la fiche, quelle que soit sa colonne.
+      for(const cell of cells.slice(1))if(!cell.querySelector('tr')){
+        const field=!!name&&cell.localName==='td'&&!cell.querySelector('h1,h2,h3,h4,h5,h6');
+        checkName(words(cell,{ignore:values}),m,field);
+        values.add(cell);
+      }
       if(!['classe','race','vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
       // Forumactif place race et classe dans un second tableau de la
       // même fiche. Les statistiques restent dans un seul tableau.
@@ -332,6 +359,7 @@
         die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
       profile=scope;
       if(stat)combat=table;
+      if(stat&&name!=='capacites speciales')checkStat(cells);
       rows.set(name,cells[1]);
     }
     if(rows.size)checkName(words(doc,{ignore:values}),m);
@@ -353,7 +381,7 @@
     // le simulateur. Ne pas prendre la première vitesse ou liste de la page.
     if(doc.querySelector('.vitalité,.vitesse,.dégâts,.combat-séparation,.vitesse-equipe'))
       die('Colle une seule fiche de combat reconnue, ou une fiche de personnage.');
-    return plain(words(doc),m);
+    return plain(words(doc,{separateNumbers:true}),m);
   }
   function parsePage(text) {
     const doc=htmlFragment(text);

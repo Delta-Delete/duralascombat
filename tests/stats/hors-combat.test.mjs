@@ -116,3 +116,45 @@ test('PV négatifs ou fragments séparés • laisser auto en attente, sans déc
     'Hors<br>combat','<span hidden>Hors combat</span>','<s>Hors combat</s>'])check(hp,null);
   check('120 (-5/tour)',495);
 });
+
+test('Tourelle hors service • exclue sans inventer de K.O., prudence en cas de doute', () => {
+  for (const [name, hp, total, stopped, note = ''] of [
+    ['Tourelle Phalange', 'HORS-SERVICE', 305, true],
+    ['Tourelle multi-fonctions', 'Hors service', 305, true],
+    ['Gardienne (Tourelle curative)', 'Hors‑service', 305, true],
+    ['Tourelle Nord', 'Hors  service', 305, true],
+    ['Tourelle Nord', '1 200', 505, false],
+    ['Tourelle Nord', 'Hors service si elle perd', null, false],
+    ['Tourelle Nord', 'Hors service', null, false, ' (au prochain tour)'],
+    ['Tourelle Nord', '<s>Hors service</s> 100', 505, false],
+    ['Tourelle Nord', 'Hors<span hidden> encore</span> service', null, false],
+    ['Archère', 'Hors service', null, false]
+  ]) {
+    for (const published of ['auto','741']) {
+      const ref = [name,hp,note,published].join(' ');
+      const post = message(document,'<div class="titre">Combat contre deux groupes</div><br>'+
+        '<em>Vitesse totale de l’équipe : '+speed(published)+'</em><br>'+
+        header(name,hp).replace('humain','invocation')+note+fields(200)+header('Midi','90')+fields(305)+
+        '<div class="combat-séparation">Contre</div><br>'+header('Soir','210')+fields(70),818181);
+      const restore = snapshot(post,ref);
+      assert.equal(hud.enhancePost(post),3,ref);
+      const card = post.querySelector('[data-fdc]');
+      assert.equal(card.dataset.ko,undefined,ref);
+      assert.equal(card.dataset.retired==='1',stopped,ref);
+      if (stopped) assert.equal(card.querySelector('.vitalité').textContent,hp,ref);
+      const team = post.querySelector('[data-fdc-team]');
+      const result = hud.compare(team);
+      assert.equal(result.total,total,ref);
+      assert.equal(result.members[0].out,stopped,ref);
+      assert.equal(!!result.members[0].offline,stopped,ref);
+      assert.equal(result.published,published,ref);
+      assert.equal(team.querySelector('.vitesse').textContent,
+        published==='auto'&&total!==null ? String(total) : published,ref);
+      const drawn = post.outerHTML;
+      assert.equal(hud.enhancePost(post),3,ref);
+      assert.equal(post.outerHTML,drawn,ref);
+      hud.restore(post);
+      restore();
+    }
+  }
+});
