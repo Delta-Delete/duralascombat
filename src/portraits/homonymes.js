@@ -14,12 +14,26 @@
   ]);
   const scopeCreature=new Set(['bestiaire-nom','bestiaire-créature','créature','creature','monstre','boss']);
   const scopeRaces=new Set(['humain','humaine','elfe','géant','géante','djöllfulin','djöllfuline','thérianthrope','entomothrope','stryge','stryge-blanc','stryge-noir','vampire','nain','hybride','orc','peau-verte','abyssal','naga','lycanthrope','loup-garou','satyre','minotaure','demi-orc','tréorc','demi-elfe','haut-elfe','elfe-noir']);
+  // Quelques anciens arbitres ont inclus le séparateur dans le nom numéroté.
+  // Ne le lire comme tel qu'entre le nom exact d'une créature et ses PV.
+  function numberedCreaturePortrait(card,id){
+    const {name,health}=card;
+    if(!id.endsWith(':')||card.archiveKey||card.role||card.ownership||card.auxiliary||
+       !is(name,'strong')||name.className!=='bestiaire-nom'||name.attributes.length!==1||name.children.length)return;
+    const gap=name.nextSibling;
+    if(gap!==health.val&&!(gap?.nodeType===3&&!gap.data.trim()&&gap.nextSibling===health.val))return;
+    const base=/^([^:]+) [1-9]\d{0,2} ?:$/u.exec(id)?.[1];
+    if(!base||scopeRules.has(base)||presets.get(base)?.category!=='bestiaire'||
+       lookup(id)!==undefined||lookup(id.slice(0,-1).trimEnd())!==undefined)return;
+    const profile=getProfile(base);
+    if(profile?.src)return {profile,scoped:true,selected:base};
+  }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
     let base=id;
     if(/^sous-fifre (?:[a-z]|[1-9]\d{0,2})$/u.test(base))base='sous-fifre';
     const rule=scopeRules.get(base);
-    if(!rule)return {profile:getProfile(id),scoped:false};
+    if(!rule)return numberedCreaturePortrait(card,id)||{profile:getProfile(id),scoped:false};
     const classes=new Set(Array.from(name.classList,key));
     const explicitRole=key(card.role?.textContent||'');
     const roles=['pnj','invocation','compagnon','familier'].filter(c=>classes.has(c));

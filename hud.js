@@ -357,12 +357,26 @@
   ]);
   const scopeCreature=new Set(['bestiaire-nom','bestiaire-créature','créature','creature','monstre','boss']);
   const scopeRaces=new Set(['humain','humaine','elfe','géant','géante','djöllfulin','djöllfuline','thérianthrope','entomothrope','stryge','stryge-blanc','stryge-noir','vampire','nain','hybride','orc','peau-verte','abyssal','naga','lycanthrope','loup-garou','satyre','minotaure','demi-orc','tréorc','demi-elfe','haut-elfe','elfe-noir']);
+  // Quelques anciens arbitres ont inclus le séparateur dans le nom numéroté.
+  // Ne le lire comme tel qu'entre le nom exact d'une créature et ses PV.
+  function numberedCreaturePortrait(card,id){
+    const {name,health}=card;
+    if(!id.endsWith(':')||card.archiveKey||card.role||card.ownership||card.auxiliary||
+       !is(name,'strong')||name.className!=='bestiaire-nom'||name.attributes.length!==1||name.children.length)return;
+    const gap=name.nextSibling;
+    if(gap!==health.val&&!(gap?.nodeType===3&&!gap.data.trim()&&gap.nextSibling===health.val))return;
+    const base=/^([^:]+) [1-9]\d{0,2} ?:$/u.exec(id)?.[1];
+    if(!base||scopeRules.has(base)||presets.get(base)?.category!=='bestiaire'||
+       lookup(id)!==undefined||lookup(id.slice(0,-1).trimEnd())!==undefined)return;
+    const profile=getProfile(base);
+    if(profile?.src)return {profile,scoped:true,selected:base};
+  }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
     let base=id;
     if(/^sous-fifre (?:[a-z]|[1-9]\d{0,2})$/u.test(base))base='sous-fifre';
     const rule=scopeRules.get(base);
-    if(!rule)return {profile:getProfile(id),scoped:false};
+    if(!rule)return numberedCreaturePortrait(card,id)||{profile:getProfile(id),scoped:false};
     const classes=new Set(Array.from(name.classList,key));
     const explicitRole=key(card.role?.textContent||'');
     const roles=['pnj','invocation','compagnon','familier'].filter(c=>classes.has(c));
@@ -1660,6 +1674,251 @@
       !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,.bestiaire-séparation,li,ul,ol')&&
       !!n.firstChild.querySelector('i,em');
   }
+  // La barre rouverte après le dernier pouvoir peut contenir une seule
+  // puce. La remettre sur son texte, sans la qualifier d'utilisée.
+  function finalCrossedPower(root,card,state,list,bar){
+    const previous=list.lastElementChild;
+    if(!is(bar,strike)||bar.attributes.length||displayHidden(bar)||step(bar)||
+       bar.childNodes.length!==2||!line(bar.firstChild)||bar.firstChild.attributes.length||
+       !is(previous,'li.capacité_spéciale.utilisée')||previous.childNodes.length!==1||
+       !is(previous.firstChild,strike)||displayHidden(previous)||!struckPower(previous))return;
+    const item=bar.lastChild;
+    if(!nativeContinuation(item)||item.className!=='capacité_spéciale'||!simpleTitle(item.firstChild)||
+       item.firstChild.attributes.length||item.childNodes.length!==2||!description(item.lastChild)||
+       rawOpening.test(item.textContent)||/\[|\]/.test(item.lastChild.data))return;
+    const children=Array.from(item.childNodes),original=Array.from(bar.childNodes);
+    const anchor=root.ownerDocument.createComment('');
+    saveRepair(root,()=>{
+      item.replaceChildren(...children);bar.replaceChildren(...original);anchor.replaceWith(bar);
+    });
+    bar.replaceWith(anchor);bar.replaceChildren(...children);item.append(bar);
+    state.resumedStates=new Map([[item,'unknown']]);
+    list.append(item);
+    return true;
+  }
+  // Deux rubriques entières après des statistiques barrées. Les puces
+  // intermédiaires portent leur propre classe. Aucun état n'est déduit
+  // du retrait du combattant ou des deux phrases sans balisage.
+  function splitRetiredPowers(root,card,state,label){
+    if(!card.dataset.empty||!abilityHeading(label)||!visibleMarker(label,root)||
+       !retiredHeading(state)?.untitled||!line(label.previousSibling))return;
+    const following=n=>{
+      if(!line(n?.nextSibling))return;
+      let p=n.nextSibling;
+      while(neutralBreak(p))p=p.nextSibling;
+      return p;
+    };
+    const effect=node=>{
+      if(!description(node)||rawProtected?.has(node)||/[\[\]<>\n]/.test(node.data))return;
+      const entry=legacyTextEntry(node.data);
+      if(entry?.unknown&&!entry.note)return entry.text;
+    };
+    const first=label.nextSibling,head=effect(first);
+    if(!head||!/^[^:]+:\s*Le (?:propriétaire|porteur|joueur) peut\b.+\bpar (?:combat|tour)\b/i.test(head))return;
+    const a=following(first),b=following(a);
+    for(const n of [a,b]){
+      if(!is(n,'li.capacité_spéciale.utilisée')||n.attributes.length!==1||n.classList.length!==2||
+         n.childNodes.length!==1||!description(n.firstChild)||displayHidden(n)||rawOpening.test(n.textContent)||
+         !legacyTextEntry(n.textContent)?.imblocable)return;
+    }
+    const note=following(b),second=following(note);
+    if(!abilityText(note,/^Compétences débloquées\s*:\s*(?:\.{2,}|…)$/i)||rawProtected?.has(note)||
+       !abilityHeading(second)||trim(second.textContent)!==trim(label.textContent)||!visibleMarker(second,root))return;
+    const end=second.nextSibling,tail=effect(end),next=following(end);
+    if(!tail||!/^[^:]+:\s*(?:CC|CR|EC)\s*[+−-]\s*\d{1,3}%\.?$/i.test(tail)||
+       !is(next,'[data-fdc]')||!originals.has(next)||displayHidden(next))return;
+    const nodes=range(card.nextSibling,end);
+    if(!nodes.length||unsafe(nodes)||!range(card,label).slice(1,-1).every(neutralBreak))return;
+    const doc=root.ownerDocument,plain=text=>{
+      const li=doc.createElement('li');li.dataset.fdcLegacyState='unknown';li.textContent=text;return li;
+    };
+    const before=doc.createElement('ul'),after=doc.createElement('ul'),info=doc.createElement('li');
+    state.nodes.push(...nodes);
+    for(const n of nodes)n.remove();
+    info.dataset.fdcLegacyNote='1';info.append(note);
+    before.append(plain(head),a,b,info);after.append(plain(tail));
+    card.append(label,before,second,after);delete card.dataset.empty;
+    return true;
+  }
+  // La lecture d'une suite ne commence qu'après la création d'une carte.
+  // Une rubrique libre, une citation ou une autre statistique coupe la suite.
+  const neutralBreak=n=>line(n)&&!n.attributes.length||n?.nodeType===3&&!n.data.trim();
+  function firstAfterBreaks(parent){
+    let node=parent.firstChild;
+    while(neutralBreak(node))node=node.nextSibling;
+    return node;
+  }
+  function resumedEnd(n){
+    if(!n||is(n,'[data-fdc]')&&originals.has(n))return true;
+    if(abilityText(n,/^\[\/quote\]$/i)&&!step(n)&&!rawProtected?.has(n))return true;
+    if(!is(n,'div')||displayHidden(n))return false;
+    return is(n,'.combat-séparation,.bestiaire-séparation')&&simpleRule(n)&&(!n.textContent.trim()||versus(n.textContent))||
+      is(n,'[align="center"]')&&n.attributes.length===1&&!n.children.length&&/^[-–—]\s*contre\s*[-–—]$/i.test(n.textContent.trim());
+  }
+  function plainEmphasis(n){
+    return is(n,'i,em')&&!n.attributes.length&&!displayHidden(n);
+  }
+  function emphasisStart(n){
+    for(let i=0;i<5&&plainEmphasis(n)&&!step(n);i++)n=firstAfterBreaks(n);
+    return n;
+  }
+  // Une liste de frappes explique une seule action. Ni les variantes ni
+  // leur délai de recharge ne sont des capacités autonomes.
+  function actionDetails(item,detail){
+    if(!is(detail,'ul')||detail.attributes.length||detail.children.length<2||detail.children.length>12||
+       !is(item,'.imblocable')||!/^action de boss\s*:\s*$/i.test(item.textContent.trim())||
+       !is(step(detail),'.combat-séparation')||!resumedEnd(step(detail))||!readableChildren(detail))return false;
+    return Array.from(detail.childNodes).every(n=>neutralBreak(n)||
+      is(n,'li')&&!n.attributes.length&&/^frappe\s+/i.test(n.textContent.trim())&&
+      Array.from(n.querySelectorAll('*')).every(el=>is(el,'br,span,strike,s,del,u')&&!el.attributes.length));
+  }
+  // Une italique ouverte dans le dernier effet peut envelopper les puces
+  // suivantes, la séparation et tout le camp adverse. Seul le préfixe de
+  // puces explicites est rattaché à la liste déjà reconnue.
+  function resumeItalic(root,list,outer){
+    const previous=list.lastElementChild;
+    if(!plainEmphasis(outer)||!is(previous,liSelector)||previous.childNodes.length!==1||
+       !plainEmphasis(previous.firstChild)||!/:\s*\S/.test(previous.textContent)||!nativeContinuation(previous))return;
+    for(let i=0;i<4&&outer.childNodes.length===1&&plainEmphasis(outer.firstChild);i++)outer=outer.firstChild;
+    const first=firstAfterBreaks(outer);
+    if(!line(outer.firstChild)||!nativeContinuation(first))return;
+    const group=abilityRun(first),last=group.at(-1),prefix=range(outer.firstChild,last);
+    if(!prefix.every(n=>neutralBreak(n)||group.includes(n))||
+       group.some(li=>li.querySelector('dl')||!readableChildren(li)))return;
+    const end=emphasisStart(step(last));
+    if(group.length===1&&actionDetails(first,end)){
+      const anchor=root.ownerDocument.createComment('');
+      saveRepair(root,()=>anchor.replaceWith(end));
+      end.replaceWith(anchor);first.append(end);
+    }else if(!resumedEnd(end)||group.some(li=>!/:\s*\S/.test(li.textContent)))return;
+    saveRepair(root,()=>outer.prepend(...prefix));
+    for(const n of prefix)n.remove();
+    list.append(...group);
+    return true;
+  }
+  // Les balises barrées non fermées s'arrêtent à la puce suivante. Lire le
+  // libellé original dans la sauvegarde, sans confondre « / » et titre nu.
+  function retiredHeading(state){
+    if(state.nodes.length!==1||!is(state.nodes[0],'span'))return;
+    for(const [bar,nodes] of state.saved){
+      if(!is(bar,strike)||bar.attributes.length)continue;
+      const end=nodes.filter(n=>!neutralBreak(n));
+      if(stat(end.at(-1))==='dégâts')return {untitled:true};
+      const label=end.at(-2);
+      if(abilityHeading(label)&&abilityText(end.at(-1),/^:$/)&&stat(end.at(-3))==='dégâts'&&!displayHidden(label))return {label};
+    }
+  }
+  function emptyBar(n){
+    return is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike)&&
+      !n.firstChild.attributes.length&&!n.firstChild.childNodes.length&&!displayHidden(n);
+  }
+  function struckPower(item,marks){
+    const bar=item.firstChild;
+    if(!is(bar,strike)||bar.attributes.length||!oldDescription(bar.firstChild,bar.firstChild?.nextSibling)||
+       !Array.from(bar.childNodes).slice(2).every(neutralBreak))return false;
+    const rest=Array.from(item.childNodes).slice(1).filter(n=>!neutralBreak(n));
+    if(marks){
+      if(item.className!=='capacité_spéciale'||rest.length>1)return false;
+      if(abilityText(rest[0],/^\[bloquée? par le totem\]$/i))marks.push([item,'blocked']);
+      else if((!rest.length||emptyBar(rest[0]))&&abilityText(bar.firstChild.nextSibling,/^:\s*inutilisable\.?$/i))
+        marks.push([item,'unknown']);
+      else return false;
+      return true;
+    }
+    if(!rest.length)return true;
+    // Le butin inclus en fin de puce reste à la charge du lecteur de butin.
+    const [label,text]=rest;
+    return rest.length===2&&line(bar.nextSibling)&&is(label,header)&&label.attributes.length===1&&!label.children.length&&
+      lootHeading.test(label.textContent)&&abilityText(text,/^:\s*[x×]?\d{1,5}\s+\S/);
+  }
+  function resumeRetired(card,state,first){
+    if(!card.dataset.empty)return;
+    // Une barre vide suivie d’une puce barrée « Inutilisable » peut aussi
+    // précéder les pouvoirs d'un combattant encore en jeu.
+    const gap=emptyBar(first)&&stat(state.nodes.at(-1))==='dégâts'&&line(first.previousSibling)?first:null;
+    if(gap)first=gap.nextSibling;
+    if(!is(first,liSelector)||!gap&&!card.dataset.retired&&!card.dataset.ko)return;
+    const caption=gap?{untitled:true}:retiredHeading(state);
+    if(!caption)return;
+    const group=[],marks=gap?[]:null;
+    let n=first;
+    while(group.length<40&&is(n,liSelector)){
+      if(n.attributes.length!==1||n.matches(reservedZones)||unsafe([n])||displayHidden(n)||!readableChildren(n))return;
+      if(!struckPower(n,marks)&&!(gap&&group.length&&nativeContinuation(n)&&
+         oldDescription(n.firstChild,n.firstChild.nextSibling))&&!(caption.untitled&&!gap&&n===first&&nativeContinuation(n)&&
+         oldDescription(n.firstChild,n.firstChild.nextSibling)&&n.childNodes.length===2&&
+         line(n.previousSibling)&&is(step(n),'.bestiaire-séparation,.combat-séparation')))return;
+      group.push(n);n=step(n);
+    }
+    const nodes=range(card.nextSibling,group.at(-1));
+    if(!resumedEnd(n)||!nodes.every(v=>neutralBreak(v)||v===gap||group.includes(v)))return;
+    if(gap){
+      if(group.length<2||marks[0]?.[1]!=='unknown'||n&&!is(n,'.combat-séparation,.bestiaire-séparation'))return;
+      state.resumedStates=new Map(marks);
+    }
+    state.nodes.push(...nodes);
+    for(const node of nodes)node.remove();
+    const label=caption.label||card.ownerDocument.createElement('span');
+    if(caption.untitled){label.className='bestiaire-champ';label.textContent='Capacités spéciales'}
+    const list=card.ownerDocument.createElement('ul');
+    list.append(...group);card.append(label,list);delete card.dataset.empty;
+    return true;
+  }
+  // Une puce sans signe égal peut annoncer une invocation. Exiger que la
+  // description, le titre du spoiler et la carte désignent le même nom.
+  function orphanSummon(root,item,desc){
+    const match=/^\s*:\s*Invoque automatiquement une? ([\p{L} ’'-]{2,80}) au début du combat\.?\s*$/iu.exec(desc.data);
+    const book=step(desc),heading=detailBlock(book);
+    const name=heading&&/^Stats (?:du |de l['’]|de la )(.+?)\s*:?$/i.exec(heading.textContent.trim());
+    if(!match||!name||key(name[1])!==key(match[1])||!range(desc,book).slice(1,-1).every(neutralBreak))return;
+    const tail=range(book.nextSibling,item.lastChild),embedded=step(book),next=step(item);
+    const matches=n=>is(n,'[data-fdc]')&&originals.has(n)&&n.dataset.personnage===key(match[1])&&
+      is(n.querySelector('.fdc-head > strong'),'.invocation');
+    if(!embedded)return matches(next);
+    // Une rubrique « Malus » appartient au message et reste autonome.
+    const malus=is(embedded,header)&&trim(embedded.textContent)==='malus'&&!embedded.children.length&&
+      embedded.attributes.length===1&&!displayHidden(embedded)&&abilityText(embedded.nextSibling,/^:$/)&&
+      nativeContinuation(next)&&matches(step(next));
+    if(!tail.every(n=>neutralBreak(n)||n===embedded||malus&&n===embedded.nextSibling))return;
+    if(!malus){
+      const gift=is(next,liSelector)&&simpleTitle(next.firstChild)&&/^Don (?:du |de l['’]|de la )(.+)$/i.exec(next.firstChild.textContent.trim());
+      if(!matches(embedded)||!embedded.dataset.empty||embedded.dataset.partial||!gift||
+         key(gift[1])!==key(match[1])||!nativeContinuation(next)||!oldDescription(next.firstChild,next.firstChild.nextSibling)||
+         !is(step(next),'[data-fdc]')||!originals.has(step(next)))return;
+    }
+    // Lors de la restauration, la carte imbriquée aura déjà rendu ses nœuds.
+    const original=tail.flatMap(n=>originals.get(n)?.nodes.slice()||[n]);
+    saveRepair(root,()=>item.append(...original));
+    item.after(...tail);
+    if(!malus){
+      const caption=root.ownerDocument.createElement('span');
+      caption.className='bestiaire-champ';caption.textContent='Capacités spéciales';
+      addAbilityRun(root,embedded,originals.get(embedded),{caption});
+    }
+    return true;
+  }
+  function malformedLastPower(root,card,list,item){
+    if(!is(item,'li')||item.attributes.length!==1||displayHidden(item)||!is(list.lastElementChild,liSelector)||
+       !simpleTitle(item.firstChild)||item.firstChild.attributes.length||!description(item.firstChild.nextSibling)||
+       rawOpening.test(item.firstChild.textContent)||rawProtected?.has(item.firstChild.nextSibling))return;
+    const nodes=range(card.nextSibling,item);
+    if(!nodes.every(n=>n===item||neutralBreak(n)))return;
+    const attr=item.attributes[0],next=step(item);
+    if(/^class["']capacité_spéciale["']$/i.test(attr.name)&&!attr.value){
+      if(!orphanSummon(root,item,item.firstChild.nextSibling))return;
+    }else{
+      // Des guillemets hétérogènes ne déterminent aucun état.
+      const turn=is(next,'a.mentiontag')?next.nextSibling:next;
+      if(attr.name!=='class'||!/^«\s+capacité_spéciale"$/i.test(attr.value)||item.childNodes.length!==2||
+         !nativeContinuation(item,true)||!resumedEnd(next)&&
+          !(line(item.nextSibling)&&abilityText(turn,/^[\p{L} ’'&-]{1,100} attaque en premier\.$/iu)&&!step(turn)))return;
+    }
+    originals.get(card).nodes.push(...nodes);
+    for(const n of nodes)n.remove();
+    decorate(item,'data-fdc-legacy-state','unknown');
+    list.append(item);
+    return true;
+  }
   // Seul le rendu d'un triplet déjà validé peut faire lire une suite détachée.
   // Une liste de détails imbriquée ne contribue jamais à la preuve de combat.
   function nativeContinuation(item,malformed=false){
@@ -1868,7 +2127,12 @@
       if(card.dataset.healthOnly||card.dataset.fdcEffect||!newFormatAllowed(card,true)||displayHidden(card))continue;
       const state=originals.get(card),list=card.lastElementChild,next=step(card);
       const listed=is(list,'ul,ol')&&abilityHeading(list.previousElementSibling);
+      if(!next&&outsideAbilities(root,card,state,fiche,listed,list))continue;
       if(listed&&!fiche)nestedAbilityRows(card,list);
+      if(!fiche&&!card.dataset.partial&&card.dataset.retired&&(listed?
+         finalCrossedPower(root,card,state,list,next):splitRetiredPowers(root,card,state,next)))continue;
+      if(listed&&!fiche&&!card.dataset.partial&&malformedLastPower(root,card,list,next))continue;
+      if(!fiche&&!card.dataset.partial&&(listed?resumeItalic(root,list,next):resumeRetired(card,state,next)))continue;
       let start;
       if(listed&&is(next,'dl.codebox.spoiler')){
         if(fiche&&profileEffects(card,list,state))continue;
@@ -1888,7 +2152,38 @@
         start=abilityBreak(next);
       }
       for(let i=0;i<8&&start;i++)start=addAbilityRun(root,card,state,start);
+      if(listed&&!fiche&&!card.dataset.partial&&list!==card.lastElementChild&&is(card.lastElementChild,'ul'))
+        malformedLastPower(root,card,card.lastElementChild,step(card));
     }
+  }
+  // La fermeture d'un div peut laisser la fin de la liste à côté de la
+  // fiche. Ne franchir que ce parent et vérifier les deux bornes de la suite.
+  function outsideAbilities(root,card,state,fiche,listed,list){
+    const base=card.parentElement;
+    if(base===root||!is(base,'div')||base.lastChild!==card||card.dataset.partial)return;
+    const next=step(base);
+    if(fiche){
+      if(!card.dataset.empty||!is(base,'[align="center" i]')||base.attributes.length!==1||
+         base.firstChild!==card||!profileCode(step(base,'previousSibling'))||
+         !abilityHeading(next)||base.nextSibling!==next||!visibleMarker(next,root))return;
+      const stats=card.querySelectorAll('.fdc-stats > :is(.vitalité,.vitesse,.dégâts)');
+      if(stats.length!==3||!Array.from(stats).every(n=>!n.children.length&&/^[aà] calculer$/i.test(n.textContent.trim())))return;
+      const colon=next.nextSibling,powers=colon?.nextSibling;
+      if(!abilityText(colon,/^:$/)||!continuationList(powers)||step(powers)||
+         !Array.from(powers.childNodes).every(n=>neutralBreak(n)||is(n,liSelector)&&
+           oldDescription(n.firstChild,n.firstChild?.nextSibling)&&readableChildren(n)))return;
+      addAbilityRun(root,card,state,{base,caption:next,after:next});
+    }else{
+      if(!listed||base.attributes.length||!line(base.nextSibling)||!nativeContinuation(next)||
+         !simpleTitle(next.firstChild)||trim(next.firstChild.textContent)!=='rapidité'||
+         !abilityText(next.firstChild.nextSibling,/^:\s*bonus de vitesse si attaque sur [\p{L} ’'-]{1,65}\.$/iu)||
+         !Array.from(next.childNodes).slice(2).every(neutralBreak)||!readableChildren(next)||
+         !is(list.lastElementChild?.lastElementChild,'dl.codebox.spoiler')||
+         !is(step(next),'.combat-séparation')||!resumedEnd(step(next))||
+         !range(base,next).slice(1,-1).every(neutralBreak))return;
+      addAbilityRun(root,card,state,{base});
+    }
+    return true;
   }
   // Le juge peut barrer la valeur ou la ligne entière. Forumactif ajoute
   // parfois un span autour de la barre. Ne jamais en sortir un autre effet.
@@ -3583,6 +3878,132 @@
       card.dataset.ko='1';delete card.dataset.retired;
     }
   }
+  // Dans les anciennes listes à étoiles, le détail d'un sort pouvait séparer
+  // deux pouvoirs. Attendre la conversion des deux fiches avant de décider
+  // si toutes les lignes intermédiaires appartiennent à la première.
+  function turnDetails(root,cards){
+    if(!archiveContext(root,true))return;
+    for(const card of cards){
+      const list=card.lastElementChild,last=list?.lastElementChild;
+      if(card.dataset.partial||card.dataset.empty||card.dataset.fdcEffect||
+         !is(list,'ul')||!abilityHeading(list.previousElementSibling)||!is(last,'li')||
+         !is(last.firstChild,'em,i')||last.firstChild.attributes.length||last.firstChild.children.length||
+         last.querySelector('a,img,dl,ul,ol,li'))continue;
+      const title=key(last.firstChild.textContent);
+      const choice=title==='appel de la nature'&&/compétences au choix\s*:\s*$/i.test(last.textContent);
+      const guide=title==="petit guide de l'apprenti alchimiste"&&/effets des potions doublés?\.?\s*$/i.test(last.textContent);
+      const deck=title==="légions - deck d'invocation"&&/effet varie selon le tour\.?\s*$/i.test(last.textContent);
+      const speed=title==='rapidité'&&star(step(card));
+      if(!(choice||guide||deck||speed)||!newFormatAllowed(card,true)||displayHidden(card)||!readableChildren(last))continue;
+      const groups=readTurnDetails(card,{choice,guide,deck,speed});
+      if(!groups)continue;
+      const nodes=range(card.nextSibling,groups.at(-1).parts.at(-1));
+      if(!nodes.length||unsafe(nodes)||nodes.some(node=>rawProtected?.has(node)))continue;
+      originals.get(card).nodes.push(...nodes);
+      for(const node of nodes)node.remove();
+      const ul=card.ownerDocument.createElement('ul');
+      for(const {parts,note,used} of groups){
+        const li=card.ownerDocument.createElement('li');
+        if(note)li.dataset.fdcLegacyNote='1';
+        else if(used)li.className='capacité_spéciale utilisée';
+        else li.dataset.fdcLegacyState='unknown';
+        li.append(...parts);ul.append(li);
+      }
+      card.append(ul);
+    }
+  }
+  function readTurnDetails(card,{choice,guide,deck,speed}){
+    const groups=[];
+    let next=card.nextSibling;
+    // Un spoiler de détail reste entier. Son contenu caché ne sert jamais à
+    // reconnaître un sort, un combattant ou un état.
+    function skipLines(){
+      while(line(next)&&!next.attributes.length||next?.nodeType===3&&!next.data.trim())next=next.nextSibling;
+    }
+    function spoiler(caption){
+      const title=detailBlock(next);
+      if(!title||trim(title.textContent)!==caption||next.querySelector('a,img,button,table'))return false;
+      groups.push({parts:[next],note:true});
+      next=next.nextSibling;skipLines();return true;
+    }
+    function take(pattern,bullet=false){
+      if(bullet){
+        if(!star(next)||!simpleTitle(next.nextSibling)||next.nextSibling.attributes.length||
+           !abilityText(next.nextSibling.nextSibling,/^[:(]/))return;
+        next=next.nextSibling;
+      }
+      const parts=[];
+      for(;next&&!line(next);next=next.nextSibling){
+        if(parts.length>=10||rawProtected?.has(next))return;
+        if(next.nodeType!==3){
+          const color=is(next,'font[color]')&&next.attributes.length===1&&!next.children.length&&
+            /^(?:blue|green)$/i.test(next.getAttribute('color'));
+          const bold=is(next,'strong')&&!next.attributes.length&&!next.children.length;
+          const crossed=is(next,'span')&&!next.attributes.length&&next.childNodes.length===1&&
+            is(next.firstChild,strike)&&!next.firstChild.attributes.length&&!next.firstChild.children.length;
+          const suit=is(next,'img.emojione')&&/^[♠♥♦♣]$/u.test(next.alt)&&
+            Array.from(next.attributes).every(a=>/^(?:src|alt|width|height|title|class|loading)$/.test(a.name));
+          if(!(bullet&&!parts.length||color||bold||crossed||suit)||displayHidden(next)||!readableChildren(next))return;
+        }
+        parts.push(next);
+      }
+      const text=parts.map(n=>n.textContent).join('').trim();
+      if(!next||text.length>1200||!pattern.test(text))return;
+      skipLines();
+      return parts;
+    }
+    function add(pattern,used=false){
+      const parts=take(pattern,true);
+      if(!parts||used&&!parts.some(n=>is(n,'span')&&is(n.firstChild,strike)))return false;
+      groups.push({parts,used});return true;
+    }
+    function series(kind){
+      const start=next;
+      let end;
+      for(let i=1;i<=4;i++){
+        const prefix=kind==='deck'?'Tour '+i+' *: *invoque ':'T'+i+' *: *';
+        end=take(new RegExp('^'+prefix+'\\S.+$','iu'))?.at(-1);
+        if(!end)return false;
+      }
+      if(kind==='deck')end=take(/^10 Sous-fifres maximum en même temps\..+$/iu)?.at(-1);
+      if(!end)return false;
+      groups.push({parts:range(start,end),note:true});return true;
+    }
+    skipLines();
+    if(choice){
+      if(!spoiler('spoiler')||!add(/^Mirage\s*:\s*Crée une image rémanente .+$/iu)||
+         !add(/^Rapidité\s*:\s*Peut attaquer deux fois .+$/iu))return;
+    }else if(guide){
+      const detail=take(/^-\s*Augmente les stats de \d+% en début de combat\.\s*\[Appliqué\]$/iu);
+      if(!detail)return;
+      groups.push({parts:detail,note:true});
+      const book=take(/^Livre magique\s*:\s*- Tour 1\s*:\s*Bouclier\s*:\s*\S.+$/iu,true);
+      if(!book)return;
+      let end;
+      for(let i=2;i<=5;i++){
+        const row=take(new RegExp('^- Tour '+i+' *: *[^:]{1,60}: *\\S.+$','iu'));
+        if(!row)return;
+        end=row.at(-1);
+      }
+      groups.push({parts:range(book[0],end)});
+    }else{
+      const hidden=speed||is(next,'dl');
+      if(speed&&(!add(/^Bluff\s*:\s*L['’]Arlequin .+$/iu)||
+         !add(/^Légions - Oracle Naturel\s*:\s*Invoque .+$/iu)||
+         !add(/^Légions - Deck d['’]invocation\s*:\s*L['’]effet varie selon le tour\.$/iu)))return;
+      if(!(hidden?spoiler('effet'):series('deck')))return;
+      if(deck&&!add(/^Légions - Tarot Toro(?: \(Trèfles\))?\s*:\s*(?:carte à tirer|-?\s*L['’]arlequin invoque .+)$/iu))return;
+      if(!add(/^Deckecleon\s*:\s*L['’]effet dépend du tour\.$/iu)||!(hidden?spoiler('effet'):series('turn')))return;
+      if(star(next)){
+        if(!add(/^Vive le Roi\s*:\s*\+\d+% de dégâts\.\s*\[Appliqué\]$/iu,true)||
+           !add(/^Longue vie au Roi\s*:\s*\+\d+% dégâts\/tour .+$/iu))return;
+      }
+    }
+    // Le consommable reste une rubrique indépendante et ne rejoint pas la carte.
+    const end=speed&&nativeContinuation(next)&&trim(next.firstChild.textContent)==='consommable utilisé'?step(next):next;
+    if(is(end,'[data-fdc]')&&originals.has(end)||
+       is(end,'.combat-séparation')&&simpleRule(end)&&versus(end.textContent)&&!displayHidden(end))return groups;
+  }
   function render(root,hunt,fiche=false,legacyPartial=false){
     if(!root || root.closest?.(excluded))return 0;
     if(fiche)repairProfileInvocation(root);
@@ -3603,6 +4024,7 @@
     if(!fiche)isolatedMirages(root);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     detachedAbilities(root,cards,fiche);
+    if(!fiche)turnDetails(root,cards);
     recognizeZeroKO(cards,fiche);
     if(hunt&&cards.length){
       const {block,title,sep}=hunt;
@@ -3780,6 +4202,12 @@
     if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
     return shield?'shield':'normal';
   }
+  // Un ancien formulaire pouvait laisser « / » ou une barre vide en
+  // guise de capacité. Ne masquer ni un média, ni une annotation du juge.
+  function emptyAbility(item){
+    if(item.attributes.length!==1||!is(item,liSelector)||!/^(?:\s*|\s*\/\s*(?::\s*\.{3}\s*)?)$/.test(item.textContent))return false;
+    return Array.from(item.querySelectorAll('*')).every(n=>is(n,'em,i,b,span,br,s,del,strike')&&!n.attributes.length);
+  }
   function markAbilities(cards){
     const brief=new Set(),pending=[];
     // Lire la visibilité avant de modifier le DOM. Sur les gros combats,
@@ -3789,11 +4217,15 @@
         if(!visibleAbility(item,card))continue;
         if(!is(item,liSelector)&&!legacyPlainItem(item))continue;
         if(item.hasAttribute('data-fdc-loot-item')||item.hasAttribute('data-fdc-legacy-state')||item.hasAttribute('data-fdc-legacy-note'))continue;
+        if(emptyAbility(item)){
+          pending.push({item,state:'empty'});
+          continue;
+        }
         if(originals.get(card)?.unclassifiedItems&&!is(item,liSelector)){
           pending.push({item,state:'unknown'});
           continue;
         }
-        const state=abilityState(item);
+        const state=originals.get(card)?.resumedStates?.get(item)??abilityState(item);
         if(!state)continue;
         // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
         // un deuxième arrêt de tabulation, ni modifier un choix du juge.
@@ -3803,7 +4235,7 @@
       }
     }
     for(const {item,state,focus} of pending){
-      if(state==='unknown'){
+      if(state==='unknown'||state==='empty'){
         decorate(item,'data-fdc-legacy-state',state);
         continue;
       }

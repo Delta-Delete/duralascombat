@@ -1,0 +1,55 @@
+  // Une puce sans signe égal peut annoncer une invocation. Exiger que la
+  // description, le titre du spoiler et la carte désignent le même nom.
+  function orphanSummon(root,item,desc){
+    const match=/^\s*:\s*Invoque automatiquement une? ([\p{L} ’'-]{2,80}) au début du combat\.?\s*$/iu.exec(desc.data);
+    const book=step(desc),heading=detailBlock(book);
+    const name=heading&&/^Stats (?:du |de l['’]|de la )(.+?)\s*:?$/i.exec(heading.textContent.trim());
+    if(!match||!name||key(name[1])!==key(match[1])||!range(desc,book).slice(1,-1).every(neutralBreak))return;
+    const tail=range(book.nextSibling,item.lastChild),embedded=step(book),next=step(item);
+    const matches=n=>is(n,'[data-fdc]')&&originals.has(n)&&n.dataset.personnage===key(match[1])&&
+      is(n.querySelector('.fdc-head > strong'),'.invocation');
+    if(!embedded)return matches(next);
+    // Une rubrique « Malus » appartient au message et reste autonome.
+    const malus=is(embedded,header)&&trim(embedded.textContent)==='malus'&&!embedded.children.length&&
+      embedded.attributes.length===1&&!displayHidden(embedded)&&abilityText(embedded.nextSibling,/^:$/)&&
+      nativeContinuation(next)&&matches(step(next));
+    if(!tail.every(n=>neutralBreak(n)||n===embedded||malus&&n===embedded.nextSibling))return;
+    if(!malus){
+      const gift=is(next,liSelector)&&simpleTitle(next.firstChild)&&/^Don (?:du |de l['’]|de la )(.+)$/i.exec(next.firstChild.textContent.trim());
+      if(!matches(embedded)||!embedded.dataset.empty||embedded.dataset.partial||!gift||
+         key(gift[1])!==key(match[1])||!nativeContinuation(next)||!oldDescription(next.firstChild,next.firstChild.nextSibling)||
+         !is(step(next),'[data-fdc]')||!originals.has(step(next)))return;
+    }
+    // Lors de la restauration, la carte imbriquée aura déjà rendu ses nœuds.
+    const original=tail.flatMap(n=>originals.get(n)?.nodes.slice()||[n]);
+    saveRepair(root,()=>item.append(...original));
+    item.after(...tail);
+    if(!malus){
+      const caption=root.ownerDocument.createElement('span');
+      caption.className='bestiaire-champ';caption.textContent='Capacités spéciales';
+      addAbilityRun(root,embedded,originals.get(embedded),{caption});
+    }
+    return true;
+  }
+  function malformedLastPower(root,card,list,item){
+    if(!is(item,'li')||item.attributes.length!==1||displayHidden(item)||!is(list.lastElementChild,liSelector)||
+       !simpleTitle(item.firstChild)||item.firstChild.attributes.length||!description(item.firstChild.nextSibling)||
+       rawOpening.test(item.firstChild.textContent)||rawProtected?.has(item.firstChild.nextSibling))return;
+    const nodes=range(card.nextSibling,item);
+    if(!nodes.every(n=>n===item||neutralBreak(n)))return;
+    const attr=item.attributes[0],next=step(item);
+    if(/^class["']capacité_spéciale["']$/i.test(attr.name)&&!attr.value){
+      if(!orphanSummon(root,item,item.firstChild.nextSibling))return;
+    }else{
+      // Des guillemets hétérogènes ne déterminent aucun état.
+      const turn=is(next,'a.mentiontag')?next.nextSibling:next;
+      if(attr.name!=='class'||!/^«\s+capacité_spéciale"$/i.test(attr.value)||item.childNodes.length!==2||
+         !nativeContinuation(item,true)||!resumedEnd(next)&&
+          !(line(item.nextSibling)&&abilityText(turn,/^[\p{L} ’'&-]{1,100} attaque en premier\.$/iu)&&!step(turn)))return;
+    }
+    originals.get(card).nodes.push(...nodes);
+    for(const n of nodes)n.remove();
+    decorate(item,'data-fdc-legacy-state','unknown');
+    list.append(item);
+    return true;
+  }

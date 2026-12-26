@@ -77,7 +77,7 @@ function expectedValue(id, k, field, prev) {
   return change[1] + change[2];
 }
 const issues = new Set();
-const total = {messages:results.size, fiches:0, combatsAvecHUD:0, cartes:0, lignes:0, bandeaux:0, partielsCombat:0};
+const total = {messages:results.size, fiches:0, combatsAvecHUD:0, cartes:0, lignes:0, bandeaux:0, partielsCombat:0, partielsFiche:0};
 const fingerprints = [];
 for (const row of rows) {
   const id = row.postid;
@@ -104,10 +104,13 @@ for (const row of rows) {
     if (!containsAll(teams.map(t => t.published), old.teams.map(t => t.published))) fail('vitesse publiée modifiée');
   }
   if (id === 'p155802' && cards.length) fail('intrusion dans la carte personnalisée');
-  if (row.fiche) total.fiches++;
-  else {
+  const partial = warnings.some(w => /partiel|non convertie/i.test(w));
+  if (row.fiche) {
+    total.fiches++;
+    if (partial) total.partielsFiche++;
+  } else {
     if (cards.length) total.combatsAvecHUD++;
-    if (warnings.some(w => /partiel|non convertie/i.test(w))) total.partielsCombat++;
+    if (partial) total.partielsCombat++;
   }
   total.cartes += cards.length;
   total.lignes += cards.reduce((sum,c) => sum + c.abilities.length, 0);
@@ -118,4 +121,4 @@ const checksum = sha(fingerprints.join('\n'));
 console.log(total, 'Empreinte des rendus', checksum);
 for (const issue of issues) console.error(issue);
 if (issues.size) throw Error('Écarts à analyser avant validation');
-if (checksum !== 'e828237153e5c350d264d1ca9275769f7d510856444497c8d46a2fe557708195') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');
+if (checksum !== '580af1e045478c175cf74cc59433ef00af4cd66282b1cd203d66adc961ec0202') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');

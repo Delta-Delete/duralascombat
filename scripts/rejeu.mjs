@@ -33,6 +33,35 @@ function collect(post, hud) {
   return { cards, teams, warnings };
 }
 
+// Une restauration réussie ne suffit pas si le contenu a été modifié
+// pendant la lecture. Cette liste indépendante sert de témoin au lecteur.
+const protectedZones = [
+  'blockquote','code','pre','q','textarea','form','script','style','template',
+  '.signature','.sig','.postprofile','.quote','.quotecontent','.spoiler','.post-signature',
+  '.signature_div','.postprofile-info','.bestiaire-fiche','.fiche-personnage','.profil',
+  '.codebox','.code','.spoiler_content','.FdCCode','.FdCBase','.FdCVahresh','.CV56','.dr56',
+  '.ny-carte-tcg','.ny-carte-front','.ny-carte-back','.blur','[data-fdc-ignore]',
+  '[hidden]','[inert]','[aria-hidden="true" i]'
+].join(',');
+
+function preserveSource(post) {
+  const anchors = [...post.querySelectorAll('a[href],img[src]')].map(node => {
+    const attr = node.localName === 'img' ? 'src' : 'href';
+    return [node,attr,node.getAttribute(attr)];
+  });
+  const zones = [...post.querySelectorAll(protectedZones)].map(node => [node,node.outerHTML]);
+  return () => {
+    for (const [node, attr, value] of anchors) {
+      if (!post.contains(node) || node.getAttribute(attr) !== value)
+        throw Error('lien ou image remplacé pendant le rendu');
+    }
+    for (const [node, html] of zones) {
+      if (!post.contains(node) || node.outerHTML !== html)
+        throw Error('zone protégée modifiée pendant le rendu');
+    }
+  };
+}
+
 async function replay(data, row, navigation) {
   const html = readFileSync(join(data.folder, row.file));
   if (sha(html) !== row.sha256) throw Error('empreinte HTML incorrecte');
@@ -58,7 +87,7 @@ async function replay(data, row, navigation) {
       document.body.prepend(nav);
     }
     const restore = snapshot(post, row.postid);
-    const links = Array.from(post.querySelectorAll('a[href]'), node => [node,node.getAttribute('href')]);
+    const verifySource = preserveSource(post);
     const opts = { fiche: row.fiche };
     // Le répertoire n'est pas archivé. Le statut ordinaire vient du manifeste.
     const fetch = async url => {
@@ -84,9 +113,7 @@ async function replay(data, row, navigation) {
       hud.enhancePost(post, opts);
     }
     // Une copie visuellement identique perd les événements du forum.
-    for (const [node,href] of links) {
-      if (!post.contains(node) || node.getAttribute('href') !== href) throw Error('lien remplacé ou modifié pendant le rendu');
-    }
+    verifySource();
     const once = post.outerHTML;
     const sample = collect(post, hud);
     if (hud.enhancePost(post, opts) !== sample.cards.length || post.outerHTML !== once)

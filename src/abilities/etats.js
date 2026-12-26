@@ -98,6 +98,12 @@
     if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
     return shield?'shield':'normal';
   }
+  // Un ancien formulaire pouvait laisser « / » ou une barre vide en
+  // guise de capacité. Ne masquer ni un média, ni une annotation du juge.
+  function emptyAbility(item){
+    if(item.attributes.length!==1||!is(item,liSelector)||!/^(?:\s*|\s*\/\s*(?::\s*\.{3}\s*)?)$/.test(item.textContent))return false;
+    return Array.from(item.querySelectorAll('*')).every(n=>is(n,'em,i,b,span,br,s,del,strike')&&!n.attributes.length);
+  }
   function markAbilities(cards){
     const brief=new Set(),pending=[];
     // Lire la visibilité avant de modifier le DOM. Sur les gros combats,
@@ -107,11 +113,15 @@
         if(!visibleAbility(item,card))continue;
         if(!is(item,liSelector)&&!legacyPlainItem(item))continue;
         if(item.hasAttribute('data-fdc-loot-item')||item.hasAttribute('data-fdc-legacy-state')||item.hasAttribute('data-fdc-legacy-note'))continue;
+        if(emptyAbility(item)){
+          pending.push({item,state:'empty'});
+          continue;
+        }
         if(originals.get(card)?.unclassifiedItems&&!is(item,liSelector)){
           pending.push({item,state:'unknown'});
           continue;
         }
-        const state=abilityState(item);
+        const state=originals.get(card)?.resumedStates?.get(item)??abilityState(item);
         if(!state)continue;
         // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
         // un deuxième arrêt de tabulation, ni modifier un choix du juge.
@@ -121,7 +131,7 @@
       }
     }
     for(const {item,state,focus} of pending){
-      if(state==='unknown'){
+      if(state==='unknown'||state==='empty'){
         decorate(item,'data-fdc-legacy-state',state);
         continue;
       }

@@ -1,3 +1,4 @@
+  // @include abilities/tours.js
   function render(root,hunt,fiche=false,legacyPartial=false){
     if(!root || root.closest?.(excluded))return 0;
     if(fiche)repairProfileInvocation(root);
@@ -18,6 +19,7 @@
     if(!fiche)isolatedMirages(root);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     detachedAbilities(root,cards,fiche);
+    if(!fiche)turnDetails(root,cards);
     recognizeZeroKO(cards,fiche);
     if(hunt&&cards.length){
       const {block,title,sep}=hunt;

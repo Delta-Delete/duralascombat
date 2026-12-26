@@ -1,3 +1,6 @@
+  // @include abilities/retraits.js
+  // @include abilities/reprises.js
+  // @include abilities/puces.js
   // Seul le rendu d'un triplet déjà validé peut faire lire une suite détachée.
   // Une liste de détails imbriquée ne contribue jamais à la preuve de combat.
   function nativeContinuation(item,malformed=false){
@@ -206,7 +209,12 @@
       if(card.dataset.healthOnly||card.dataset.fdcEffect||!newFormatAllowed(card,true)||displayHidden(card))continue;
       const state=originals.get(card),list=card.lastElementChild,next=step(card);
       const listed=is(list,'ul,ol')&&abilityHeading(list.previousElementSibling);
+      if(!next&&outsideAbilities(root,card,state,fiche,listed,list))continue;
       if(listed&&!fiche)nestedAbilityRows(card,list);
+      if(!fiche&&!card.dataset.partial&&card.dataset.retired&&(listed?
+         finalCrossedPower(root,card,state,list,next):splitRetiredPowers(root,card,state,next)))continue;
+      if(listed&&!fiche&&!card.dataset.partial&&malformedLastPower(root,card,list,next))continue;
+      if(!fiche&&!card.dataset.partial&&(listed?resumeItalic(root,list,next):resumeRetired(card,state,next)))continue;
       let start;
       if(listed&&is(next,'dl.codebox.spoiler')){
         if(fiche&&profileEffects(card,list,state))continue;
@@ -226,5 +234,36 @@
         start=abilityBreak(next);
       }
       for(let i=0;i<8&&start;i++)start=addAbilityRun(root,card,state,start);
+      if(listed&&!fiche&&!card.dataset.partial&&list!==card.lastElementChild&&is(card.lastElementChild,'ul'))
+        malformedLastPower(root,card,card.lastElementChild,step(card));
     }
+  }
+  // La fermeture d'un div peut laisser la fin de la liste à côté de la
+  // fiche. Ne franchir que ce parent et vérifier les deux bornes de la suite.
+  function outsideAbilities(root,card,state,fiche,listed,list){
+    const base=card.parentElement;
+    if(base===root||!is(base,'div')||base.lastChild!==card||card.dataset.partial)return;
+    const next=step(base);
+    if(fiche){
+      if(!card.dataset.empty||!is(base,'[align="center" i]')||base.attributes.length!==1||
+         base.firstChild!==card||!profileCode(step(base,'previousSibling'))||
+         !abilityHeading(next)||base.nextSibling!==next||!visibleMarker(next,root))return;
+      const stats=card.querySelectorAll('.fdc-stats > :is(.vitalité,.vitesse,.dégâts)');
+      if(stats.length!==3||!Array.from(stats).every(n=>!n.children.length&&/^[aà] calculer$/i.test(n.textContent.trim())))return;
+      const colon=next.nextSibling,powers=colon?.nextSibling;
+      if(!abilityText(colon,/^:$/)||!continuationList(powers)||step(powers)||
+         !Array.from(powers.childNodes).every(n=>neutralBreak(n)||is(n,liSelector)&&
+           oldDescription(n.firstChild,n.firstChild?.nextSibling)&&readableChildren(n)))return;
+      addAbilityRun(root,card,state,{base,caption:next,after:next});
+    }else{
+      if(!listed||base.attributes.length||!line(base.nextSibling)||!nativeContinuation(next)||
+         !simpleTitle(next.firstChild)||trim(next.firstChild.textContent)!=='rapidité'||
+         !abilityText(next.firstChild.nextSibling,/^:\s*bonus de vitesse si attaque sur [\p{L} ’'-]{1,65}\.$/iu)||
+         !Array.from(next.childNodes).slice(2).every(neutralBreak)||!readableChildren(next)||
+         !is(list.lastElementChild?.lastElementChild,'dl.codebox.spoiler')||
+         !is(step(next),'.combat-séparation')||!resumedEnd(step(next))||
+         !range(base,next).slice(1,-1).every(neutralBreak))return;
+      addAbilityRun(root,card,state,{base});
+    }
+    return true;
   }

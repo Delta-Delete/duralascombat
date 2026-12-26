@@ -633,4 +633,7 @@ div[data-fdc-powers]>ul{list-style:none;padding:0!important;margin:6px 0 0!impor
   >img:only-child:not([class],[id],[data-fdc-ignore]){
   max-width:100%;height:auto!important;box-sizing:border-box
 }
+/* Les marqueurs de rubrique vide ne sont ni des effets, ni des états. */
+div[data-fdc] li[data-fdc-legacy-state="empty"],
+div[data-fdc]>.bestiaire-champ:has(+ul>li:only-child[data-fdc-legacy-state="empty"]){display:none!important}
 /* duralas-hud:2.6 */
