@@ -29,7 +29,7 @@
     return {start:center,end:hp,name,media,out:ko(effective(hp)),parents:[center,name]};
   }
   function newFormatAllowed(n,rendered=false){
-    if(n?.nodeType!==1||n.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||!rendered&&n.closest('.FdCBase,.FdCVahresh'))return false;
+    if(n?.nodeType!==1||n.closest(archiveBlockers)||!rendered&&n.closest(combatCards))return false;
     const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
     return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }

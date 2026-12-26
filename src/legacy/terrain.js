@@ -1,5 +1,5 @@
   function repairLegacyWrapped(root){
-    const protectedBlock='.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.codebox,.quote,blockquote,q,code,pre,.signature,[hidden],[inert]';
+    const protectedBlock=tradingCards+',.codebox,.quote,blockquote,q,code,pre,.signature,[hidden],[inert]';
     if(!Array.from(root.querySelectorAll('.titre,.combat-séparation')).some(n=>active(n)&&!n.closest(protectedBlock)&&
        (n.matches('.titre')?combatTitle.test(n.textContent):versus(n.textContent))))return;
     // Un ancien conteneur de liste n'est retiré que s'il ne contient qu'un

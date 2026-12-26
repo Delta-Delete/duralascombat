@@ -1,3 +1,4 @@
+  // @include parser/fiches.js
   function parse(hp,root,hunt,fiche=false){
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
@@ -128,6 +129,7 @@
       note=prior=label;label=step(prior);
     }
     let tail=abilities(label,prior,!fiche);
+    if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&
        visibleMarker(label,root)&&line(label.previousSibling)&&is(step(label),'.combat-séparation')&&

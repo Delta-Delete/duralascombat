@@ -1,5 +1,6 @@
   function render(root,hunt,fiche=false,legacyPartial=false){
     if(!root || root.closest?.(excluded))return 0;
+    if(fiche)repairProfileInvocation(root);
     if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
     if(Array.from(root.querySelectorAll('strong[class]')).some(n=>deathText(n)))readDeaths(root);
     for(const hp of Array.from(root.querySelectorAll(vital))){

@@ -16,7 +16,7 @@
     // Une réédition d'un tour connu peut avoir remplacé le duel par un texte.
     const attested=archiveProof(root)||nestedContest(root)||Array.from(root.querySelectorAll('.titre')).some(n=>versusNames(n,root))||
       Array.from(root.querySelectorAll(legacyRule)).some(n=>visibleMarker(n,root)&&simpleRule(n)&&versus(n.textContent));
-    if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||
+    if(!archiveContext(root)||
        /\[quote(?:=|\])|\[spoiler(?:=|\])/i.test(root.textContent))return 0;
     const doc=root.ownerDocument,guard=reservedZones+',[hidden],[inert],[aria-hidden="true"]';
     const visible=n=>n?.nodeType===1&&!n.closest(guard)&&!concealed(n,root);

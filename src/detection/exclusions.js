@@ -1,12 +1,16 @@
   // Commun au préfiltre, au lecteur courant et aux reprises d’archives.
-  const customCards='.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.blur';
+  const tradingCards='.ny-carte-tcg,.ny-carte-front,.ny-carte-back';
+  const customCards=tradingCards+',.blur';
+  const combatCards='.FdCBase,.FdCVahresh';
+  const archiveLayouts=customCards+',.CV56,.dr56,.bestiaire-fiche';
+  const archiveBlockers=archiveLayouts+',[data-fdc-ignore]';
   const reservedZones = [customCards,
     'code','pre','blockquote','q','textarea','form','script','style','template',
     '[contenteditable]:not([contenteditable="false"])','.signature','.sig','.postprofile',
     '.quote','.quotecontent','.spoiler','.post-signature','.signature_div','.postprofile-info','.bestiaire-fiche','.fiche-personnage','.profil','.codebox','.code','.spoiler_content','.FdCCode',
   ].join(',');
   const untouched = [reservedZones,
-    '.FdCBase','.FdCVahresh','.CV56','.dr56','[data-fdc]','[data-fdc-team]','[data-fdc-ignore]'
+    combatCards,'.CV56','.dr56','[data-fdc]','[data-fdc-team]','[data-fdc-ignore]'
   ].join(',');
   const excluded = [untouched,
     '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale',

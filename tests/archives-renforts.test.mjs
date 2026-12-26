@@ -90,3 +90,27 @@ for (const group of cases) {
     });
   }
 }
+
+// Les renforts imbriqués du sujet 4212 restent ciblés. Une fois les fiches
+// séparées, une rubrique vide doit avoir les mêmes limites sur tout le forum.
+test('Fin de liste • seul un triplet complet sur la ligne suivante borne la rubrique vide', () => {
+  const stat = (cls, value) => '<strong class="' + cls + '">' + value + '</strong>';
+  const field = name => '<br><span class="bestiaire-champ">' + name + '</span> : ';
+  const start = name => stat('humain', name) + ' : ' + stat('vitalité', 125) + field('Vitesse') + stat('vitesse', 34);
+  const actor = name => start(name) + field('Dégâts') + stat('dégâts', 56);
+  const duel = '<div class="titre">Combat</div><br>' + actor('Vent') + '<br><div class="combat-séparation">Contre</div><br>';
+  const heading = actor('Lune') + field('Capacités spéciales');
+  for (const [topic, id] of [[4212,112522],[4212,113819],[4212,114988],[4212,112523],[4213,112522]]) {
+    replayArchive(topic, id, duel + heading + '<br>' + actor('Aube'), (post, cards) => {
+      assert.deepEqual(cards.map(c => c.dataset.personnage), ['vent', 'lune', 'aube']);
+      assert.equal(cards[1].dataset.empty, '1');
+      assert.ok(!post.querySelector('[data-fdc-anomalies], [data-fdc] li'));
+    }, {expected: 3});
+    const incomplete = heading + '<br>' + start('Aube');
+    replayArchive(topic, id, duel + incomplete, (post, [card]) => {
+      assert.equal(card.dataset.personnage, 'vent');
+      assert.ok(post.innerHTML.includes(incomplete));
+      assert.ok(post.querySelector('[data-fdc-anomalies]')?.textContent.includes('Lune · Fiche non convertie'));
+    }, {expected: 1});
+  }
+});

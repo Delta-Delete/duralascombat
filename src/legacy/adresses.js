@@ -12,7 +12,7 @@
     [3912,[107206,107213,107270,107279],'lectureFinale'],
     [4098,[114023],'vynotyx','mirageEhawee'],
     [4098,[115023,115629,116192,116316],'vynotyx'],
-    [4212,[112522,113819,114988],'diablotins','finAvantFiche'],
+    [4212,[112522,113819,114988],'diablotins'],
     [4212,[115550],'lectureFinale','fosse','atomise'],
     [4410,[118039,118207,119052],'mirageEhawee'],
     [4473,[118101],'mirageAra'],

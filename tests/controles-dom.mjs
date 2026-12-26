@@ -41,9 +41,13 @@ export function controlesDOM(document, hud, mesure = false) {
       kids.every((child, j) => child === n.childNodes[j])), 'Nœud remplacé à la restauration');
     total++;
   }
+  const picture = '<div align="center"><img style="width:360px;height:200px" alt="Écu" ' +
+    'src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 200%22/%3E"></div><br>';
   for (const attr of ['class="spoiler"', 'class="ny-carte-tcg"', 'class="signature"', 'hidden',
     'aria-hidden="true"', 'style="display:none"', 'data-fdc-ignore']) {
-    verify('<div ' + attr + '>' + html + '</div>', 0);
+    verify('<div ' + attr + '>' + picture + html + '</div>', 0, post => {
+      if (mesure) check(getComputedStyle(post.querySelector('img')).maxWidth === 'none', 'Illustration protégée modifiée');
+    });
   }
   verify(title.replace('Combat', 'Le vaccin contre le rhume') + first + '<br>' + second, 0);
   verify(html, 3, (post, [a]) => {
@@ -147,16 +151,38 @@ export function controlesDOM(document, hud, mesure = false) {
       });
     }
   }
-  const note = '<span class="texte-cache" style="position:absolute;width:230px;padding:10px;visibility:hidden;transform:translateX(-50%)"> | Détail du calcul</span>';
-  const judge = first.replace('class="dégâts">1344', 'class="dégâts Yeux-Juge">1344 ' + note);
-  verify(title + judge + vs + second, 2, (post, [a]) => {
-    const box = a.querySelector('.texte-cache');
-    check(!!box, 'Annotation du juge perdue');
+  // Le juge place ses encarts en absolu et pilote lui-même le survol. Le mode
+  // --dump-dom de Chrome ne déplace pas la souris, on reproduit son état ouvert.
+  const rules = '<style>.Yeux-Juge{position:relative}.texte-cache{position:absolute;top:23px;' +
+    'width:230px;padding:10px;visibility:hidden;opacity:0;transform:translateX(-50%);z-index:10}' +
+    '.Yeux-Juge:is(:hover,[data-lecture]) .texte-cache{visibility:visible;opacity:1}</style>';
+  const detail = ' | Niveau +20 | Détail du calcul et équipement du combattant';
+  const judge = first.replace(/<strong class="(vitalité|vitesse|dégâts)">(\d+)/g,
+    '<strong class="$1 Yeux-Juge">$2 <span class="texte-cache">' + detail + '</span>');
+  const sheet = picture + '<div class="titre">Fiche d’Aube</div><br><br>';
+  verify(sheet + judge + vs + second + rules, 2, (post, [a]) => {
+    const boxes = a.querySelectorAll('.fdc-stats > .Yeux-Juge .texte-cache');
+    check(boxes.length === 3 && [...boxes].every(box => box.textContent === detail), 'Annotation du juge altérée');
     if (!mesure) return;
-    document.body.style.width = '320px';
-    const bounds = a.getBoundingClientRect(), rect = box.getBoundingClientRect();
-    check(getComputedStyle(box).visibility === 'hidden', 'Annotation du juge dévoilée');
-    check(rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1, 'Annotation du juge hors carte');
+    for (const width of sizes) {
+      document.body.style.width = width + 'px';
+      const bounds = a.getBoundingClientRect(), stats = a.querySelector('.fdc-stats');
+      check(post.querySelector('img').offsetWidth === Math.min(360, width), 'Largeur de l’illustration de fiche');
+      fits(post, 'Message avec illustration', width);
+      fits(stats, 'Encarts fermés', width);
+      for (const box of boxes) {
+        const owner = box.closest('.Yeux-Juge');
+        check(getComputedStyle(box).visibility === 'hidden', 'Annotation du juge dévoilée');
+        owner.setAttribute('data-lecture', '');
+        const rect = box.getBoundingClientRect(), css = getComputedStyle(box);
+        check(css.visibility === 'visible' && css.opacity === '1' && rect.height > 0, 'Annotation illisible');
+        check(rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1, 'Annotation du juge hors carte');
+        fits(box, 'Texte du juge', width);
+        fits(stats, 'Encart ouvert', width);
+        fits(post, 'Message au survol', width);
+        owner.removeAttribute('data-lecture');
+      }
+    }
     document.body.removeAttribute('style');
   });
   return { scenarios:total, widths:mesure ? sizes.length : 0 };

@@ -50,7 +50,6 @@ function expectedRules({topic, reason}) {
   if (reason.includes('Vynotyx')) rules.push('vynotyx');
   if (reason.includes('Mirage')) rules.push([4473,4883,4888].includes(topic) ? 'mirageAra' : 'mirageEhawee');
   if (reason.includes('Groupes d’archives')) rules.push(({4212:'diablotins',4626:'rejetons',4771:'jeunesDiablotins'})[topic]);
-  if (reason.includes('Fin de liste')) rules.push('finAvantFiche');
   if (reason.includes('rejetons imbriqué')) rules.push('rejetonsImbriques');
   if (reason.includes('Fin de groupe')) rules.push(topic === 4626 ? 'finRejetons' : 'finGig');
   if (reason.includes('liste ouverte')) rules.push(({
@@ -63,9 +62,11 @@ function expectedRules({topic, reason}) {
   return rules;
 }
 
-test('Ciblage • les 28 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 27 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 28);
+  assert.equal(keys.size, 27);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 113);
+  assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));
     for (const post of entry.posts) {

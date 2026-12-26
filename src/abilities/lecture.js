@@ -150,10 +150,10 @@
     }
     if(duplicates&&(!first||!is(first,'ul,ol,li')&&!marker(first.textContent)))return;
     if(duplicates)duplicateLabels.set(label,duplicates);
-    if(!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
-       (exactTurn(label.closest('.postbody'),'finAvantFiche',true)||
-         combat&&bareName(first)&&line(first.previousSibling)&&!!legacyTriplet(step(first))&&combatDetail(label))&&
-       bareName(first)&&stat(step(first))==='vitalité'&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)))
+    // Une rubrique vide se termine devant une fiche complète, même après
+    // avoir dégagé les renforts d'une puce. Le nom et les PV seuls ne suffisent pas.
+    if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&bareName(first)&&stat(step(first))==='vitalité'&&
+       legacyTriplet(step(first))&&combatDetail(label)&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)))
       return {last:first.previousSibling,none:true};
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&(!first.nextSibling||line(first.nextSibling))){
       const value=first.data.trim().replace(/^:\s*/,'');

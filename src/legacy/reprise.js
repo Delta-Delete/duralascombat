@@ -1,5 +1,5 @@
   function archiveSubset(root){
-    if(!archiveProof(root)||root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return 0;
+    if(!archiveProof(root)||!independentArchive(root))return 0;
     // Un groupe mal fermé reste natif. Seules les cartes indépendantes, entièrement lisibles, sont déplacées.
     const candidates=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root)&&!n.closest('li,ul,ol,s,del,strike'))
       .map(hp=>parse(hp,root)).filter(c=>c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
@@ -19,15 +19,11 @@
   }
   function enhancePostEstablished(root,{fiche=false}={}){
     const count=enhancePostNative(root,{fiche});
-    if(count||fiche||!root.matches('.postbody')||root.closest(excluded)||!refused.has(root))return count;
-    if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return 0;
-    const known=archiveProof(root);
-    if(!known)return 0;
+    if(count||fiche||!refused.has(root)||!root.matches('.postbody')||root.closest(excluded)||!independentArchive(root)||!archiveProof(root))return count;
     repairArchiveExtras(root);
     // Le second essai ne convertit que les cartes que le lecteur normal sait lire.
     // Deux triplets indépendants sont la preuve d'un combat, pas d'un inventaire.
-    const heads=Array.from(root.querySelectorAll(vital)).filter(n=>!concealed(n,root)&&!n.closest('code,pre,blockquote,q,.quote,.codebox,.spoiler,.signature,.signature_div,[hidden],[inert]')&&
-      archivedTriplet(n,root));
+    const heads=Array.from(root.querySelectorAll(vital)).filter(n=>archivedTriplet(n,root));
     if(heads.length<2){restore(root);refused.add(root);return 0;}
     return enhancePostNative(root,{fiche:false,legacyPartial:true})||archiveSubset(root);
   }

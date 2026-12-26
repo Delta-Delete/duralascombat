@@ -2,7 +2,7 @@
   // L'ancienne liste d'aura pouvait rester ouverte jusqu'au récit du combattant.
   // Détacher le texte final, jamais un li ou le contenu d'un spoiler, sans réécrire les nœuds.
   function repairAuraTail(root){
-    if(!/exlatée/i.test(root.textContent)||!archiveProof(root)||root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return;
+    if(!/exlatée/i.test(root.textContent)||!archiveProof(root)||!independentArchive(root))return;
     for(const auraLabel of root.querySelectorAll(header)){
       if(trim(auraLabel.textContent)!=='aura exlatée'||!newFormatAllowed(auraLabel)||!active(auraLabel)||concealed(auraLabel,root))continue;
       const val=step(auraLabel),sl=step(val),speed=step(sl),dl=step(speed),damage=step(dl),cl=step(damage),list=step(cl);

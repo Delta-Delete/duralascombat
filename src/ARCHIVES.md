@@ -2,7 +2,7 @@
 
 La [référence 4.20](../tests/fixtures/exceptions-4.20.json) contient **113 messages dans 43 sujets**. La révision de travail `5.0.0-dev.3` reconnaît désormais **14 de ces messages dans 5 sujets** par leur forme. Les **99 autres messages dans 38 sujets** restent dans le [registre des adresses](legacy/adresses.js).
 
-Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. Depuis la phase 5.1, les 99 couples donnent 116 associations avec 28 règles. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../tests/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
+Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. La phase 5.1 comptait 116 associations avec 28 règles. La [revue 5.4](REVUE54.md) ramène ces nombres à 113 associations avec 27 règles sur les mêmes 99 couples. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../tests/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
 
 ## Ce qui peut désormais fonctionner sur un autre sujet
 

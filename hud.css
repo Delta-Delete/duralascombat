@@ -592,14 +592,12 @@ div[data-fdc] .fdc-absorption-label{display:inline!important;font-size:.80em;fon
 
 /* Le HUD ne doit jamais réafficher un champ masqué par son auteur. */
 div[data-fdc] .fdc-stats>[hidden],div[data-fdc-team] .vitesse[hidden]{display:none!important}
-/* L'encart du juge reste piloté par le survol prévu dans son message.
-   À largeur réduite, le centrer sous la ligne entière évite de le couper. */
-@container drpilote (max-width:550px){
-  div[data-fdc]>.fdc-head:has(.Yeux-Juge .texte-cache){position:relative}
-  div[data-fdc] .fdc-stats>.Yeux-Juge:has(.texte-cache){position:static}
-  div[data-fdc] .fdc-stats>.Yeux-Juge .texte-cache{
-    left:50%;top:100%;transform:translateX(-50%);box-sizing:border-box;max-width:100%;
-  }
+/* Même sur un grand écran, la dernière valeur peut être au bord de la fiche.
+   Ancrer l'encart sous l'en-tête entier. Le message garde la main sur le survol. */
+div[data-fdc]>.fdc-head:has(.Yeux-Juge .texte-cache){position:relative}
+div[data-fdc] .fdc-stats>.Yeux-Juge:has(.texte-cache){position:static}
+div[data-fdc] .fdc-stats>.Yeux-Juge .texte-cache{
+  left:50%;top:100%;transform:translateX(-50%);box-sizing:border-box;max-width:100%;
 }
 div[data-fdc]:has(>.fdc-head .Yeux-Juge:hover .texte-cache){z-index:1}
 
@@ -612,5 +610,12 @@ div[data-fdc-powers]>ul{list-style:none;padding:0!important;margin:6px 0 0!impor
 .postbody :is(div[data-fdc-team],div[data-fdc-team]+br,div[data-fdc-team]+br+br)
   +div[style*="text-align: center"][style*="width:"]:not([class],[id]):has(>strong:first-child){
   box-sizing:border-box;max-width:100%;overflow-wrap:anywhere
+}
+/* Illustration isolée juste avant le titre et la fiche reconnue. Garder les
+   images de signature, les blocs de code et les compositions du joueur intacts. */
+.postbody>div:not([class],[id],[style],[data-fdc-ignore])
+  >div[align="center" i]:not([class],[id],[style],[data-fdc-ignore]):has(+br+div.titre+br+br+div[data-fdc])
+  >img:only-child:not([class],[id],[data-fdc-ignore]){
+  max-width:100%;height:auto!important;box-sizing:border-box
 }
 /* duralas-hud:2.6 */

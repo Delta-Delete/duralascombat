@@ -59,7 +59,7 @@
   function legendWarnings(root,cards,fiche){
     const issues=[];
     for(const card of cards){
-      if(card.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back'))continue;
+      if(card.closest(tradingCards))continue;
       const name=card.querySelector('.fdc-head > strong')?.textContent.trim().replace(/\s+/g,' ')||card.dataset.personnage;
       if(card.dataset.fdcWarning==='capacites-double')issues.push({kind:'Doublon',name,description:'Le titre « Capacités spéciales » est répété. Le doublon est masqué, les capacités sont conservées.'});
       if(card.dataset.partial)issues.push({kind:'Lecture partielle',name,description:'Les statistiques sont affichées ; les capacités non reconnues restent dans leur format d’origine.'});

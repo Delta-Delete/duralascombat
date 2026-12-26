@@ -79,7 +79,7 @@
     return captureMarkers(root,n=>active(n)&&!concealed(n,root,true));
   }
   function repairCapture(root){
-    if(!root.querySelector('div.vitalité')||!captureProof(root)||root.querySelector('.ny-carte-tcg,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return;
+    if(!root.querySelector('div.vitalité')||!captureProof(root)||!independentArchive(root))return;
     const nodes=Array.from(root.querySelectorAll('div.vitalité')).filter(n=>active(n)&&!concealed(n,root)&&!n.closest('li,ul,ol'));
     if(nodes.length!==2)return;
     const rows=[];
@@ -135,10 +135,10 @@
     }
   }
   function repairArchiveExtras(root){
-    if(!archiveProof(root)||root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return;
+    if(!archiveProof(root)||!independentArchive(root))return;
     const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent));
     for(const pv of root.querySelectorAll(vital)){
-      if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike,.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.blur'))continue;
+      if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;
       const sl=step(readField(pv,null,'vitalité').end),speed=step(sl),dl=step(readField(speed||pv,null,'vitesse').end),damage=step(dl);
       if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(speed)!=='vitesse'||

@@ -1,7 +1,7 @@
   // Archive reader. This is a last resort, after the ordinary parser has refused
   // a post. It consumes only three consecutive, independently attested stat lines.
   function readColoredArchives(root){
-    if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]'))return 0;
+    if(!archiveContext(root))return 0;
     const doc=root.ownerDocument;
     const colors=archiveColors;
     const exactValue=(s,kind)=>{

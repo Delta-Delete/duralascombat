@@ -48,7 +48,12 @@
       const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
-    const completeHeads=heads.filter(v=>{
+    // Les triplets complets ne servent qu'aux anciens séparateurs. En
+    // l'absence de ces séparateurs, ne pas relire toutes les statistiques.
+    const separators=Array.from(root.querySelectorAll('div[align="center"]')).filter(n=>
+      n.attributes.length===1&&!n.children.length&&/^[-–—]{2,}\s*(?:contre|versus|vs\.?)\s*[-–—]{2,}$/i.test(n.textContent.trim())&&visibleMarker(n,root));
+    const needLegacy=!fiche&&!proof&&heads.length>=2&&root.querySelector(legacyRule);
+    const completeHeads=(!needLegacy&&!separators.length)?[]:heads.filter(v=>{
       const name=v.previousElementSibling;
       if(v.closest('li,ul,ol')||!bareName(name)||!visibleMarker(name,root)||step(name)!==v)return false;
       const row=legacyTriplet(v);
@@ -59,17 +64,16 @@
         ['dégâts','absorption','soin'].includes(stat(damage))&&
         [sl,speed,dl,damage].every(n=>visibleMarker(n,root));
     });
-    const legacyEncounter=completeHeads.length>=2&&Array.from(root.querySelectorAll(legacyRule)).some(n=>
+    const legacyEncounter=needLegacy&&completeHeads.length>=2&&Array.from(root.querySelectorAll(legacyRule)).some(n=>
       visibleMarker(n,root)&&is(n,'div')&&simpleRule(n)&&(!n.textContent.trim()||versus(n.textContent))&&
       completeHeads.some(v=>v.compareDocumentPosition(n)&4)&&completeHeads.some(v=>v.compareDocumentPosition(n)&2));
-    const centeredArchive=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>
-      visibleMarker(n,root)&&n.attributes.length===1&&!n.children.length&&/^[-–—]{2,}\s*(?:contre|versus|vs\.?)\s*[-–—]{2,}$/i.test(n.textContent.trim())&&
+    const centeredArchive=separators.some(n=>
       completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&4))&&completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&2)));
     if(!fiche&&!proof&&!(heads.length>=2&&captureProof(root))&&!legacyEncounter&&!centeredArchive&&!(heads.length>=2&&centeredHunt(root))){if(repairs.has(root))restore(root);return 0;}
     const count=enhance(root,{showLegend:!gallery,fiche,legacyPartial});
     if(!count&&!refused.has(root))restore(root);
-    if(count&&centeredArchive)for(const n of root.querySelectorAll('div[align="center"]')){
-      if(!visibleMarker(n,root)||n.attributes.length!==1||n.children.length||!/^[-–—]{2,}\s*(?:contre|versus|vs\.?)\s*[-–—]{2,}$/i.test(n.textContent.trim()))continue;
+    if(count&&centeredArchive)for(const n of separators){
+      if(!visibleMarker(n,root))continue;
       const peers=Array.from(n.parentElement.children).filter(v=>originals.has(v)&&v.matches('[data-fdc]'));
       if(peers.some(v=>v.compareDocumentPosition(n)&4)&&peers.some(v=>v.compareDocumentPosition(n)&2)){
         decorate(n,'data-fdc-versus');compactEdges(n);

@@ -31,7 +31,7 @@
   function recognizeZeroKO(cards,fiche){
     if(fiche)return;
     for(const card of cards){
-      if(card.dataset.ko||card.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back'))continue;
+      if(card.dataset.ko||card.closest(tradingCards))continue;
       const name=card.querySelector('.fdc-head > strong'),hp=card.querySelector('.fdc-stats > .vitalité');
       if(!name||!hp)continue;
       const losses=crossedZeroLosses(name,hp);
