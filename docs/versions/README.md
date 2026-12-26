@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.24](PHASE524.md) | Navigation du forum, KO conditionnels, import des fiches, reprise après erreur et contrôles du dépôt |
 | [5.23](PHASE523.md) | Symboles des lames, Mirages de fin de duel, tourelles hors service et contrôles du suivi des joueurs |
 | [5.22](PHASE522.md) | Thème du forum, cinq tours historiques, identité des fiches, compatibilité des galeries et validation des trois lots |
 | [5.18 à 5.21](PHASE521.md) | Lecture des fiches, navigation des galeries, tests par domaine et dépendances du moteur |

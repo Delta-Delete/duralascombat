@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -48,4 +48,12 @@ test('Styles • une feuille oubliée ou une dépendance distante échoue à la 
   rmSync(extra);
   writeFileSync(join(root, 'styles/base.css'), 'div{background:url("https://exemple.invalid/a.png")}');
   assert.throws(() => assembleStyles(root), /Ressource CSS inattendue/);
+});
+
+test('Styles • une feuille dans un sous-dossier ne disparaît pas silencieusement', t => {
+  const root = copy(t);
+  const dossier = join(root, 'styles', 'mobile');
+  mkdirSync(dossier);
+  writeFileSync(join(dossier, 'base.css'), 'div{}');
+  assert.throws(() => assembleStyles(root), /mobile[/\\]base\.css/);
 });

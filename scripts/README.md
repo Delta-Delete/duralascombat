@@ -1,0 +1,29 @@
+# Construire et vérifier le HUD
+
+[Accueil](../README.md) · [Sources du moteur](../src/README.md) · [Tests par domaine](../tests/README.md#choisir-un-domaine)
+
+Les commandes se lancent à la racine avec Node.js 24 après `npm ci --ignore-scripts`. Le [fichier npm](../package.json) définit leur ordre d’exécution.
+
+## Construction
+
+`npm run build` exécute les quatre étapes du tableau. Pour retrouver le fragment d’origine d’une ligne du moteur, utiliser `npm run source -- 120` avec le numéro de ligne voulu.
+
+| Étape | Source à modifier | Résultat |
+| --- | --- | --- |
+| [Moteur](build.mjs) | [Fragments JavaScript](../src/README.md), ordonnés par [l’assembleur](assembler.mjs) avec [contrôle de portée](portee.mjs) | [hud.js](../hud.js) |
+| [Styles](styles.mjs) | [Feuilles CSS](../styles/README.md) et [ressources](../assets/) | [hud.css](../hud.css) |
+| [Outils](outils.mjs) | [Modèles et fragments](../outils/README.md) | [Éditeur](../editeur/index.html) et [maintenance](../maintenance/index.html) |
+| [Révisions](versions.mjs) | [Manifeste](../config.json) et liste des pages dépendantes | Clés de cache du site et modèle de l’installateur |
+
+Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle charge un script ou une feuille de style locale, la déclarer dans [versions.mjs](versions.mjs) et contrôler la clé de cache après construction. Les [tests du site](../tests/assemblage/site.test.mjs) parcourent aussi les sous-dossiers.
+
+## Contrôles
+
+| Commande | Portée |
+| --- | --- |
+| `npm run test:domaine -- stats capacites` | [Sélection des suites](test-domaine.mjs) avec leurs dépendances communes |
+| `npm run check` | Cohérence des fichiers livrés, tests Node et [scénarios Chrome](test-chrome.mjs) avec [décodage des portraits](portraits-chrome.mjs) |
+| `npm run validate:tous -- ..` | Contrôles précédents et [trois lots privés](lots-corpus.mjs) dans le dossier parent. Le [lecteur](corpus.mjs) vérifie les fichiers avant le [rejeu](rejeu.mjs) et le [contrôle des vitesses automatiques](equipes-auto.mjs). |
+| `npm run apercu:forum` | [Aperçu local](apercu-forum.mjs) pour la [vérification en session membre](../docs/installation.md#vérifier-la-candidate-en-session-membre) |
+
+Garder les [archives privées](../tests/README.md#corpus-privé) hors du dépôt. Si un résultat diffère, identifier le message concerné et reproduire son cas dans les tests avant de modifier une référence.

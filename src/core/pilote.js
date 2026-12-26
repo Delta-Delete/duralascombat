@@ -16,8 +16,10 @@
   }
   script.duralasStart=async function(base,revision){
     if(enCours)return false;
-    const type=typePage(),fiche=type==='fiche',cheminInitial=location.pathname;
+    const type=typePage(),fiche=type==='fiche';
     if(!type||!candidat(fiche))return false;
+    const pageInitiale=pageSujet(location.pathname);
+    const memePage=()=>pageSujet(location.pathname)===pageInitiale&&typePage()===type;
     enCours=true;
     let style,hud,controleur,delai;
     const visites=[];
@@ -28,7 +30,7 @@
       if(fiche){
         controleur=new AbortController();
         delai=setTimeout(()=>controleur.abort(),6500);
-        if(!await ficheOrdinaire(controleur.signal))return false;
+        if(!await ficheOrdinaire(controleur.signal,memePage))return false;
         clearTimeout(delai);
       }
       controleur=new AbortController();
@@ -49,7 +51,7 @@
       verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
       const portraits=lireRegistre(registre,racine,revision);
       // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
-      if(location.pathname!==cheminInitial||typePage()!==type)return false;
+      if(!memePage())return false;
       hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');

@@ -11,7 +11,8 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 
 export function assembleStyles(root = project) {
   const dir = join(root, 'styles');
-  const extra = readdirSync(dir).filter(f => f.endsWith('.css') && !order.includes(f.slice(0,-4)));
+  const expected = new Set(order.map(name => name + '.css'));
+  const extra = readdirSync(dir, {recursive:true}).filter(f => /\.css$/i.test(f) && !expected.has(f));
   if (extra.length) throw Error('Styles non assemblés • ' + extra.join(', '));
   const css = order.map(name => readFileSync(join(dir, name + '.css'), 'utf8')).join('');
   return css.replace(/url\(([^)]*)\)/g, (_, value) => {

@@ -104,6 +104,7 @@
     return fils;
   }
   const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  const pageSujet=chemin=>/^(\/t\d+(?:p\d+)?)(?:-[^/]+)?\/?$/.exec(chemin)?.[1]||chemin;
   function memeSujet(){
     const actuel=idSujet(location.pathname);
     if(!actuel||actuel==='556')return false;
@@ -134,7 +135,7 @@
     return !!(lien.textContent.trim()&&titre?.matches('h2.topic-title')&&bloc?.matches('div.topictitle')&&
       seul(bloc,titre)&&seul(titre,lien));
   }
-  async function ficheOrdinaire(signal){
+  async function ficheOrdinaire(signal,memePage){
     const sujet=idSujet(location.pathname);
     if(!sujet)return false;
     const maximum=16,pages=new Set(['/f332-fiche-de-statistiques']);
@@ -143,9 +144,11 @@
       if(signal.aborted)return false;
       const r=await fetch(chemin,{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
       if(!r.ok)return false;
-      const page=new DOMParser().parseFromString(await r.text(),'text/html');
+      const html=await r.text();
+      if(signal.aborted||!memePage())return false;
+      const page=new DOMParser().parseFromString(html,'text/html');
       const liens=Array.from(page.querySelectorAll('a.topictitle[href]')).filter(navigationLink);
-      if(!liens.length||signal.aborted)return false;
+      if(!liens.length)return false;
       const trouves=liens.filter(lien=>idSujet(cheminInterne(lien))===sujet);
       if(trouves.length)return trouves.length===1&&entreeOrdinaire(trouves[0]);
       for(const lien of page.querySelectorAll('a[href]')){
@@ -283,6 +286,7 @@
   const originals = new WeakMap();
   const stats=['vitalité','vitesse','dégâts','aura','absorption','soin','soins'];
   const header=':is(span,strong).bestiaire-champ', strike='s,strike,del';
+  const readingBreak='img,.image-absente,i.icon,hr,svg,video,audio,canvas,object,embed,iframe,input,select,button,textarea';
   const is=(n,selector)=>n?.nodeType===1 && n.matches(selector);
   const line=n=>is(n,'br');
   const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
@@ -496,9 +500,15 @@
     const v=Number(s.replace(/\s+/g,''));
     return Number.isSafeInteger(v)?v:null;
   };
+  function afterZero(text){
+    const zero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*/i.exec(text);
+    return zero?text.slice(zero[0].length):null;
+  }
   function zeroHealth(text){
-    if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
-    const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
+    const rest=afterZero(text);
+    if(rest===null)return false;
+    if(!rest||rest==='✟')return true;
+    const ratio=/^\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.exec(rest);
     return !!ratio&&integer(ratio[1])>0;
   }
   function reportedLosses(hp){
@@ -535,8 +545,8 @@
   function conditionalDefeat(after,root){
     if(after.some(n=>n.nodeType!==3&&!visibleMarker(n,root)))return false;
     const note=after.map(n=>n.textContent).join('').trim();
-    return /^\([^()]{1,85}\)$/u.test(note)&&
-      /\b(?:si|s['’]il|en\s+cas|prochain|condition|chance|risque)\b/iu.test(note);
+    return /^(?:\([^()]{1,85}\)|\{[^{}]{1,65}\}|\[[^\[\]\n]{1,70}\])$/u.test(note)&&
+      /(?:^|[^\p{L}])(?:si|s['’]ils?|en\s+cas|prochain(?:es?|s|ement)?|conditions?|chances?|risques?|potentiellement)(?!\p{L})/iu.test(note);
   }
 
   const correctionArrow=/(?:[➽➤➜→⇒»⟶⟹➔➡>]\uFE0F?|[-=]>)/u;
@@ -547,10 +557,12 @@
     const old=/^([\d \u00a0\u202f]+)(?:\s*(?:pv|points? de vie|vies?))?(?:\s*(?:\([^()\n]{1,85}\)|\[[^\[\]\n]{1,85}\]|\{[^{}\n]{1,85}\})){0,3}$/iu.exec(text);
     if(!old||integer(old[1])===null)return false;
     return !bar.children.length||Array.from(bar.querySelectorAll('*')).every(n=>
-      !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
+      !is(n,'br,sub,sup,'+readingBreak)&&!concealed(n,bar,true));
   }
 
   function missingHealth(text){
+    const wrapped=/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/.exec(text);
+    if(wrapped)text=(wrapped[1]||wrapped[2]).trim();
     if(/^[−–—-]\s*\d/.test(text))return true;
     if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
     if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
@@ -559,10 +571,11 @@
   function healthResult(text,hidden=false,field){
     const arrow=correctionArrow.exec(text);
     const correction=arrow&&integer(text.slice(0,arrow.index).replace(/(?:pv|vies?|points?\s+de\s+vie)\s*$/i,''))!==null;
-    const ambiguousZero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*(?:%|[−–—-]\s*\d)/i.test(text);
+    const rest=afterZero(text)||'';
+    const ambiguousZero=/^(?:%|[−–—-]\s*\d)/.test(rest);
     const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
       correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
-      /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
+      rest.startsWith('/')&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
   }
   function healthReading(hp){
@@ -586,7 +599,8 @@
             if(!started)crossed=n;
             parts.push('');
           }
-        }else if(is(n,'br,img,hr')){
+        }else if(is(n,'br,'+readingBreak)){
+          if(n.textContent.trim())hidden=true;
           parts.push('');
         }else{
           for(let c=n.lastChild;c;c=c.previousSibling)pending.push(c);
@@ -4493,7 +4507,7 @@
         if(part.nodeType===3){text+=part.data;continue}
         if(part.nodeType!==1)continue;
         if(line(part)){text+=' ';continue}
-        if(part.matches('a,button,ul,ol,li,'+excluded)||!visibleForHUD(part,true)){
+        if(part.matches('a,ul,ol,li,'+readingBreak+','+excluded)||!visibleForHUD(part,true)){
           text='';
           continue;
         }
@@ -7890,8 +7904,10 @@
   }
   script.duralasStart=async function(base,revision){
     if(enCours)return false;
-    const type=typePage(),fiche=type==='fiche',cheminInitial=location.pathname;
+    const type=typePage(),fiche=type==='fiche';
     if(!type||!candidat(fiche))return false;
+    const pageInitiale=pageSujet(location.pathname);
+    const memePage=()=>pageSujet(location.pathname)===pageInitiale&&typePage()===type;
     enCours=true;
     let style,hud,controleur,delai;
     const visites=[];
@@ -7902,7 +7918,7 @@
       if(fiche){
         controleur=new AbortController();
         delai=setTimeout(()=>controleur.abort(),6500);
-        if(!await ficheOrdinaire(controleur.signal))return false;
+        if(!await ficheOrdinaire(controleur.signal,memePage))return false;
         clearTimeout(delai);
       }
       controleur=new AbortController();
@@ -7922,7 +7938,7 @@
       verifier(!controleur.signal.aborted&&typeof css==='string'&&!/^\s*</.test(css));
       verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
       const portraits=lireRegistre(registre,racine,revision);
-      if(location.pathname!==cheminInitial||typePage()!==type)return false;
+      if(!memePage())return false;
       hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');

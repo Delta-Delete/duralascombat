@@ -6,9 +6,15 @@
   };
   // Les unités de vitalité et le maximum explicite font partie de la
   // mesure. Un maximum nul, incomplet ou ambigu ne valide pas un zéro.
+  function afterZero(text){
+    const zero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*/i.exec(text);
+    return zero?text.slice(zero[0].length):null;
+  }
   function zeroHealth(text){
-    if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
-    const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
+    const rest=afterZero(text);
+    if(rest===null)return false;
+    if(!rest||rest==='✟')return true;
+    const ratio=/^\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.exec(rest);
     return !!ratio&&integer(ratio[1])>0;
   }
   // Ces pertes sont des annotations du juge séparées du zéro d’origine.
@@ -51,13 +57,13 @@
     return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
   }
 
-  // Une parenthèse lue à côté du champ peut conditionner la défaite.
+  // Une précision lue à côté du champ peut conditionner la défaite.
   // Les effets du tour, barèmes et notes sans condition restent indépendants.
   function conditionalDefeat(after,root){
     if(after.some(n=>n.nodeType!==3&&!visibleMarker(n,root)))return false;
     const note=after.map(n=>n.textContent).join('').trim();
-    return /^\([^()]{1,85}\)$/u.test(note)&&
-      /\b(?:si|s['’]il|en\s+cas|prochain|condition|chance|risque)\b/iu.test(note);
+    return /^(?:\([^()]{1,85}\)|\{[^{}]{1,65}\}|\[[^\[\]\n]{1,70}\])$/u.test(note)&&
+      /(?:^|[^\p{L}])(?:si|s['’]ils?|en\s+cas|prochain(?:es?|s|ement)?|conditions?|chances?|risques?|potentiellement)(?!\p{L})/iu.test(note);
   }
 
   // Le lecteur et le rendu reconnaissent les mêmes flèches. Une flèche en
@@ -72,13 +78,15 @@
     const old=/^([\d \u00a0\u202f]+)(?:\s*(?:pv|points? de vie|vies?))?(?:\s*(?:\([^()\n]{1,85}\)|\[[^\[\]\n]{1,85}\]|\{[^{}\n]{1,85}\})){0,3}$/iu.exec(text);
     if(!old||integer(old[1])===null)return false;
     return !bar.children.length||Array.from(bar.querySelectorAll('*')).every(n=>
-      !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
+      !is(n,'br,sub,sup,'+readingBreak)&&!concealed(n,bar,true));
   }
 
   // « ??? PV » et « ???/100 » n'indiquent pas la vitalité actuelle.
   // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
   // Un point d'interrogation dans une note après la mesure reste une note.
   function missingHealth(text){
+    const wrapped=/^\(([^()]+)\)$|^\[([^\[\]]+)\]$/.exec(text);
+    if(wrapped)text=(wrapped[1]||wrapped[2]).trim();
     // Un nombre négatif ne précise pas à lui seul si la cible est K.O.
     if(/^[−–—-]\s*\d/.test(text))return true;
     if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
@@ -92,10 +100,11 @@
     const correction=arrow&&integer(text.slice(0,arrow.index).replace(/(?:pv|vies?|points?\s+de\s+vie)\s*$/i,''))!==null;
     // « 0 % » peut être arrondi et « 0 - 20 » ne donne pas une
     // vitalité absolue. Un modificateur de tour entre parenthèses reste distinct.
-    const ambiguousZero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*(?:%|[−–—-]\s*\d)/i.test(text);
+    const rest=afterZero(text)||'';
+    const ambiguousZero=/^(?:%|[−–—-]\s*\d)/.test(rest);
     const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
       correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
-      /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
+      rest.startsWith('/')&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
   }
   // Ignorer les anciennes valeurs barrées. Si un fragment est masqué, seul
@@ -123,7 +132,8 @@
             if(!started)crossed=n;
             parts.push('');
           }
-        }else if(is(n,'br,img,hr')){
+        }else if(is(n,'br,'+readingBreak)){
+          if(n.textContent.trim())hidden=true;
           parts.push('');
         }else{
           for(let c=n.lastChild;c;c=c.previousSibling)pending.push(c);

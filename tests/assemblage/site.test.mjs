@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync } from 'node:fs';
+import { inventaire } from './inventaire.mjs';
+import { versionMoteur } from '../../scripts/versions.mjs';
 import { setImmediate as tick } from 'node:timers/promises';
 import { Script } from 'node:vm';
 import { JSDOM, requestInterceptor, VirtualConsole } from 'jsdom';
@@ -84,18 +85,8 @@ test('Accueil • le message reste lisible sans registre ou avec ?hud=off', asyn
 });
 
 test('Les scripts distribués compilent et les identifiants HTML sont uniques par page', () => {
-  const root = new URL('../../', import.meta.url);
-  const pages = [];
-  function scan(dir) {
-    for (const file of readdirSync(new URL(dir, root), {withFileTypes: true})) {
-      if (file.name.startsWith('.') || ['node_modules','tests','src','scripts','coverage'].includes(file.name)) continue;
-      const path = dir + file.name;
-      if (file.isDirectory()) scan(path + '/');
-      else if (file.name.endsWith('.html')) pages.push(path);
-      else if (file.name.endsWith('.js')) new Script(read(path), {filename:path});
-    }
-  }
-  scan('');
+  const {pages, scripts} = inventaire();
+  for (const path of scripts) new Script(read(path), {filename:path});
   assert.ok(pages.includes('editeur/index.html'));
   assert.ok(pages.includes('simulateur/index.html'));
   for (const path of pages) {
@@ -106,4 +97,43 @@ test('Les scripts distribués compilent et les identifiants HTML sont uniques pa
       if (!js.type || js.type === 'text/javascript') new Script(js.textContent, {filename:path});
     }
   }
+});
+
+// Résoudre comme Pages sous le nom du dépôt, y compris les renvois SVG
+// et les chemins de dossier. Le serveur ne corrige pas un fichier déplacé.
+function liensLocaux(pages, fichiers, version) {
+  const base = new URL('https://delta-delete.github.io/duralascombat/');
+  const erreurs = [];
+  for (const [path, document] of pages) {
+    for (const el of document.querySelectorAll('[src],[href]')) {
+      const ref = el.getAttribute('src') ?? el.getAttribute('href');
+      const url = new URL(ref, new URL(path, base));
+      if (url.origin !== base.origin) continue;
+      const cible = decodeURIComponent(url.pathname.slice(base.pathname.length)) +
+        (url.pathname.endsWith('/') ? 'index.html' : '');
+      const id = decodeURIComponent(url.hash.slice(1));
+      const asset = el.matches('script[src], link[rel~="stylesheet"]');
+      if (!url.href.startsWith(base.href) || !fichiers.has(cible) ||
+          (id && pages.has(cible) && !pages.get(cible).getElementById(id)) ||
+          (asset && url.searchParams.get('v') !== version))
+        erreurs.push(path + ' → ' + ref);
+    }
+  }
+  return erreurs;
+}
+
+test('Site • les pages, les ancres et les ressources versionnées sont accessibles sous /duralascombat/', () => {
+  const {pages, fichiers} = inventaire();
+  const documents = new Map(pages.map(path => [path, parseHTML(read(path)).document]));
+  assert.deepEqual(liensLocaux(documents, fichiers, versionMoteur(config.revision)), []);
+});
+
+test('Site • distinguer sous-dossier, ancre absente, sortie du dépôt et script périmé', () => {
+  const page = parseHTML('<html><body><a href="../">Accueil</a><a href="#absente">Aide</a>' +
+    '<a href="../../">Racine</a><a href="./perdu/">Suite</a>' +
+    '<script src="../hud.js?v=1"></script><a href="https://forum.invalid/">Forum</a></body></html>');
+  const pages = new Map([['a/index.html', page.document]]);
+  const fichiers = new Set(['index.html', 'a/index.html', 'hud.js']);
+  assert.deepEqual(liensLocaux(pages, fichiers, '2'),
+    ['#absente', '../../', './perdu/', '../hud.js?v=1'].map(ref => 'a/index.html → ' + ref));
 });

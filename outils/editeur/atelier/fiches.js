@@ -75,7 +75,11 @@ async function readSheet(force){
   let page=pages.get(url);
   if(!page||force&&!page.loading){
     page={loading:true};
-    page.result=api.readPage(url).then(html=>({doc:api.parsePage(html),time:timeNow()})).finally(()=>{page.loading=false});
+    page.result=api.readPage(url).then(html=>({doc:api.parsePage(html),time:timeNow()})).catch(error=>{
+      // Une panne ne doit pas rester en mémoire pour les prochaines sélections.
+      if(pages.get(url)===page)pages.delete(url);
+      throw error;
+    }).finally(()=>{page.loading=false});
     if(pages.size>=32&&!pages.has(url))pages.delete(pages.keys().next().value);
     pages.set(url,page);
   }

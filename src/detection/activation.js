@@ -20,6 +20,9 @@
     return fils;
   }
   const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  // Après le début de la lecture, seule une normalisation du titre est
+  // anodine. Conserver la pagination et tout chemin non standard.
+  const pageSujet=chemin=>/^(\/t\d+(?:p\d+)?)(?:-[^/]+)?\/?$/.exec(chemin)?.[1]||chemin;
   // Le lanceur V2.6 autorise le sujet avant de télécharger ce script. Si un
   // autre script a modifié l’URL entre-temps, la navigation du document garde
   // le sujet de départ. Le titre et la pagination ne font pas partie de son ID.

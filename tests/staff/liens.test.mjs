@@ -109,3 +109,26 @@ test('Atelier • registre ou lecteur absent lors de la préparation',async t=>{
     assert.ok(!app.get('alert').hidden);
   }
 });
+
+test('Atelier • rouvrir le bestiaire après une panne réessaie puis partage la page réussie',async t=>{
+  const {doc,w,get}=await open(t,'editeur/?portrait=lampion');
+  const idle=async()=>{
+    for(let i=0;i<80&&get('refreshSheet').disabled;i++)await new Promise(r=>setImmediate(r));
+    assert.equal(get('refreshSheet').disabled,false);
+  };
+  await idle();
+  assert.match(get('sheetStatus').textContent,/indisponible/i);
+  let requests=0;
+  w.fetch=async input=>{
+    assert.match(String(input),/t556-bestiaire-de-duralas$/);
+    requests++;
+    return new Response(beast('Lampion','Lumière')+beast('Luciole','Lumière'));
+  };
+  for(const id of ['luciole','lampion']){
+    doc.querySelector('#list [data-id="'+id+'"]').click();
+    await idle();
+    assert.match(get('sheetOrigin').textContent,/Forum consulté/);
+    assert.equal(get('sheetStatus').textContent,'');
+  }
+  assert.equal(requests,1);
+});

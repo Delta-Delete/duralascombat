@@ -4,8 +4,8 @@
   'use strict';
   const forum='https://www.lemondededuralas.org/', site=new URL('../',location.href);
   const el=id=>document.getElementById(id);
-  const key=s=>String(s||'').trim().normalize('NFD').replace(/\p{M}/gu,'').replace(/[’‘ʼ]/g,"'").toLowerCase();
   const identity=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
+  const key=s=>identity(s).normalize('NFD').replace(/\p{M}/gu,'');
   const pages=new Map(), descriptions=new Map();
   let registry, reader, checking, page=0, rows=[], selection=[], more=false;
 
@@ -46,15 +46,16 @@
     template.innerHTML=await (await request(address)).text();
     const doc=template.content, seen=new Set(), entries=[];
     const links=doc.querySelectorAll('tr .avatar a[href]');
-    if(!links.length)throw Error();
+    let recognized=false;
     for(const a of links){
       const forumId=a.getAttribute('href').match(/^\/u([1-9]\d{0,8})$/)?.[1];
       if(!forumId||seen.has(forumId))continue;
       const label=a.closest('tr').querySelector('a.gen[href="/u'+forumId+'"] .usr_grp_clr');
       // Circaën est classé parmi les elfes mais porte le rang de PNJ.
-      if(!label||label.classList.contains('group-15')||forumId==='952')continue;
-      const name=label.textContent.trim();
+      const name=label?.textContent.trim();
       if(!name||name.length>150)continue;
+      recognized=true;
+      if(label.classList.contains('group-15')||forumId==='952')continue;
       seen.add(forumId);
       let image='';
       const src=a.querySelector('img')?.getAttribute('src');
@@ -65,6 +66,9 @@
       const record=registry.known.get(forumId)?.get(identity(name))||'';
       entries.push({name,forumId,image,url:forum+'u'+forumId+'rpgsheet',record,race:'',classe:''});
     }
+    // Une page composée de PNJ est valide. Une réponse sans aucune ligne
+    // reconnaissable doit pouvoir être relue et ne pas entrer en cache.
+    if(!recognized)throw Error();
     const next=Array.from(doc.querySelectorAll('a[href*="memberlist?"]')).some(a=>{
       const href=a.getAttribute('href');
       if(!URL.canParse(href,forum))return false;

@@ -80,6 +80,7 @@ async function render(input) {
     if (input.fail === file) throw new Error('interruption simulée');
     if (file.startsWith('/f332')) {
       pages++;
+      if (input.directoryMove?.page === pages) location.href = new URL(input.directoryMove.to, location).href;
       if (input.interruptDirectory) {
         return new Promise((resolve, reject) => {
           options.signal.addEventListener('abort', () => reject(new Error('annuaire interrompu')), { once: true });
@@ -258,6 +259,18 @@ check('Fil sans classe sur les liens', {
 }, excluded);
 check('Chemin ressemblant à une section paginée', { nav: nav('2p25bis') });
 check('Le sujet change pendant le chargement', { navigate: '/t7788-test' }, native);
+check('Navigation • le titre change pendant le chargement des styles', {
+  path: '/t6920p25-ancien', navigation: true, navigate: '/t6920p25-renomme'
+});
+check('Navigation • la page du même sujet change pendant le chargement des styles', {
+  path: '/t6920p25-ancien', navigation: true, navigate: '/t6920p50-ancien'
+}, native);
+check('Navigation • une adresse ressemblante ne désigne plus un sujet', {
+  navigate: '/t6920p25suite'
+}, native);
+check('Navigation • un sous-chemin ajouté au titre change de page', {
+  navigate: '/t6920-test/suite'
+}, native);
 // Le lanceur installé a déjà retenu le sujet initial. Une mise à jour par
 // history.pushState ou replaceState ne remplace ni le document ni le lanceur.
 for (const stage of ['beforeConfig', 'beforeEngine']) {
@@ -357,6 +370,17 @@ for (const badge of badges) {
 }
 for (const pages of [2, 12, 13, 16]) {
   check('f332 · fiche en page ' + pages, { ...inDirectory, list: paged(pages) }, { ...ordinary, pages });
+}
+for (const page of [1, 2]) {
+  const listing = { ...inDirectory, list: paged(2), canonical: topic };
+  check('f332 • le titre change en page ' + page, {
+    ...listing, directoryMove: { page, to: '/t6920-renomme?suivi=oui#111' }
+  }, { ...ordinary, pages: 2 });
+  for (const to of ['/t7777-autre', '/t6920p25-test', '?hud=off']) {
+    check('f332 • arrêt au retour de la page ' + page + ' après navigation vers ' + to, {
+      ...listing, directoryMove: { page, to }
+    }, { ...marked, pages: page });
+  }
 }
 
 check('f332 · une mention textuelle après le lien reste une annonce', {

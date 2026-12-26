@@ -26,9 +26,9 @@ Les 22 autres messages ont été prélevés sur le forum public, puis rejoués l
 
 ## Précautions d’attribution
 
-Dans [le tour 135401](https://www.lemondededuralas.org/t5578#135401), la rubrique de cinq capacités suit plusieurs alliés et une invocation. Elle s’affiche séparément à sa place. L’alerte « Attribution non précisée » explique pourquoi elle reste sans titulaire. Une seule puce ou une rubrique sans borne fiable conserve le comportement de repli.
+Dans [le tour 135401](https://www.lemondededuralas.org/t5578-auto-duel-carmina-von-darken-vs-cyrus#135401), la rubrique de cinq capacités suit plusieurs alliés et une invocation. Elle s’affiche séparément à sa place. L’alerte « Attribution non précisée » explique pourquoi elle reste sans titulaire. Une seule puce ou une rubrique sans borne fiable conserve le comportement de repli.
 
-Dans [le tour 160692](https://www.lemondededuralas.org/t6979#160692) et [le tour 161169](https://www.lemondededuralas.org/t6979#161169), six lignes suivent directement la Poupée affreuse. Elles restent à cet emplacement. Le balisage ne permet pas d’identifier une éventuelle reprise des capacités de Carmina au sein de cette suite.
+Dans [le tour 160692](https://www.lemondededuralas.org/t6979-auto-duel-carmina-contre-shelzee-termine#160692) et [le tour 161169](https://www.lemondededuralas.org/t6979-auto-duel-carmina-contre-shelzee-termine#161169), six lignes suivent directement la Poupée affreuse. Elles restent à cet emplacement. Le balisage ne permet pas d’identifier une éventuelle reprise des capacités de Carmina au sein de cette suite.
 
 ## Contrôles de non-régression
 

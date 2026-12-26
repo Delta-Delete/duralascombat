@@ -7,7 +7,7 @@
     return !!(lien.textContent.trim()&&titre?.matches('h2.topic-title')&&bloc?.matches('div.topictitle')&&
       seul(bloc,titre)&&seul(titre,lien));
   }
-  async function ficheOrdinaire(signal){
+  async function ficheOrdinaire(signal,memePage){
     const sujet=idSujet(location.pathname);
     if(!sujet)return false;
     // Le Set ordonné inclut les pages suivantes découvertes au fil de la lecture.
@@ -18,9 +18,11 @@
       if(signal.aborted)return false;
       const r=await fetch(chemin,{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
       if(!r.ok)return false;
-      const page=new DOMParser().parseFromString(await r.text(),'text/html');
+      const html=await r.text();
+      if(signal.aborted||!memePage())return false;
+      const page=new DOMParser().parseFromString(html,'text/html');
       const liens=Array.from(page.querySelectorAll('a.topictitle[href]')).filter(navigationLink);
-      if(!liens.length||signal.aborted)return false;
+      if(!liens.length)return false;
       const trouves=liens.filter(lien=>idSujet(cheminInterne(lien))===sujet);
       if(trouves.length)return trouves.length===1&&entreeOrdinaire(trouves[0]);
       for(const lien of page.querySelectorAll('a[href]')){

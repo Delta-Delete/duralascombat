@@ -137,3 +137,55 @@ test('Atelier • la saisie des statistiques seules conserve les états déjà l
   assert.equal(box.querySelector('.fdc-stats .vitalité').textContent,'80');
   assert.deepEqual(etats(),['used']);
 });
+
+const trio='Vitalité : 410\nVitesse : 32\nDégâts : 90';
+const complet=trio+'\nCapacités spéciales : Garde : Évite le coup.';
+
+test('Atelier • un deuxième combattant ne devient jamais une capacité du premier',()=>{
+  for(const fiche of [complet+'\n'+complet,complet+'\nPV = 222\nVitesse = 2\nDégâts = 3',
+    trio+'\nÉquipement : Couronne\n'+trio,trio+'\nNuit : 120\nVitesse = 45\nDégâts = 23',
+    complet+'\nCapacités spéciales : autre',complet+'\nNom : Lampion\n'+complet,
+    complet+'\nNuit : 45 Vitesse : 32 Dégâts : 10'])
+    assert.throws(()=>apercu.coller(fiche,model),/plusieurs fiches/i,fiche);
+  const valid=apercu.coller(trio+'\nGarde : réduit les dégâts : 2 par coup.\nSoin : rend 5 PV.',model);
+  assert.deepEqual(Array.from(valid.traits,t=>t[0]),['Garde','Soin']);
+  const skills=apercu.coller(trio+'\nÉquipement : Bottes (Vitesse : 6 - Dégâts : 8)'+
+    '\nCapacités spéciales : Vitesse : gagne +10 par tour\nVitalité : +15 %',model);
+  assert.deepEqual(Array.from(skills.traits,t=>t[0]),['Vitesse','Vitalité']);
+});
+
+test('Atelier • le texte collé vérifie aussi le nom du personnage avant les valeurs',()=>{
+  for(const nom of ['Nuit : ','Nuit :\n','Personnage : Nuit\n','Nom = Nuit\nRace : Elfe\n','Nom du personnage\tNuit\nClasse : Archer\n'])
+    assert.throws(()=>apercu.coller(nom+trio,model),/nom de la fiche/i,nom);
+  for(const nom of ['Lampion : ','Personnage : Pierre\n','Nom = Pierre\n','Nom du personnage\tPierre\n'])
+    assert.deepEqual(Array.from(apercu.coller(nom+trio,model).stats),[410,32,90]);
+});
+
+test('Atelier • les tabulations séparent les colonnes, les milliers restent lisibles',()=>{
+  for(const v of ['410\t350','410 \t 350','<b>410</b>\t350'])
+    assert.throws(()=>apercu.coller(trio.replace('410',v),model),/statistique/i);
+  const input='Vitalité :\t(1 230 / 2 000)\r\nVitesse :\t−32\r\nDégâts :\t90 %';
+  assert.deepEqual(Array.from(apercu.coller(input,model).stats),['1230/2000',-32,'90%']);
+});
+
+test('Atelier • une initiale suivie d’un point ne masque pas une capacité après un pourcentage',()=>{
+  const text=trio+'\nCapacités spéciales : x Vitalité III : augmente de 15% x S.N.C.F : agit à 2 x la vitesse adverse. x Garde : 5% × item.';
+  const result=apercu.coller(text,model);
+  assert.deepEqual(Array.from(result.traits,t=>t[0]),['Vitalité III','S.N.C.F','Garde']);
+  assert.equal(result.traits[1][1],'agit à 2 x la vitesse adverse.');
+  assert.equal(result.traits[2][1],'5% × item.');
+});
+
+test('Atelier • les citations et les statistiques concurrentes ne fournissent pas de fiche',()=>{
+  const card=(pv,suite='')=>'<article class="creature-card"><span class="creature-name">Lampion</span>'+
+    '<div class="data-stats">'+trio.replace('410',pv)+'</div>'+suite+'</article>';
+  for(const fiche of [card('410<br>350'),card('<s>410</s> 350'),card('<del>410</del>'),
+    card('410','<div class="data-stats">'+trio+'</div>'),'<blockquote>'+trio+'</blockquote>',
+    '<div hidden>'+trio+'</div>',trio.replace('410','<s>410</s>')])
+    assert.throws(()=>apercu.coller(fiche,model),undefined,fiche);
+  const valid=card('1 230','<div class="data-abilities">Garde : <s>effet</s> '+
+    '<div class="spoiler_content hidden" hidden="until-found">Posture de parade</div></div>');
+  assert.match(apercu.coller(valid,model).traits[0][1],/Posture de parade/);
+  assert.deepEqual(Array.from(apercu.coller(valid,model).stats),[1230,32,90]);
+  assert.deepEqual(Array.from(apercu.coller('<blockquote>'+trio+'</blockquote>'+valid,model).stats),[1230,32,90]);
+});

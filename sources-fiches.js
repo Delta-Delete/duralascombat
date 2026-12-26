@@ -9,6 +9,8 @@
   const mismatch = () => die('Le nom de la fiche ne correspond pas au portrait sélectionné.');
   const incomplete = () => die('Fiche incomplète. Il faut la vitalité, la vitesse et les dégâts d’un même combattant.');
   const ambiguous = () => die('Statistique ambiguë. Vérifie les valeurs multiples ou barrées.');
+  const multiple = () => die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+  const strike='s,del,strike,[style*="line-through" i]';
   const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
   const matches = (s,m) => names(m).includes(key(s));
   const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
@@ -18,6 +20,8 @@
     // Le contenu d’un template est inerte, y compris les médias et les scripts.
     const template=global.document.createElement('template');
     template.innerHTML=html;
+    // Les détails repliables du bestiaire utilisent hidden="until-found".
+    for(const node of template.content.querySelectorAll('blockquote,[hidden]:not([hidden="until-found" i])'))node.remove();
     return template.content;
   }
   function words(el,{markItems=false,ignore,separateNumbers=false}={}) {
@@ -27,6 +31,7 @@
       // Ne pas souder deux nombres séparés par des balises. Un séparateur
       // de milliers dans le texte, une barre de PV ou un bonus restent lisibles.
       if(separateNumbers){
+        text=text.replace(/\t/g,'\n');
         const value=text.trim();
         if(/\d$/.test(previous)&&/^\d/.test(value))parts.push('\n');
         if(value)previous=value;
@@ -119,10 +124,12 @@
       if(!list.length)return creatureTraits(raw);
       if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,{markItems:true}));
     }
+    if(list.length>120)die('Trop de capacités. Colle une seule fiche.');
     if(list.length)return list.map(readTrait);
     // Conserver les sauts de paragraphe des zones de texte du profil.
-    const area=container?.querySelector('textarea');
-    if(area)raw=area.value||area.textContent||raw;
+    const areas=container?.querySelectorAll('textarea');
+    if(areas?.length>1)die('Plusieurs listes de capacités trouvées. Vérifie la fiche.');
+    if(areas?.length)raw=areas[0].value||areas[0].textContent||raw;
     // Un x sur la même ligne peut aussi désigner « 10 x le niveau » ou « 5% × item ».
     const bullet=/(?:^|\s)(?:[xX×•]\s+(?=[^\s\d])|[x×•](?=\p{Lu}[^:\n]{0,90}[:;]))/gu;
     raw=raw.replace(/[^\S\r\n]+/g,' ').replace(/^ +/gm,'');
@@ -134,7 +141,7 @@
         const i=token.index;
         const after=i+token[0].length;
         if(i&&!/[\r\n•]/.test(token[0])&&/[\d%]/.test(paragraph[i-1])&&
-           !/^\p{Lu}[^:\n.;]{0,80}:/u.test(paragraph.slice(after,after+82)))continue;
+           !/^\p{Lu}(?:[^:\n.;]|\.(?=\p{Lu})){0,80}:/u.test(paragraph.slice(after,after+82)))continue;
         if(i>start)parts.push([paragraph.slice(start,i),flag]);
         marked=flag=true;
         start=after;
@@ -154,7 +161,7 @@
     return groups.map(playerTrait);
   }
   function checkNumbers(text){
-    if(/\d[^\S\n]*\n\s*\d/.test(text))ambiguous();
+    if(/\d[^\S\n\t]*[\n\t]\s*\d/.test(text))ambiguous();
     for(const [digits] of text.matchAll(/\b\d+(?: +\d+)+/g))
       if(!/^\d{1,3}(?: \d{3})+$/.test(digits))ambiguous();
   }
@@ -164,7 +171,7 @@
     const stats=values.map((v,i)=>{
       let s=compact(v).replace(/^[\s:=]+|[\s|;,]+$/g,'');
       if(!s||s.length>128)incomplete();
-      if(!creature)checkNumbers(v);
+      checkNumbers(v);
       if(creature){
         if(s==='-')return '-';
         if(/^\d{1,3}\s*%$/.test(s))return s.replace(/\s/g,'');
@@ -254,9 +261,9 @@
     if(heads.some(set=>new Set(set.values()).size!==1))die('Les têtes ont des valeurs différentes. Impossible de les résumer en une seule ligne.');
     return rows.join('\n');
   }
-  function checkName(text,m,titlesOnly=false) {
-    const labels=/(?:^|\n)\s*(?:(stats\s*(?:&|et)\s*[ée]quipements\s+de\s+)|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/gi;
-    for(const [,title,name] of text.matchAll(labels))if((title||!titlesOnly)&&!matches(name,m))mismatch();
+  function checkName(text,m,freeField=false) {
+    const labels=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|(?:(nom)|(?:nom du )?personnage)(?:[^\S\n]*[:=]\s*| *\t+))([^\r\n]+)/gi;
+    for(const [,short,name] of text.matchAll(labels))if(!(freeField&&short)&&!matches(name,m))mismatch();
   }
   function plain(text,m) {
     const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
@@ -268,6 +275,15 @@
     const sp=/(?:^|[\s;|])vitesse\s*[:=]\s*/i.exec(body);
     const dm=/(?:^|[\s;|])d[ée]g[âa]ts?\s*[:=]\s*/i.exec(body);
     if(!sp||!dm||sp.index>=dm.index||hp&&hp.index>=sp.index)incomplete();
+    // Vérifier aussi ce qui suit les capacités ou l’équipement avant de
+    // tronquer les rubriques du profil ou de transformer les lignes en effets.
+    const tail=body.slice(dm.index+dm[0].length);
+    const after=cap?cleaned.slice(cap.index+cap[0].length):'';
+    // Une capacité peut elle-même s'appeler « Vitesse » ou « Vitalité ».
+    const statLine=/(?:^|[\n;|])[ \t]*(?:vitalit[ée]|pv|vitesse|d[ée]g[âa]ts?)\s*[:=]\s*(?:[({\d]|[-−]\s*\d|k\.?o\.?)/i;
+    const inline=/\bvitesse\s*[:=]\s*[-−]?\s*\d+(?: \d{3})*[ \t]+d[ée]g[âa]ts?\s*[:=]\s*\d/i;
+    if([tail,after].some(part=>statLine.test(part)||inline.test(part))||
+      /(?:^|[\n;|])[ \t]*capacit[ée]s?(?:\s+sp[ée]ciales?)?\s*:/i.test(after))multiple();
     let health=body.slice(hp?hp.index+hp[0].length:0,sp.index).trim();
     if(!hp){
       const combat=/^([^\n:]+)\s*:\s*(.+)$/s.exec(health);
@@ -275,15 +291,14 @@
       if(!matches(combat[1],m))mismatch();
       health=combat[2];
     }else{
-      const pre=body.slice(0,hp.index).trim();
-      if(pre&&!pre.includes('\n')&&!pre.includes(':')&&!/^stats\s*(?:&|et)|^statistiques(?: de combat)?$/i.test(pre)&&!matches(pre,m))mismatch();
+      const pre=body.slice(0,hp.index).trim().replace(/\s*:$/,'');
+      if(pre&&!/[\n:=\t]/.test(pre)&&!/^stats\s*(?:&|et)|^statistiques(?: de combat)?$/i.test(pre)&&!matches(pre,m))mismatch();
     }
     const speed=body.slice(sp.index+sp[0].length,dm.index).trim();
-    const damage=body.slice(dm.index+dm[0].length).split(/\n\s*(?:inventaire d.armes|niveau|statistiques de combat|[ée]quipement|malus|esquive|d[ée]fense)\s*:/i)[0].trim();
+    const damage=tail.split(/\n\s*(?:inventaire d.armes|niveau|statistiques de combat|[ée]quipement|malus|esquive|d[ée]fense)\s*:/i)[0].trim();
     if(/\n/.test(damage)&&!cap){
       const extra=damage.slice(damage.indexOf('\n')).trim();
-      const anotherSheet=/(?:^|\n)\s*(?:vitalit[ée]|pv|vitesse|d[ée]g[âa]ts?)\s*:/i.test(extra);
-      if(empty(extra)||(!anotherSheet&&/^[^:\n]{1,155}\s*:/i.test(extra)))
+      if(empty(extra)||/^[^:\n]{1,155}\s*:/i.test(extra))
         return finish([health,speed,damage.split('\n')[0]],abilities(extra,m),m);
     }
     return finish([health,speed,damage],abilities(raw,m),m);
@@ -310,7 +325,8 @@
   function creature(card,m) {
     const stats=card.querySelector('.data-stats'),caps=card.querySelector('.data-abilities');
     if(!stats)incomplete();
-    const data=headStats(words(stats));
+    if(card.querySelectorAll('.data-stats').length!==1)ambiguous();
+    const data=headStats(statText(stats));
     if(data.length>768)incomplete();
     const traits=abilities(caps?words(caps):undefined,m,caps);
     const fire=/^barre d['’]incendie\s*:\s*(\d{1,3})\s*%$/i.exec(data);
@@ -319,10 +335,11 @@
     if(!fields)incomplete();
     return finish(fields.slice(1),traits,m,true);
   }
-  function checkStat(cells){
-    const cell=cells[1],strike='s,del,strike,[style*="line-through" i]';
-    if(cells.length!==2||cell.closest(strike)||cell.querySelector(strike))ambiguous();
-    checkNumbers(words(cell,{separateNumbers:true}));
+  function statText(cell){
+    if(cell.closest(strike)||cell.querySelector(strike))ambiguous();
+    const value=words(cell,{separateNumbers:true});
+    checkNumbers(value);
+    return value;
   }
   // Ne jamais compléter des PV avec la vitesse ou les dégâts d’un autre
   // tableau, même si les deux fiches incomplètes n’ont aucun champ en commun.
@@ -330,15 +347,18 @@
     if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
       die('Feuille de personnage non activée sur le forum.');
     const rows=new Map(),values=new Set(doc.querySelectorAll('textarea'));
+    const label=cell=>fold(words(cell)).replace(/\s*:$/,'');
+    const owner=/^(?:nom|(?:nom du )?personnage)$/;
     let profile,combat;
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
-      const name=fold(words(cells[0])).replace(/\s*:$/,'');
+      const name=label(cells[0]);
       // Une ligne d’identité peut omettre les deux-points. Vérifier son
       // contenu ici, avant de chercher les autres déclarations hors champs.
-      if(name==='nom'||name==='nom du personnage'){
-        if(cells.length!==2||!matches(words(cells[1]),m))mismatch();
+      const shifted=cells.length===3&&(!name||cells[1].localName==='th')&&owner.test(label(cells[1]));
+      if(shifted||owner.test(name)){
+        if(!shifted&&cells.length!==2||!matches(words(cells.at(-1)),m))mismatch();
         values.add(tr);
         continue;
       }
@@ -355,11 +375,13 @@
       const table=tr.closest('table')||doc;
       const scope=tr.closest('table.forumline')||table;
       const stat=name!=='race'&&name!=='classe';
-      if(rows.has(name)||(profile&&scope!==profile)||(stat&&combat&&table!==combat))
-        die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      if(rows.has(name)||(profile&&scope!==profile)||(stat&&combat&&table!==combat))multiple();
       profile=scope;
       if(stat)combat=table;
-      if(stat&&name!=='capacites speciales')checkStat(cells);
+      if(stat&&name!=='capacites speciales'){
+        if(cells.length!==2)ambiguous();
+        statText(cells[1]);
+      }
       rows.set(name,cells[1]);
     }
     if(rows.size)checkName(words(doc,{ignore:values}),m);
@@ -381,6 +403,7 @@
     // le simulateur. Ne pas prendre la première vitesse ou liste de la page.
     if(doc.querySelector('.vitalité,.vitesse,.dégâts,.combat-séparation,.vitesse-equipe'))
       die('Colle une seule fiche de combat reconnue, ou une fiche de personnage.');
+    for(const node of doc.querySelectorAll(strike))if(/^\s*[-−(]?\s*\d[\d\s/%)]*$/.test(node.textContent))ambiguous();
     return plain(words(doc,{separateNumbers:true}),m);
   }
   function parsePage(text) {

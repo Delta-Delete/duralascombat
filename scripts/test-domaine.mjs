@@ -9,7 +9,7 @@ const renvois = new Map([
   ['activation', ['rendu/visibilite.test.mjs']],
   ['archives', []],
   ['capacites', [
-    'archives/audit-capacites.test.mjs', 'archives/suites-par-tour.test.mjs',
+    'archives/audit-capacites.test.mjs', 'archives/lames.test.mjs', 'archives/suites-par-tour.test.mjs',
     'archives/variantes-par-tour.test.mjs', 'stats/resistance.test.mjs',
     'staff/suivi-joueurs.test.mjs'
   ]],

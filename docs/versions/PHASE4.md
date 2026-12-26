@@ -30,12 +30,12 @@ Le rejeu local est réalisé sur les six extraits HTML déjà utilisés en phase
 
 | Sujet et message | Fiches | Observation |
 | --- | ---: | --- |
-| [4632 · 119986](https://www.lemondededuralas.org/t4632#119986) | 2 | Rendu identique à la V4.20 |
-| [6158 · 146970](https://www.lemondededuralas.org/t6158#146970) | 2 | Rendu identique |
-| [4212 · 115550](https://www.lemondededuralas.org/t4212#115550) | 6 | Rendu identique |
-| [4894 · 126965](https://www.lemondededuralas.org/t4894#126965) | 5 | Rendu identique |
-| [5581 · 135440](https://www.lemondededuralas.org/t5581#135440) | 3 | Rendu identique. Un bandeau chiffré extérieur confirme le séparateur noyé dans une puce. Les deux doublons de rubrique restent signalés. |
-| [4451 · 117850](https://www.lemondededuralas.org/t4451#117850) | 2 | Les deux tourelles et Contrecoup rejoignent Lashgob. Le message ne précise pas les états. L’avertissement « État non renseigné » remplace la lecture partielle. |
+| [4632 · 119986](https://www.lemondededuralas.org/t4632-combat-k-illa-contre-sslozmek-hann#119986) | 2 | Rendu identique à la V4.20 |
+| [6158 · 146970](https://www.lemondededuralas.org/t6158-auto-duel-sslozmek-contre-melhyndil-termine#146970) | 2 | Rendu identique |
+| [4212 · 115550](https://www.lemondededuralas.org/t4212-combat-axe-contre-saigo#115550) | 6 | Rendu identique |
+| [4894 · 126965](https://www.lemondededuralas.org/t4894-pnj-ehawee-contre-ulrik#126965) | 5 | Rendu identique |
+| [5581 · 135440](https://www.lemondededuralas.org/t5581-auto-duel-alyena-vs-syhl#135440) | 3 | Rendu identique. Un bandeau chiffré extérieur confirme le séparateur noyé dans une puce. Les deux doublons de rubrique restent signalés. |
+| [4451 · 117850](https://www.lemondededuralas.org/t4451-quete-speciale-capture-de-cerf-royal#117850) | 2 | Les deux tourelles et Contrecoup rejoignent Lashgob. Le message ne précise pas les états. L’avertissement « État non renseigné » remplace la lecture partielle. |
 
 ## À vérifier avec I.D.A. avant diffusion
 

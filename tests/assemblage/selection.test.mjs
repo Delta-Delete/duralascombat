@@ -40,6 +40,9 @@ test('Tests par domaine • conserver les appartenances croisées sans doublon e
   for (const nom of ['portraits', 'staff', 'capacites']) {
     assert.ok(selection(index, [nom]).includes('tests/staff/suivi-joueurs.test.mjs'));
   }
+  for (const nom of ['archives', 'capacites']) {
+    assert.ok(selection(index, [nom]).includes('tests/archives/lames.test.mjs'), nom);
+  }
   const union = selection(index, ['staff', 'portraits', 'staff']);
   assert.equal(union.filter(f => f === commun).length, 1);
   assert.ok(union.includes('tests/portraits/profils.test.mjs'));

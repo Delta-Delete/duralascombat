@@ -45,7 +45,7 @@ Le [rejeu privé](../../scripts/rejeu.mjs) contrôle désormais l’identité de
 
 ## Limites à connaître avant diffusion
 
-- Le corpus compte 537 avertissements « État non renseigné » et six avertissements de doublon. Le lecteur laisse le [total de 600](https://www.lemondededuralas.org/t5228#131212) écrit par l’arbitre malgré une somme de 603. Il laisse [cinq capacités sans attribution explicite](https://www.lemondededuralas.org/t5578#135401) groupées à leur emplacement.
+- Le corpus compte 537 avertissements « État non renseigné » et six avertissements de doublon. Le lecteur laisse le [total de 600](https://www.lemondededuralas.org/t5228-rencontre-fortuite-dans-les-bois-pw-melhyndiltermine#131212) écrit par l’arbitre malgré une somme de 603. Il laisse [cinq capacités sans attribution explicite](https://www.lemondededuralas.org/t5578-auto-duel-carmina-von-darken-vs-cyrus#135401) groupées à leur emplacement.
 - À 320 px, huit signatures et un extrait de code dépassent déjà dans les originaux. Ces zones restent intactes.
 - Sur 113 adresses historiques, 98 sont couvertes par des originaux et 15 uniquement par des exemples synthétiques. Le rejeu hors ligne ne couvre ni les sujets privés ni toutes les interactions du thème en ligne.
 

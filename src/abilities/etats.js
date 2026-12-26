@@ -50,7 +50,7 @@
         if(part.nodeType===3){text+=part.data;continue}
         if(part.nodeType!==1)continue;
         if(line(part)){text+=' ';continue}
-        if(part.matches('a,button,ul,ol,li,'+excluded)||!visibleForHUD(part,true)){
+        if(part.matches('a,ul,ol,li,'+readingBreak+','+excluded)||!visibleForHUD(part,true)){
           text='';
           continue;
         }

@@ -9,7 +9,7 @@
 | Tenir le registre à jour | [Contrôler les écarts](portraits.md#vérifier-le-registre) · [Ajouter une fiche](portraits.md#ajouter-une-fiche-dans-latelier) |
 | Modifier une illustration | [Cadrer](portraits.md#retoucher-un-portrait) · [Retrouver un ancien cadrage](portraits.md#retrouver-un-ancien-cadrage) · [Publier](portraits.md#publier-les-portraits) |
 | Administrer le forum | [Installation](installation.md) · [Modes de diffusion](installation.md#travail-du-staff) · [Dépannage](installation.md#dépannage-et-sources) |
-| Modifier le code | [Développement](../src/README.md) · [Tests par domaine](../tests/README.md#choisir-un-domaine) · [Reprise](../tests/README.md#référence-et-reprise) |
+| Modifier le code | [Développement](../src/README.md) · [Scripts](../scripts/README.md) · [Tests par domaine](../tests/README.md#choisir-un-domaine) · [Reprise](../tests/README.md#référence-et-reprise) |
 
 ## Les adresses à distinguer
 

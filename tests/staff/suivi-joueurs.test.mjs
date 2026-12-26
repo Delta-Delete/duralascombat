@@ -438,3 +438,47 @@ test('Suivi • arrêt au démarrage du moteur, sans lecture tardive ni état lo
   assert.equal(hits('u2rpgsheet').length,1);
   assert.match(get('status').textContent,/2 \/ 2/);
 });
+
+test('Suivi • identités en retrait et colonnes surnuméraires ne fournissent aucun champ',async t=>{
+  const who=(label,name)=>basic.replace('<table>','<table><tr><td></td><th>'+label+'</th><td>'+name+'</td></tr>');
+  const answers={u1rpgsheet:who('Nom du personnage','Nuit'),u2rpgsheet:basic.replace('<table>','<table><tr><td>Personnage :</td><td>Aube</td></tr>')};
+  const {window,scan,exported}=await open(t,{answers});
+  await scan();
+  for(const p of await exported())rejected(p,/nom de la fiche/i);
+  const api=window.DuralasSources, model=portraits.portraits[0];
+  assert.deepEqual(Array.from(api.parse(who('Nom','Aube'),model).stats),[410,30,28]);
+  const shifted=basic.replace('<table>','<table><tr><td>Portrait</td><td>Nom du personnage : Nuit</td></tr>');
+  rejected(api.playerReport(shifted,model),/nom de la fiche/i);
+  for(const html of [basic.replace('>410<','>410\t350<'),'<blockquote>'+basic+'</blockquote>','<div hidden>'+basic+'</div>']){
+    const report=api.playerReport(html,model);
+    assert.ok(report.error);
+    assert.equal(report.fields,undefined);
+    assert.equal(report.sheet,undefined);
+    assert.equal(report.race,'');
+  }
+});
+
+test('Suivi • une liste illisible ne bloque pas la reprise sur la même page',async t=>{
+  const answers={memberlist:'<table><tr><td class="avatar"><a href="/u1"></a></td></tr></table>'};
+  const {get,hits,exported,filter}=await open(t,{answers});
+  assert.match(get('status').textContent,/Annuaire indisponible/);
+  assert.equal(get('retry').hidden,false);
+  answers.memberlist='<table>'+member(1,'Étoile\u00a0  du soir')+member(2,'Nuit')+'</table>';
+  get('retry').click();
+  await until(()=>!get('tools').disabled);
+  filter('search','etoile du soir');
+  assert.equal((await exported())[0].forumId,'1');
+  assert.equal(hits('memberlist').length,2);
+});
+
+test('Suivi • le relevé ne tronque pas une rubrique de capacités multiple ou trop longue',async t=>{
+  const answers={u1rpgsheet:sheet('<textarea>Garde : effet</textarea><textarea>Riposte : autre</textarea>'),
+    u2rpgsheet:sheet('<ul>'+'<li>Parade : effet</li>'.repeat(121)+'</ul>')};
+  const {scan,exported}=await open(t,{answers});
+  await scan();
+  for(const entry of await exported()){
+    assert.match(entry.error,/capacités/i);
+    assert.equal(entry.sheet,undefined);
+    assert.ok(entry.fields['capacites speciales'].length);
+  }
+});

@@ -72,6 +72,33 @@ test('Une condition placée juste après le champ de vitalité garde le même se
   for (const note of ['(5104 de base)','(+50/t)','(-1104)','(T2)']) check('KO',305,note);
 });
 
+test('Défaite éventuelle • les accords et les délimiteurs ne changent pas la condition',()=>{
+  for (const note of ['(à la prochaine attaque)','(20 % de chances)','(s’ils tombent)',
+    '(sous conditions)','(10 % de risques)','{si échec}','[si touché]','[au prochain tour]',
+    '[20 % de chances]','(potentiellement)','(prochainement)']){
+    check('KO',495,note);
+    check('KO '+note,495);
+    check('Hors combat',495,note);
+    check('<s>100</s> → KO',495,note);
+  }
+  check('KO',305,'[Paralysé]');
+});
+
+test('Vie et vies • un plafond explicite valide le zéro, une valeur incertaine suspend le calcul',()=>{
+  for (const hp of ['0 vie','0 vie / 2','0 / 2 vies','0,0 vies / 2 vies','<s>2 vies</s> → 0 vie / 2'])check(hp,305);
+  for (const hp of ['0 vie / 0','0 vie / ?','0 vies %','0 vie - 20','(inconnu)','[inconnue]',
+    '(<i>à calculer</i>)','<s>2 vies</s> → [inconnu]'])check(hp,null);
+  for (const hp of ['1 vie / 2','2 vies','100 PV (inconnu)'])check(hp,495);
+});
+
+test('Une image manquante ou un contrôle ne relie pas deux fragments des PV',()=>{
+  for(const hp of ['K<img alt="♥" src="/image.png">O','K<span class="image-absente"></span>O',
+    'K<i class="icon"></i>O','K<input value="x">O','K<button>O</button>',
+    'K<select><option>O</option></select>','<s>1<img alt="♥" src="/image.png">00</s> → KO',
+    '<s>1<span class="image-absente"></span>00</s> → KO'])check(hp,null);
+  check('K<strong>O</strong>',305);
+});
+
 test('Deux camps désignés par le titre peuvent demander ensemble le calcul automatique',()=>{
   const title='<div class="titre">Les gardes de la Côte CONTRE les chasseurs du Nord</div>';
   const left='Vitesse des gardes : '+speed('auto');
