@@ -121,23 +121,6 @@
     if(!/^[\p{Lu}][\p{L}\p{N} ’'._,;()\[\]–—-]{0,88}\s*:\s*\S.{1,1500}$/u.test(text)||text.includes('\n')||/^[^:]*\b(?:vitalité|vitesse|dégâts?)\s*:/iu.test(text))return;
     return {text,...legacyStateFlags(text)};
   }
-  function legacyStateClass(entry){
-    if(entry.blocked)return 'capacité_spéciale bloquée';
-    if(entry.stolen)return 'capacité_spéciale volée';
-    if(entry.imblocable)return 'capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
-    if(entry.used)return 'capacité_spéciale utilisée';
-    if(entry.inactive)return 'capacité_spéciale inactive';
-    if(entry.active)return 'capacité_spéciale active';
-    return '';
-  }
-  function legacyStateFlags(text){
-    // Ignorer la ponctuation finale pour la lecture seule, sans modifier la ligne.
-    const end=text.trimEnd().replace(/\s*[.;]$/,'');
-    const shield=/\[imblocable\]\s*[.;]?\s*(?:(?:\([^()]{1,120}\)|\[(?:utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|vol[ée]e?)\])\s*[.;]?\s*){0,2}$/i.test(text);
-    const blocked=/\[(?:bloqu[ée]e?|annul[ée]e?)\]$/i.test(end),stolen=/\[vol[ée]e?\]$/i.test(end);
-    const used=/\[utilis[ée]e?\]$/i.test(end),inactive=/\[inacti(?:f|ve)\]$/i.test(end),on=/\[acti(?:f|ve)\]$/i.test(end);
-    return {imblocable:shield,blocked,stolen,used,inactive,active:on,unknown:!(shield||blocked||stolen||used||inactive||on)};
-  }
   function archiveTextRows(label,first,title){
     if(!/^capacités?(?: spéciales?)?$/.test(title)||!is(label,header)||!newFormatAllowed(label)||!line(label.previousSibling)||
        first?.nodeType!==3||first.previousSibling!==label)return;
@@ -222,12 +205,8 @@
       const li=doc.createElement('li');
       if(entry.note)li.dataset.fdcLegacyNote='1';
       if(entry.unknown)li.dataset.fdcLegacyState='unknown';
-      if(entry.blocked)li.className='capacité_spéciale bloquée';
-      else if(entry.stolen)li.className='capacité_spéciale volée';
-      else if(entry.imblocable)li.className='capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
-      else if(entry.used)li.className='capacité_spéciale utilisée';
-      else if(entry.inactive)li.className='capacité_spéciale inactive';
-      else if(entry.active)li.className='capacité_spéciale active';
+      const classes=legacyStateClass(entry);
+      if(classes)li.className=classes;
       li.append(...parts);
       return {li,legacy:true};
     }
@@ -249,7 +228,8 @@
           if(extended&&chain.some(a=>is(a,strike))){
             const strikeCopy=doc.createElement('s');strikeCopy.append(...copy.childNodes);copy.append(strikeCopy);
             // A historical strike without a native explicit state is ambiguous.
-            if(!copy.matches('.utilisée,.inactive,.bloquée,.volée,.active,.imblocable'))copy.dataset.fdcLegacyState='unknown';
+            const {action,shield}=explicitPower(copy.classList);
+            if(!action&&!shield)copy.dataset.fdcLegacyState='unknown';
           }
           rows.push({native:copy});return;
         }

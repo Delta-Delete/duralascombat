@@ -880,6 +880,71 @@
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
   const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);
+  // Vocabulaire commun aux classes, aux fiches de l’atelier et aux suffixes
+  // des anciens messages. Les huit états d’affichage restent ceux de la légende.
+  const powerClasses=new Map([
+    ['normal','active'],['used','utilisée'],['inactive','inactive'],
+    ['shield','imblocable'],['shield-used','imblocable utilisée'],
+    ['shield-inactive','imblocable inactive'],['blocked','bloquée'],['stolen','volée']
+  ]);
+  const powerTokens=new Map([
+    ['active','normal'],['actif','normal'],['capacité_spéciale_active','normal'],
+    ['imblocable','shield'],['capacité_spéciale_imblocable','shield'],
+    ['utilisée','used'],['utilisé','used'],['capacité_spéciale_utilisée','used'],
+    ['inactive','inactive'],['inactif','inactive'],
+    ['bloquée','blocked'],['bloqué','blocked'],['annulée','blocked'],['annulé','blocked'],
+    ['volée','stolen'],['volé','stolen']
+  ]);
+  function explicitPower(classes){
+    const tokens=new Set();
+    for(const word of classes){
+      const token=powerTokens.get(word.normalize('NFC').toLowerCase());
+      if(token)tokens.add(token);
+    }
+    // Une classe d’état décide avant toute annotation. Le bouclier
+    // est indépendant et peut accompagner le statut du tour.
+    const action=['stolen','blocked','used','inactive','normal'].find(t=>tokens.has(t));
+    return {action,shield:tokens.has('shield')};
+  }
+  function markedPower(flags){
+    if(flags.stolen)return 'stolen';
+    if(flags.blocked)return 'blocked';
+    if(flags.used)return 'used';
+    if(flags.inactive)return 'inactive';
+    if(flags.active)return 'normal';
+  }
+  function powerState(classes,flags,rally=false){
+    const {action,shield}=explicitPower(classes);
+    const state=action||markedPower(flags)||'normal';
+    if(state==='stolen'||state==='blocked'||!(shield||flags.imblocable||rally))return state;
+    return state==='normal'?'shield':'shield-'+state;
+  }
+  // Texte simple déjà isolé. Dans le DOM, ownFlags contrôle d’abord
+  // l’appartenance et la visibilité du marqueur, y compris dans les détails.
+  function legacyStateFlags(text){
+    const end=text.trimEnd().replace(/\s*[.;]$/,'').trimEnd();
+    const guard=/(?:\[imblocable\]|\(imblocable\)|\{imblocable\})$/iu;
+    const suffix=/\[(utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|annul[ée]e?|vol[ée]e?)\]$/iu;
+    const without=match=>end.slice(0,match.index).trimEnd().replace(/\s*[.;]$/,'').trimEnd();
+    const last=guard.exec(end);
+    const token=suffix.exec(last?without(last):end);
+    // Garder les précisions historiques après le bouclier, sans étendre
+    // la détection aux mots imblocable/bloquée cités au milieu du texte.
+    const shield=!!last||/\[imblocable\]\s*[.;]?\s*(?:\([^()]{1,120}\)\s*[.;]?\s*){1,2}$/iu.test(end)||
+      !!token&&guard.test(without(token));
+    const label=token?.[1]||'';
+    const blocked=/^(?:bloqu|annul)/i.test(label),stolen=/^vol/i.test(label);
+    const used=/^utilis/i.test(label),inactive=/^inact/i.test(label),on=/^act/i.test(label);
+    return {imblocable:shield,blocked,stolen,used,inactive,active:on,unknown:!(shield||token)};
+  }
+  function legacyStateClass(entry){
+    if(!entry.imblocable&&!markedPower(entry))return '';
+    return 'capacité_spéciale '+powerClasses.get(powerState([],entry));
+  }
+  function abilityClasses(className,text=''){
+    const list=String(className||'').trim().split(/\s+/);
+    return powerClasses.get(powerState(list,legacyStateFlags(String(text||''))));
+  }
   function oldTitle(n){
     return is(n,'em,i')&&!n.attributes.length&&n.textContent.trim().length>0&&n.textContent.trim().length<=180&&
       Array.from(n.querySelectorAll('*')).every(v=>is(v,'em,i,b,strong,u,span')&&!v.attributes.length);
@@ -1003,23 +1068,6 @@
     if(!/^[\p{Lu}][\p{L}\p{N} ’'._,;()\[\]–—-]{0,88}\s*:\s*\S.{1,1500}$/u.test(text)||text.includes('\n')||/^[^:]*\b(?:vitalité|vitesse|dégâts?)\s*:/iu.test(text))return;
     return {text,...legacyStateFlags(text)};
   }
-  function legacyStateClass(entry){
-    if(entry.blocked)return 'capacité_spéciale bloquée';
-    if(entry.stolen)return 'capacité_spéciale volée';
-    if(entry.imblocable)return 'capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
-    if(entry.used)return 'capacité_spéciale utilisée';
-    if(entry.inactive)return 'capacité_spéciale inactive';
-    if(entry.active)return 'capacité_spéciale active';
-    return '';
-  }
-  function legacyStateFlags(text){
-    // Ignorer la ponctuation finale pour la lecture seule, sans modifier la ligne.
-    const end=text.trimEnd().replace(/\s*[.;]$/,'');
-    const shield=/\[imblocable\]\s*[.;]?\s*(?:(?:\([^()]{1,120}\)|\[(?:utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|vol[ée]e?)\])\s*[.;]?\s*){0,2}$/i.test(text);
-    const blocked=/\[(?:bloqu[ée]e?|annul[ée]e?)\]$/i.test(end),stolen=/\[vol[ée]e?\]$/i.test(end);
-    const used=/\[utilis[ée]e?\]$/i.test(end),inactive=/\[inacti(?:f|ve)\]$/i.test(end),on=/\[acti(?:f|ve)\]$/i.test(end);
-    return {imblocable:shield,blocked,stolen,used,inactive,active:on,unknown:!(shield||blocked||stolen||used||inactive||on)};
-  }
   function archiveTextRows(label,first,title){
     if(!/^capacités?(?: spéciales?)?$/.test(title)||!is(label,header)||!newFormatAllowed(label)||!line(label.previousSibling)||
        first?.nodeType!==3||first.previousSibling!==label)return;
@@ -1104,12 +1152,8 @@
       const li=doc.createElement('li');
       if(entry.note)li.dataset.fdcLegacyNote='1';
       if(entry.unknown)li.dataset.fdcLegacyState='unknown';
-      if(entry.blocked)li.className='capacité_spéciale bloquée';
-      else if(entry.stolen)li.className='capacité_spéciale volée';
-      else if(entry.imblocable)li.className='capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
-      else if(entry.used)li.className='capacité_spéciale utilisée';
-      else if(entry.inactive)li.className='capacité_spéciale inactive';
-      else if(entry.active)li.className='capacité_spéciale active';
+      const classes=legacyStateClass(entry);
+      if(classes)li.className=classes;
       li.append(...parts);
       return {li,legacy:true};
     }
@@ -1131,7 +1175,8 @@
           if(extended&&chain.some(a=>is(a,strike))){
             const strikeCopy=doc.createElement('s');strikeCopy.append(...copy.childNodes);copy.append(strikeCopy);
             // A historical strike without a native explicit state is ambiguous.
-            if(!copy.matches('.utilisée,.inactive,.bloquée,.volée,.active,.imblocable'))copy.dataset.fdcLegacyState='unknown';
+            const {action,shield}=explicitPower(copy.classList);
+            if(!action&&!shield)copy.dataset.fdcLegacyState='unknown';
           }
           rows.push({native:copy});return;
         }
@@ -3800,7 +3845,8 @@
         // Dans une liste mal fermée, le butin peut être la dernière ligne
         // d'une vraie capacité. Conserver alors le picto de cette capacité.
         const first=Array.from(li.childNodes).find(n=>!blank(n)&&!line(n));
-        const marked=li.matches('.capacité_spéciale_active,.capacité_spéciale_utilisée,.capacité_spéciale_imblocable,.active,.imblocable,.utilisée,.inactive,.volée,.bloquée,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
+        const {action,shield}=explicitPower(li.classList);
+        const marked=action||shield||li.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
         if(!marked&&itemAt(first,true)){
           decorate(li,'data-fdc-loot-item');continue;
         }
@@ -4133,7 +4179,7 @@
     });
   }
   function ownFlags(item){
-    if(!item.textContent.includes('['))return {};
+    if(!/[\[({]/.test(item.textContent))return {};
     // Un extrait placé sur la ligne suivante et les sous-listes ont leur
     // propre contexte. Ne pas emprunter leur dernier marqueur à la puce.
     let text='',previous;
@@ -4143,9 +4189,27 @@
         if(step(n))return {};
         break;
       }
-      if(n.nodeType===1&&(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n)))return {};
+      // Une coupure de ligne sans boîte CSS n’est pas un texte masqué.
+      // Les liens peuvent précéder le marqueur mais ne le fournissent pas.
       if(line(n))text+=' ';
-      else text+=n.textContent;
+      else if(n.nodeType===1){
+        if(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n))return {};
+        const value=n.textContent;
+        if(n.matches('a,button')||n.querySelector('a,button')){
+          // Une frontière empêche aussi de fabriquer un marqueur en
+          // concaténant les deux côtés d’un lien, même vide.
+          text='';
+          previous=n;
+          continue;
+        }
+        if(/[\[({]/.test(text+value)){
+          if(!visibleForHUD(n))return {};
+          for(const child of n.querySelectorAll('*')){
+            if(child.textContent.trim()&&!visibleForHUD(child))return {};
+          }
+        }
+        text+=value;
+      }else text+=n.textContent;
       if(n.nodeType!==3||n.textContent.trim())previous=n;
     }
     return legacyStateFlags(text);
@@ -4172,38 +4236,32 @@
     return /^\s*\.?\s*$/.test(mark.data)&&tail===item.lastChild&&is(tail,'strong,b')&&
       !tail.attributes.length&&!tail.children.length&&/^\s*\{utilisée?\}\s*$/i.test(tail.textContent);
   }
+  // Un aperçu reconstruit en texte simple peut avoir perdu la structure
+  // des liens. Seul l’outil qui a lu le DOM original peut fixer cet état.
+  // Une classe ou un attribut collé dans le message ne peut pas le faire.
+  const resolvedAbilities=new WeakMap();
+  function setAbilityClasses(item,classes){
+    if(!is(item,'li'))throw TypeError('Ligne de capacité attendue');
+    for(const [state,name] of powerClasses){
+      if(name===classes){resolvedAbilities.set(item,state);return}
+    }
+    throw TypeError('État de capacité inconnu');
+  }
   function abilityState(item){
+    if(resolvedAbilities.has(item))return resolvedAbilities.get(item);
     // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
-    // Les listes sans classe peuvent annoncer un état en fin de ligne.
-    // Ne jamais emprunter ce marqueur à un spoiler ou à une mention masquée.
+    if(usedBrace(item))return 'used';
     const flags=ownFlags(item);
-    if(!item.attributes.length){
-      if(usedBrace(item))return 'used';
-      if(flags.stolen)return 'stolen';
-      if(flags.blocked)return 'blocked';
-      if(flags.used)return flags.imblocable?'shield-used':'used';
-      if(flags.inactive)return flags.imblocable?'shield-inactive':'inactive';
-      if(flags.imblocable)return 'shield';
-    }
-    const c=item.classList;
-    if(c.contains('volée'))return 'stolen';
-    if(c.contains('bloquée'))return 'blocked';
     const rall=/^ralliement$/i.test(item.textContent.trim())&&
       newFormatAllowed(item,true)&&
       [...item.querySelectorAll('*')].every(n=>is(n,'i,em,span,s,strike,del')&&(!n.attributes.length||
         n.attributes.length===1&&/^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')));
-    // La protection complète l'état du juge. Un marqueur cité en milieu
-    // de phrase ou dans un contenu masqué ne peut pas conférer un bouclier.
-    const shield=c.contains('imblocable')||c.contains('capacité_spéciale_imblocable')||rall||
-      is(item,liSelector)&&flags.imblocable;
-    if(c.contains('utilisée')||c.contains('capacité_spéciale_utilisée')||rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
-       /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))return shield?'shield-used':'used';
-    if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
-    return shield?'shield':'normal';
+    if(rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
+       /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))flags.used=true;
+    return powerState(item.classList,flags,rall);
   }
-  // Un ancien formulaire pouvait laisser « / » ou une barre vide en
-  // guise de capacité. Ne masquer ni un média, ni une annotation du juge.
+  // Ne pas dessiner de picto devant une simple ligne de remplissage.
   function emptyAbility(item){
     if(item.attributes.length!==1||!is(item,liSelector)||!/^(?:\s*|\s*\/\s*(?::\s*\.{3}\s*)?)$/.test(item.textContent))return false;
     return Array.from(item.querySelectorAll('*')).every(n=>is(n,'em,i,b,span,br,s,del,strike')&&!n.attributes.length);
@@ -4229,7 +4287,7 @@
         if(!state)continue;
         // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
         // un deuxième arrêt de tabulation, ni modifier un choix du juge.
-        const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.capacité_spéciale_utilisée):not(.inactive)')&&
+        const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.utilisé,.capacité_spéciale_utilisée):not(.inactive,.inactif)')&&
           !item.hasAttribute('tabindex')&&!hasTabStop(item);
         pending.push({item,state,focus});
       }
@@ -5727,16 +5785,12 @@
     if(!flatten(list))return;
     const items=flat.filter(n=>is(n,liSelector)),shellKids=Array.from(shell.childNodes),pos=shellKids.indexOf(list);
     if(items.length!==6||!shellKids.slice(0,pos).every(n=>blank(n)||emptyBar(n)))return;
-    const states=items.filter(li=>/\[bloquée?\]\s*$/i.test(li.textContent.trim())&&li.querySelector(strike)&&
-      !li.matches('.bloquée,.volée,.utilisée,.inactive,.active')).map(li=>[li,li.className]);
     remember(shell);
     remember(shell.parentElement);
     saveRepair(root,()=>{
-      for(const [li,classes] of states)li.className=classes;
       for(const [n,kids] of Array.from(saved).reverse())n.replaceChildren(...kids);
     });
     list.replaceChildren(...flat);
-    for(const [li] of states)li.classList.add('bloquée');
     shell.replaceWith(list,...shellKids.slice(pos+1));
   }
   // Réparer les anciens libellés seulement si un triplet complet dans le
@@ -7282,7 +7336,15 @@
       profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category,portraitOpacity});
     }
   }
-  global.DuralasHUD=Object.freeze({enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+  // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.
+  const previewAPI=script.hasAttribute?.('data-simulateur')?{
+    isHidden:n=>hiddenElement(n,n.getAttribute('style')||''),
+    isReserved:n=>n.matches(untouched),
+    isAbilityClass:name=>typeof name==='string'&&powerTokens.has(name.normalize('NFC').toLowerCase()),
+    abilityClasses,setAbilityClasses,
+    abilityClassesFor:item=>powerClasses.get(ornaments.has(item)&&item.dataset.fdcState||abilityState(item))||''
+  }:{};
+  global.DuralasHUD=Object.freeze({...previewAPI,enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
 
     return window.DuralasHUD;

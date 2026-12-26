@@ -29,7 +29,7 @@
     });
   }
   function ownFlags(item){
-    if(!item.textContent.includes('['))return {};
+    if(!/[\[({]/.test(item.textContent))return {};
     // Un extrait placé sur la ligne suivante et les sous-listes ont leur
     // propre contexte. Ne pas emprunter leur dernier marqueur à la puce.
     let text='',previous;
@@ -39,9 +39,27 @@
         if(step(n))return {};
         break;
       }
-      if(n.nodeType===1&&(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n)))return {};
+      // Une coupure de ligne sans boîte CSS n’est pas un texte masqué.
+      // Les liens peuvent précéder le marqueur mais ne le fournissent pas.
       if(line(n))text+=' ';
-      else text+=n.textContent;
+      else if(n.nodeType===1){
+        if(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n))return {};
+        const value=n.textContent;
+        if(n.matches('a,button')||n.querySelector('a,button')){
+          // Une frontière empêche aussi de fabriquer un marqueur en
+          // concaténant les deux côtés d’un lien, même vide.
+          text='';
+          previous=n;
+          continue;
+        }
+        if(/[\[({]/.test(text+value)){
+          if(!visibleForHUD(n))return {};
+          for(const child of n.querySelectorAll('*')){
+            if(child.textContent.trim()&&!visibleForHUD(child))return {};
+          }
+        }
+        text+=value;
+      }else text+=n.textContent;
       if(n.nodeType!==3||n.textContent.trim())previous=n;
     }
     return legacyStateFlags(text);
@@ -68,38 +86,32 @@
     return /^\s*\.?\s*$/.test(mark.data)&&tail===item.lastChild&&is(tail,'strong,b')&&
       !tail.attributes.length&&!tail.children.length&&/^\s*\{utilisée?\}\s*$/i.test(tail.textContent);
   }
+  // Un aperçu reconstruit en texte simple peut avoir perdu la structure
+  // des liens. Seul l’outil qui a lu le DOM original peut fixer cet état.
+  // Une classe ou un attribut collé dans le message ne peut pas le faire.
+  const resolvedAbilities=new WeakMap();
+  function setAbilityClasses(item,classes){
+    if(!is(item,'li'))throw TypeError('Ligne de capacité attendue');
+    for(const [state,name] of powerClasses){
+      if(name===classes){resolvedAbilities.set(item,state);return}
+    }
+    throw TypeError('État de capacité inconnu');
+  }
   function abilityState(item){
+    if(resolvedAbilities.has(item))return resolvedAbilities.get(item);
     // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
-    // Les listes sans classe peuvent annoncer un état en fin de ligne.
-    // Ne jamais emprunter ce marqueur à un spoiler ou à une mention masquée.
+    if(usedBrace(item))return 'used';
     const flags=ownFlags(item);
-    if(!item.attributes.length){
-      if(usedBrace(item))return 'used';
-      if(flags.stolen)return 'stolen';
-      if(flags.blocked)return 'blocked';
-      if(flags.used)return flags.imblocable?'shield-used':'used';
-      if(flags.inactive)return flags.imblocable?'shield-inactive':'inactive';
-      if(flags.imblocable)return 'shield';
-    }
-    const c=item.classList;
-    if(c.contains('volée'))return 'stolen';
-    if(c.contains('bloquée'))return 'blocked';
     const rall=/^ralliement$/i.test(item.textContent.trim())&&
       newFormatAllowed(item,true)&&
       [...item.querySelectorAll('*')].every(n=>is(n,'i,em,span,s,strike,del')&&(!n.attributes.length||
         n.attributes.length===1&&/^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')));
-    // La protection complète l'état du juge. Un marqueur cité en milieu
-    // de phrase ou dans un contenu masqué ne peut pas conférer un bouclier.
-    const shield=c.contains('imblocable')||c.contains('capacité_spéciale_imblocable')||rall||
-      is(item,liSelector)&&flags.imblocable;
-    if(c.contains('utilisée')||c.contains('capacité_spéciale_utilisée')||rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
-       /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))return shield?'shield-used':'used';
-    if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
-    return shield?'shield':'normal';
+    if(rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
+       /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))flags.used=true;
+    return powerState(item.classList,flags,rall);
   }
-  // Un ancien formulaire pouvait laisser « / » ou une barre vide en
-  // guise de capacité. Ne masquer ni un média, ni une annotation du juge.
+  // Ne pas dessiner de picto devant une simple ligne de remplissage.
   function emptyAbility(item){
     if(item.attributes.length!==1||!is(item,liSelector)||!/^(?:\s*|\s*\/\s*(?::\s*\.{3}\s*)?)$/.test(item.textContent))return false;
     return Array.from(item.querySelectorAll('*')).every(n=>is(n,'em,i,b,span,br,s,del,strike')&&!n.attributes.length);
@@ -125,7 +137,7 @@
         if(!state)continue;
         // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
         // un deuxième arrêt de tabulation, ni modifier un choix du juge.
-        const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.capacité_spéciale_utilisée):not(.inactive)')&&
+        const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.utilisé,.capacité_spéciale_utilisée):not(.inactive,.inactif)')&&
           !item.hasAttribute('tabindex')&&!hasTabStop(item);
         pending.push({item,state,focus});
       }

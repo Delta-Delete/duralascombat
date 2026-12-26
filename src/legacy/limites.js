@@ -55,15 +55,11 @@
     if(!flatten(list))return;
     const items=flat.filter(n=>is(n,liSelector)),shellKids=Array.from(shell.childNodes),pos=shellKids.indexOf(list);
     if(items.length!==6||!shellKids.slice(0,pos).every(n=>blank(n)||emptyBar(n)))return;
-    const states=items.filter(li=>/\[bloquée?\]\s*$/i.test(li.textContent.trim())&&li.querySelector(strike)&&
-      !li.matches('.bloquée,.volée,.utilisée,.inactive,.active')).map(li=>[li,li.className]);
     remember(shell);
     remember(shell.parentElement);
     saveRepair(root,()=>{
-      for(const [li,classes] of states)li.className=classes;
       for(const [n,kids] of Array.from(saved).reverse())n.replaceChildren(...kids);
     });
     list.replaceChildren(...flat);
-    for(const [li] of states)li.classList.add('bloquée');
     shell.replaceWith(list,...shellKids.slice(pos+1));
   }

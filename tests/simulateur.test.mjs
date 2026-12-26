@@ -11,9 +11,9 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 const config = JSON.parse(read('config.json'));
 const root = new URL('https://delta-delete.github.io/duralascombat/');
 const location = new URL('simulateur/', root);
-const loadHUD = new Function('window', 'document', 'location', 'fetch', read('hud.js'));
+const run = file => new Function('window', 'document', 'location', 'fetch', read(file));
 
-async function simulator() {
+async function simulator(failPath='') {
   const { document, window } = parseHTML(read('simulateur/index.html'));
   Object.defineProperty(document, 'location', { value: location });
   const $ = id => document.getElementById(id);
@@ -30,20 +30,32 @@ async function simulator() {
     calls.push(url.href);
     const file = url.href.slice(root.href.length).split('?')[0];
     if (file !== 'config.json' && file !== 'data/portraits.json') throw Error('Ressource inattendue');
-    return { ok: true, json: async () => JSON.parse(read(file)) };
+    return { ok: file !== failPath, json: async () => JSON.parse(read(file)) };
   }
 
   const scope = { document, fetch, location };
   const append = document.head.append.bind(document.head);
+  const insert = document.head.insertBefore.bind(document.head);
+  document.head.insertBefore = (node, sibling) => {
+    const result = insert(node, sibling);
+    if (node.localName === 'link') {
+      calls.push(node.href);
+      queueMicrotask(() => failPath==='hud.css' ? node.onerror?.() : node.onload?.());
+    }
+    return result;
+  };
   let scriptError;
   document.head.append = node => {
     append(node);
     if (node.localName !== 'script') return;
     calls.push(node.src);
     queueMicrotask(() => {
+      const file = node.src.slice(root.href.length).split('?')[0];
+      if (file === failPath) return node.onerror?.();
       try {
+        assert.ok(['hud.js','simulateur/simulateur.js','simulateur/lecture.js'].includes(file));
         Object.defineProperty(document, 'currentScript', { value: node, writable: true });
-        loadHUD(scope, document, location, fetch);
+        run(file)(scope, document, location, fetch);
       } catch (error) {
         scriptError = error;
         node.onerror();
@@ -51,24 +63,29 @@ async function simulator() {
       } finally {
         document.currentScript = null;
       }
-      node.onload();
+      node.onload?.();
     });
   };
 
   const path = new URL(document.querySelector('script[defer][src]').getAttribute('src'), location);
-  assert.equal(path.pathname, location.pathname + 'simulateur.js');
-  const run = new Function('window', 'document', 'location', 'fetch', read('simulateur/simulateur.js'));
-  run(scope, document, location, fetch);
+  assert.equal(path.pathname, location.pathname + 'demarrage.js');
+  run('simulateur/demarrage.js')(scope, document, location, fetch);
   await flush();
   if (scriptError) throw scriptError;
-  assert.deepEqual(calls, ['config.json', 'hud.js?v=' + config.revision, 'data/portraits.json?v=' + config.revision]
-    .map(name => root.href + name));
+  const expected = ['config.json', ...['hud.js', 'simulateur/lecture.js', 'simulateur/simulateur.js', 'data/portraits.json', 'hud.css']
+    .map(name => name + '?v=' + config.revision)].map(name => root.href + name);
+  if (!failPath) assert.deepEqual(calls, expected);
   const select = id => {
     choice.value = id;
     choice.dispatchEvent(new window.Event('change'));
     return $('frame');
   };
-  return { $, choice, select, calls };
+  return { $, choice, select, calls, expected, retry: async () => {
+    failPath='';
+    $('feedback').querySelector('button').click();
+    await flush();
+    if (scriptError) throw scriptError;
+  } };
 }
 
 // Comptages observés dans les 14 exemples publics en 4.20.
@@ -192,8 +209,24 @@ describe('Simulateur public', () => {
       $('draw').click();
       assert.equal(frame.innerHTML, rendered, 'Même rendu après passage par la version originale');
       assert.equal($('source').value, source, 'Le texte saisi reste intact');
-      assert.equal(calls.length, 3, 'Aucune nouvelle requête en changeant d’exemple');
+      assert.equal(calls.length, app.expected.length, 'Aucune nouvelle requête en changeant d’exemple');
     });
   }
 });
 
+
+
+for (const path of ['config.json','hud.css','hud.js','simulateur/lecture.js','simulateur/simulateur.js','data/portraits.json']) {
+  test('Simulateur • récupération après erreur sur ' + path, async () => {
+    const app = await simulator(path);
+    const { $, retry } = app;
+    assert.equal($('feedback').hidden, false);
+    assert.equal($('frame').querySelector('[data-fdc]'), null);
+    $('source').value = 'Texte saisi pendant la panne';
+    await retry();
+    assert.equal($('source').value, 'Texte saisi pendant la panne');
+    assert.equal(app.select('duel').querySelectorAll('[data-fdc]').length, 3);
+    assert.deepEqual(app.calls.slice(-app.expected.length), app.expected);
+    assert.equal([...app.choice.options].length, cases.length+1);
+  });
+}

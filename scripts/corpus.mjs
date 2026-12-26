@@ -12,17 +12,37 @@ function verified(file, hash) {
   if (sha(bytes) !== hash) throw Error('Référence absente ou altérée, vérifier ' + file);
   return JSON.parse(bytes.toString('utf8'));
 }
-const rows = verified('manifest.json', '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7').messages;
+// Seule l'empreinte du manifeste sélectionne le jeu et ses références.
+// Un fichier local ne peut ni fixer ses propres seuils ni choisir son bilan.
+const batches = [
+  { name: 'AUD003', size: 1465, fiches: 82,
+    manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
+    navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
+    expected: '6546d9299833f068df6895347a50044ea393e65775ba75350093d3af7b55fd70' },
+  { name: 'AUD006', size: 221, fiches: 0,
+    manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
+    navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
+    expected: '6bf4ff2b3166d9b429767b403dde15426006b27caedaf5520b665846b3f5459a' },
+  { name: 'AUD008', size: 201, fiches: 0,
+    manifest: '62db590eaa4c58ff2cdeaaa4c4f23c591b15b2c412d3a651297032da47b8ecf2',
+    navigation: 'fd40646291dd74786aba475ce3311097b11bb1e26d528ab28a6f250d2ffd72fe',
+    expected: '52344167691fd63dfc9b5a76b8f4b283558ea4eea9c98fb353f800ac5628c05c' }
+];
+const manifest = readFileSync(join(folder, 'manifest.json'));
+const digest = sha(manifest);
+const batch = batches.find(b => b.manifest === digest);
+if (!batch) throw Error('Manifeste inconnu ou altéré');
+const rows = JSON.parse(manifest.toString('utf8')).messages;
 const registry = verified('registre-portraits.json', 'a23c1002741f165f2d00e1268aaeb71ce89d984f0bda31bce712ca1d945470b6');
-const nav = verified('navigation.json', 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad');
+const nav = verified('navigation.json', batch.navigation);
 const bundle = () => sha(readFileSync(new URL('../hud.js', import.meta.url)));
 const engine = bundle();
-if (rows.length !== 1465 || new Set(rows.map(r => r.postid)).size !== 1465 || rows.filter(r => r.fiche).length !== 82)
+if (rows.length !== batch.size || new Set(rows.map(r => r.postid)).size !== batch.size || rows.filter(r => r.fiche).length !== batch.fiches)
   throw Error('Corpus incomplet');
 
 const results = new Map();
 const workers = Math.min(availableParallelism(), 4);
-console.log('Rejeu sans réseau pour le moteur ' + engine);
+console.log('Rejeu hors ligne ' + batch.name + ' • ' + engine);
 await Promise.all(Array.from({length:workers}, (_, i) => new Promise((ok, fail) => {
   const worker = new Worker(new URL('./rejeu.mjs', import.meta.url), {
     workerData:{folder, registry, nav, engine, rows:rows.filter((_, n) => n % workers === i)}
@@ -61,8 +81,16 @@ function containsAll(actual, expected) {
 }
 const reference = (file, hash) => new Map(verified('baselines/' + file + '.json',hash)
   .map(row => [row.postid, row.sample]));
-const prod = reference('4.20','777a74623503fee1129cc12fa9ed91782448b5836e9cce5baee50ed078422dc8');
-const dev = reference('5.0.0-dev.5','242398a8eb08844a5df41735c6d34ab5c78008a96c7e7a6234c1d422d5886e6e');
+const prod = batch.name === 'AUD003' && reference('4.20','777a74623503fee1129cc12fa9ed91782448b5836e9cce5baee50ed078422dc8');
+const dev = batch.name === 'AUD003' && reference('5.0.0-dev.5','242398a8eb08844a5df41735c6d34ab5c78008a96c7e7a6234c1d422d5886e6e');
+// Les relevés des lots complémentaires n’ont pas le même format.
+const supplements = {
+  AUD006: ['AUD006-5.0.0-dev.5.4', '31a87b98a4f67f58f6b11cd4a5a07853f07579e13a9cb7249b7a7f5022295520'],
+  AUD008: ['AUD008-5.0.0-dev.5.6', 'b2f71b6cfb5b22594dd1c2563023004162d13a90eaede64292a76f7af3bff078']
+};
+const extra = supplements[batch.name];
+const snapshots = extra && new Map(verified('baselines/' + extra[0] + '.json', extra[1])
+  .map(row => [row.postid, row.cards]));
 const text = item => item.text.replace(/^:\s*/, '');
 // Compléments contrôlés sur les originaux. Vérifier également l'ancienne
 // valeur pour qu'une autre occurrence ne puisse bénéficier de cette règle.
@@ -87,7 +115,17 @@ for (const row of rows) {
   const actual = indexed(cards);
   if (forum.skipped ? cards.length || teams.length || warnings.length : JSON.stringify(forum) !== JSON.stringify(isolated))
     fail('écart entre le lecteur et le pilote avec navigation');
-  for (const ref of [prod, dev]) {
+  if (snapshots) {
+    const prev = snapshots.get(id);
+    if (cards.length !== prev.length) fail('nombre de combattants modifié');
+    for (const [i, old] of prev.entries()) {
+      const now = cards[i];
+      if (!now || now.name !== old.name || now.ko !== old.ko ||
+          now.stats !== old.stats || now.art !== (old.portrait || ''))
+        fail('variation du combattant ' + (i + 1));
+    }
+  }
+  for (const ref of [prod, dev].filter(Boolean)) {
     const old = ref.get(id);
     for (const [k, prev] of indexed(old.cards)) {
       // La tourelle de la carte personnalisée ne doit plus être convertie.
@@ -121,4 +159,4 @@ const checksum = sha(fingerprints.join('\n'));
 console.log(total, 'Empreinte des rendus', checksum);
 for (const issue of issues) console.error(issue);
 if (issues.size) throw Error('Écarts à analyser avant validation');
-if (checksum !== '580af1e045478c175cf74cc59433ef00af4cd66282b1cd203d66adc961ec0202') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');
+if (checksum !== batch.expected) throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');

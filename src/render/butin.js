@@ -146,7 +146,8 @@
         // Dans une liste mal fermée, le butin peut être la dernière ligne
         // d'une vraie capacité. Conserver alors le picto de cette capacité.
         const first=Array.from(li.childNodes).find(n=>!blank(n)&&!line(n));
-        const marked=li.matches('.capacité_spéciale_active,.capacité_spéciale_utilisée,.capacité_spéciale_imblocable,.active,.imblocable,.utilisée,.inactive,.volée,.bloquée,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
+        const {action,shield}=explicitPower(li.classList);
+        const marked=action||shield||li.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
         if(!marked&&itemAt(first,true)){
           decorate(li,'data-fdc-loot-item');continue;
         }

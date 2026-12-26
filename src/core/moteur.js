@@ -13,6 +13,7 @@
   // @include fighters/entete.js
   // @include stats/lecture.js
   // @include abilities/marqueurs.js
+  // @include abilities/statuts.js
   // @include legacy/capacites.js
   // @include abilities/lecture.js
   // @include abilities/suites.js
@@ -62,7 +63,15 @@
   // @include legacy/archives-ciblees.js
   // @include core/lecture.js
   // @include portraits/surcharge.js
-  global.DuralasHUD=Object.freeze({enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+  // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.
+  const previewAPI=script.hasAttribute?.('data-simulateur')?{
+    isHidden:n=>hiddenElement(n,n.getAttribute('style')||''),
+    isReserved:n=>n.matches(untouched),
+    isAbilityClass:name=>typeof name==='string'&&powerTokens.has(name.normalize('NFC').toLowerCase()),
+    abilityClasses,setAbilityClasses,
+    abilityClassesFor:item=>powerClasses.get(ornaments.has(item)&&item.dataset.fdcState||abilityState(item))||''
+  }:{};
+  global.DuralasHUD=Object.freeze({...previewAPI,enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
 
     return window.DuralasHUD;

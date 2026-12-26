@@ -26,6 +26,10 @@ function collect(post, hud) {
     abilities: Array.from(el.querySelectorAll(':scope > ul > li,:scope > ol > li'), li => ({
       text: clean(li.textContent), state: li.dataset.fdcState || li.dataset.fdcLegacyState || ''
     })),
+    // La liste directe ne suffit pas lorsqu’une capacité en contient d’autres.
+    states: Array.from(el.querySelectorAll('li[data-fdc-state],li[data-fdc-legacy-state]'), li => [
+      clean(li.textContent), li.dataset.fdcState || li.dataset.fdcLegacyState, li.getAttribute('aria-description')
+    ]),
     loot: Array.from(el.querySelectorAll('[data-fdc-loot]'), n => clean(n.textContent))
   }));
   const teams = Array.from(post.querySelectorAll('[data-fdc-team]'), el => hud.compare(el));

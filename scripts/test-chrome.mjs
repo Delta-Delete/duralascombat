@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkPortraits } from './portraits-chrome.mjs';
 import { controlesDOM } from '../tests/controles-dom.mjs';
 
 // Le contrôle standard reste utilisable localement sans navigateur.
@@ -41,16 +42,24 @@ try {
     } catch (error) {
       document.body.textContent = 'HUD_ERROR/' + error.message + ' ' + error.stack;
     }`;
-  writeFileSync(page, source);
+  function render(html) {
+    writeFileSync(page, html);
+    return execFileSync(chrome, [
+      '--headless', '--disable-background-networking', '--no-first-run',
+      '--user-data-dir=' + join(folder, 'profil'), '--dump-dom', pathToFileURL(page).href
+    ], { encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe'] });
+  }
   writeFileSync(join(folder, 'mesure.js'), test);
-  const dom = execFileSync(chrome, [
-    '--headless', '--disable-background-networking', '--no-first-run',
-    '--user-data-dir=' + join(folder, 'profil'), '--dump-dom', pathToFileURL(page).href
-  ], { encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe'] });
+  const dom = render(source);
   if (!dom.includes('>HUD_OK/26/9</body>')) {
     throw Error('Contrôle Chrome incomplet • ' + dom.slice(-950));
   }
   console.log(version + ' • 26 scénarios réversibles, 9 largeurs de 320 à 810 px');
+  // Un clone partiel sans images peut encore servir à contrôler le moteur.
+  // La CI et la commande de validation Chrome exigent le jeu complet.
+  if (explicit || process.env.GITHUB_ACTIONS === 'true' || existsSync(new URL('../webp/', import.meta.url)))
+    checkPortraits(folder, render);
+  else console.log('Clone sans images • contrôle des fichiers de portraits non exécuté.');
 } finally {
   rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
 }

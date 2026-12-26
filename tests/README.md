@@ -27,6 +27,8 @@ La [phase 5.4](../src/PHASE54.md) couvre les fiches, les zones réservées et le
 
 La [phase 5.6](../src/PHASE56.md) vérifie les [reprises](phase56-reprises.test.mjs), les [puces](phase56-puces.test.mjs), les [détails par tour](phase56-tours.test.mjs), les [retraits](phase56-retraits.test.mjs), les [lignes vides](phase56-remplissage.test.mjs) et les [conteneurs séparés](phase56-conteneurs.test.mjs).
 
+La [phase 5.7](../src/PHASE57.md) contrôle toutes les pages des [galeries](phase57-galeries.test.mjs), les [états](phase57-etats.test.mjs), les [collages dans l’éditeur](phase57-editeur.test.mjs) et les [aperçus du simulateur](phase57-simulateur.test.mjs). [Chrome](../scripts/portraits-chrome.mjs) charge et dessine chaque fichier local du registre. Ce contrôle exige les images du dépôt dans GitHub Actions et avec `npm run test:chrome`. Les URL distantes et les entrées sans illustration restent hors de ce test de fichiers.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.
@@ -36,10 +38,17 @@ export DURALAS_CORPUS="../Duralas-Corpus-Public-1465-AUD003"
 npm run validate
 ```
 
-- `npm run check` vérifie l’assemblage, les exemples synthétiques et les contrôles du navigateur. Sur GitHub Actions, Chrome est obligatoire. Le ZIP privé reste hors de la CI publique.
-- `npm run test:corpus` vérifie le moteur assemblé puis rejoue les 1 465 messages. `npm run validate` enchaîne les deux suites. Sans corpus, avec un fichier altéré ou une restitution incorrecte, la validation échoue.
+- `npm run check` vérifie l’assemblage, les exemples synthétiques et les contrôles du navigateur. Sur GitHub Actions, Chrome est obligatoire. Les trois ZIP privés restent hors de la CI publique.
+- `npm run test:corpus` vérifie le moteur assemblé puis rejoue le lot indiqué par `DURALAS_CORPUS`. Le manifeste identifie le lot et sa référence attendue. `npm run validate` enchaîne les deux suites. Sans corpus, avec un fichier altéré ou une restitution incorrecte, la validation échoue.
+- Rejouer aussi les deux compléments avec les commandes ci-dessous. Les empreintes des trois jeux couvrent les lignes imbriquées et leurs libellés accessibles. Les relevés d’AUD-006 et d’AUD-008 contrôlent séparément le nombre, l’ordre, les noms, statistiques, K.O. et portraits de leurs combattants.
+
+```sh
+DURALAS_CORPUS="../Duralas-Corpus-Public-221-AUD005-AUD006" npm run test:corpus
+DURALAS_CORPUS="../Duralas-Corpus-Public-201-AUD008" npm run test:corpus
+```
+
 - [Le rejeu](../scripts/rejeu.mjs) utilise le lecteur du simulateur puis le pilote avec les fils d’Ariane archivés. Les ressources et la réponse de l’annuaire sont locales. Chaque lien et chaque image source doivent conserver leur nœud et leur adresse pendant le rendu. Le contenu des zones protégées est vérifié avant la restauration. Aucun script des messages n’est exécuté. Chaque passage contrôle aussi la stabilité et la restauration des nœuds. Une page ignorée par le pilote doit rester intacte.
-- [Le bilan](../scripts/corpus.mjs) compare les combattants, leurs occurrences, leurs lignes, statistiques, portraits et totaux publiés aux références 4.20 et 5.0.0-dev.5. Les corrections historiques de Kli-Cti et du KO de Sournoiserie A restent contrôlées. Quatre fiches ont des compléments de statistiques récupérés en phase 5.3. Les valeurs d’origine et les suffixes attendus sont vérifiés séparément. L’empreinte des rendus couvre également les états, alertes et calculs. Elle ne contient aucun HTML.
+- [Le bilan](../scripts/corpus.mjs) compare les combattants, leurs occurrences, leurs lignes, statistiques, portraits et totaux publiés aux références 4.20 et 5.0.0-dev.5 pour AUD-003. Les corrections historiques de Kli-Cti et du KO de Sournoiserie A restent contrôlées. Quatre fiches ont des compléments de statistiques récupérés en phase 5.3. Les valeurs d’origine et les suffixes attendus sont vérifiés séparément. L’empreinte des rendus couvre également les états, alertes et calculs. Elle ne contient aucun HTML.
 - Si l’empreinte change, analyser les résultats par message et ajouter les témoins nécessaires avant de mettre à jour la référence. Vérifier les gains et les pertes séparément. Ne jamais déposer les fragments, les résultats nominatifs ou le ZIP dans Git.
 
 ## Comment lire les résultats
