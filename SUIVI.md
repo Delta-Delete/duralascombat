@@ -8,6 +8,7 @@
 
 | Référence | État | Prochain intervenant | Travail | Résultat ou preuve |
 | --- | --- | --- | --- | --- |
+| SOC-001 | En cours | Codex | Stabilisation V5, lots 1 et 2. Rejouer les tests avant de séparer les sources du HUD. Conserver le rendu actuel. | [Référence V4.20](https://github.com/Delta-Delete/duralascombat/tree/archive/hud-4.20) · Travail sur develop. I.D.A. peut poursuivre les relevés. Aucune publication en production. |
 | AUD-001 | À vérifier | Codex | Revoir la proposition locale issue des 157 messages publics partiels de la V4.20 ; intégrer les règles compatibles sur develop. | [Rapport, 10 cas, diff et mesures](audits/AUD-001-archives-4.20.md) : 50 tours résolus, 39 cartes supplémentaires en candidate ; aucune publication. |
 | AUD-002 | À vérifier | Codex | Pré-audit des 107 tours partiels de la candidate locale AUD-001, 17 familles ; traiter les anomalies confirmées après intégration du premier lot. | [Rapports et inventaire](audits/AUD-002-preaudit-4.21.md) : 63 tours P1, 36 P2, 8 P3 ; 78 alertes de fiche non convertie, 46 de liste partielle. Aucun correctif dans ce lot. |
 | AUD-003 | À prendre | I.D.A. | Rejouer les audits 001 et 002 sur la candidate effectivement intégrée par Codex ; contrôler les régressions et anomalies restantes. | En attente de la révision testable sur develop. |
