@@ -170,19 +170,18 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <div class="paging" id="endPages" hidden></div>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.18"></script>
-<script src="../galeries.js?v=5.0.0-dev.5.18"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.19"></script>
+<script src="../galeries.js?v=5.0.0-dev.5.19"></script>
 <script>
 (async function(){
   'use strict';
   const el=id=>document.getElementById(id);
-  const cards=el('cards'),tools=el('tools'),notice=el('notice');
-  let gallery,showResults,add;
+  const notice=el('notice');
+  const {load,add,key,fold,search,initialPortrait,setParam}=window.DuralasGalerie||{};
+  let gallery,view;
   const rows=[],race=el('race'),pageSize=12;
-  const races=new Map(),initial=new URL(location.href).searchParams.get('portrait');
+  const races=new Map();
   const forum='https://www.lemondededuralas.org/';
-  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
-  const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
   const tones=new Set(['humain','géant','thérianthrope','djöllfulin','elfe','abyssal','nain','vampire','hybride','orc','stryge','naga','entomothrope']);
   // Regrouper les variantes pour le filtre, tout en gardant le libellé complet sur la fiche.
   function family(label){
@@ -196,8 +195,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     }
     return label;
   }
-  let matches=[],shown=[],focus=null,ready=false;
-  let count='fiche',date='',autoTimer;
+  let focus=null,date='',autoTimer;
   const searchKeys=(model,classe)=>[model.name,...model.aliases,classe].filter(Boolean).map(fold);
   function updateStatus(row){
     if(!row.box)return;
@@ -232,21 +230,10 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
     updateStatus(row);
   }
-  function renderRow(row){
-    gallery.render(row,count);
-    references(row);
-  }
-  function hints(){
-    const incomplete=shown.some(row=>!row.sheet||row.sheet.stats.includes('—'));
-    el('freshness').textContent=count==='fiche'?
-      'Une recherche qui donne un seul résultat actualise sa fiche. Tu peux aussi cliquer sur « Actualiser ».':
-      count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
-      count==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.';
+  function hints({incomplete,example}){
+    el('freshness').textContent=example||
+      'Une recherche qui donne un seul résultat actualise sa fiche. Tu peux aussi cliquer sur « Actualiser ».';
     el('details').textContent=incomplete?'Un tiret indique une valeur manquante.':'';
-  }
-  function render(){
-    for(const row of shown)renderRow(row);
-    hints();
   }
   async function refreshSheet(row){
     if(row.pending||!row.model.url)return;
@@ -270,38 +257,27 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       row.error=true;
     }finally{
       row.pending=false;
-      if(row.box){
-        if(row.error)updateStatus(row);
-        else{
-          const anchor=visibleRow();
-          const top=anchor?.box.getBoundingClientRect().top;
-          const active=row.box.contains(document.activeElement)?document.activeElement?.className:'';
-          renderRow(row);
-          if(['refresh','edit','forum'].includes(active))row.box.querySelector('.'+active)?.focus({preventScroll:true});
-          if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-top);
-          hints();
-        }
-      }
+      if(row.error)updateStatus(row);
+      else view.refresh(row);
     }
   }
-  function readIfUnique(){
+  function readIfUnique(matches){
     clearTimeout(autoTimer);
     const row=matches.length===1?matches[0]:null;
-    if(!ready||!row?.model.url||row.attempted||!focus&&!fold(el('search').value))return;
+    if(!row?.model.url||row.attempted||!focus&&!fold(el('search').value))return;
     if(focus)void refreshSheet(row);
     else autoTimer=setTimeout(()=>{if(!row.attempted)void refreshSheet(row)},450);
   }
   function filter(scroll=true){
-    const q=fold(el('search').value),selected=race.value;
-    const found=rows.filter(row=>row.keys.some(k=>k.includes(q)));
-    matches=focus?[focus]:selected?found.filter(row=>row.group===selected):found;
+    const selected=race.value,found=search(rows);
+    const matches=focus?[focus]:selected?found.filter(row=>row.group===selected):found;
     const counts=new Map([['',found.length]]);
     for(const row of found)counts.set(row.group,(counts.get(row.group)||0)+1);
     for(const opt of race.options){
       opt.textContent=(races.get(opt.value)||'Toutes les races')+' ('+(counts.get(opt.value)||0)+')';
     }
-    showResults(matches,scroll);
-    readIfUnique();
+    view.show(matches,scroll);
+    readIfUnique(matches);
     if(!matches.length&&found.length){
       notice.textContent='Aucun résultat dans cette race. ';
       const all=add(notice,'button','','Voir les autres races ('+found.length+')');
@@ -314,32 +290,15 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       const opt=add(race,'option','',title);
       opt.value=id;
     }
-    focus=rows.find(p=>p.id===initial)||null;
-    if(focus)el('search').value=focus.name;
-    showResults=window.DuralasGalerie.pager({
+    focus=initialPortrait(rows);
+    view=gallery.navigation({
       pageSize,noun:'joueur',empty:'Aucun joueur trouvé.',
-      render:rows=>{shown=rows;render()}
+      references,hints
     });
     filter(false);
   }
-  function visibleRow(){
-    if(!(window.scrollY>0))return;
-    const rect=tools.getBoundingClientRect();
-    if(rect.top<=1)return shown.find(r=>r.box.getBoundingClientRect().bottom>rect.bottom+6);
-  }
-  function switcher(id,action){
-    const buttons=el(id).querySelectorAll('button');
-    for(const chosen of buttons)chosen.onclick=()=>{
-      if(chosen.getAttribute('aria-pressed')==='true')return;
-      const anchor=visibleRow();
-      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
-      action(chosen.dataset);
-      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
-    };
-  }
   try{
-    gallery=await window.DuralasGalerie.load();
-    add=window.DuralasGalerie.add;
+    gallery=await load();
     const {portraits,fiches}=gallery;
     date=gallery.date;
     for(const p of portraits){
@@ -364,24 +323,15 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(!rows.length){notice.textContent='La galerie ne contient encore aucun joueur.';return}
     rows.sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
     setupPages();
-    el('pages').hidden=false;
-    tools.disabled=false;
-    switcher('amount',choice=>{count=choice.count;render()});
-    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
     function update(){
-      if(initial&&focus){
-        const url=new URL(location.href);
-        url.searchParams.delete('portrait');
-        window.history?.replaceState(null,'',url);
-      }
+      if(focus)setParam('portrait',null);
       focus=null;
       filter();
     }
     el('search').oninput=race.onchange=update;
-    ready=true;
-    readIfUnique();
   }catch{
-    cards.hidden=true;
+    el('cards').hidden=true;
+    el('tools').disabled=true;
     el('pages').hidden=el('endPages').hidden=true;
     notice.hidden=false;
     notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';

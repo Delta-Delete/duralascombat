@@ -150,24 +150,23 @@ header nav{flex-wrap:wrap;max-width:100%}
 <div class="paging" id="endPages" hidden></div>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.18"></script>
-<script src="../galeries.js?v=5.0.0-dev.5.18"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.19"></script>
+<script src="../galeries.js?v=5.0.0-dev.5.19"></script>
 <script>
 (async function(){
   'use strict';
   const el=id=>document.getElementById(id);
-  const cards=el('cards'),tools=el('tools'),notice=el('notice');
-  let gallery,showResults,add;
+  const notice=el('notice');
+  const {load,add,key,fold,search,setParam}=window.DuralasGalerie||{};
+  let gallery,view;
   const bestiary='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
-  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
   const rows=[],lot=el('lot'),pageSize=24;
   const allLots='all',lots=new Set();
-  let matches=[],shown=[];
-  let count='fiche',date='',live=0;
+  let date='',live=0,summary='';
   const lotTitle=id=>id===allLots?'Tous les lots':id==='0'?'Lot 0 · Origines':'Lot '+id;
   // Les lots récents dans l’ordre, puis le premier lot et les portraits d’origine.
   const lotGroup=n=>n>1?0:n===1?1:2;
-  function links(row){
+  function references(row){
     const bar=add(row.box,'div','references');
     if(row.sheet?.note)add(bar,'p','',row.sheet.note);
     add(bar,'span','',lotTitle(row.lot));
@@ -182,16 +181,11 @@ header nav{flex-wrap:wrap;max-width:100%}
     const edit=add(bar,'a','','Ajuster le portrait');
     edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
   }
-  function render(){
-    for(const row of shown){
-      gallery.render(row,count);
-      links(row);
-    }
-    const missing=shown.some(r=>!r.sheet||r.sheet.stats.includes('—'))?'Le tiret « — » indique une statistique absente. ':'';
-    el('details').textContent=missing+(count==='fiche'?
-      (shown.some(r=>r.sheet&&!r.live)?'Les descriptions du relevé sont résumées.':''):
-      count==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
-      count==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.');
+  function hints({rows,incomplete,example}){
+    if(summary&&el('freshness').textContent!==summary)el('freshness').textContent=summary;
+    const missing=incomplete?'Le tiret « — » indique une statistique absente. ':'';
+    el('details').textContent=missing+(example||
+      (rows.some(r=>r.sheet&&!r.live)?'Les descriptions du relevé sont résumées.':''));
   }
   async function refresh(){
     const status=el('freshness');
@@ -222,27 +216,18 @@ header nav{flex-wrap:wrap;max-width:100%}
     const backup=saved?' · '+saved+(saved===1?' fiche issue':' fiches issues')+' du relevé'+(date?' du '+date:''):'';
     const absent=rows.length-live-saved;
     const missing=absent?' · '+absent+(absent===1?' fiche indisponible':' fiches indisponibles'):'';
-    const text='Forum consulté à '+time+' (Paris) · '+live+'/'+rows.length+(live===1?' fiche actualisée':' fiches actualisées')+backup+missing+'.';
-    const anchor=visibleRow();
-    const top=anchor&&anchor.box.getBoundingClientRect().top;
-    const focused=document.activeElement?.closest?.('.references a');
-    const activeRow=focused?.closest('article');
-    status.textContent=text;
-    render();
-    if(activeRow)Array.from(activeRow.querySelectorAll('.references a')).find(a=>a.href===focused.href)?.focus({preventScroll:true});
-    if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-top);
+    summary='Forum consulté à '+time+' (Paris) · '+live+'/'+rows.length+(live===1?' fiche actualisée':' fiches actualisées')+backup+missing+'.';
+    view.refresh();
   }
-  const fold=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
   function filter(scroll=true){
-    const q=fold(el('search').value),selected=lot.value;
-    const found=rows.filter(row=>row.keys.some(k=>k.includes(q)));
-    matches=selected===allLots?found:found.filter(row=>row.lot===selected);
+    const selected=lot.value,found=search(rows);
+    const matches=selected===allLots?found:found.filter(row=>row.lot===selected);
     const counts=new Map([[allLots,found.length]]);
     for(const row of found)counts.set(row.lot,(counts.get(row.lot)||0)+1);
     for(const opt of lot.options){
       opt.textContent=lotTitle(opt.value)+' ('+(counts.get(opt.value)||0)+')';
     }
-    showResults(matches,scroll);
+    view.show(matches,scroll);
     if(!matches.length&&found.length){
       notice.textContent='Aucun résultat dans ce lot. ';
       const all=add(notice,'button','','Voir les autres lots ('+found.length+')');
@@ -257,30 +242,14 @@ header nav{flex-wrap:wrap;max-width:100%}
       opt.value=id;
       if(id===initial||id===allLots&&!lots.has(initial))opt.selected=true;
     }
-    showResults=window.DuralasGalerie.pager({
+    view=gallery.navigation({
       pageSize,noun:'créature',empty:'Aucune créature trouvée.',
-      render:rows=>{shown=rows;render()}
+      references,hints
     });
     filter(false);
   }
-  function visibleRow(){
-    if(!(window.scrollY>0))return;
-    const rect=tools.getBoundingClientRect();
-    if(rect.top<=1)return shown.find(r=>r.box.getBoundingClientRect().bottom>rect.bottom+6);
-  }
-  function switcher(id,action){
-    const buttons=el(id).querySelectorAll('button');
-    for(const chosen of buttons)chosen.onclick=()=>{
-      if(chosen.getAttribute('aria-pressed')==='true')return;
-      const anchor=visibleRow();
-      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
-      action(chosen.dataset);
-      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
-    };
-  }
   try{
-    gallery=await window.DuralasGalerie.load();
-    add=window.DuralasGalerie.add;
+    gallery=await load();
     const {portraits,fiches}=gallery;
     date=gallery.date;
     for(const p of portraits){
@@ -302,21 +271,15 @@ header nav{flex-wrap:wrap;max-width:100%}
     rows.sort((a,b)=>a.group-b.group||a.lot-b.lot);
     for(const row of rows)lots.add(row.lot);
     setupPages();
-    el('pages').hidden=false;
-    tools.disabled=false;
-    switcher('amount',choice=>{count=choice.count;render()});
-    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
     el('search').oninput=()=>filter();
     lot.onchange=()=>{
-      const url=new URL(location.href);
-      if(lot.value===allLots)url.searchParams.delete('lot');
-      else url.searchParams.set('lot',lot.value);
-      window.history?.replaceState(null,'',url);
+      setParam('lot',lot.value===allLots?null:lot.value);
       filter();
     };
     void refresh();
   }catch{
-    cards.hidden=true;
+    el('cards').hidden=true;
+    el('tools').disabled=true;
     el('pages').hidden=el('endPages').hidden=true;
     notice.hidden=false;
     notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';

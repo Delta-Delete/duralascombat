@@ -3,6 +3,27 @@
 (function(global){
   'use strict';
   const el=id=>document.getElementById(id);
+  // Les liens de fiche comparent les noms exacts. La recherche admet aussi
+  // les graphies sans accents, sans ponctuation et sans ligatures.
+  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
+  const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
+  function search(rows){
+    const q=fold(el('search').value);
+    return rows.filter(row=>row.keys.some(k=>k.includes(q)));
+  }
+  function setParam(name,value){
+    const url=new URL(location.href);
+    if(value==null)url.searchParams.delete(name);
+    else url.searchParams.set(name,value);
+    global.history.replaceState(global.history.state,'',url);
+  }
+  function initialPortrait(rows){
+    const id=new URL(location.href).searchParams.get('portrait');
+    const row=rows.find(p=>p.id===id);
+    if(row)el('search').value=row.name;
+    return row;
+  }
+
   function add(parent,tag,css,text){
     const node=document.createElement(tag);
     if(css)node.className=css;
@@ -56,7 +77,7 @@
       const date=typeof source?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(source.date)?
         source.date.split('-').reverse().join('/'):'';
       return {portraits:registry.portraits,fiches,date,
-        readSheet:raw=>readSheet(raw,hud),render:(row,mode)=>render(row,mode,hud)};
+        readSheet:raw=>readSheet(raw,hud),navigation:options=>navigation(options,hud)};
     }catch(error){
       ctrl.abort();
       style.remove();
@@ -139,7 +160,7 @@
     row.box.replaceChildren(...posts);
   }
 
-  function pager({pageSize,noun,empty,render}){
+  function pager({pageSize,noun,empty},paint){
     const cards=el('cards'),notice=el('notice');
     let pageNumber=1,matches=[],shown=[];
     const upper=el('pages').querySelector('nav'),lower=upper.cloneNode(true);
@@ -147,12 +168,12 @@
     el('endPages').append(lower);
     const controls=[upper,lower].map(nav=>{
       const [prev,next]=nav.querySelectorAll('button'),select=nav.querySelector('select');
-      prev.onclick=()=>show(pageNumber-1);
-      next.onclick=()=>show(pageNumber+1);
-      select.onchange=()=>show(Number(select.value));
+      prev.onclick=()=>goTo(pageNumber-1);
+      next.onclick=()=>goTo(pageNumber+1);
+      select.onchange=()=>goTo(Number(select.value));
       return {nav,prev,next,select};
     });
-    function show(number,scroll=true){
+    function goTo(number,scroll=true){
       const total=matches.length,pages=Math.ceil(total/pageSize);
       pageNumber=Math.max(1,Math.min(pages,number));
       const start=(pageNumber-1)*pageSize;
@@ -168,7 +189,7 @@
           row.box=add(fragment,'article');
           row.box.setAttribute('aria-label',row.name);
         }
-        render(shown);
+        paint(shown);
         cards.replaceChildren(fragment);
       }
       const range=pages>1?(start+1)+'–'+(start+shown.length)+' sur ':'';
@@ -186,8 +207,79 @@
       el('endPages').hidden=pages<=1;
       if(scroll&&window.scrollY>0)el('haut').scrollIntoView();
     }
-    return (rows,scroll)=>{matches=rows;show(1,scroll)};
+    return {
+      get rows(){return shown},
+      show(rows,scroll){matches=rows;goTo(1,scroll)}
+    };
   }
 
-  global.DuralasGalerie=Object.freeze({load,pager,add});
+  // La première fiche encore visible sous la barre fixe sert de repère.
+  // Une actualisation asynchrone conserve sa position exacte. Un changement
+  // de présentation réaligne le début de la fiche sous les commandes.
+  function keepPosition(rows,change,align=false){
+    const tools=el('tools'),gap=8;
+    const rect=global.scrollY>0&&tools.getBoundingClientRect();
+    // Sur les petits écrans la barre peut défiler au-dessus de la fenêtre.
+    const limit=rect&&Math.max(0,rect.bottom)+gap;
+    // Laisser un pixel pour l’arrondi du défilement. Le bas de la fiche
+    // précédente dans l’interstice ne doit pas devenir la prochaine ancre.
+    const anchor=rect&&rect.top<=1&&rows.find(r=>r.box.getBoundingClientRect().bottom>limit+1);
+    const top=anchor&&anchor.box.getBoundingClientRect().top;
+    change();
+    if(anchor){
+      const target=align?Math.max(0,tools.getBoundingClientRect().bottom)+gap:top;
+      global.scrollBy(0,anchor.box.getBoundingClientRect().top-target);
+    }
+  }
+
+  function navigation(options,hud){
+    const {references,hints}=options;
+    const cards=el('cards');
+    const pages=pager(options,paint);
+    let mode='fiche';
+
+    function paint(rows,single){
+      for(const row of single?[single]:rows){
+        render(row,mode,hud);
+        references(row);
+      }
+      const incomplete=rows.some(row=>!row.sheet||row.sheet.stats.includes('—'));
+      const example=mode==='fiche'?'':mode==='compare'?'Chaque portrait apparaît sans capacité, puis avec quatre exemples.':
+        mode==='0'?'Les capacités sont masquées pour vérifier le cadrage.':'Capacités d’exemple pour vérifier le cadrage.';
+      hints({rows,mode,incomplete,example});
+    }
+
+    function switcher(id,action){
+      const buttons=el(id).querySelectorAll('button');
+      for(const chosen of buttons)chosen.onclick=()=>{
+        if(chosen.getAttribute('aria-pressed')==='true')return;
+        keepPosition(pages.rows,()=>{
+          for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
+          action(chosen.dataset);
+        },true);
+      };
+    }
+    switcher('amount',choice=>{mode=choice.count;paint(pages.rows)});
+    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
+
+    function refresh(row){
+      // La lecture du forum a pu se terminer après une recherche ou un
+      // changement de page. La fiche actualisée sera rendue à son retour.
+      if(row&&!row.box)return;
+      keepPosition(pages.rows,()=>{
+        const focus=document.activeElement;
+        const box=focus?.closest('.references')?.closest('article');
+        paint(pages.rows,row);
+        if(box&&!focus.isConnected){
+          const actions=box.querySelectorAll('.references a,.references button');
+          Array.from(actions).find(a=>a.tagName===focus.tagName&&a.href===focus.href)?.focus({preventScroll:true});
+        }
+      });
+    }
+    el('pages').hidden=false;
+    el('tools').disabled=false;
+    return {show:pages.show,refresh};
+  }
+
+  global.DuralasGalerie=Object.freeze({load,add,key,fold,search,initialPortrait,setParam});
 })(window);

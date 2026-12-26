@@ -16,7 +16,7 @@ async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
   const calls=[],errors=[];
   function serve(input){
     const target=new URL(input,url);
-    if(forumPage&&target.href===forumPage.url)return new Response(forumPage.html);
+    if(forumPage&&target.href===forumPage.url)return Promise.resolve(forumPage.html).then(html=>new Response(html));
     if(!target.href.startsWith(base))return new Response('',{status:404});
     const path=target.pathname.slice(new URL(base).pathname.length);
     calls.push(path+target.search);
@@ -28,14 +28,19 @@ async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
   }
   const virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',error=>{
-    if(!fail||error.type!=='resource-loading')errors.push(error.message);
+    // Les images ne sont pas servies à JSDOM. Leur décodage est testé dans Chrome.
+    if(error.type==='resource-loading'&&error.url?.startsWith(base)){
+      const path=error.url.slice(base.length).split('?')[0];
+      if(path===fail||/^(art|webp|uploads)\//.test(path))return;
+    }
+    errors.push(error.message);
   });
   const {window}=new JSDOM(read(page+'/index.html'),{
     url,virtualConsole,runScripts:'dangerously',
     resources:{interceptors:[requestInterceptor(request=>serve(request.url))]},
     beforeParse(w){w.fetch=async input=>serve(input)}
   });
-  t.after(()=>window.close());
+  t.after(()=>{window.close();assert.deepEqual(errors,[])});
   const get=id=>window.document.getElementById(id);
   for(let i=0;i<100&&get('tools').disabled&&!get('notice').textContent.startsWith('Impossible');i++)await tick();
   assert.deepEqual(errors,[]);
@@ -71,13 +76,30 @@ for(const [page,size] of [['joueurs',12],['bestiaire',24],['renforts',12]]){
     get('pages').querySelectorAll('button')[1].click();
     assert.notDeepEqual(check(),first);
     assert.equal(get('endPages').querySelector('select').value,'2');
+    const upper=get('pages').querySelector('select');
+    const lower=get('endPages').querySelector('select');
+    // Les deux menus partagent la page courante, même après un saut direct.
+    lower.value='3';
+    lower.dispatchEvent(new window.Event('change'));
+    assert.equal(upper.value,'3');
+    assert.match(get('count').textContent,new RegExp('^'+(2*size+1)+'–'));
+    upper.value='2';
+    upper.dispatchEvent(new window.Event('change'));
+    assert.equal(lower.value,'2');
     get('endPages').querySelector('button').click();
     assert.deepEqual(check(),first);
     search('absent-zzzzzzzzzz');
     assert.equal(get('cards').hidden,true);
     assert.equal(cardList().length,0);
+    assert.ok(get('pages').querySelector('nav').hidden);
+    assert.ok(get('endPages').hidden);
+    assert.equal(upper.options.length,0);
+    assert.equal(lower.options.length,0);
     search('');
     assert.deepEqual(check(),first);
+    assert.equal(upper.value,'1');
+    assert.equal(lower.value,'1');
+    assert.ok(!get('endPages').hidden);
     get('amount').querySelector('[data-count="compare"]').click();
     assert.equal(get('cards').querySelectorAll('[data-fdc]').length,size*2);
     assert.equal(get('cards').querySelectorAll('[data-fdc-state]').length,size*4);
@@ -165,9 +187,11 @@ test('Joueurs • une nouvelle classe remplace l’ancienne dans la recherche sa
   const {get,search}=await open(t,'joueurs',{fiches,forumPage});
   search('Arpenteur local');
   const current=get('cards').querySelector('article');
+  current.querySelector('button.refresh').focus();
   current.querySelector('button.refresh').click();
   await tick();
   assert.ok(current.isConnected);
+  assert.equal(current.ownerDocument.activeElement,current.querySelector('button.refresh'));
   assert.match(current.querySelector('.race').textContent,/Arpenteur actualisé/);
   for(const term of ['Arpenteur actualise',player.name,player.aliases[0]]){
     search(term);
@@ -175,4 +199,151 @@ test('Joueurs • une nouvelle classe remplace l’ancienne dans la recherche sa
   }
   search('Arpenteur local');
   assert.ok(get('cards').hidden);
+});
+
+// Les coordonnées sont simulées, JSDOM ne calculant pas la mise en page.
+// La barre change elle aussi de hauteur au passage en vue étroite.
+for(const [page,category] of [['joueurs','joueur'],['bestiaire','bestiaire'],['renforts','pnj']]){
+  test('Galerie '+page+' • réglages partagés, ancre sous la barre et filtre à vide',async t=>{
+    const portraits={version:1,portraits:['Aube','Nuit','Soir'].map(name=>({
+      name,id:name.toLowerCase(),category,src:'',aliases:['Cœur d’'+name]
+    }))};
+    const {window,get,search}=await open(t,page,{portraits});
+    const cards=get('cards'),tools=get('tools');
+    const [above,visible,below]=cards.children;
+    const mobile=()=>cards.classList.contains('mobile');
+    const press=(id,value)=>{
+      const group=get(id);
+      const button=group.querySelector('[data-'+(id==='amount'?'count':'width')+'="'+value+'"]');
+      button.click();
+      assert.deepEqual([...group.querySelectorAll('[aria-pressed=true]')],[button]);
+    };
+    const scroll=[];
+    window.scrollY=160;
+    window.scrollBy=(x,y)=>scroll.push([x,y]);
+    tools.getBoundingClientRect=()=>({top:0,bottom:mobile()?120:80});
+    // Une carte réalignée à 8 px laisse dépasser le bas de la précédente.
+    // Même un arrondi d’un demi-pixel ne doit pas faire remonter d’une fiche.
+    above.getBoundingClientRect=()=>({top:-90,bottom:tools.getBoundingClientRect().bottom+8.5});
+    visible.getBoundingClientRect=()=>({top:mobile()?260:160,bottom:450});
+    below.getBoundingClientRect=()=>({top:460,bottom:730});
+    const before=visible.firstElementChild;
+    press('width','mobile');
+    assert.ok(mobile());
+    assert.equal(visible.firstElementChild,before,'la largeur seule ne reconstruit pas les cartes');
+    assert.deepEqual(scroll,[[0,132]]);
+    press('width','mobile');
+    assert.equal(scroll.length,1,'le bouton actif ne déplace pas la page');
+    press('width','large');
+    assert.deepEqual(scroll.at(-1),[0,72]);
+    press('amount','compare');
+    assert.equal(cards.children[1],visible);
+    assert.equal(visible.querySelectorAll('[data-fdc]').length,2);
+    assert.equal(visible.querySelectorAll('[data-fdc-state]').length,4);
+    assert.deepEqual(scroll,[[0,132],[0,72],[0,72]]);
+    window.scrollY=0;
+    search('absent');
+    press('amount','12');
+    press('width','mobile');
+    assert.ok(cards.hidden);
+    search('coeur d\'aube');
+    assert.ok(!cards.hidden&&mobile());
+    assert.equal(cards.children.length,1);
+    assert.equal(cards.querySelectorAll('[data-fdc-state]').length,12);
+    press('amount','0');
+    assert.equal(cards.querySelectorAll('[data-fdc-state]').length,0);
+    assert.equal(scroll.length,3);
+  });
+}
+
+test('Joueurs • une lecture tardive ne remplace ni la sélection ni la commande active',async t=>{
+  const result=Promise.withResolvers();
+  const forumPage={url:'https://www.lemondededuralas.org/u125rpgsheet',html:result.promise};
+  const portraits={version:1,portraits:[
+    {id:'aube',name:'Aube',category:'joueur',forumId:'125',race:'Elfe',src:''},
+    {id:'soir',name:'Soir',category:'joueur',race:'Humain',src:''}
+  ]};
+  const {window,get,search}=await open(t,'joueurs',{portraits,forumPage,query:'?portrait=aube&autre=1#haut'});
+  assert.equal(get('search').value,'Aube');
+  assert.equal(get('cards').querySelector('.refresh').getAttribute('aria-disabled'),'true');
+  search('soir');
+  assert.equal(window.location.search,'?autre=1');
+  assert.equal(window.location.hash,'#haut');
+  const current=get('cards').querySelector('a.edit');
+  current.focus();
+  result.resolve('<table><tr><th>Classe</th><td>Arpenteur</td></tr>'+
+    '<tr><th>Vitalité</th><td>450</td></tr><tr><th>Vitesse</th><td>325</td></tr><tr><th>Dégâts</th><td>130</td></tr></table>');
+  await tick();
+  assert.equal(window.document.activeElement,current);
+  assert.equal(get('cards').firstElementChild.getAttribute('aria-label'),'Soir');
+  get('race').value='elfe';
+  get('race').dispatchEvent(new window.Event('change'));
+  assert.ok(get('cards').hidden);
+  get('notice').querySelector('button').click();
+  assert.equal(get('race').value,'');
+  search('arpenteur');
+  assert.equal(get('cards').firstElementChild.getAttribute('aria-label'),'Aube');
+  assert.match(get('cards').querySelector('.race').textContent,/Arpenteur/);
+});
+
+test('Bestiaire • lot, lien actif et position sont conservés pendant la lecture du forum',async t=>{
+  const result=Promise.withResolvers();
+  const forumPage={url:'https://www.lemondededuralas.org/t556-bestiaire-de-duralas',html:result.promise};
+  const portraits={version:1,portraits:[
+    {id:'loup',name:'Loup',category:'bestiaire',lot:1,src:''},
+    {id:'ours',name:'Ours',category:'bestiaire',lot:2,src:''}
+  ]};
+  const {get,window,search}=await open(t,'bestiaire',{portraits,forumPage,query:'?lot=1&autre=1#haut'});
+  assert.equal(get('lot').value,'1');
+  const cards=get('cards'),row=cards.firstElementChild;
+  const edit=row.querySelector('a');
+  edit.focus();
+  const scroll=[];
+  window.scrollY=280;
+  window.scrollBy=(x,y)=>scroll.push([x,y]);
+  get('tools').getBoundingClientRect=()=>({top:0,bottom:80});
+  row.getBoundingClientRect=()=>({top:edit.isConnected?50:84,bottom:480});
+  result.resolve('<article class="creature-card"><span class="creature-name">Loup</span>'+
+    '<div class="data-stats">Vitalité : 10 Vitesse : 50 Dégâts : 90</div>'+
+    '<div class="data-abilities">Garde : effet (Imblocable).</div></article>');
+  await tick();
+  assert.match(get('freshness').textContent,/Forum consulté/);
+  assert.equal(cards.firstElementChild,row);
+  assert.equal(row.querySelector('[data-fdc-state]').dataset.fdcState,'shield');
+  assert.ok(!edit.isConnected);
+  assert.equal(window.document.activeElement,row.querySelector('a[href*="editeur/"]'));
+  assert.deepEqual(scroll,[[0,34]]);
+  window.scrollY=0;
+  search('ours');
+  assert.ok(cards.hidden);
+  get('notice').querySelector('button').click();
+  assert.equal(window.location.search,'?autre=1');
+  assert.equal(window.location.hash,'#haut');
+  assert.equal(cards.firstElementChild.getAttribute('aria-label'),'Ours');
+  get('lot').value='2';
+  get('lot').dispatchEvent(new window.Event('change'));
+  assert.equal(new URL(window.location.href).searchParams.get('lot'),'2');
+});
+
+test('Renforts • identifiants distincts, filtres croisés et réinitialisation',async t=>{
+  const portraits={version:1,portraits:[
+    {id:'chat-a',name:'Chaton',category:'compagnon',race:'Félin',src:'webp/chat-a.webp',ratio:1.5,x:50,y:28,zoom:100},
+    {id:'chat-b',name:'Chat',category:'familier',race:'Félin',src:''},
+    {id:'loup',name:'Loup',category:'familier',race:'Canidé',src:''}
+  ]};
+  const {get,window}=await open(t,'renforts',{portraits,query:'?portrait=chat-b&autre=1#haut'});
+  const ids=()=>Array.from(get('cards').querySelectorAll('a.edit'),a=>new URL(a.href).searchParams.get('portrait'));
+  assert.deepEqual(ids(),['chat-b']);
+  get('portrait').value='with';
+  get('portrait').dispatchEvent(new window.Event('change'));
+  assert.equal(window.location.search,'?autre=1');
+  assert.equal(window.location.hash,'#haut');
+  assert.deepEqual(ids(),['chat-a']);
+  get('category').value='familier';
+  get('category').dispatchEvent(new window.Event('change'));
+  assert.ok(get('cards').hidden);
+  assert.match(get('portrait').querySelector('[value="without"]').textContent,/\(1\)$/);
+  get('reset').click();
+  assert.deepEqual(ids(),['chat-b','chat-a','loup']);
+  assert.ok(get('reset').disabled);
 });

@@ -185,21 +185,20 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <div class="paging" id="endPages" hidden></div>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
-<script src="../galeries.js?v=5.0.0-dev.5.18"></script>
+<script src="../galeries.js?v=5.0.0-dev.5.19"></script>
 <script>
 (async function(){
   'use strict';
   const el=id=>document.getElementById(id);
-  const cards=el('cards'),tools=el('tools'),notice=el('notice');
-  let gallery,showResults,add;
+  const notice=el('notice');
+  const {load,add,key,fold,search,initialPortrait,setParam}=window.DuralasGalerie||{};
+  let gallery,view;
   const categories=new Map([['pnj','PNJ'],['invocation','Invocation'],['compagnon','Compagnon'],['familier','Familier']]);
-  const groups=new Map(),initial=new URL(location.href).searchParams.get('portrait');
+  const groups=new Map();
   const rows=[],pageSize=12;
   const selectors=['category','group','portrait'];
   const collator=new Intl.Collator('fr',{sensitivity:'base',numeric:true});
-  let matches=[],shown=[],focus=null,count='fiche',date='';
-  const key=s=>String(s||'').trim().normalize('NFC').replace(/[’‘ʼ]/g,"'").replace(/\s+/g,' ').toLocaleLowerCase('fr');
-  const fold=s=>key(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\d]/gu,'');
+  let focus=null,date='';
   function sourceURL(value){
     return typeof value==='string'&&/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*(?:rpgsheet)?|t[1-9]\d*(?:p\d+)?(?:-[\p{L}\d%_-]+)?)(?:#\d+)?$/u.test(value)?value:'';
   }
@@ -218,26 +217,20 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     edit.href='../editeur/?portrait='+encodeURIComponent(row.id);
     edit.setAttribute('aria-label',edit.textContent+' de '+row.name);
   }
-  function render(){
-    for(const row of shown){
-      gallery.render(row,count);
-      references(row);
-    }
-    const incomplete=shown.some(row=>!row.sheet||row.sheet.stats.includes('—'));
-    el('freshness').textContent=count==='fiche'?
+  function hints({mode,incomplete}){
+    el('freshness').textContent=mode==='fiche'?
       date?'Relevé du '+date+'.':'Données du relevé indisponibles.':
-      count==='compare'?'Sans capacité, puis avec quatre exemples.':
-      count==='0'?'Capacités masquées.':'Capacités d’exemple.';
+      mode==='compare'?'Sans capacité, puis avec quatre exemples.':
+      mode==='0'?'Capacités masquées.':'Capacités d’exemple.';
     el('details').textContent=incomplete?'Un tiret indique une valeur manquante.':'';
   }
   function filter(scroll=true){
-    const q=fold(el('search').value);
-    const found=rows.filter(row=>row.keys.some(k=>k.includes(q)));
+    const found=search(rows);
     // Chaque menu compte les résultats disponibles en tenant compte des deux autres.
     function accepts(row,except){
       return selectors.every(id=>id===except||!el(id).value||el(id).value===row[id]);
     }
-    matches=focus?[focus]:found.filter(row=>accepts(row));
+    const matches=focus?[focus]:found.filter(row=>accepts(row));
     for(const id of selectors){
       const counts=new Map();
       for(const row of found)if(accepts(row,id)){
@@ -247,14 +240,10 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       for(const opt of el(id).options)opt.textContent=opt.dataset.title+' ('+(counts.get(opt.value)||0)+')';
     }
     el('reset').disabled=!el('search').value&&!selectors.some(id=>el(id).value);
-    showResults(matches,scroll);
+    view.show(matches,scroll);
   }
   function update(){
-    if(initial&&focus){
-      const url=new URL(location.href);
-      url.searchParams.delete('portrait');
-      window.history?.replaceState(null,'',url);
-    }
+    if(focus)setParam('portrait',null);
     focus=null;filter();
   }
   function options(id,all,list){
@@ -275,32 +264,15 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       for(const id of selectors)el(id).value='';
       update();
     };
-    focus=rows.find(p=>p.id===initial)||null;
-    if(focus)el('search').value=focus.name;
-    showResults=window.DuralasGalerie.pager({
+    focus=initialPortrait(rows);
+    view=gallery.navigation({
       pageSize,noun:'fiche',empty:'Aucune fiche trouvée. Modifie la recherche ou réinitialise les filtres.',
-      render:rows=>{shown=rows;render()}
+      references,hints
     });
     filter(false);
   }
-  function visibleRow(){
-    if(!(window.scrollY>0))return;
-    const rect=tools.getBoundingClientRect();
-    if(rect.top<=1)return shown.find(r=>r.box.getBoundingClientRect().bottom>rect.bottom+6);
-  }
-  function switcher(id,action){
-    const buttons=el(id).querySelectorAll('button');
-    for(const chosen of buttons)chosen.onclick=()=>{
-      if(chosen.getAttribute('aria-pressed')==='true')return;
-      const anchor=visibleRow();
-      for(const btn of buttons)btn.setAttribute('aria-pressed',String(btn===chosen));
-      action(chosen.dataset);
-      if(anchor)window.scrollBy(0,anchor.box.getBoundingClientRect().top-tools.getBoundingClientRect().bottom-8);
-    };
-  }
   try{
-    gallery=await window.DuralasGalerie.load();
-    add=window.DuralasGalerie.add;
+    gallery=await load();
     const {portraits,fiches}=gallery;
     date=gallery.date;
     for(const p of portraits){
@@ -321,12 +293,9 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
     if(!rows.length){notice.textContent='La galerie ne contient encore aucune fiche.';return}
     rows.sort((a,b)=>collator.compare(a.name,b.name));
     setupPages();
-    el('pages').hidden=false;
-    tools.disabled=false;
-    switcher('amount',choice=>{count=choice.count;render()});
-    switcher('width',choice=>cards.classList.toggle('mobile',choice.width==='mobile'));
   }catch{
-    cards.hidden=true;
+    el('cards').hidden=true;
+    el('tools').disabled=true;
     el('pages').hidden=el('endPages').hidden=true;
     notice.hidden=false;
     notice.textContent='Impossible de charger les portraits. Recharge la page pour réessayer.';
