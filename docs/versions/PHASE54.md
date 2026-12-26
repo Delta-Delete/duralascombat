@@ -13,7 +13,7 @@ Sur les 82 messages de fiches du corpus, les cinq lectures partielles ont une ex
 | Asmodeum et Oralia | Une note et un effet chacun. Le livre de partitions reste accessible. |
 | Sérina Cendrelame | Le tiret suivi d’une barre oblique indique une rubrique vide. Le nom dans le code à copier est ignoré. |
 
-Les douze capacités sans indication d’état demeurent signalées comme telles. Les [tests de fiche](../../tests/phase54-fiches.test.mjs) couvrent aussi les contre-exemples.
+Les douze capacités sans indication d’état demeurent signalées comme telles. Les [tests de fiche](../../tests/activation/fiches.test.mjs) couvrent aussi les contre-exemples.
 
 Dix messages de l’échantillon combat restent au format du forum. Cinq contiennent une citation HTML, un autre une citation BBCode non refermée. Deux masquent un nom. Les deux derniers sont un récit sans triplet et une carte personnalisée. Les transformer exposerait une information masquée, reprendrait un exemple cité ou modifierait une présentation volontaire.
 

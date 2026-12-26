@@ -20,9 +20,9 @@ Quelques cas gardent des contrôles sur les noms et la structure. Par exemple, [
 
 ## Vérification reproductible
 
-Depuis un clone de la candidate, exécuter `npm ci --ignore-scripts`, puis `npm run check`. Le fichier distribué doit correspondre aux sources. `npm run test:archives` sélectionne les archives et les cas d’audit. Les [tests de calcul](../../tests/stats.test.mjs) incluent un corpus synthétique de 244 messages avec 982 fiches et 607 bandeaux, dont 40 manuels. Un autre scénario comporte 50 équipes sans marqueur `[===]`.
+Depuis un clone de la candidate, exécuter `npm ci --ignore-scripts`, puis `npm run check`. Le fichier distribué doit correspondre aux sources. `npm run test:archives` sélectionne les archives et les cas d’audit. Les [tests de calcul](../../tests/stats/calcul.test.mjs) incluent un corpus synthétique de 244 messages avec 982 fiches et 607 bandeaux, dont 40 manuels. Un autre scénario comporte 50 équipes sans marqueur `[===]`.
 
-Les exemples de [combattants](../../tests/audit-acteurs.test.mjs), de [capacités](../../tests/audit-capacites.test.mjs) et de [limites de blocs](../../tests/audit-limites.test.mjs) sont des reproductions minimales. Ils vérifient le rendu, la stabilité au deuxième passage et la restitution des éléments d’origine. Un succès sur un exemple réduit ne certifie pas tous les tours d’une famille.
+Les exemples de [combattants](../../tests/archives/audit-acteurs.test.mjs), de [capacités](../../tests/archives/audit-capacites.test.mjs) et de [limites de blocs](../../tests/archives/audit-limites.test.mjs) sont des reproductions minimales. Ils vérifient le rendu, la stabilité au deuxième passage et la restitution des éléments d’origine. Un succès sur un exemple réduit ne certifie pas tous les tours d’une famille.
 
 ## Contrôle sur six extraits originaux
 

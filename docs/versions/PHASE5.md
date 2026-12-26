@@ -11,6 +11,6 @@ La révision `5.0.0-dev.5` fait suite à [l’audit du socle](https://github.com
 
 ## Vérification
 
-Les [tests de présentation](../../tests/rendu.test.mjs) contrôlent les huit états, la conservation du HTML et l’identité des nœuds. Les [scénarios navigateur](../../tests/controles-dom.mjs) ajoutent les mesures de largeur, le focus et la vérification d’une couleur injectée par le thème. Voir [les commandes de contrôle](../../tests/README.md).
+Les [tests de présentation](../../tests/rendu/cartes-et-legende.test.mjs) contrôlent les huit états, la conservation du HTML et l’identité des nœuds. Les [scénarios navigateur](../../tests/controles-dom.mjs) ajoutent les mesures de largeur, le focus et la vérification d’une couleur injectée par le thème. Voir [les commandes de contrôle](../../tests/README.md).
 
 Pour la vérification sur Forumactif, contrôler en particulier une capacité utilisée avec un lien, les commentaires de météo de Dame Ara, les huit pictogrammes, les gains au choix et les combats contenant des portraits. Une feuille de thème de test ne permet pas de confirmer le contraste de toutes les couleurs du forum, le rendu d’un écran tactile physique ni la restitution orale par chaque lecteur d’écran.

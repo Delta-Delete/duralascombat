@@ -24,4 +24,4 @@ Les références embarquées servent aux aperçus, à la migration des anciennes
 3. Depuis la racine du dépôt, lancer `npm run build` et examiner les différences. Le [calcul de la révision](../scripts/versions.mjs) suit la configuration du moteur. Une simple retouche de portrait laisse les URL de ces scripts et styles inchangées.
 4. Lancer `npm run check`. Enregistrer ensemble les sources et les pages reconstruites. Toute correction apportée directement au HTML produit serait perdue à la prochaine reconstruction.
 
-Pour contrôler uniquement l’assemblage sans réécrire les pages, lancer `node scripts/outils.mjs --check`. Les [tests de reconstruction](../tests/atelier-assemblage.test.mjs) recréent les deux pages dans un dossier temporaire et vérifient les changements de révision, les données embarquées et les erreurs d’inclusion.
+Pour contrôler uniquement l’assemblage sans réécrire les pages, lancer `node scripts/outils.mjs --check`. Les [tests de reconstruction](../tests/assemblage/outils.test.mjs) recréent les deux pages dans un dossier temporaire et vérifient les changements de révision, les données embarquées et les erreurs d’inclusion.

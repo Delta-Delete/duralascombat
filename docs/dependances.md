@@ -30,4 +30,4 @@ L’[assembleur](../scripts/assembler.mjs) transmet l’arbre Acorn du moteur co
 
 Une référence inconnue ou une réaffectation d’un nom global autorisé produit un diagnostic avec le nom, le chemin du fragment et la ligne. Vérifier d’abord l’orthographe, la déclaration et son emplacement dans les inclusions. Une nouvelle API standard du navigateur nécessite un ajout explicite à la liste des noms globaux.
 
-Cette analyse vérifie les identifiants et leurs déclarations. Elle ne déduit ni les propriétés d’un objet, ni l’ordre réel des appels, ni la validité des règles de combat. Compléter les [tests de portée](../tests/phase516-dependances.test.mjs) par les [tests du HUD](../tests/README.md) et le rejeu privé des archives.
+Cette analyse vérifie les identifiants et leurs déclarations. Elle ne déduit ni les propriétés d’un objet, ni l’ordre réel des appels, ni la validité des règles de combat. Compléter les [tests de portée](../tests/assemblage/dependances.test.mjs) par les [tests du HUD](../tests/README.md) et le rejeu privé des archives.

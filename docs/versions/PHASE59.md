@@ -32,7 +32,7 @@ L’atelier distingue l’ouverture libre, un portrait demandé et un formulaire
 
 ## Vérifications
 
-Les [tests des lots](../../tests/phase59-lots.test.mjs) couvrent les 16 lots du registre de référence et les conflits avec de nouveaux lots. Les [tests de l’annuaire](../../tests/phase59-annuaire.test.mjs) incluent les interruptions et les relectures. Les [tests de navigation](../../tests/phase59-liens.test.mjs) exercent le passage entre les deux pages, les seuils du formulaire et les identifiants des 958 portraits.
+Les [tests des lots](../../tests/staff/lots.test.mjs) couvrent les 16 lots du registre de référence et les conflits avec de nouveaux lots. Les [tests de l’annuaire](../../tests/staff/annuaire.test.mjs) incluent les interruptions et les relectures. Les [tests de navigation](../../tests/staff/liens.test.mjs) exercent le passage entre les deux pages, les seuils du formulaire et les identifiants des 958 portraits.
 
 Les essais complémentaires sous Chromium utilisent les pages réelles des outils et des réponses simulées. Ils couvrent IndexedDB, le stockage local de secours et la reprise depuis la 5.8. Le [rejeu privé](../../tests/README.md#corpus-privé) des 1 887 messages conserve les empreintes des trois lots de la 5.8. Aucun envoi de portrait ni changement de compte sur le forum.
 

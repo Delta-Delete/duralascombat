@@ -16,10 +16,10 @@ La version `5.0.0-dev.5.6` reste sur `develop` pour relecture. Le forum reste en
 | [Puces mal fermées](../../src/abilities/puces.js) pour Oracle naturel et Organisme hors du commun | 15 | 28 |
 | [Anciennes listes étoilées](../../src/abilities/tours.js), choix, sorts et détails par tour | 17 | 116 |
 | [Capacités barrées](../../src/abilities/retraits.js) détachées du reste de la liste | 2 | 6 |
-| [Conteneurs séparés](../../tests/phase56-conteneurs.test.mjs) sur quatre fiches de Glima et deux tours de Castielle | 6 | 12 |
+| [Conteneurs séparés](../../tests/capacites/conteneurs.test.mjs) sur quatre fiches de Glima et deux tours de Castielle | 6 | 12 |
 | **Total** | **68** | **216** |
 
-Pour 102 des 166 capacités réintégrées, le message ne détermine pas l’état. Le lecteur conserve l’indication d’état inconnu. Les notes ne reçoivent aucun état. Les [marqueurs vides](../../tests/phase56-remplissage.test.mjs) conservent leur texte. Pour un [nom numéroté du bestiaire](../../src/portraits/homonymes.js) suivi de deux-points, une correspondance exacte et sans ambiguïté avec une image disponible est nécessaire. Aucun portrait n’est inventé.
+Pour 102 des 166 capacités réintégrées, le message ne détermine pas l’état. Le lecteur conserve l’indication d’état inconnu. Les notes ne reçoivent aucun état. Les [marqueurs vides](../../tests/capacites/remplissage.test.mjs) conservent leur texte. Pour un [nom numéroté du bestiaire](../../src/portraits/homonymes.js) suivi de deux-points, une correspondance exacte et sans ambiguïté avec une image disponible est nécessaire. Aucun portrait n’est inventé.
 
 ## Rejeu des originaux hors ligne
 

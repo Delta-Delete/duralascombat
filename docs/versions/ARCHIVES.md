@@ -2,7 +2,7 @@
 
 La [référence 4.20](../../tests/fixtures/exceptions-4.20.json) contient **113 messages dans 43 sujets**. La révision de travail `5.0.0-dev.3` reconnaît désormais **14 de ces messages dans 5 sujets** par leur forme. Les **99 autres messages dans 38 sujets** restent dans le [registre des adresses](../../src/legacy/adresses.js).
 
-Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. La phase 5.1 comptait 116 associations avec 28 règles. La [revue 5.4](REVUE54.md) ramène ces nombres à 113 associations avec 27 règles sur les mêmes 99 couples. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../../tests/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
+Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. La phase 5.1 comptait 116 associations avec 28 règles. La [revue 5.4](REVUE54.md) ramène ces nombres à 113 associations avec 27 règles sur les mêmes 99 couples. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../../tests/archives/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
 
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
@@ -13,7 +13,7 @@ Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusi
 | [Note du démon de glace](../../src/abilities/lecture.js) | 5861 | 4 | Mention isolée « Disparaît si l’Abyssal est K.O. ». Aucun état actif ou utilisé ne lui est attribué. |
 | [Préambule Entomothrope](../../src/abilities/lecture.js) | 7374 | 2 | Nom exact dans `strong.entomothrope`, retour à la ligne et puce de capacité reconnue. Le préambule reste distinct de l’effet. |
 
-Ces trois derniers formats interviennent après lecture des statistiques en combat. Le texte seul ne déclenche pas le HUD. Le répertoire des fiches de membres conserve son traitement antérieur. Des [témoins ciblés](../../tests/notes.test.mjs) vérifient les adresses d’origine, les sujets voisins et les variantes à laisser intactes.
+Ces trois derniers formats interviennent après lecture des statistiques en combat. Le texte seul ne déclenche pas le HUD. Le répertoire des fiches de membres conserve son traitement antérieur. Des [témoins ciblés](../../tests/archives/notes.test.mjs) vérifient les adresses d’origine, les sujets voisins et les variantes à laisser intactes.
 
 ## Pourquoi garder les autres adresses
 
@@ -21,14 +21,14 @@ Les nombres ci-dessous sont dédupliqués. Le tour 114023 compte dans la ligne d
 
 | Famille et tests | Tours | Risque si on l’étend telle quelle |
 | --- | ---: | --- |
-| [Dernier lecteur des archives](../../tests/archives-finale.test.mjs) | 43 | Deux triplets avec des parenthèses peuvent suffire, même dans un annuaire fictif. Le traitement des invocations, de « Dans la fosse » et d’« Atomisé » est limité aux tours concernés. |
-| [Bonus colorés](../../tests/archives-couleurs.test.mjs) | 15 | Trois conventions pour les spoilers, les états et les lignes sans titre. Une couleur seule ne permet pas de trancher. |
-| [Listes restées ouvertes](../../tests/archives-listes.test.mjs) | 13 | La réparation déplace des nœuds. Elle dépend des noms, de l’ordre des acteurs et de l’emplacement exact des effets. |
-| [Renforts imbriqués](../../tests/archives-renforts.test.mjs) | 11 | Les puces d’un combattant peuvent contenir le début de la fiche suivante. Les groupes de rejetons et de diablotins ont des limites différentes. |
-| [Mirages](../../tests/archives-protections.test.mjs) | 10 | Une erreur d’attribution modifie le statut auxiliaire et peut modifier la vitesse d’équipe. Une mention explicite d’Ehawee ne peut plus donner un bouclier à Dame Ara dans cette reprise. |
-| [Vynotyx seul](../../tests/archives-protections.test.mjs) | 4 | Sur cinq tours au total, les lignes de Vynotyx sans indication d’état doivent rester indéterminées. Une extension donnerait le même traitement à des capacités ordinaires. |
-| [Titre bloqué](../../tests/notes.test.mjs) | 1 | Le titre et les états des puces peuvent se contredire. Le lecteur signale le doute au lieu de choisir un état pour tout le groupe. |
-| [Arène et chaloupes](../../tests/archives-structures.test.mjs) | 2 | Dans un cas il faut sortir un combat entier d’une puce. Dans l’autre, il faut distinguer l’Esquive d’une Aura et garder les pilotes dans le spoiler. |
+| [Dernier lecteur des archives](../../tests/archives/dernier-lecteur.test.mjs) | 43 | Deux triplets avec des parenthèses peuvent suffire, même dans un annuaire fictif. Le traitement des invocations, de « Dans la fosse » et d’« Atomisé » est limité aux tours concernés. |
+| [Bonus colorés](../../tests/archives/bonus-colores.test.mjs) | 15 | Trois conventions pour les spoilers, les états et les lignes sans titre. Une couleur seule ne permet pas de trancher. |
+| [Listes restées ouvertes](../../tests/archives/listes-ouvertes.test.mjs) | 13 | La réparation déplace des nœuds. Elle dépend des noms, de l’ordre des acteurs et de l’emplacement exact des effets. |
+| [Renforts imbriqués](../../tests/archives/renforts.test.mjs) | 11 | Les puces d’un combattant peuvent contenir le début de la fiche suivante. Les groupes de rejetons et de diablotins ont des limites différentes. |
+| [Mirages](../../tests/archives/protections.test.mjs) | 10 | Une erreur d’attribution modifie le statut auxiliaire et peut modifier la vitesse d’équipe. Une mention explicite d’Ehawee ne peut plus donner un bouclier à Dame Ara dans cette reprise. |
+| [Vynotyx seul](../../tests/archives/protections.test.mjs) | 4 | Sur cinq tours au total, les lignes de Vynotyx sans indication d’état doivent rester indéterminées. Une extension donnerait le même traitement à des capacités ordinaires. |
+| [Titre bloqué](../../tests/archives/notes.test.mjs) | 1 | Le titre et les états des puces peuvent se contredire. Le lecteur signale le doute au lieu de choisir un état pour tout le groupe. |
+| [Arène et chaloupes](../../tests/archives/arene-et-chaloupes.test.mjs) | 2 | Dans un cas il faut sortir un combat entier d’une puce. Dans l’autre, il faut distinguer l’Esquive d’une Aura et garder les pilotes dans le spoiler. |
 
 Le dernier lecteur partage les [zones réservées](../../src/detection/exclusions.js) avec le moteur principal. Les formulaires, profils, citations, signatures, blocs de code et zones éditables doivent rester intacts. Les puces imbriquées nécessaires aux anciennes réparations gardent un traitement spécifique.
 

@@ -12,7 +12,7 @@ La révision `5.0.0-dev.5.2` reprend les défauts de [SOC-008](https://github.co
 
 ## Vérification de la révision
 
-[Procédure et corpus](../../tests/README.md#corpus-privé) · [Masquage](../../tests/phase52-masquage.test.mjs) · [Vitesses et KO](../../tests/phase52-vitesses.test.mjs) · [Capacités](../../tests/phase52-capacites.test.mjs) · [Liens et butins](../../tests/phase52-archives.test.mjs)
+[Procédure et corpus](../../tests/README.md#corpus-privé) · [Masquage](../../tests/activation/masquage.test.mjs) · [Vitesses et KO](../../tests/stats/vitesses.test.mjs) · [Capacités](../../tests/capacites/listes-imbriquees.test.mjs) · [Liens et butins](../../tests/archives/liens-et-butins.test.mjs)
 
 Le corpus contient 1 465 messages publics archivés, dont 82 fiches. Le contrôle utilise le lecteur isolé, le pilote avec navigation et une vérification complémentaire dans Chromium. Les comparaisons portent sur chaque occurrence de combattant. L’identité des liens est contrôlée pendant le rendu, puis celle des nœuds lors de la restauration.
 

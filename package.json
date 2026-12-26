@@ -13,12 +13,12 @@
     "build": "node scripts/build.mjs && node scripts/styles.mjs && node scripts/outils.mjs && node scripts/versions.mjs --write",
     "apercu:forum": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/apercu-forum.mjs",
     "source": "node scripts/build.mjs --source",
-    "test": "node --test --test-reporter=spec tests/*.test.mjs",
+    "test": "node scripts/test-domaine.mjs --tous",
     "check": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/outils.mjs --check && node scripts/versions.mjs && npm test && node scripts/test-chrome.mjs",
-    "test:chrome": "node scripts/test-chrome.mjs --required && node --test tests/phase51-mesures.test.mjs tests/phase58-visibilite.test.mjs",
+    "test:chrome": "node scripts/test-chrome.mjs --required && node scripts/test-domaine.mjs rendu",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test:domaine": "node scripts/test-domaine.mjs",
-    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs tests/phase51-archives.test.mjs tests/phase51-dinos.test.mjs",
+    "test:archives": "node scripts/test-domaine.mjs archives",
     "test:corpus": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/corpus.mjs",
     "validate": "npm run check && npm run test:corpus"
   }

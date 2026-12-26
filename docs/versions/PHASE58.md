@@ -41,7 +41,7 @@ Pour tester les demandes automatiques, [un essai supplémentaire](../../scripts/
 
 Les 282 abstentions se répartissent entre 114 modificateurs, 101 limites d’équipe ambiguës, 38 groupes mal délimités, 23 retraits, 4 lectures partielles et 2 vitalités incertaines. Cette mesure sur copies ne prescrit aucune correction aux chiffres des arbitres.
 
-Les tests publics couvrent les [K.O. et les groupes](../../tests/phase58-statut.test.mjs), la [meute](../../tests/phase53-suites-duel.test.mjs), les [collages](../../tests/phase58-collage.test.mjs) et [67 cas CSS sous Chrome](../../tests/phase58-visibilite.test.mjs). Le lanceur a aussi été essayé hors ligne, avec des styles de contrôle. Une vérification privée du thème en conditions réelles reste à faire avant diffusion.
+Les tests publics couvrent les [K.O. et les groupes](../../tests/stats/hors-combat.test.mjs), la [meute](../../tests/archives/suites-duel.test.mjs), les [collages](../../tests/simulateur/collage.test.mjs) et [67 cas CSS sous Chrome](../../tests/rendu/visibilite.test.mjs). Le lanceur a aussi été essayé hors ligne, avec des styles de contrôle. Une vérification privée du thème en conditions réelles reste à faire avant diffusion.
 
 ## Suite proposée
 
