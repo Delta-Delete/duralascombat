@@ -4,20 +4,26 @@ import { parse } from 'acorn';
 import { assemble } from '../../scripts/assembler.mjs';
 import { message, preview, read } from '../helpers.mjs';
 
-const reference = JSON.parse(read('tests/fixtures/exceptions-4.20.json'));
-const ref = reference.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
+const initial = JSON.parse(read('tests/fixtures/exceptions-4.20.json'));
+const ref = initial.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
+const additions = [
+  { topic:2242, posts:[66562,66577], rule:'duelEnveloppe', reason:'Duel coloré avec une enveloppe par ligne' },
+  { topic:2249, posts:[66734], rule:'tourellesArretees', reason:'Tourelles hors service sans valeur de PV' },
+  { topic:5258, posts:[131146,132321], rule:'capacitesItaliques', reason:'Capacités en italique après le libellé' }
+];
+const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
 // par leur structure. Une clé de contexte ne doit jamais devenir une règle globale.
 const byFormat = new Set([4451, 5861, 6891, 6972, 7374]);
-const retained = reference.filter(entry => !byFormat.has(entry.topic));
+const retained = initial.filter(entry => !byFormat.has(entry.topic));
 const kept = retained.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
 const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • chaque couple 4.20 est conservé ou reconnu par son format', () => {
-  assert.equal(new Set(reference.map(g => g.topic)).size, 43);
+test('Inventaire • préserver la référence 4.20 et distinguer les cinq ajouts de la 5.22', () => {
+  assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
   assert.equal(kept.length, 99);
@@ -33,12 +39,16 @@ test('Inventaire • chaque couple 4.20 est conservé ou reconnu par son format'
       seen.add(key);
     }
   }
-  assert.deepEqual(seen, new Set(kept));
+  const extra = additions.flatMap(({topic, posts}) => posts.map(id => topic + '/' + id));
+  assert.equal(extra.length, 5);
+  assert.equal(seen.size, kept.length + extra.length);
+  assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
 
 // La référence 4.20 regroupait certaines décisions différentes sous la même
 // description. Vérifier aussi les variantes et les cumuls, pas seulement les totaux.
-function expectedRules({topic, reason}) {
+function expectedRules({topic, reason, rule}) {
+  if (rule) return [rule];
   if (byFormat.has(topic)) return [];
   const rules = [];
   if (reason.includes('Lecteur final')) rules.push('lectureFinale');
@@ -63,10 +73,10 @@ function expectedRules({topic, reason}) {
   return rules;
 }
 
-test('Ciblage • les 27 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 30 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 27);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 113);
+  assert.equal(keys.size, 30);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 118);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

@@ -136,8 +136,8 @@
           Array.from(t.childNodes).every(safeSkill))&&
         !n.querySelector('.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.titrerace,.combat-séparation,.bestiaire-séparation');
     }
-    const {confirmedDuel,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly}=coloredLines({
-      root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap
+    const {confirmedDuel,wrappedDuel,plainColored,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly}=coloredLines({
+      root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap,makeName,oldAbilityTail
     });
     const writtenPowers=coloredPowers({safeSkill,title,capLabel,archiveHealth});
     const extraBonus=coloredBonuses({doc,safeSkill,title,capLabel,capPrefix,isCap,canList,oldAbilityTail,archiveHealth});
@@ -241,6 +241,12 @@
     const rows=[],headings=new Set(),counts={speed:0,damage:0};
     for(const block of blocks){
       const seq=duelSides(archiveLines(block));let proof=null;
+      const pair=wrappedDuel(seq);
+      if(pair){
+        rows.push(...pair);
+        headings.add(pair[0].archiveHeading);
+        continue;
+      }
       const firstProof=seq.findIndex(r=>title(r));
       if(firstProof>=0)for(const r of seq.slice(firstProof+1)){
         // Le textContent d'un ensemble barré commence aussi par « Vitesse ».
@@ -281,6 +287,11 @@
            !(field(a,'vitesse')&&field(b,'dégâts')||field(a,'dégâts')&&field(b,'vitesse')))continue;
         // Un triplet moderne ne suffit pas à justifier cette reprise.
         const colored=[hp,speed,damage].some(f=>is(f.source,'font[color]'));
+        // Une tourelle arrêtée complète un combat déjà établi. Deux machines
+        // isolées ne doivent pas suffire à déclencher le lecteur.
+        if(hp.offline&&(!is(proof,'div[align="center"]')||!/^\[PNJ\]\s*Combat\b/i.test(proof.textContent.trim())||
+           rows.filter(r=>r.archiveHeading===proof&&!r.auxiliary).length!==2||
+           !plainColored(a,speed)||!plainColored(b,damage)))continue;
         const underlined=[a,b].some(r=>r.nodes.some(n=>is(n,'u')&&/^(?:vitesse|dégâts?)$/i.test(trim(n.textContent))));
         if(!colored&&!underlined&&![hp,speed,damage].every(f=>!!f.source&&stat(f.source)===f.kind))continue;
         const end=b.nodes.at(-1),tail=crossed?{...crossTail,last:crossed}:abilityTail(seq,i+3,end);
@@ -288,6 +299,7 @@
         if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n.matches(protectedBlock)&&!tail.opaque?.includes(n)))continue;
         const name=makeName(hp);
         rows.push({...name,archiveSide:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
+          retired:hp.offline,auxiliary:hp.offline,
           out:!!crossed||hp.death||ko(hp.val.textContent),
           none:tail.none,list:tail.list,label:tail.label,rows:tail.rows,interstitial:tail.interstitial,partial:tail.partial,archiveHeading:proof,legacyWitness:colored||underlined});
         headings.add(proof);i+=crossed?1:2;

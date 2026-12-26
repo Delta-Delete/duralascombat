@@ -4,6 +4,8 @@
 
 Sur la branche de développement, le titre « Hors combat » ne suffit plus à activer le HUD. Un duel ou un tour identifié dans le même message reste lisible. Le simulateur indique « Aperçu isolé » quand il montre une fiche sans repère de combat.
 
+Le thème de Dùralas barre certains blocs entiers. Sur la branche de développement, un combattant explicitement vaincu peut garder les PV positifs publiés par le juge. Le HUD conserve alors la vitesse publiée et laisse le calcul automatique en attente si le groupe est incertain. Une statistique barrée individuellement reste une correction à contrôler. Les états absents restent signalés dans la légende.
+
 ## Essayer un message d’arbitre
 
 1. Dans le simulateur, choisis un exemple ou colle le HTML d’un seul message dans **Message de l’arbitre**. Le bouton **Effacer** permet de repartir de zéro. **Annuler** rétablit le texte juste après un effacement involontaire.

@@ -3,6 +3,8 @@
   const archiveTargets=[
     [1804,[53822,55430,56559,58827],'bonusBataille'],
     [2039,[62820,63078,65055,65401,65739,67167],'bonusDartiques'],
+    [2242,[66562,66577],'duelEnveloppe'],
+    [2249,[66734],'tourellesArretees'],
     [2445,[71147,71366,71578],'bonusKhali'],
     [2488,[72488,72746],'bonusKhali'],
     [3708,[102542,103269],'lectureFinale','captureFilet'],
@@ -27,6 +29,7 @@
     [4888,[125615],'mirageAra'],
     [4894,[125327,126965],'lectureFinale'],
     [5181,[129198,129432,130976,133943,133947],'lectureFinale'],
+    [5258,[131146,132321],'capacitesItaliques'],
     [5445,[133373,133472,133693,134825],'lectureFinale'],
     [5578,[135401],'lectureFinale','invocationPartielle'],
     [5581,[135440],'lectureFinale'],

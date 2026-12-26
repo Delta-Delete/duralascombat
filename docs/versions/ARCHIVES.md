@@ -4,6 +4,8 @@ La [référence 4.20](../../tests/fixtures/exceptions-4.20.json) contient **113 
 
 Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. La phase 5.1 comptait 116 associations avec 28 règles. La [revue 5.4](REVUE54.md) ramène ces nombres à 113 associations avec 27 règles sur les mêmes 99 couples. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../../tests/archives/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
 
+La [5.22](PHASE522.md) ajoute cinq couples après la référence 4.20. Le registre passe à **104 adresses dans 41 sujets**, avec 118 associations et 30 règles. Deux duels de Saigo utilisent des enveloppes de ligne, un autre tour affiche deux tourelles hors service et deux tours de Lariela ont des capacités en italique. Chaque règle vérifie aussi la structure du message. La liste de référence reste inchangée.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

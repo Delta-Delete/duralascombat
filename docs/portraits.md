@@ -34,6 +34,8 @@ Les avatars représentent la version visible lors du relevé, parfois en tenue d
 
 Dans le [suivi des joueurs](https://delta-delete.github.io/duralascombat/suivi-joueurs/), **Vérifier les fiches** charge le même lecteur de capacités que la galerie. La consultation de l’annuaire seule ne charge pas le moteur. Si la vérification s’interrompt, relance-la pour reprendre les fiches manquantes. **Exporter le relevé** conserve les états combinés et les descriptions. Pour une fiche incomplète, vérifie les champs et le motif du refus dans le JSON avant de réutiliser les valeurs.
 
+Sur la branche de développement, le suivi refuse les statistiques provenant de plusieurs tableaux et les identités contradictoires. Forumactif peut placer la race et la classe dans un second tableau de la même fiche. En cas de conflit, le relevé indique le refus et écarte les champs de la fiche. Une nouvelle lecture en échec ne conserve pas les anciennes statistiques.
+
 ## Vérifier les cadrages du bestiaire
 
 Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. L’atelier charge les WebP à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.

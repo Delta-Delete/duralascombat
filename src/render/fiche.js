@@ -10,6 +10,9 @@
     const playerAllowed=!kind&&(!side||/^[ée]quipe [ab]$/i.test(side.textContent)&&presets.get(id)?.category==='joueur');
     const profile=!playerAllowed&&candidate?.category==='joueur'?null:candidate;
     const icons=insignia(nodes[0]);
+    // Un ancien bloc vaincu peut encore publier des PV positifs. Garder la
+    // valeur du juge et le retrait, sans fabriquer un zéro ou un K.O.
+    const retired=card.retired||(!out&&defeatedBlock(name.parentElement));
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
     if(card.emptyBefore)originals.get(wrap).emptyBefore=card.emptyBefore;
     function reading(f){
@@ -64,7 +67,7 @@
       if(card.healthOnly)wrap.dataset.healthOnly='1';
       wrap.dataset.personnage=id;
       if(out)wrap.dataset.ko='1';
-      if(card.retired)wrap.dataset.retired='1';
+      if(retired)wrap.dataset.retired='1';
       if(card.partial)wrap.dataset.partial='1';
       if(card.ambiguousHeading)wrap.dataset.fdcAmbiguousHeading='1';
       if(label&&(card.repeated||duplicateLabels.has(label)))wrap.dataset.fdcWarning='capacites-double';
@@ -77,7 +80,9 @@
       if(card.nameMark)name.append(card.nameMark);
       if(card.colored){
         const original=name.getAttribute('style');
-        name.style.color=card.colored.getAttribute('color');
+        // Les deux lecteurs de noms colorés valident la couleur. Écrire
+        // directement l'attribut évite sa sérialisation différée après undo.
+        name.setAttribute('style','color: '+card.colored.getAttribute('color'));
         const state=originals.get(wrap);
         state.restoreName=()=>{if(original===null)name.removeAttribute('style');else name.setAttribute('style',original);};
       }
@@ -167,7 +172,10 @@
             const stateClass=legacyStateClass(entry);
             if(stateClass)li.className=stateClass;
             if(entry.text)li.textContent=entry.text;
-            else li.append(...entry.parts);
+            else if(entry.crossed){
+              const bar=doc.createElement('s');
+              bar.append(...entry.parts);li.append(bar);
+            }else li.append(...entry.parts);
             return li;
           });
           ul.prepend(...items);

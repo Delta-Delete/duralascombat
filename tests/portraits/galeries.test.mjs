@@ -3,15 +3,16 @@ import assert from 'node:assert/strict';
 import { JSDOM, VirtualConsole, requestInterceptor } from 'jsdom';
 import { setImmediate as tick } from 'node:timers/promises';
 import { config, registry, read } from '../helpers.mjs';
+import { versionMoteur, versionnerPage } from '../../scripts/versions.mjs';
 
 const base='https://galerie.invalid/duralascombat/';
 const resources=new Map(['config.json','data/portraits.json','data/fiches.json',
-  'galeries.js','sources-fiches.js','hud.js','hud.css'].map(path=>[path,read(path)]));
+  'galeries.js','navigation-galeries.js','sources-fiches.js','hud.js','hud.css'].map(path=>[path,read(path)]));
 const records=new Map(registry.portraits.map(p=>[p.id,p]));
 
 // Charger la page distribuée, ses scripts et sa feuille réels. Seuls les fichiers
 // du dépôt ci-dessus sont servis. Pas d'accès réseau, même pour les images.
-async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
+async function open(t,page,{fail='',query='',fiches,portraits,forumPage,html=read(page+'/index.html')}={}){
   const url=base+page+'/'+query;
   const calls=[],errors=[];
   function serve(input){
@@ -35,7 +36,7 @@ async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
     }
     errors.push(error.message);
   });
-  const {window}=new JSDOM(read(page+'/index.html'),{
+  const {window}=new JSDOM(html,{
     url,virtualConsole,runScripts:'dangerously',
     resources:{interceptors:[requestInterceptor(request=>serve(request.url))]},
     beforeParse(w){w.fetch=async input=>serve(input)}
@@ -50,6 +51,42 @@ async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
   }
   return {window,get,calls,search};
 }
+
+test('Galeries • une page 5.17 en cache peut encore paginer et comparer sans module de navigation',async t=>{
+  const html='<fieldset id="tools" disabled></fieldset><output id="count"></output><p id="notice"></p>'+
+    '<div id="pages"><nav><button></button><select></select><button></button></nav></div>'+
+    '<section id="cards"></section><div id="endPages"></div>'+
+    '<script src="../galeries.js?v=5.0.0-dev.5.17"></script>'+
+    '<script>document.getElementById("tools").disabled=false</script>';
+  const {get,window}=await open(t,'joueurs',{html});
+  assert.equal(window.DuralasNavigationGalerie,undefined);
+  const {load,pager,add}=window.DuralasGalerie;
+  const gallery=await load();
+  const show=pager({pageSize:1,noun:'joueur',empty:'Aucun joueur',render(rows){
+    for(const row of rows){
+      gallery.render(row,'compare');
+      add(row.box,'p','references',row.name);
+    }
+  }});
+  show([{name:'Aube',tone:'joueur'},{name:'Nuit',tone:'joueur'}],false);
+  assert.equal(get('cards').querySelector('.references').textContent,'Aube');
+  get('pages').querySelectorAll('button')[1].click();
+  assert.equal(get('cards').querySelector('.references').textContent,'Nuit');
+  assert.equal(get('cards').querySelectorAll('[data-fdc]').length,2);
+  assert.equal(get('endPages').querySelector('select').value,'2');
+});
+
+test('Galeries • les deux scripts suivent la révision du moteur sur les trois pages',()=>{
+  for(const name of ['joueurs','bestiaire','renforts']){
+    const page=read(name+'/index.html');
+    const next=versionnerPage(name,page,'revision-test');
+    for(const script of ['galeries.js','navigation-galeries.js']){
+      const src='src="../'+script+'?v=';
+      assert.ok(page.includes(src+versionMoteur(config.revision)+'"'),name+' / '+script);
+      assert.ok(next.includes(src+'revision-test"'),name+' / '+script);
+    }
+  }
+});
 
 for(const [page,size] of [['joueurs',12],['bestiaire',24],['renforts',12]]){
   test('Galerie '+page+' • démarrage, navigation et retour après recherche vide',async t=>{
@@ -168,7 +205,7 @@ test('Galeries • le relevé reste facultatif et une entrée sans portrait gard
   assert.equal(get('tools').disabled,false);
 });
 
-for(const fail of ['galeries.js','config.json','data/portraits.json','hud.css','hud.js']){
+for(const fail of ['galeries.js','navigation-galeries.js','config.json','data/portraits.json','hud.css','hud.js']){
   test('Galeries • échec de '+fail+' sans grille vide présentée comme prête',async t=>{
     const {get}=await open(t,'renforts',{fail});
     assert.equal(get('tools').disabled,true);

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
+import { batches } from './lots-corpus.mjs';
 import { sha } from './rejeu.mjs';
 
 const path = process.env.DURALAS_CORPUS;
@@ -12,22 +13,6 @@ function verified(file, hash) {
   if (sha(bytes) !== hash) throw Error('Référence absente ou altérée, vérifier ' + file);
   return JSON.parse(bytes.toString('utf8'));
 }
-// Seule l'empreinte du manifeste sélectionne le jeu et ses références.
-// Un fichier local ne peut ni fixer ses propres seuils ni choisir son bilan.
-const batches = [
-  { name: 'AUD003', size: 1465, fiches: 82,
-    manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
-    navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: '4adfa504581c1cf89a8bdd03568fefa7044f7bb3564ec38dad0cc28128ef4a11' },
-  { name: 'AUD006', size: 221, fiches: 0,
-    manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
-    navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
-    expected: '69d87ca581c2a62a0912b7a7ba0b13b0091e96ef3711843c9a56c202e6eb2502' },
-  { name: 'AUD008', size: 201, fiches: 0,
-    manifest: '62db590eaa4c58ff2cdeaaa4c4f23c591b15b2c412d3a651297032da47b8ecf2',
-    navigation: 'fd40646291dd74786aba475ce3311097b11bb1e26d528ab28a6f250d2ffd72fe',
-    expected: '8ca9c304ec00f09676b63581d649f0ed1185337cabfd1cfd2c45f985ed0b5f25' }
-];
 const manifest = readFileSync(join(folder, 'manifest.json'));
 const digest = sha(manifest);
 const batch = batches.find(b => b.manifest === digest);
@@ -139,6 +124,11 @@ const additions = new Map([
 // Contrôler chaque occurrence, y compris celle absente des anciens relevés.
 const fallenTeams = new Set(['p164811','p165101']);
 const duelPortraits = new Set(['p84705','p86828','p86897','p87285']);
+// Le thème barre ces combattants sans changer les PV écrits dans le tour.
+const retirements = new Map([
+  ...['p96128', 'p97171'].map(id => [id, [1, 2, 3].map(n => ["sournoiserie " + n + " d'azriel", '100'])]),
+  ['p90976', [['dame des lames', '110Vitesse250Dégâts0']]]
+]);
 const defeats = new Map([
   ...[...fallenTeams].map(id => [id, ['fungulvérisateur', 'Hors combat']]),
   ...['p149134','p149139','p149146'].map(id => [id, ["ptchit'zap (tourelle curative)", 'K.O (-1104)']]),
@@ -168,6 +158,11 @@ for (const row of rows) {
   const fail = why => issues.add(id + ' • ' + why);
   const {cards, teams, warnings} = isolated;
   const actual = indexed(cards);
+  for (const [name, stats] of retirements.get(id) || []) {
+    const card = actual.get(JSON.stringify([name, 1]));
+    if (card?.retired !== '1' || card.ko || card.stats !== stats)
+      fail('Combattant vaincu absent, déclaré K.O. ou valeurs altérées • ' + name);
+  }
   if (defeats.has(id)) {
     const card = actual.get(defeatKey(id));
     if (card?.ko !== '1' || card.retired || !card.stats.startsWith(defeats.get(id)[1]))

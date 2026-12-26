@@ -8,6 +8,49 @@
     return is(n,'strong[class],span.bestiaire-nom')&&!stat(n)&&!n.children.length&&
       !!n.textContent.trim()&&!displayHidden(n)&&stat(step(n))==='vitalité';
   }
+  // Dans ces tours, les rubriques en italique finissent sur trois tirets
+  // isolés, juste avant le combattant suivant. Le bloc barré se termine
+  // avant les tirets. Son état de combat ne donne aucun état à sa capacité.
+  function italicArchiveRows(label,first){
+    if(!archiveHas(label.closest('.postbody'),'capacitesItaliques')||!combatDetail(label)||
+       !line(label.previousSibling)||!abilityText(label.nextSibling,/^:$/)||label.nextSibling.nextSibling!==first)return;
+    function afterLine(n){
+      let next=n.nextSibling;
+      if(!line(next))return;
+      while(neutralBreak(next))next=next.nextSibling;
+      return next;
+    }
+    const bar=label.parentElement,crossed=is(bar,strike),rows=[];
+    let title=first,last;
+    while(plainEmphasis(title)&&rows.length<60){
+      const desc=title.nextSibling;
+      if(title.children.length||title.textContent.includes(':')||!description(desc)||
+         rawProtected?.has(desc)||desc.data.includes('\n'))return;
+      const parts=[title,desc],tag=desc.nextSibling;
+      if(is(tag,'font[color]')){
+        if(tag.attributes.length!==1||tag.children.length||!active(tag)||
+           !/^\[activée?\]$/iu.test(tag.textContent.trim()))return;
+        parts.push(tag);
+      }
+      // Normaliser la mention historique uniquement pour le lecteur commun.
+      // Le texte et les balises d'origine sont déplacés tels quels.
+      const value=legacyTextEntry(parts.map(n=>n.textContent).join('').replace(/\[activée?\]\s*$/iu,'[active]'));
+      if(!value||value.note)return;
+      const {text,...flags}=value;
+      rows.push({parts,crossed,...flags});
+      last=parts.at(-1);
+      title=afterLine(last);
+    }
+    if(crossed){
+      const shell=bar.parentElement;
+      if(last.nextSibling||bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1)return;
+      title=afterLine(shell);
+    }
+    if(!abilityText(title,/^---$/)||rawProtected?.has(title))return;
+    const next=afterLine(title);
+    if(!bareName(next)||!legacyTriplet(step(next)))return;
+    return {label,last,rows};
+  }
   // Ces indications n'existent que juste après un intitulé de capacités.
   // Une mention de vitesse dans un effet ne fournit jamais une statistique.
   function oldPowerNote(label,first){

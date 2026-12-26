@@ -150,14 +150,16 @@ header nav{flex-wrap:wrap;max-width:100%}
 <div class="paging" id="endPages" hidden></div>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.21"></script>
-<script src="../galeries.js?v=5.0.0-dev.5.21"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.22"></script>
+<script src="../galeries.js?v=5.0.0-dev.5.22"></script>
+<script src="../navigation-galeries.js?v=5.0.0-dev.5.22"></script>
 <script>
 (async function(){
   'use strict';
   const el=id=>document.getElementById(id);
   const notice=el('notice');
-  const {load,add,key,fold,search,setParam}=window.DuralasGalerie||{};
+  const {load,add}=window.DuralasGalerie||{};
+  const {navigation,key,fold,search,setParam}=window.DuralasNavigationGalerie||{};
   let gallery,view;
   const bestiary='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
   const rows=[],lot=el('lot'),pageSize=24;
@@ -242,7 +244,7 @@ header nav{flex-wrap:wrap;max-width:100%}
       opt.value=id;
       if(id===initial||id===allLots&&!lots.has(initial))opt.selected=true;
     }
-    view=gallery.navigation({
+    view=navigation(gallery,{
       pageSize,noun:'créature',empty:'Aucune créature trouvée.',
       references,hints
     });

@@ -192,16 +192,21 @@
   }
 
   async function verify(p,signal){
+    let report;
     try{
       const html=await reader.readPage(p.url,{signal});
       if(signal.aborted)return;
-      const report=reader.playerReport(html,{name:p.name,aliases:[]});
-      delete p.error;
-      delete p.fields;
-      Object.assign(p,report);
+      report=reader.playerReport(html,{name:p.name,aliases:[]});
     }catch{
-      if(!signal.aborted)p.error='Fiche indisponible. Réessaie dans un instant.';
+      if(signal.aborted)return;
+      report={race:'',classe:'',error:'Fiche indisponible. Réessaie dans un instant.'};
     }
+    // Une tentative achevée remplace tout le relevé précédent, même après
+    // une panne réseau. Une annulation laisse la dernière lecture intacte.
+    delete p.error;
+    delete p.fields;
+    delete p.sheet;
+    Object.assign(p,report);
   }
 
   async function scan(){

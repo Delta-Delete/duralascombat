@@ -207,6 +207,10 @@
         return {label,last:first,rows:[{parts:[first],imblocable:true,used}]};
       }
     }
+    if(combat&&!direct&&plainEmphasis(first)&&abilityHeading(label)){
+      const italic=italicArchiveRows(label,first);
+      if(italic)return italic;
+    }
     const written=archiveTextRows(label,first,title);
     if(written)return written;
     const old=oldList(label,first,title);

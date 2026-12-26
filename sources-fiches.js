@@ -11,16 +11,19 @@
   const names = m => [m.name,m.sourceName,...(m.aliases || [])].filter(Boolean).map(key);
   const matches = (s,m) => names(m).includes(key(s));
   const empty = s => /^(?:[./…–—-]+|aucun(?:e)?(?:s)?(?: capacites?(?: speciales?)?)?\.?|neant|rien)$/i.test(fold(s));
-  function fragment(html) {
+  function htmlFragment(html) {
+    if(typeof html!=='string'||!html.trim()||html.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
+    if(!/<[a-z][\w:-]*(?:[\s/>])/i.test(html))return null;
     // Le contenu d’un template est inerte, y compris les médias et les scripts.
     const template=global.document.createElement('template');
     template.innerHTML=html;
     return template.content;
   }
-  function words(el,markItems=false) {
+  function words(el,{markItems=false,ignore}={}) {
     const parts=[];
     function collect(n,depth) {
       if(depth>175)die('Fiche trop imbriquée.');
+      if(ignore?.has(n)){parts.push('\n');return}
       if(n.nodeType===3){parts.push(n.data);return}
       const tag=n.localName;
       if(/^(?:script|style|title|noscript|template|svg|math|iframe|object|embed|audio|video|img|link|base|head)$/.test(tag))return;
@@ -102,7 +105,7 @@
     const list=container?[...container.querySelectorAll('li')].filter(n=>!n.parentElement?.closest('li')):[];
     if(container?.matches('.data-abilities')){
       if(!list.length)return creatureTraits(raw);
-      if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,true));
+      if(raw!==list.map(n=>words(n)).join('\n'))return creatureTraits(words(container,{markItems:true}));
     }
     if(list.length)return list.map(readTrait);
     // Conserver les sauts de paragraphe des zones de texte du profil.
@@ -234,8 +237,8 @@
     return rows.join('\n');
   }
   function checkName(text,m) {
-    const found=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/i.exec(text);
-    if(found&&!matches(found[1],m))mismatch();
+    const labels=/(?:^|\n)\s*(?:stats\s*(?:&|et)\s*[ée]quipements\s+de\s+|nom(?: du personnage)?\s*:\s*)([^\r\n]+)/gi;
+    for(const found of text.matchAll(labels))if(!matches(found[1],m))mismatch();
   }
   function plain(text,m) {
     const cleaned=text.replace(/\r\n?/g,'\n').replace(/[\u00A0\u202F]/g,' ').trim();
@@ -298,71 +301,91 @@
     if(!fields)incomplete();
     return finish(fields.slice(1),traits,m,true);
   }
-  // L’atelier et le suivi partagent le même tableau, y compris les refus
-  // des fiches ambiguës. Garder les cellules dans le fragment inerte.
-  function playerRows(doc) {
-    const rows=new Map();
-    let duplicate=false;
+  // Ne jamais compléter des PV avec la vitesse ou les dégâts d’un autre
+  // tableau, même si les deux fiches incomplètes n’ont aucun champ en commun.
+  function playerRows(doc,m) {
+    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
+      die('Feuille de personnage non activée sur le forum.');
+    const rows=new Map(),values=new Set(doc.querySelectorAll('textarea'));
+    let profile,combat;
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
       const name=fold(words(cells[0])).replace(/\s*:$/,'');
-      if(name==='classe'||name==='race'){if(!rows.has(name))rows.set(name,cells[1]);continue}
-      if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
-      if(rows.has(name)){duplicate=true;continue}
+      // Une ligne d’identité peut omettre les deux-points. Vérifier son
+      // contenu ici, avant de chercher les autres déclarations hors champs.
+      if(name==='nom'||name==='nom du personnage'){
+        if(cells.length!==2||!matches(words(cells[1]),m))mismatch();
+        values.add(tr);
+        continue;
+      }
+      // Un champ libre peut décrire un familier avec sa propre ligne « Nom ».
+      // Garder les tableaux englobants qui portent les titres du forum.
+      for(const cell of cells.slice(1))if(!cell.querySelector('tr'))values.add(cell);
+      if(!['classe','race','vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
+      // Forumactif place race et classe dans un second tableau de la
+      // même fiche. Les statistiques restent dans un seul tableau.
+      const table=tr.closest('table')||doc;
+      const scope=tr.closest('table.forumline')||table;
+      const stat=name!=='race'&&name!=='classe';
+      if(rows.has(name)||(profile&&scope!==profile)||(stat&&combat&&table!==combat))
+        die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      profile=scope;
+      if(stat)combat=table;
       rows.set(name,cells[1]);
     }
-    return {rows,duplicate};
+    if(rows.size)checkName(words(doc,{ignore:values}),m);
+    return rows;
   }
-  function fromHtml(doc,index,profile,m) {
+  function playerSheet(rows,m) {
+    const stats=['vitalite','vitesse','degats'].map(k=>words(rows.get(k)));
+    if(stats.some(value=>!value))incomplete();
+    const caps=rows.get('capacites speciales');
+    const parsed=finish(stats,abilities(caps?words(caps):undefined,m,caps),m);
+    if(rows.has('classe'))parsed.classe=compact(words(rows.get('classe'))).slice(0,80);
+    return parsed;
+  }
+  function fromHtml(doc,index,m) {
     if(index.size)return creature(selectCreature(index,m),m);
-    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
-      die('Feuille de personnage non activée sur le forum.');
-    const {rows,duplicate}=profile;
-    if(duplicate)die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
-    if(rows.has('vitalite')){
-      checkName(words(doc),m);
-      const caps=rows.get('capacites speciales');
-      const parsed=finish(['vitalite','vitesse','degats'].map(k=>words(rows.get(k))),abilities(caps?words(caps):undefined,m,caps),m);
-      if(rows.has('classe'))parsed.classe=compact(words(rows.get('classe'))).slice(0,80);
-      return parsed;
-    }
+    const rows=playerRows(doc,m);
+    if(rows.size)return playerSheet(rows,m);
     // Les fragments de combat doivent passer par le même lecteur que
     // le simulateur. Ne pas prendre la première vitesse ou liste de la page.
     if(doc.querySelector('.vitalité,.vitesse,.dégâts,.combat-séparation,.vitesse-equipe'))
       die('Colle une seule fiche de combat reconnue, ou une fiche de personnage.');
     return plain(words(doc),m);
   }
-  function prepare(text) {
-    if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
-    const doc=/<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fragment(text):null;
+  function parsePage(text) {
+    const doc=htmlFragment(text);
     const index=new Map();
     if(doc)for(const card of doc.querySelectorAll('article.creature-card')){
       const name=key(words(card.querySelector('.creature-name')));
       if(!index.has(name))index.set(name,[]);
       index.get(name).push(card);
     }
-    const profile=doc&&!index.size?playerRows(doc):null;
     function parse(m){
       if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
-      return doc?fromHtml(doc,index,profile,m):plain(text,m);
+      return doc?fromHtml(doc,index,m):plain(text,m);
     }
-    return {parse,profile};
+    return Object.freeze({parse});
   }
-  const parsePage=text=>Object.freeze({parse:prepare(text).parse});
-  const parse=(text,m)=>prepare(text).parse(m);
+  const parse=(text,m)=>parsePage(text).parse(m);
 
-  // L’export du suivi conserve les champs lisibles d’une fiche incomplète
-  // pour vérification manuelle. Seul le lecteur commun peut produire sheet.
+  // Un relevé peut conserver les champs lisibles d’une fiche incomplète
+  // pour vérification manuelle, seulement après le contrôle d’identité.
   function playerReport(text,m) {
-    const {parse,profile}=prepare(text);
-    const value=field=>compact(words(profile?.rows.get(field))).slice(0,80);
-    const report={race:value('race'),classe:value('classe')};
+    const report={race:'',classe:''};
+    let rows;
     try{
-      report.sheet=parse(m);
+      const doc=htmlFragment(text);
+      if(!doc||doc.querySelector('article.creature-card')||!compact(m?.name))incomplete();
+      rows=playerRows(doc,m);
+      report.race=compact(words(rows.get('race'))).slice(0,80);
+      report.classe=compact(words(rows.get('classe'))).slice(0,80);
+      report.sheet=playerSheet(rows,m);
     }catch(error){
       report.error=error.message;
-      if(profile&&!profile.duplicate)for(const [field,cell] of profile.rows){
+      if(rows)for(const [field,cell] of rows){
         if(field!=='race'&&field!=='classe')
           (report.fields??={})[field]=cell.textContent.trim().slice(0,18000);
       }

@@ -20,6 +20,7 @@
     "test:domaine": "node scripts/test-domaine.mjs",
     "test:archives": "node scripts/test-domaine.mjs archives",
     "test:corpus": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/corpus.mjs",
+    "validate:tous": "npm run check && node scripts/lots-corpus.mjs",
     "validate": "npm run check && npm run test:corpus"
   }
 }

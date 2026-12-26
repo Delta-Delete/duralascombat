@@ -1,12 +1,74 @@
   // Le lecteur d’une ligne reçoit les règles de ce message. Aucun accès
   // implicite aux variables locales du parcours des archives colorées.
-  function coloredLines({root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap}){
+  function coloredLines({root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap,makeName,oldAbilityTail}){
     function confirmedDuel(heading,duel,rows){
       const pair=rows.filter(r=>r.archiveHeading===heading);
       if(pair.length!==2||key(duel[1])===key(duel[2])||
          pair.some((r,i)=>r.nodes[0].parentNode!==heading.parentNode||key(r.name.textContent)!==key(duel[i+1])))return false;
       return range(pair[0].nodes.at(-1),pair[1].nodes[0]).some(n=>
         opposition(n)&&visibleMarker(n,root)&&simpleRule(n)&&versus(n.textContent));
+    }
+    function plainColored(row,value){
+      return value?.typed&&is(value.source,'font[color]')&&value.source.attributes.length===1&&
+        !value.source.children.length&&integer(value.val.textContent)!==null&&
+        row.nodes.length===2&&row.nodes[0].nodeType===3&&row.nodes[1]===value.source;
+    }
+    // L'ancien éditeur enveloppait chaque ligne dans son propre span.
+    // Lire les enfants pour les champs, mais conserver les enveloppes pour
+    // le remplacement et la restitution. Valider les deux côtés ensemble.
+    function wrappedDuel(seq){
+      if(!exactTurn(root,'duelEnveloppe')||!newFormatAllowed(root))return;
+      const [first,initiative,...rows]=seq.filter(r=>r.nodes.length);
+      const heading=title(first);
+      if(!is(heading,'div[align="center"]')||heading.attributes.length!==1||heading.children.length)return;
+      const names=archiveMarkers.duelNames(first.text);
+      if(!names||!initiative||key(names[1])===key(names[2])||key(initiative.text)!==key(names[1]+' commence le combat'))return;
+      const envelope=r=>{
+        const n=r.nodes[0];
+        return r.nodes.length===1&&is(n,'span[style]')&&n.attributes.length===1&&visible(n)&&clean(n)&&
+          /^font-size:\s*11px;\s*line-height:\s*normal;?$/i.test(n.getAttribute('style'));
+      };
+      if(!envelope(initiative)||initiative.nodes[0].children.length||!rows.every(envelope))return;
+      const split=rows.findIndex(r=>/^versus$/i.test(r.text));
+      if(split<3||rows[split].nodes[0].children.length)return;
+      function side(group,expected){
+        if(group.length<3||group.length>27)return;
+        const content=group.map(r=>({...r,nodes:Array.from(r.nodes[0].childNodes)}));
+        const values=['vitalité','vitesse','dégâts'].map((kind,i)=>field(content[i],kind));
+        if(!values.every((v,i)=>plainColored(content[i],v)))return;
+        const [health,...fields]=values,actor=makeName(health);
+        if(key(actor.name.textContent)!==key(expected))return;
+        const skills=content.slice(3);
+        // Le point d’interrogation sépare ici un intitulé et une consigne de dé.
+        const intro=skills[0];
+        const dice=intro?.nodes.length===1&&intro.nodes[0].nodeType===3&&
+          /^capacités spéciales\s*\?\s*utilise le dé [\p{L}][\p{L}’' -]{0,54}\.?$/iu.test(intro.text);
+        if(dice){
+          intro.text=intro.text.replace('?',':');
+          intro.nodes=[doc.createTextNode(intro.text)];
+        }
+        if(skills.length&&(!isCap(intro)||skills.some((r,i)=>{
+          if(!i&&dice)return false;
+          // Dans ces deux tours, seul le nom du bonus est balisé. Ne pas
+          // absorber une deuxième statistique dans la liste des effets.
+          if(!i&&(r.nodes[0].nodeType!==3||!/^\s*[^:]+:\s*$/.test(r.nodes[0].data)))return true;
+          const label=r.nodes[i?0:1],desc=label?.nextSibling;
+          if(!is(label,'i,em')||label.attributes.length||label.children.length||
+             !/^[^:]{1,100}:\s*$/.test(label.textContent)||desc?.nodeType!==3||
+             !desc.data.trim()||desc.nextSibling)return true;
+          // « Vitesse : attaque deux fois » reste une capacité.
+          return /^\s*(?:vitalit[ée]|pv|vites?se|d[ée]g[âa]ts?|aura|absorption|soins?)\s*:\s*$/i.test(label.textContent)&&
+            /^\s*[-+−]?\s*\d/.test(desc.data);
+        })))return;
+        const tail=oldAbilityTail(skills,0,null);
+        if(tail.partial||skills.length&&tail.last!==skills.at(-1).nodes.at(-1))return;
+        const nodes=range(group[0].nodes[0],group.at(-1).nodes[0]);
+        if(!nodes.length||unsafe(nodes))return;
+        return {...actor,health,fields,nodes,parents:[],none:tail.none,list:tail.list,label:tail.label,
+          archiveHeading:heading,legacyWitness:true};
+      }
+      const pair=[side(rows.slice(0,split),names[1]),side(rows.slice(split+1),names[2])];
+      if(pair.every(Boolean))return pair;
     }
     const crossedGroup=r=>{
       const shell=r.nodes.length===1&&r.nodes[0];
@@ -89,6 +151,16 @@
       const ordinary=field(row,'vitalité');
       if(ordinary)return row.start?{...ordinary,start:row.start}:ordinary;
       const [first,sep,n]=row.nodes;
+      // Une tourelle hors service garde son statut littéral à la place des PV.
+      // La mise hors service n’implique ni zéro PV ni un décès.
+      if(row.nodes.length===2&&is(first,'strong')&&!first.attributes.length&&!first.children.length&&
+         /^tourelle \p{L}[\p{L}’' -]{0,69}$/iu.test(first.textContent.trim())&&sep.nodeType===3&&
+         /^\s*:\s*hors[- ]service\s*$/i.test(sep.data)&&row.nodes.every(n=>clean(n))&&
+         exactTurn(root,'tourellesArretees')&&newFormatAllowed(root)){
+        const val=doc.createElement('strong');
+        val.className='vitalité';val.textContent=sep.data.slice(sep.data.indexOf(':')+1).trim();
+        return {kind:'vitalité',val,after:[],lead:[first],prefix:first.textContent+' :',typed:false,offline:true};
+      }
       // Si l'ouverture de couleur est restée en texte brut juste devant
       // le nom, l'écarter de l'identité sans la retirer du message.
       if(row.nodes.length===3&&first.nodeType===3&&/^\s*\[color:[0-9a-f]{4,8}=gr[ae]y\s*$/i.test(first.data)&&
@@ -131,5 +203,5 @@
       }
       return false;
     }
-    return {confirmedDuel,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly};
+    return {confirmedDuel,wrappedDuel,plainColored,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly};
   }

@@ -58,7 +58,7 @@ function scenarios(document, hud) {
     return false;
   }
   function check(label, post, method, selector = '', published = 'auto', options = {}) {
-    const {after = false, expected = after ? null : 495, strike = false} = options;
+    const {after = false, expected = after ? null : 495, strike = false, verify} = options;
     function expect(ok, issue) {
       if (!ok) throw Error(label + ' • ' + method + ' • ' + issue);
     }
@@ -96,6 +96,7 @@ function scenarios(document, hud) {
       }
     } else if (options.cards) {
       expect(number === options.cards, 'nombre de fiches visibles');
+      if (verify) verify(expect, post);
     } else {
       expect(number === 3 && banners.length === 2, 'trois fiches et deux équipes attendues');
       const result = hud.compare(banners[0]);
@@ -178,6 +179,56 @@ function scenarios(document, hud) {
   check('publication du juge', postOf(teams(alpha, '777')), 'enhancePost', '', '777');
   check('conteneur sans boîte', postOf(teams(marked('vitesse', 'no-box'))), 'enhancePost');
   check('citation masquée sans rapport', postOf('<blockquote class="permanent">' + alpha + '</blockquote>' + teams()), 'enhancePost');
+  // Le forum barre le conteneur de l'effet. Aucun nombre de cet effet
+  // ne doit être confondu avec la vitesse ou les PV d’un combattant.
+  const power = status => '<li class="capacité_spéciale ' + status + '"><em>Réserve</em> : ' +
+    '<strong class="vitalité">1000</strong></li>';
+  for (const status of ['utilisée', 'bloquée', 'non_applicable', 'annulée', 'non_réalisable']) {
+    const post = postOf(title + alpha + '<span class="bestiaire-champ">Capacités spéciales</span> : ' +
+      power(status) + versus + beta);
+    const item = post.querySelector('li');
+    if (!getComputedStyle(item).textDecorationLine.includes('line-through')) throw Error('État sans barre CSS');
+    check('capacité ' + status, post, 'enhancePost', '', '', {cards: 2, verify(expect, root) {
+      expect(root.contains(item) && item.querySelector('.vitalité').textContent === '1000', 'valeur du pouvoir perdue');
+      expect(root.querySelector('.fdc-stats .vitalité').textContent === '100', 'PV du pouvoir attribués au joueur');
+    }});
+  }
+  const defeated = html => '<div class="combat-vaincu">' + html + '</div>';
+  for (const value of ['0','MORT','110']) {
+    const post = postOf(title + defeated(alpha.replace('100',value)) + versus + beta);
+    const box = post.querySelector('.combat-vaincu');
+    if (!getComputedStyle(box).textDecorationLine.includes('line-through')) throw Error('Vaincu sans barre CSS');
+    check('vaincu avec ' + value, post, 'enhancePost', '', '', {cards:2, verify(expect, root) {
+      const card = box.querySelector('[data-fdc]');
+      expect(card.querySelector('.fdc-stats .vitalité').textContent.trim() === value, 'PV modifiés');
+      expect(card.dataset[value === '110' ? 'retired' : 'ko'] === '1', 'état du vaincu perdu');
+      expect(!card.dataset[value === '110' ? 'ko' : 'retired'], 'état contradictoire');
+      expect(root.querySelectorAll('[data-ko],[data-retired]').length === 1, 'adversaire affecté');
+    }});
+  }
+  for (const published of ['auto','495']) {
+    check('retrait avec PV positifs et vitesse ' + published, postOf(teams(defeated(alpha), published)),
+      'enhancePost', '', published, {expected:null});
+  }
+  check('vitesse masquée dans un vaincu', postOf(title + defeated(marked('vitesse','permanent')) + versus + beta),
+    'enhancePost', '.permanent');
+  check('valeur barrée dans un vaincu', postOf(title + defeated(marked('vitesse','crossed')) + versus + beta),
+    'enhancePost', '.crossed', '', {strike:true});
+  check('deux fiches dans un seul bloc vaincu', postOf(title + defeated(alpha + beta) + versus + gamma),
+    'enhancePost', '.combat-vaincu', '', {strike:true});
+  check('correction sur une capacité utilisée', postOf(title + alpha +
+    power('utilisée').replace('vitalité','vitalité crossed') + versus + beta),
+    'enhancePost', '.crossed', '', {strike:true});
+  // Restaurer avant toute sérialisation HTML. Lire le DOM intermédiaire
+  // masquerait le résidu style="" que Chromium laissait sur le nom.
+  const colored = postOf(title + alpha.replace('<strong class="humain">Alpha</strong>',
+    '<font color="#FFFFFF"><strong>Alpha</strong></font>') + versus + beta);
+  const initial = colored.outerHTML, name = colored.querySelector('font strong');
+  if (hud.enhancePost(colored) !== 2) throw Error('Nom en couleur non converti');
+  hud.restore(colored);
+  if (initial !== colored.outerHTML || name !== colored.querySelector('font strong'))
+    throw Error('Restauration immédiate du nom coloré');
+  count++;
   return count;
 }
 
@@ -203,6 +254,9 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
         .masked{content-visibility:hidden}.no-box{display:contents}
         .story > .titre,.archive > font[color="orange"]{display:none}
         [data-fdc] .apres-hud{opacity:0}.crossed,[data-fdc] .barree-hud{text-decoration:line-through!important}
+        .capacité_spéciale.annulée,.capacité_spéciale.bloquée,.capacité_spéciale.non_applicable,
+        .capacité_spéciale.non_réalisable,.capacité_spéciale.utilisée,.combat-vaincu{text-decoration:line-through}
+        .combat-vaincu span:first-child,.combat-vaincu strong:first-child{text-decoration:none}
       </style>
       <link rel="stylesheet" href="hud.css"><script data-simulateur src="hud.js"></script>
       <body><script src="mesure.js"></script></body>`);
@@ -216,7 +270,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
       '--headless', '--disable-background-networking', '--no-first-run', '--user-data-dir=' + join(folder, 'profil'),
       '--dump-dom', pathToFileURL(page).href
     ], {encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe']});
-    assert.ok(html.includes('>VISIBILITE/67</body>'), html.slice(-950));
+    assert.ok(html.includes('>VISIBILITE/82</body>'), html.slice(-950));
   } finally {
     rmSync(folder, {recursive: true, force: true, maxRetries: 3});
   }

@@ -92,7 +92,13 @@ Après assemblage, `npm run test:domaine -- portraits capacites stats staff simu
 
 ## Corpus privé
 
-Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.
+Les trois lots restent hors du dépôt. Décompresser chacun dans son propre dossier, sans exécuter les scripts archivés. Conserver les noms `Duralas-Corpus-Public-1465-AUD003`, `Duralas-Corpus-Public-221-AUD005-AUD006` et `Duralas-Corpus-Public-201-AUD008`. Avec Node.js 24 et les dépendances installées, donner le dossier parent à la commande suivante. Ici, les trois dossiers se trouvent à côté du clone.
+
+```sh
+npm run validate:tous -- ..
+```
+
+La commande exécute `npm run check` une fois. Le [lanceur](../scripts/lots-corpus.mjs) vérifie les trois manifestes avant le premier rejeu, traite les lots dans l’ordre et s’arrête au premier échec. La variable `DURALAS_CORPUS` reste disponible pour valider un seul lot.
 
 ```sh
 export DURALAS_CORPUS="../Duralas-Corpus-Public-1465-AUD003"
@@ -101,7 +107,7 @@ npm run validate
 
 - `npm run check` vérifie l’assemblage, les exemples synthétiques et les contrôles du navigateur. Sur GitHub Actions, Chrome est obligatoire. Les trois ZIP privés restent hors de la CI publique.
 - `npm run test:corpus` vérifie le moteur assemblé puis rejoue le lot indiqué par `DURALAS_CORPUS`. Le manifeste identifie le lot et sa référence attendue. `npm run validate` enchaîne les deux suites. Sans corpus, avec un fichier altéré ou une restitution incorrecte, la validation échoue.
-- Rejouer aussi les deux compléments avec les commandes ci-dessous. Les empreintes des trois jeux couvrent les lignes imbriquées et leurs libellés accessibles. Les relevés d’AUD-006 et d’AUD-008 contrôlent séparément le nombre, l’ordre, les noms, statistiques, K.O. et portraits de leurs combattants.
+- Pour isoler un des deux compléments, utiliser les commandes ci-dessous. Les empreintes des trois jeux couvrent les lignes imbriquées et leurs libellés accessibles. Les relevés d’AUD-006 et d’AUD-008 contrôlent séparément le nombre, l’ordre, les noms, statistiques, K.O. et portraits de leurs combattants.
 
 ```sh
 DURALAS_CORPUS="../Duralas-Corpus-Public-221-AUD005-AUD006" npm run test:corpus
@@ -131,7 +137,7 @@ DURALAS_CORPUS="../Duralas-Corpus-Public-201-AUD008" npm run test:corpus
 
 La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../docs/versions/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. La [phase 5.11](../docs/versions/PHASE511.md) remplace le témoin du décalage de version de l’installateur par une vérification de la révision du moteur.
 
-Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../docs/versions/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
+Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../docs/versions/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses conservées à cette étape. La 5.22 ajoute [trois tours de duels](archives/duels-colores.test.mjs) et [deux tours avec des capacités en italique](capacites/italiques-archives.test.mjs). Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
 
 Les essais de lecture utilisent LinkeDOM ou jsdom et des requêtes simulées. Les images, le rendu des polices, les tailles physiques et les accès connectés sont à contrôler en navigateur. Ne pas mettre de jeton ou de message privé dans une donnée de test.
 

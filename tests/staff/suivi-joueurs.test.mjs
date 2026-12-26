@@ -16,6 +16,8 @@ const sheet=effect=>'<table>'+['Race','Classe','Vitalité','Vitesse','Dégâts',
 const textSheet=effect=>sheet('<textarea>'+effect+'</textarea>');
 const basic=textSheet('Garde : effet');
 const pair='<table>'+member(1,'Aube')+member(2,'Nuit')+'</table>';
+const title=name=>'<h2>Stats &amp; équipements de '+name+'</h2>';
+const forumline=body=>'<table class="forumline"><tr><td>'+body+'</td></tr></table>';
 const portraits={version:1,portraits:[{id:'aube',category:'joueur',name:'Étoile',aliases:['Aube']},
   {id:'autre',category:'joueur',name:'Ancien personnage',forumId:'2'}]};
 const book={version:1,fiches:{aube:{name:'Aube',url:forum+'u1rpgsheet'}}};
@@ -168,6 +170,112 @@ test('Suivi • fiches incomplètes ou ambiguës puis nouvelle lecture sans rés
     assert.equal(row.fields,undefined);
     assert.equal(row.error,undefined);
   }
+});
+
+function rejected(row,reason){
+  assert.match(row.error,reason);
+  assert.equal(row.sheet,undefined);
+  assert.equal(row.fields,undefined);
+  assert.equal(row.race,'');
+  assert.equal(row.classe,'');
+}
+
+test('Suivi • deux tableaux incomplets ne forment jamais une fiche, même sans champ en double',async t=>{
+  const first='<table><tr><th>Vitalité</th><td>410</td></tr></table>';
+  const last='<table><tr><th>Vitesse</th><td>93</td></tr><tr><th>Dégâts</th><td>216</td></tr></table>';
+  const answers={u1rpgsheet:title('Aube')+first+title('Pierre')+last,u2rpgsheet:forumline(first+last)};
+  const {window,scan,get,exported}=await open(t,{answers});
+  await scan();
+  assert.match(get('status').textContent,/0 \/ 2/);
+  for(const row of await exported()){
+    rejected(row,/Plusieurs fiches/);
+    const html=answers['u'+row.forumId+'rpgsheet'];
+    assert.throws(()=>window.DuralasSources.parse(html,{name:row.name}),/Plusieurs fiches/);
+  }
+});
+
+test('Suivi • le tableau race et classe appartient à la même fiche Forumactif que les statistiques',async t=>{
+  const [meta,stats]=basic.split('<tr><td>Vitalité');
+  const who=meta+'</table>',combat='<table><tr><td>Vitalité'+stats;
+  const answers={u1rpgsheet:forumline(title('Aube')+who+combat),u2rpgsheet:forumline(who)+forumline(combat)};
+  const {window,scan,exported}=await open(t,{answers});
+  await scan();
+  const [a,b]=await exported();
+  assert.equal(a.race,'Elfe');
+  assert.equal(a.classe,'Archer');
+  assert.deepEqual(a.sheet.stats,[410,30,28]);
+  rejected(b,/Plusieurs fiches/);
+  const page=window.DuralasSources.parsePage(answers.u1rpgsheet);
+  assert.deepEqual(Array.from(page.parse(portraits.portraits[0]).stats),a.sheet.stats);
+  assert.throws(()=>page.parse({name:'Nuit'}),/nom de la fiche/i);
+});
+
+test('Suivi • un autre nom, même déclaré en second, ne laisse aucun champ dans la liste ou le JSON',async t=>{
+  const answers={u1rpgsheet:title('Nuit')+basic,u2rpgsheet:title('Nuit')+'<p>Nom du personnage : Aube</p>'+basic};
+  const {window,scan,get,exported}=await open(t,{answers});
+  await scan();
+  assert.doesNotMatch(get('list').textContent,/Elfe|Archer/);
+  for(const row of await exported()){
+    rejected(row,/nom de la fiche/i);
+    const html=answers['u'+row.forumId+'rpgsheet'];
+    assert.throws(()=>window.DuralasSources.parse(html,{name:row.name}),/nom de la fiche/i);
+  }
+});
+
+test('Suivi • le nom d’un familier dans les informations libres ne change pas le propriétaire de la fiche',async t=>{
+  const withPet=content=>basic.replace('<table>','<table><tr><td>Familier</td><td>'+content+'</td></tr>');
+  const answers={
+    u1rpgsheet:title('Aube')+withPet('<textarea>Familier\nNom : Nuit</textarea>'),
+    u2rpgsheet:title('Nuit')+withPet('<p>Nom : Aube</p>')
+  };
+  const {window,scan,exported}=await open(t,{answers});
+  await scan();
+  for(const row of await exported()){
+    assert.deepEqual(row.sheet.stats,[410,30,28]);
+    const page=window.DuralasSources.parsePage(answers['u'+row.forumId+'rpgsheet']);
+    assert.deepEqual(Array.from(page.parse({name:row.name}).stats),row.sheet.stats);
+    assert.throws(()=>page.parse({name:'Autre'}),/nom de la fiche/i);
+  }
+});
+
+test('Suivi • une ligne Nom en deux cellules contredisant le titre interdit aussi un relevé partiel',async t=>{
+  const named=(label,name)=>basic.replace('<table>','<table><tr><th>'+label+'</th><td>'+name+'</td></tr>');
+  const answers={
+    u1rpgsheet:title('Aube')+named('Nom du personnage','Nuit'),
+    u2rpgsheet:title('Nuit')+named('Nom','Aube').replace('<td>30</td>','<td></td>')
+  };
+  const {window,scan,exported}=await open(t,{answers});
+  await scan();
+  for(const row of await exported()){
+    rejected(row,/nom de la fiche/i);
+    const html=answers['u'+row.forumId+'rpgsheet'];
+    assert.throws(()=>window.DuralasSources.parse(html,{name:row.name}),/nom de la fiche/i);
+  }
+  const valid=title('Étoile')+named('Nom du personnage :','Aube');
+  const result=window.DuralasSources.parse(valid,portraits.portraits[0]);
+  assert.deepEqual(Array.from(result.stats),[410,30,28]);
+});
+
+test('Suivi • une panne ou un profil désactivé remplace le relevé partiel de la tentative précédente',async t=>{
+  const partial=basic.replace('<td>30</td>','<td></td>');
+  const answers={u1rpgsheet:partial,u2rpgsheet:partial};
+  const {scan,get,exported}=await open(t,{answers});
+  await scan();
+  for(const row of await exported()){
+    assert.equal(row.fields.vitalite,'410');
+    assert.equal(row.classe,'Archer');
+    assert.equal(row.race,'Elfe');
+  }
+  answers.u1rpgsheet=()=>new Response('',{status:503});
+  answers.u2rpgsheet='<p>Ce membre n’a pas activé sa feuille de personnage.</p>'+basic;
+  await scan();
+  const [a,b]=await exported();
+  rejected(a,/indisponible/);
+  rejected(b,/non activée/);
+  assert.doesNotMatch(get('list').textContent,/Elfe|Archer/);
+  answers.u1rpgsheet=answers.u2rpgsheet=basic;
+  await scan();
+  assert.match(get('status').textContent,/2 \/ 2/);
 });
 
 for(const name of ['hud.js','sources-fiches.js'])test('Suivi • indisponibilité de '+name+' et relance',async t=>{

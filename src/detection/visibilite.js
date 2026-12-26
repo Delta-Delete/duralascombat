@@ -1,3 +1,22 @@
+  // Le thème barre le conteneur entier d’une capacité utilisée ou bloquée
+  // et d'un combattant vaincu. La barre d'une valeur isolée reste une
+  // correction. Aucun de ces états ne dispense de vérifier sa visibilité.
+  function defeatedBlock(box){
+    if(!is(box,'div.combat-vaincu')||box.attributes.length!==1||box.classList.length!==1)return false;
+    const name=box.firstElementChild,hp=name?.nextElementSibling;
+    return is(name,'strong[class]')&&!name.children.length&&!!name.textContent.trim()&&
+      is(hp,vital)&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
+      name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
+      !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');
+  }
+  function stateDecoration(box){
+    if(defeatedBlock(box))return true;
+    // Les vraies listes sont déjà exclues de la recherche des combattants.
+    // Une puce libre peut décrire une invocation avec ses propres statistiques.
+    return is(box,'li.capacité_spéciale:is(.utilisée,.annulée,.bloquée,.non_applicable,.non_réalisable)')&&
+      box.attributes.length===1&&box.classList.length===2&&!box.closest('ul,ol')&&
+      box.querySelectorAll(vital).length===1&&!box.querySelector('.titre,.combat-séparation,.vitesse-equipe');
+  }
   // Un style du forum peut dépendre de la position de la statistique dans
   // le message. Une fois déplacée dans une carte, elle a déjà perdu ce contexte.
   // Une sonde ne vit que pendant une série de lectures sans écriture dans le DOM.
@@ -19,7 +38,7 @@
         // mais une vitesse barrée reste impropre à la somme.
         const crossed=css.textDecorationLine?.includes('line-through')&&
           !is(n,strike)&&!/line-through/i.test(n.getAttribute('style')||'')&&
-          (source||n.closest('.vitesse')&&!n.closest('[data-retired]'));
+          (source?!stateDecoration(n):n.closest('.vitesse')&&!n.closest('[data-retired]'));
         // display:contents ne crée pas de boîte, mais conserve un texte lisible.
         if(crossed||css.display==='none'||css.visibility==='hidden'||css.visibility==='collapse'||
            css.contentVisibility==='hidden'||css.opacity==='0'||css.fontSize==='0px'){
