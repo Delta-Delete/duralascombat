@@ -1,3 +1,4 @@
+  function coloredBonuses({doc,safeSkill,title,capLabel,capPrefix,isCap,canList,oldAbilityTail,archiveHealth}){
     // Les effets du groupe peuvent suivre une première liste de capacités.
     // Garder leur propre intitulé, sans confondre deux combattants voisins.
     function listedEffects(seq,index,main){
@@ -110,3 +111,5 @@
       if(limit?.text&&!title(limit)&&!archiveHealth(limit)&&!/^[-–—]*\s*(?:vs\.?|versus|contre)\s*[-–—]*$/i.test(limit.text))return;
       return {last:seq[index+rows.length-1].nodes.at(-1),rows,none:false,label:capLabel()};
     }
+    return extraBonus;
+  }

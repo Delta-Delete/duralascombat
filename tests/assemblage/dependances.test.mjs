@@ -86,3 +86,54 @@ test('Portée • titres, PV et archives lisent leurs règles communes hors du p
     if (name !== pilot) assert.equal(links.has(candidate), false, name);
   }
 });
+
+test('Portée • dépendance mutuelle entre deux fichiers sans inclusion circulaire', () => {
+  const files = fixture('function lire(){ return local; }');
+  files.set(pilot, files.get(pilot).replace('})();', 'lire();\n})();'));
+  assert.throws(() => assemble(files), error => {
+    assert.match(error.message, /Dépendance circulaire entre sources/);
+    assert.ok(error.message.includes('src/' + pilot + ' → src/' + reader + ' • lire'));
+    assert.ok(error.message.includes('src/' + reader + ' → src/' + pilot + ' • local'));
+    return true;
+  });
+});
+
+test('Portée • isoler la boucle indirecte sans y inclure l’appelant', () => {
+  const files = new Map([
+    [pilot, '// @include parser/a.js\n// @include parser/b.js\n// @include parser/c.js\na();\n'],
+    ['parser/a.js', 'function a(){return b()}\n'],
+    ['parser/b.js', 'function b(){return c()}\n'],
+    ['parser/c.js', 'function c(){return a()}\n']
+  ]);
+  assert.throws(() => assemble(files), error => {
+    assert.match(error.message, /Dépendance circulaire entre sources/);
+    assert.doesNotMatch(error.message, /pilote/);
+    for (const name of ['a','b','c']) assert.ok(error.message.includes('parser/' + name + '.js'));
+    return true;
+  });
+  // Un même fournisseur par deux chemins et une récursion interne ne sont pas un cycle de fichiers.
+  files.set('parser/c.js', 'function c(n=0){return n ? c(n-1) : 0}\n');
+  files.set('parser/a.js', 'function a(){return b()+c()}\n');
+  assert.doesNotThrow(() => assemble(files));
+});
+
+test('Portée • inspecter les dépendances dans les deux sens sans reconstruire le moteur', t => {
+  const root = mkdtempSync(join(tmpdir(), 'duralas-graphe-'));
+  t.after(() => rmSync(root, {recursive:true, force:true}));
+  for (const [file, text] of fixture('const total = local + local;')) {
+    mkdirSync(join(root, 'src', file.split('/')[0]), {recursive:true});
+    writeFileSync(join(root, 'src', file), text);
+  }
+  const output = join(root, 'hud.js');
+  writeFileSync(output, 'précédent');
+  assert.deepEqual(JSON.parse(build(root, ['--source','--graphe'])), {
+    [pilot]: {}, [reader]: {[pilot]: ['local']}
+  });
+  assert.equal(build(root, ['--source','--used-by', 'src/' + pilot]), 'src/' + reader + ' • local');
+  assert.match(build(root, ['--source','--used-by',reader]), /aucune dépendance/);
+  assert.throws(() => build(root, ['--source','--used-by','inconnu.js']), /Source inconnue/);
+  assert.throws(() => build(root, ['--source','--graphe',pilot]), /Usage/);
+  writeFileSync(join(root, 'src', pilot), fixture('').get(pilot).replace('})();','console.log(total);\n})();'));
+  assert.throws(() => build(root, []), /Dépendance circulaire/);
+  assert.equal(readFileSync(output,'utf8'), 'précédent');
+});

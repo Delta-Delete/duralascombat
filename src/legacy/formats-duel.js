@@ -1,9 +1,3 @@
-  // Les modifications provisoires restent locales au message. Restaurer les
-  // mêmes objets, y compris les nœuds texte et les liens déjà écoutés.
-  function rememberChildren(root,...parents){
-    const snapshots=parents.map(p=>[p,Array.from(p.childNodes)]);
-    saveRepair(root,()=>{for(const [p,nodes] of snapshots)p.replaceChildren(...nodes)});
-  }
   // @include legacy/duels-alternatifs.js
   function repairDuelForms(root){
     if(!archiveContext(root)||!newFormatAllowed(root))return;

@@ -1,5 +1,5 @@
-  // Archive reader. This is a last resort, after the ordinary parser has refused
-  // a post. It consumes only three consecutive, independently attested stat lines.
+  // Dernier recours après refus du lecteur ordinaire. Chaque triplet doit
+  // porter trois lignes consécutives de statistiques vérifiables.
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
@@ -35,6 +35,9 @@
       if(nodes.length)end();
       return out;
     }
+    // Un titre JcJ doit désigner les deux combattants, dans l'ordre et de
+    // part et d'autre d'une séparation visible. Le sigle seul ne suffit pas.
+    const jcjTitle=s=>/^\[jcj\]\s*([^<>\[\]:]{1,100})\s+contre\s+([^<>\[\]:]{1,100})$/i.exec(s);
     // Quelques duels écrivent seulement les deux noms et le tour dans le titre.
     const shortDuel=/^([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})\s+[-–—]\s+tour\s*\d{1,3}$/i;
     function title(row){
@@ -133,8 +136,11 @@
           Array.from(t.childNodes).every(safeSkill))&&
         !n.querySelector('.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.titrerace,.combat-séparation,.bestiaire-séparation');
     }
-    // @include legacy/pouvoirs.js
-    // @include legacy/bonus-colores.js
+    const {confirmedDuel,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly}=coloredLines({
+      root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap
+    });
+    const writtenPowers=coloredPowers({safeSkill,title,capLabel,archiveHealth});
+    const extraBonus=coloredBonuses({doc,safeSkill,title,capLabel,capPrefix,isCap,canList,oldAbilityTail,archiveHealth});
     function oldAbilityTail(seq,index,rowEnd){
       let last=rowEnd,partial=false;
       const list=seq[index]?.nodes.length===1&&seq[index].nodes[0];
@@ -232,7 +238,6 @@
     function capLabel(){const n=doc.createElement('span');n.className='bestiaire-champ';n.textContent='Capacités spéciales';return n;}
     // Les bonus d'attaque intitulés « Vitesse » ne sont pas un champ de fiche.
     const speedLine=s=>/^vitesse\s*:/i.test(s)&&!/^vitesse\s*:\s*(?:peut (?:attaquer|lancer|taper)|attaque|tape)\s+(?:deux|2)\s+(?:fois|dés)\b/i.test(s);
-    // @include legacy/lignes-colorees.js
     const rows=[],headings=new Set(),counts={speed:0,damage:0};
     for(const block of blocks){
       const seq=duelSides(archiveLines(block));let proof=null;
@@ -262,7 +267,7 @@
           if(crossTail.partial||lastIndex<0||sub.slice(lastIndex+1).some(r=>r.text))continue;
           crossed=shell;
           if(crossTail.list){
-            // Preserve a whole-list strike in the HUD; the source stays intact.
+            // Conserver la liste barrée dans le HUD et laisser la source intacte.
             const copy=archiveCopy(crossTail.list);
             for(const li of copy.querySelectorAll(':scope > li')){
               const bar=doc.createElement('s');bar.append(...Array.from(li.childNodes));li.append(bar);
@@ -274,7 +279,7 @@
         const speed=field(a,'vitesse')||field(b,'vitesse'),damage=field(a,'dégâts')||field(b,'dégâts');
         if(!speed||!damage||Number(hp.typed)+Number(speed.typed)+Number(damage.typed)<2&&!numberedAlly(hp,speed,damage,seq,i)||
            !(field(a,'vitesse')&&field(b,'dégâts')||field(a,'dégâts')&&field(b,'vitesse')))continue;
-        // A completely modern native triplet is not a reason to run this fallback.
+        // Un triplet moderne ne suffit pas à justifier cette reprise.
         const colored=[hp,speed,damage].some(f=>is(f.source,'font[color]'));
         const underlined=[a,b].some(r=>r.nodes.some(n=>is(n,'u')&&/^(?:vitesse|dégâts?)$/i.test(trim(n.textContent))));
         if(!colored&&!underlined&&![hp,speed,damage].every(f=>!!f.source&&stat(f.source)===f.kind))continue;
@@ -328,8 +333,7 @@
           if(decorate(sep,'data-fdc-versus'))compactEdges(sep);
         }
       }
-      legend(root,cards.at(-1),markAbilities(cards),cards,false);
-      refused.delete(root);return cards.length;
+      return finishArchive(root,cards);
     }catch(error){restore(root);throw error}
   }
 

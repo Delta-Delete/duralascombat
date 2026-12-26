@@ -1,7 +1,3 @@
-  function saveRepair(root,revert){
-    if(!repairs.has(root))repairs.set(root,[]);
-    repairs.get(root).push(revert);
-  }
   // Une liste mal fermée peut englober le bandeau adverse et le début
   // de la première fiche barrée. La capacité de celle-ci et les autres
   // fiches barrées sont alors deux frères du premier li.

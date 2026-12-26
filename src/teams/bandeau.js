@@ -2,11 +2,6 @@
   const plainTeam=/^(vitesse[^:\n]{1,80}\s*:\s*)(\d[\d \u00a0\u202f]*|auto)$/i;
   const named=/^(?:[Vv]itesse|VITESSE) (?:des? |du |de la |de l['’])?[A-ZÀ-ÖØ-ÞŒ][\p{L}\d’' .-]{1,60}$/u;
   const sideSpeed=/^vitesse(?: totale)? (?:du (?:joueur|groupe)|des (?:joueurs|ennemis|alliés|adversaires)|de la (?:gargoulue|meute)|(?:de l'|d')équipe(?: ennemie| adverse| alliée| des (?:joueurs|ennemis|alliés|adversaires)))$/i;
-  const integer=s=>{
-    if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(s.trim()))return null;
-    const v=Number(s.replace(/\s+/g,''));
-    return Number.isSafeInteger(v)?v:null;
-  };
   function groupLabel(text,explicit,combat){
     const t=text.trim().replace(/\s*:\s*$/,'');
     if(!t||t.length>90)return false;
@@ -129,5 +124,40 @@
       while(is(n,'em,i,b,span') && !is(n,'[data-fdc-sep],.combat-séparation') &&
           !is(n,excluded) && n.querySelector('[data-fdc],[data-fdc-team],.combat-séparation,.bestiaire-séparation,[data-fdc-versus],[data-fdc-camp]') && n.firstChild)n=n.firstChild;
       yield n;
+    }
+  }
+
+  function teamBanners(root,cards){
+    const combat=cards.length>=2&&root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre')?root:null;
+    const fresh=[];
+    for(const speed of Array.from(root.querySelectorAll(fast))){
+      const t=teamLine(speed,root,combat);
+      if(t)fresh.push(t);
+    }
+    // Certains anciens messages réunissent le libellé et la valeur en un seul texte.
+    if(cards.length)for(const e of root.querySelectorAll('em,i,.vitesse-equipe')){
+      if(e.children.length||!active(e)||e.closest(strike)||concealed(e,root))continue;
+      // Sur les anciens arbitrages l'italique peut s'arrêter avant le nombre.
+      const tail=e.nextSibling;
+      if(tail?.nodeType===3&&(!e.previousSibling||line(e.previousSibling)||
+         is(e.previousSibling,'.titre,[data-fdc-title],[data-fdc],[data-fdc-camp],[data-fdc-versus],.combat-séparation,.bestiaire-séparation,hr'))&&line(tail.nextSibling)&&
+         groupLabel(e.textContent,e.matches('.vitesse-equipe'),combat)){
+        const pair=/^(\s*:\s*)(\d[\d \u00a0\u202f]*|auto)\s*$/i.exec(tail.data);
+        if(pair&&(integer(pair[2])!==null||key(pair[2])==='auto')){
+          fresh.push(banner(root,[e,tail],true,null,pair));continue;
+        }
+      }
+      const match=e.textContent.trim().match(plainTeam);
+      if(!match||!groupLabel(match[1],e.matches('.vitesse-equipe'),combat))continue;
+      fresh.push(banner(root,[e],true,null,match));
+    }
+    return {combat,fresh};
+  }
+  function teamBeforeCard(root,card,{combat,fresh}){
+    compactAfterRule(card);
+    const prior=step(card,'previousSibling');
+    if(prior?.nodeType===3&&!concealed(card,root)&&(line(prior.previousSibling)||!prior.previousSibling)){
+      const plain=prior.textContent.trim().match(plainTeam);
+      if(plain&&groupLabel(plain[1],false,combat))fresh.push(banner(root,[prior],true,null,plain));
     }
   }

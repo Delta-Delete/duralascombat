@@ -6,17 +6,32 @@ import { assemble, sources } from './assembler.mjs';
 export function build(root, args) {
   // La commande de consultation ne doit jamais recréer hud.js, même sans argument.
   if (args[0] === '--source') {
-    if (args[1] === '--uses' && args.length === 3) args = args.slice(1);
+    if (['--uses','--used-by'].includes(args[1]) && args.length === 3) args = args.slice(1);
+    else if (args[1] === '--graphe' && args.length === 2) args = args.slice(1);
     else if (args.length === 2) args = ['--line', args[1]];
-    else throw Error('Usage • npm run source -- 4040 ou npm run source -- --uses legacy/couleurs.js');
+    else throw Error('Usage • npm run source -- <ligne | --graphe | --uses chemin | --used-by chemin>');
   }
   const bundle = join(root, 'hud.js');
   const { code, included, origins, imports } = assemble(sources(join(root, 'src')));
-  if (args[0] === '--uses' && args.length === 2) {
+  if (args[0] === '--graphe' && args.length === 1) {
+    const graph = {};
+    for (const file of [...included].sort()) {
+      graph[file] = Object.fromEntries(
+        [...(imports.get(file) ?? [])].sort(([a],[b]) => a.localeCompare(b, 'fr'))
+          .map(([source, names]) => [source, [...names].sort()]));
+    }
+    return JSON.stringify(graph, null, 2);
+  }
+  if (['--uses','--used-by'].includes(args[0]) && args.length === 2) {
     const name = args[1].replace(/^src\//, '');
     if (!included.has(name)) throw Error('Source inconnue ' + args[1]);
-    const links = imports.get(name);
-    if (!links) return 'src/' + name + ' • aucune dépendance entre fichiers';
+    const links = new Map();
+    if (args[0] === '--uses') {
+      for (const [file, names] of imports.get(name) ?? []) links.set(file, names);
+    } else {
+      for (const [file, deps] of imports) if (deps.has(name)) links.set(file, deps.get(name));
+    }
+    if (!links.size) return 'src/' + name + ' • aucune dépendance entre fichiers';
     return [...links.keys()].sort().map(file =>
       'src/' + file + ' • ' + [...links.get(file)].sort().join(', ')).join('\n');
   }
@@ -40,7 +55,7 @@ export function build(root, args) {
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }
-  } else throw Error('Arguments attendus pour build.mjs [--check | --line N | --uses chemin]');
+  } else throw Error('Arguments attendus pour build.mjs [--check | --line N | --graphe | --uses chemin | --used-by chemin]');
   return 'hud.js ' + (args.length ? 'vérifié' : 'reconstruit') +
     ' • ' + included.size + ' sources • ' + origins.length + ' lignes • ' + Buffer.byteLength(code) + ' octets';
 }

@@ -1,24 +1,6 @@
-  function reject(root){
-    restore(root);refused.add(root);
-    return 0;
-  }
-  function incomplete(root){
-    // Une ligne de vitesse ou de dégâts non rattachée signale une fiche
-    // incomplète. Les mentions de stats en prose et les engins à PV seuls
-    // ne sont pas des fiches de combattant.
-    for(const n of root.querySelectorAll(header)){
-      if(active(n)&&!concealed(n,root)&&!n.closest('li')&&/^(vitesse|dégâts?|absorption|soins?)$/.test(trim(n.textContent)))return true;
-    }
-    for(const hp of root.querySelectorAll(vital)){
-      if(!active(hp)||concealed(hp,root)||hp.closest('li')||effect(hp))continue;
-      const name=hp.previousElementSibling;
-      if(bareName(name)&&step(name)===hp&&hp.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(hp.previousSibling.data))return true;
-    }
-    return false;
-  }
   function enhance(root,{showLegend=false,fiche=false,legacyPartial=false}={}){
     if(!root||root.closest?.(excluded))return 0;
-    const done=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    const done=ownedCards(root);
     if(done.length)return done.length;
     refused.delete(root);
     try{
@@ -48,7 +30,7 @@
       const count=render(root,hunt,fiche,legacyPartial);
       if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root);
       if((!fiche&&count&&incomplete(root)&&!partialArchives.has(root))||(rules.some(n=>!ornaments.has(n))&&!partialArchives.has(root)))return reject(root);
-      const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+      const cards=ownedCards(root);
       for(const card of cards){
         const divider=originals.get(card)?.emptyBefore;
         if(divider&&!ornaments.has(divider)&&!partialArchives.has(root))return reject(root);

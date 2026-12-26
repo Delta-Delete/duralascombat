@@ -1,12 +1,3 @@
-  const siegeEngine=name=>/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(name);
-  function healthOnlyValue(text){
-    const t=text.trim();
-    if(ko(t))return true;
-    const wrapped=/^\{\s*([^{}]+?)\s*\}$|^\(\s*([^()]+?)\s*\)$/.exec(t);
-    const value=(wrapped?(wrapped[1]||wrapped[2]):t).trim();
-    const match=/^(\d+(?:[ \u00a0\u202f]\d{3})*)(?:\s*(pv|points? de vie|vies?)(?:\s+restantes?)?)?$/iu.exec(value);
-    return !!match&&integer(match[1])!==null;
-  }
   function fallenInvocation(root,hp,fiche){
     if(fiche||!is(hp.parentElement,strike)||hp.closest('ul,li,ol')||!active(hp)||concealed(hp,root)||!newFormatAllowed(hp))return;
     const bar=hp.parentElement,shell=bar?.parentElement,name=hp.previousElementSibling,colon=hp.previousSibling;
@@ -78,4 +69,13 @@
         Array.from(n.querySelectorAll(vital)).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v))))return;
     // Un PV en nombre de vies reste la valeur publiée ; aucun zéro de vitesse/dégâts n'est créé.
     return {name,healthOnly:true,auxiliary:true,noPortrait:!!totem,out:ko(hp.textContent),health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,...tail};
+  }
+
+  function readAuxiliaries(root,fiche){
+    const attested=Array.from(root.querySelectorAll('[data-fdc],.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe')).some(n=>
+      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||isCombatTitle(n.textContent)));
+    if(attested)for(const hp of Array.from(root.querySelectorAll(vital))){
+      const card=readHealthOnly(root,hp,fiche)||fallenInvocation(root,hp,fiche);
+      if(card)build(card);
+    }
   }

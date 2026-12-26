@@ -333,7 +333,6 @@
           if(decorate(el,'data-fdc-versus'))compactEdges(el);
         }
       }
-      legend(root,cards.at(-1),markAbilities(cards.concat(independent)),cards,false);
-      refused.delete(root);return cards.length;
+      return finishArchive(root,cards,independent);
     }catch(error){restore(root);throw error}
   }

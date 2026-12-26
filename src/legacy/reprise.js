@@ -11,20 +11,27 @@
       const cards=candidates.map(build);
       recognizeZeroKO(cards,false);
       for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
-      const states=markAbilities(cards);
-      legend(root,cards.at(-1),states,cards,false);
-      refused.delete(root);
-      return cards.length;
+      return finishArchive(root,cards);
     }catch(error){restore(root);throw error}
   }
-  function enhancePostEstablished(root,{fiche=false}={}){
-    const count=enhancePostNative(root,{fiche});
+  function enhancePostEstablished(root,options){
+    const {fiche}=options;
+    const count=enhancePostNative(root,options);
     if(count||fiche||!refused.has(root)||!root.matches('.postbody')||root.closest(excluded)||!independentArchive(root)||!archiveProof(root))return count;
     repairArchiveExtras(root);
     // Le second essai ne convertit que les cartes que le lecteur normal sait lire.
     // Deux triplets indépendants sont la preuve d'un combat, pas d'un inventaire.
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>archivedTriplet(n,root));
-    if(heads.length<2){restore(root);refused.add(root);return 0;}
-    return enhancePostNative(root,{fiche:false,legacyPartial:true})||archiveSubset(root);
+    if(heads.length<2)return reject(root);
+    return enhancePostNative(root,{...options,legacyPartial:true})||archiveSubset(root);
   }
 
+  function archivedTriplet(hp,root){
+    // Un li de capacité non refermé peut envelopper une fiche complète.
+    // Ne jamais prendre pour témoin un triplet masqué ou cité.
+    if(hp.closest(untouched)||concealed(hp,root,true))return false;
+    if(legacyTriplet(hp))return true;
+    if(!active(hp))return false;
+    const c=parse(hp,root);
+    return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
+  }

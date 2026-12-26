@@ -14,16 +14,6 @@
       step(hp)===s&&step(speed)===d&&pair(name,hp)&&pair(s,speed)&&pair(d,damage)&&
       is(s,header)&&trim(s.textContent)==='vitesse'&&is(d,header)&&trim(d.textContent)==='dégâts';
   }
-  // Une mention barrée en fin de pouvoir conserve son identité et ses PV.
-  // Elle ne doit contenir ni champ supplémentaire ni deuxième personnage.
-  function crossedZero(item,hp){
-    const bar=hp.parentElement,shell=bar?.parentElement,name=bar?.firstChild;
-    return is(hp,vital)&&hp.attributes.length===1&&!hp.children.length&&hp.textContent.trim()==='0'&&
-      is(bar,strike)&&!bar.attributes.length&&is(shell,'span')&&!shell.attributes.length&&shell.childNodes.length===1&&
-      item.lastChild===shell&&line(shell.previousSibling)&&is(name,'strong.bestiaire-nom')&&name.attributes.length===1&&
-      !name.children.length&&!!name.textContent.trim()&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
-      name.nextSibling.nextSibling===hp&&!step(hp)&&bar.children.length===2&&!displayHidden(hp);
-  }
   function archivedAbilityEnd(n){
     return !n||boundary(n)||is(n,header)&&lootHeading.test(n.textContent)||
       bareName(n)&&stat(step(n))==='vitalité'||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature');

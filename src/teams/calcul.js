@@ -161,3 +161,34 @@
     if(!Number.isSafeInteger(sum))uncertain='valeur';
     return uncertain?result(null,uncertain):result(sum);
   }
+
+  // Un séparateur n’est retenu que si la lecture du camp mène à une autre carte.
+  function separateTeamCards(root,card){
+    let sep=step(card);
+    while(blade(sep)){
+      decorate(sep,'data-fdc-lame');
+      sep=step(sep);
+    }
+    if(!separator(sep))return;
+    const next=following(card,root);
+    let neighbor;
+    for(const n of next){if(!skip(n)){neighbor=n;break}}
+    if(!is(neighbor,'[data-fdc]')||!originals.has(neighbor))return;
+    const marker=sep.ownerDocument.createElement('span');
+    marker.dataset.fdcSep='1';originals.set(marker,{nodes:[sep],saved:[]});
+    sep.before(marker);marker.append(sep);
+  }
+  function applyTeamTotals(fresh,fiche){
+    // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.
+    for(const b of fresh){
+      compactAfterRule(b);
+      const r=compare(b),s=originals.get(b);
+      if(fiche||!r.automatic)continue;
+      if(r.total===null||s.value.children.length){
+        b.dataset.calcul='indisponible';continue;
+      }
+      s.saved.push([s.value,Array.from(s.value.childNodes)]);
+      s.value.textContent=String(r.total);
+      b.dataset.calcul='auto';
+    }
+  }

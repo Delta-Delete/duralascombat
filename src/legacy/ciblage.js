@@ -13,3 +13,9 @@
   function exactTurn(root,rule,rendered=false){
     return archiveHas(root,rule)&&archiveContext(root,rendered);
   }
+
+  function combatDetail(label){
+    const root=label.closest('.postbody');
+    return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
+      !label.children.length&&label.attributes.length===1;
+  }

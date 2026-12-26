@@ -561,3 +561,23 @@ test('Un aperçu de galerie garde sa carte sans légende', () => {
   hud.restore(root);
   assert.equal(root.outerHTML, original);
 });
+
+test('Le mode aperçu reste propre à chaque instance, même après retrait du script', async () => {
+  const { scope } = await render({});
+  const forumHUD = scope.DuralasHUD;
+  assert.ok(forumHUD);
+  assert.equal(forumHUD.abilityClasses, undefined);
+  const a = makePreview(), b = makePreview();
+  a.document.currentScript.removeAttribute('data-simulateur');
+  a.document.currentScript.remove();
+  for (const { document, hud } of [a,b]) {
+    document.body.innerHTML = gallery;
+    const root = document.querySelector('.postbody');
+    assert.equal(forumHUD.enhancePost(root, { preview:true }), 0);
+    assert.equal(hud.enhancePost(root, { preview:false }), 1);
+    assert.equal(root.querySelectorAll('[data-fdc]').length, 1);
+    assert.equal(root.querySelector('[data-fdc-legend]'), null);
+    hud.restore(root);
+    assert.equal(root.outerHTML, gallery);
+  }
+});

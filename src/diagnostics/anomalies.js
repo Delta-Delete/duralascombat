@@ -82,3 +82,25 @@
     }
     return issues;
   }
+
+  function incomplete(root){
+    // Une ligne de vitesse ou de dégâts non rattachée signale une fiche
+    // incomplète. Les mentions de stats en prose et les engins à PV seuls
+    // ne sont pas des fiches de combattant.
+    for(const n of root.querySelectorAll(header)){
+      if(active(n)&&!concealed(n,root)&&!n.closest('li')&&/^(vitesse|dégâts?|absorption|soins?)$/.test(trim(n.textContent)))return true;
+    }
+    for(const hp of root.querySelectorAll(vital)){
+      if(!active(hp)||concealed(hp,root)||hp.closest('li')||effect(hp))continue;
+      const name=hp.previousElementSibling;
+      if(bareName(name)&&step(name)===hp&&hp.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(hp.previousSibling.data))return true;
+    }
+    return false;
+  }
+
+  function flagPartialArchive(root,cards){
+    if(cards.length&&(incomplete(root)||Array.from(root.querySelectorAll(legacyRule)).some(n=>active(n)&&!ornaments.has(n)))&&
+       cards.some(c=>c.querySelector('.fdc-head > .fdc-stats > .vitesse')&&c.querySelector('.fdc-head > .fdc-stats > .dégâts,.fdc-head > .fdc-stats > .absorption,.fdc-head > .fdc-stats > .soin,.fdc-head > .fdc-stats > .soins'))){
+      partialArchives.add(root);
+    }
+  }

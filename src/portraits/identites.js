@@ -1,4 +1,3 @@
-  const key = s => String(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');
   const presets=new Map(), aliases=new Map(), variants=new Map(), profiles=new Map();
   // Les variantes ne servent qu'à trouver l'image. Le texte de la fiche reste intact.
   const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae')
@@ -8,16 +7,6 @@
   function index(map,label,id){
     // Deux portraits partagent une variante : la laisser ambiguë, quel que soit l'ordre du registre.
     if(label)map.set(label,map.has(label)&&map.get(label)!==id?null:id);
-  }
-  for(const p of (global.DuralasPortraits||[])){
-    const id=key(p.name);
-    presets.set(id,p);
-    for(const label of [id,...(p.aliases||[]).map(key)]){
-      if(label!==id)index(aliases,label,id);
-      const simple=fold(label);
-      index(variants,words(simple),id);
-      index(variants,simple.replace(joiner,'$1'),id);
-    }
   }
   function lookup(name){
     if(presets.has(name)||profiles.has(name))return name;
@@ -77,7 +66,20 @@
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
   const validOpacity=value=>Number.isInteger(value)&&value>=0&&value<=100;
   const opacity=(value,fallback=toneDefaults.opacity)=>validOpacity(value)?value:fallback;
-  const tone={...toneDefaults,opacity:opacity(global.DuralasOpacity)};
+  const tone={...toneDefaults};
+  function loadPortraits(portraits,initialOpacity){
+    tone.opacity=opacity(initialOpacity);
+    for(const p of portraits){
+      const id=key(p.name);
+      presets.set(id,p);
+      for(const label of [id,...(p.aliases||[]).map(key)]){
+        if(label!==id)index(aliases,label,id);
+        const simple=fold(label);
+        index(variants,words(simple),id);
+        index(variants,simple.replace(joiner,'$1'),id);
+      }
+    }
+  }
   function getProfile(name){
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
     return profile && {...profile,...tone,opacity:opacity(profile.portraitOpacity,tone.opacity)};

@@ -7,16 +7,6 @@
        !bar.textContent.trim()||name.textContent.trim()!==bar.textContent.trim())return false;
     return reportedLosses(hp);
   }
-  // Ces pertes sont des annotations du juge séparées du zéro d’origine.
-  // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
-  function reportedLosses(hp){
-    const value=hp.querySelector(':scope > .fdc-reading'),note=value?.lastChild;
-    if(!is(note,'.fdc-note')||!note.children.length||value.childNodes.length!==2||
-       value.firstChild.nodeType!==3||value.firstChild.data.trim()!=='0'||concealed(value,hp.parentElement,true))return false;
-    return Array.from(note.childNodes).every(n=>n.nodeType===3?!n.data.trim():
-      is(n,'font[color]')&&!n.children.length&&/^(?:red|#ff0000)$/i.test(n.getAttribute('color'))&&
-      /^\s*[-−]\d{1,8}\s*$/.test(n.textContent)&&!concealed(n,value,true));
-  }
   // Un libellé de remplacement ajouté par le HUD (« Soin 0 ») ne change
   // pas la valeur de l'action. Ne retirer ce libellé que sur une copie.
   function zeroAction(value){
@@ -25,13 +15,6 @@
       value.firstChild.remove();
     }
     return effective(value)==='0';
-  }
-  // Les unités de vitalité et le maximum explicite font partie de la
-  // mesure. Un maximum nul, incomplet ou ambigu ne valide pas un zéro.
-  function zeroHealth(text){
-    if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
-    const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
-    return !!ratio&&integer(ratio[1])>0;
   }
   function recognizeZeroKO(cards,fiche){
     if(fiche)return;

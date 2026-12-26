@@ -6,7 +6,6 @@
     const row=lootOwners.get(n);
     return !!row&&originals.has(row);
   }
-  const lootHeading=/^\s*butins?\s*(?:[?:]\s*)?(?:au choix\s*[:?]?)?\s*$/iu;
   function readLoot(root,cards){
     const doc=root.ownerDocument;
     const inline='u,b,strong,span,font,small,em,i,a,s,del,strike,img,sup,sub';

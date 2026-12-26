@@ -1,3 +1,4 @@
+  const siegeEngine=name=>/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(name);
   function bareName(n){
     const oldName=is(n,'strong.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&
       n.textContent.trim().length<=100&&!/^(?:vitalité|vitesse|dégâts?|aura|absorption|soin|capacités? spéciales?|bonus|butins?)$/i.test(trim(n.textContent))&&
@@ -27,11 +28,6 @@
        (is(media,'a')&&!/^https:\/\//i.test(media.getAttribute('href')||''))||
        [media,image].some(n=>Array.from(n.attributes).some(a=>/^on/i.test(a.name))))return;
     return {start:center,end:hp,name,media,out:ko(effective(hp)),parents:[center,name]};
-  }
-  function newFormatAllowed(n,rendered=false){
-    if(n?.nodeType!==1||n.closest(archiveBlockers)||!rendered&&n.closest(combatCards))return false;
-    const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
-    return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }
   // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
   function heading(hp,root,hunt){

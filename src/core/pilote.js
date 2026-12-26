@@ -11,7 +11,7 @@
   // @include core/moteur.js
   // Le simulateur partage le lecteur et le registre du forum, sans parcourir la page.
   if(script.hasAttribute?.('data-simulateur')){
-    script.duralasPreview=(registre,base,revision)=>moteur(lireRegistre(registre,https(base),revision),registre.opacity);
+    script.duralasPreview=(registre,base,revision)=>moteur(lireRegistre(registre,https(base),revision),registre.opacity,true);
     return;
   }
   script.duralasStart=async function(base,revision){

@@ -48,3 +48,8 @@
       }finally{if(!group)item.append(...tail)}
     }
   }
+
+  function readSpecialFighters(root){
+    if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
+    if(Array.from(root.querySelectorAll('strong[class]')).some(n=>deathText(n)))readDeaths(root);
+  }

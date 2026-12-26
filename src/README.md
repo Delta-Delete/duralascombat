@@ -25,9 +25,9 @@ La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `ass
 | Dossier | Responsabilité |
 | --- | --- |
 | [core](core) | Démarrage, registre, parcours des messages, conversion et restauration |
-| [detection](detection) | Sections autorisées, annuaire des fiches, candidats et exclusions |
+| [detection](detection) | Sections autorisées, annuaire des fiches, contexte, indices de combat et exclusions |
 | [parser](parser) | Lecture des nœuds, champs et limites d’un combattant |
-| [fighters](fighters) | En-têtes, fiches atypiques, vitalité seule et protections |
+| [fighters](fighters) | Constitution des groupes, en-têtes, fiches atypiques, invocations, vitalité seule et protections |
 | [stats](stats) | Valeurs, états et reconnaissance du K.O. |
 | [teams](teams) | Bandeaux, périmètre et vitesse de chaque équipe |
 | [abilities](abilities) | Lecture des capacités, marqueurs et états combinés |
@@ -40,9 +40,11 @@ Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L�
 
 ## Comment fonctionne le découpage
 
-La commande `npm run source -- --uses legacy/couleurs.js` énumère les dépendances directes. Voir le [guide des dépendances](../docs/dependances.md) pour les limites de l’analyse et les règles de lecture partagées.
+La commande `npm run source -- --uses legacy/couleurs.js` énumère les dépendances directes. L’option `--used-by` permet de remonter aux utilisateurs d’un fragment. Voir le [guide des dépendances](../docs/dependances.md) pour le graphe complet, ses limites et le contrôle des cycles.
 
-Le [pilote](core/pilote.js) regroupe les fonctions de démarrage et construit le [moteur](core/moteur.js). Celui-ci crée une portée privée par instance. Le forum et le simulateur utilisent la même logique. Les fichiers d’une même portée peuvent encore utiliser les fonctions et variables partagées. Les dépendances entre fonctions ne sont donc pas toutes explicites. Ce découpage permet de les isoler progressivement en conservant l’ordre d’origine.
+Le [pilote](core/pilote.js) construit une instance du [moteur](core/moteur.js) par registre. Il fixe le mode forum ou aperçu à la création. Le simulateur, les galeries et le suivi peuvent ainsi réutiliser les lecteurs sans activer le HUD du forum. Les fragments partagent des noms dans une portée privée.
+
+Pour suivre un message ordinaire, partir de la [lecture](core/lecture.js) puis de la [conversion du message](core/message.js). La [préparation des archives](legacy/preparation.js) applique les corrections réversibles avant la [détection du combat](detection/rencontre.js). Le [rendu](render/combat.js) coordonne la [constitution du groupe](fighters/groupe.js), les états, le butin et les équipes. La [restauration](core/restauration.js) conserve les nœuds d’origine pour chaque instance.
 
 L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `// @include dossier/fichier.js` par son fichier. Les lignes de commentaires de développement isolées (`//`) sont omises du fichier livré. Acorn les identifie avant le découpage. Les commentaires de bloc, les notices de licence, les directives spéciales, les textes des chaînes et chaque ligne de code restent intacts. La commande `npm run source -- 4040` retrouve le fichier et la ligne de départ après cette réduction.
 

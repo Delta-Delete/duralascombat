@@ -1,3 +1,26 @@
+  // Un entier de combat peut employer des espaces comme séparateurs de milliers.
+  const integer=s=>{
+    if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(s.trim()))return null;
+    const v=Number(s.replace(/\s+/g,''));
+    return Number.isSafeInteger(v)?v:null;
+  };
+  // Les unités de vitalité et le maximum explicite font partie de la
+  // mesure. Un maximum nul, incomplet ou ambigu ne valide pas un zéro.
+  function zeroHealth(text){
+    if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
+    const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
+    return !!ratio&&integer(ratio[1])>0;
+  }
+  // Ces pertes sont des annotations du juge séparées du zéro d’origine.
+  // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
+  function reportedLosses(hp){
+    const value=hp.querySelector(':scope > .fdc-reading'),note=value?.lastChild;
+    if(!is(note,'.fdc-note')||!note.children.length||value.childNodes.length!==2||
+       value.firstChild.nodeType!==3||value.firstChild.data.trim()!=='0'||concealed(value,hp.parentElement,true))return false;
+    return Array.from(note.childNodes).every(n=>n.nodeType===3?!n.data.trim():
+      is(n,'font[color]')&&!n.children.length&&/^(?:red|#ff0000)$/i.test(n.getAttribute('color'))&&
+      /^\s*[-−]\d{1,8}\s*$/.test(n.textContent)&&!concealed(n,value,true));
+  }
   // Un état complet peut préciser le tour ou une variation. Une condition ou
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
   // Un même libellé est narratif dans un titre et décisif dans les PV.
@@ -111,4 +134,21 @@
     // Une valeur barrée suivie d’une flèche vide ne permet pas de trancher.
     // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
     return healthResult(text,hidden,hp);
+  }
+
+  function effective(el){
+    if(is(el,vital))return healthReading(el).text;
+    if(!el.querySelector(strike))return el.textContent.trim();
+    const clone=el.cloneNode(true);
+    clone.querySelectorAll(strike).forEach(n=>n.remove());
+    return clone.textContent.trim();
+  }
+
+  function healthOnlyValue(text){
+    const t=text.trim();
+    if(ko(t))return true;
+    const wrapped=/^\{\s*([^{}]+?)\s*\}$|^\(\s*([^()]+?)\s*\)$/.exec(t);
+    const value=(wrapped?(wrapped[1]||wrapped[2]):t).trim();
+    const match=/^(\d+(?:[ \u00a0\u202f]\d{3})*)(?:\s*(pv|points? de vie|vies?)(?:\s+restantes?)?)?$/iu.exec(value);
+    return !!match&&integer(match[1])!==null;
   }

@@ -44,6 +44,6 @@
     try{
       const cards=rows.map(build);decorateTitle(title,cards);
       if(decorate(separators[0],'data-fdc-versus'))compactEdges(separators[0]);
-      legend(root,cards.at(-1),markAbilities(cards),cards,false);refused.delete(root);return cards.length;
+      return finishArchive(root,cards);
     }catch(error){restore(root);throw error}
   }

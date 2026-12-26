@@ -1,6 +1,5 @@
   // La classe de la capacité reste celle du forum. Le picto et le rappel
   // sont déduits ensemble pour que les états combinés restent cohérents.
-  const legends=new WeakSet();
   const nestedAbilities=new WeakMap();
   const stateNames=[
     ['normal','Actif'],['shield','Imblocable'],['inactive','Inactif'],['shield-inactive','Imblocable inactif'],

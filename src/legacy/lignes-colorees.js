@@ -1,6 +1,6 @@
-    // Un titre JcJ doit désigner les deux combattants, dans l'ordre et de
-    // part et d'autre d'une séparation visible. Le sigle seul ne suffit pas.
-    const jcjTitle=s=>/^\[jcj\]\s*([^<>\[\]:]{1,100})\s+contre\s+([^<>\[\]:]{1,100})$/i.exec(s);
+  // Le lecteur d’une ligne reçoit les règles de ce message. Aucun accès
+  // implicite aux variables locales du parcours des archives colorées.
+  function coloredLines({root,doc,text,clean,safeSkill,visible,lines,title,nameOK,field,isCap}){
     function confirmedDuel(heading,duel,rows){
       const pair=rows.filter(r=>r.archiveHeading===heading);
       if(pair.length!==2||key(duel[1])===key(duel[2])||
@@ -131,3 +131,5 @@
       }
       return false;
     }
+    return {confirmedDuel,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly};
+  }

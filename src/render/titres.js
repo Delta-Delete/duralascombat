@@ -1,5 +1,5 @@
-  const versus=s=>/^(contre|versus|vs\.?)\s*:?$/i.test((s||'').trim());
   // Ne modifier ni les liens de mention, ni les autres titres du message.
+  const questTitles=new WeakSet();
   const ornaments=new WeakMap();
   function duelTitleNames(title){
     return key(title.textContent).replace(/^\[pnj\]\s*/i,'').split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
@@ -23,15 +23,7 @@
     }
     return names.size>=2&&sides.every(s=>names.has(s))&&sides[0]!==sides[1];
   }
-  const active=n=>!n.closest(excluded)&&!displayHidden(n);
-  const legacyRule='.bestiaire-séparation';
-  const inlineRule=n=>is(n,'div[style],center[style]')&&
-    /(?:^|;)\s*border-bottom\s*:\s*\d+(?:\.\d+)?px\s+solid\b/i.test(n.getAttribute('style'))&&versus(n.textContent);
-  const simpleRule=n=>Array.from(n.querySelectorAll('*')).every(el=>is(el,'br,center,div[align],div:not([class])')&&
-    Array.from(el.attributes).every(a=>a.name==='align'||a.name==='style'));
-  const opposition=n=>is(n,'div.titre2,div.combat-séparation,div.bestiaire-séparation')||inlineRule(n);
   const camps='div.titrerace,strong.equipe';
-  const historical='div.titre2,div.combat-séparation,div.bestiaire-séparation,div[style],center[style]';
   // Traques en BBCode : le bloc doit posséder titre, deux camps et séparateur.
   // Un « versus » dans le récit ne doit jamais suffire à activer le HUD.
   function centeredHunt(root){
@@ -165,9 +157,30 @@
     return is(n,'img')&&!n.closest(excluded)&&!boundary(n)&&
       /^https:\/\/2img\.net\/r\/hpimg\d+\/pics\/\d+Lames?(?:Carreaux?|Coeurs?|Piques?|Trefles?)\.(?:jpe?g|png|gif|webp)$/i.test(n.getAttribute('src')||'');
   }
-  const boundary=n=>is(n,'.combat-séparation,.bestiaire-séparation,[data-fdc-camp],[data-fdc-versus],hr,[data-fdc-team],.signature,.post-signature,.signature_div') ||
-    (n?.nodeType===3&&originals.get(step(n,'previousSibling'))?.mirageEnd===n)||
-    (is(n,'.titre2')&&versus(n.textContent))||inlineRule(n)||
-    (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
-    ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
-    (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
+
+  function decorateCenteredDividers(root,separators){
+    for(const n of separators){
+      if(!visibleMarker(n,root))continue;
+      const peers=Array.from(n.parentElement.children).filter(v=>originals.has(v)&&v.matches('[data-fdc]'));
+      if(peers.some(v=>v.compareDocumentPosition(n)&4)&&peers.some(v=>v.compareDocumentPosition(n)&2)){
+        decorate(n,'data-fdc-versus');compactEdges(n);
+      }
+    }
+  }
+
+  function decorateEncounter(root,hunt,cards){
+    if(hunt&&cards.length){
+      const {block,title,sep}=hunt;
+      const entries=Array.from(block.querySelectorAll('[data-fdc],div[align="center"]')).filter(n=>n===sep||cards.includes(n));
+      if(entries.indexOf(sep)<1||entries.at(-1)===sep)return false;
+      decorateTitle(title,cards);
+      const saved=decorate(sep,'data-fdc-versus');
+      if(saved){
+        const old=sep.firstChild,word=sep.ownerDocument.createTextNode('Versus');
+        saved.push([word,old]);old.replaceWith(word);compactEdges(sep);
+      }
+    }
+    if(cards.length)for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
+    if(cards.length)decorateCamps(root,cards);
+    return true;
+  }

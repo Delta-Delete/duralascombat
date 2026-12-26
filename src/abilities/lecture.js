@@ -5,11 +5,6 @@
   function exposedContent(container,selector){
     return Array.from(container.querySelectorAll(selector)).filter(n=>!n.closest(reservedZones));
   }
-  function combatDetail(label){
-    const root=label.closest('.postbody');
-    return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
-      !label.children.length&&label.attributes.length===1;
-  }
   // Un même libellé peut introduire plusieurs listes ou puces natives. Seules les suites
   // contiguës rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
   function adjacentAbilities(label,last,formatted=false){
@@ -227,7 +222,7 @@
       const equipped=markedOldPowers(label,first);
       if(equipped)return equipped;
     }
-    const mixed=archiveMixedRows(label,first,title);
+    const mixed=archiveMixedRows(label,first,title,abilities);
     if(mixed)return mixed;
     const explicitArchive=archiveExplicitRows(label,first,title);
     if(explicitArchive)return explicitArchive;

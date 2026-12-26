@@ -1,4 +1,3 @@
-  const questTitles=new WeakSet();
   function repairQuests(root){
     // L'Aura a parfois reçu la classe de Vitesse. Il faut une seconde ligne
     // Vitesse et des Dégâts distincts, dans une véritable fiche de combat.

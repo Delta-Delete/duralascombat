@@ -245,3 +245,7 @@
         noPortrait:true,healthOnly:true,out:hp.textContent.trim()==='0',label,loose,rows,none:!label});
     }
   }
+
+  function allowPartialRound(root){
+    return archiveContext(root)&&newFormatAllowed(root)&&!rawOpening.test(root.textContent);
+  }

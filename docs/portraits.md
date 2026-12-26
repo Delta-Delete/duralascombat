@@ -150,6 +150,8 @@ Mesures des premiers lots de la V4, avant l’extension du registre. Les 124 por
 
 Les originaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
 
+Conserver les anciennes adresses pour les sauvegardes et les liens directs. Le registre utilise aussi directement `art/vahresh.webp`. Sur une copie complète du dépôt, `npm run test:domaine -- portraits` vérifie les fichiers de l’[index historique de l’atelier](../outils/editeur/donnees/originaux.json), leur format et les empreintes disponibles. Le contrôle dans Chrome décode les portraits locaux du registre actif.
+
 ## Crédits
 
 Les [originaux et crédits des PNJ](https://delta-delete.github.io/duralascombat/renforts/sources/) reprennent les attributions indiquées dans le bestiaire. Les images des compagnons proviennent des publications du forum sur [Lyllith](https://www.lemondededuralas.org/t5310-les-secrets-de-carmina), [Zu’kun Gal](https://www.lemondededuralas.org/t5975-fiche-gig-gal-nam-kal) et [Ki-Gar](https://www.lemondededuralas.org/t1384p100-atelier-de-fusion). [Dougal Keane](https://www.lemondededuralas.org/u9rpgsheet) et [Circaën](https://www.lemondededuralas.org/u952) utilisent les images de leurs profils. Anor est représenté par son emblème.

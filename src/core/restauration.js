@@ -1,4 +1,15 @@
   const refused=new WeakSet(),repairs=new WeakMap(),partialArchives=new WeakSet();
+  const legends=new WeakSet();
+  function saveRepair(root,revert){
+    if(!repairs.has(root))repairs.set(root,[]);
+    repairs.get(root).push(revert);
+  }
+  // Les modifications provisoires restent locales au message. Restaurer les
+  // mêmes objets, y compris les nœuds texte et les liens déjà écoutés.
+  function rememberChildren(root,...parents){
+    const snapshots=parents.map(p=>[p,Array.from(p.childNodes)]);
+    saveRepair(root,()=>{for(const [p,nodes] of snapshots)p.replaceChildren(...nodes)});
+  }
   function restore(root){
     refused.delete(root);partialArchives.delete(root);
     root.querySelectorAll('[data-fdc-legend]').forEach(el=>{
@@ -17,4 +28,9 @@
     root.querySelectorAll('[data-fdc],[data-fdc-team],[data-fdc-sep]').forEach(undo);
     for(const revert of (repairs.get(root)||[]).reverse())revert();
     repairs.delete(root);
+  }
+
+  function reject(root){
+    restore(root);refused.add(root);
+    return 0;
   }

@@ -66,15 +66,6 @@
       (is(n,'.titre,.titrerace')?(isCombatTitle(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
-  function archivedTriplet(hp,root){
-    // Un li de capacité non refermé peut envelopper une fiche complète.
-    // Ne jamais prendre pour témoin un triplet masqué ou cité.
-    if(hp.closest(untouched)||concealed(hp,root,true))return false;
-    if(legacyTriplet(hp))return true;
-    if(!active(hp))return false;
-    const c=parse(hp,root);
-    return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
-  }
   function captureProof(root){
     return archiveMarkers.isCapture(root,n=>active(n)&&!concealed(n,root,true));
   }

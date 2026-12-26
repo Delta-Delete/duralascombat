@@ -1,3 +1,4 @@
+  function coloredPowers({safeSkill,title,capLabel,archiveHealth}){
     // Rubriques anciennes après un triplet confirmé. Le séparateur d’origine
     // reste visible et les spoilers de decks restent en dehors de la carte.
     function writtenPowers(seq,index,rowEnd){
@@ -32,3 +33,5 @@
          !/^(?:contre|versus|vs\.?)$/i.test(next.text))return partial;
       return {last,none:false,label:capLabel(),rows};
     }
+    return writtenPowers;
+  }

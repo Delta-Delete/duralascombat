@@ -116,3 +116,7 @@
       image.addEventListener('error',fallback);
     }
   }
+
+  function ownedCards(root){
+    return Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+  }

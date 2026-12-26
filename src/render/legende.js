@@ -74,3 +74,11 @@
     legends.add(panel);
     root.insertBefore(panel,end||null);
   }
+
+  // Un groupe de pouvoirs indépendant contribue à la légende, jamais au nombre de cartes.
+  function finishArchive(root,cards,independent=[]){
+    const states=markAbilities(independent.length?cards.concat(independent):cards);
+    legend(root,cards.at(-1),states,cards,false);
+    refused.delete(root);
+    return cards.length;
+  }

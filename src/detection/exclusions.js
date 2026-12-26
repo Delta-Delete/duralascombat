@@ -87,3 +87,5 @@
   const navigationLink=n=>!n.closest('.postbody,'+excluded)&&!displayHidden(n);
   // Même sélection avant les téléchargements et après le retour du réseau.
   const eligiblePost=n=>!n.parentElement.closest('.postbody')&&!n.closest(excluded)&&!displayHidden(n);
+
+  const active=n=>!n.closest(excluded)&&!displayHidden(n);

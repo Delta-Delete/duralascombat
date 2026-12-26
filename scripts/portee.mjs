@@ -43,5 +43,32 @@ export function dependencies(ast, origins, ecmaVersion) {
       }
     }
   }
+  checkCycles(graph);
   return graph;
+}
+
+// Une suite d’inclusions sans boucle peut encore contenir une dépendance
+// circulaire entre identifiants. Identifier aussi les noms à déplacer.
+function checkCycles(graph) {
+  const done = new Set(), path = [];
+  const active = new Map();
+  function visit(file) {
+    if (done.has(file)) return;
+    if (active.has(file)) {
+      const cycle = path.slice(active.get(file));
+      const steps = cycle.map((from, i) => {
+        const to = cycle[(i + 1) % cycle.length];
+        const names = [...graph.get(from).get(to)].sort().join(', ');
+        return 'src/' + from + ' → src/' + to + ' • ' + names;
+      });
+      throw Error('Dépendance circulaire entre sources\n' + steps.join('\n'));
+    }
+    active.set(file, path.length);
+    path.push(file);
+    for (const next of graph.get(file)?.keys() ?? []) visit(next);
+    path.pop();
+    active.delete(file);
+    done.add(file);
+  }
+  for (const file of graph.keys()) visit(file);
 }
