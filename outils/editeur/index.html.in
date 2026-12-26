@@ -51,6 +51,18 @@
 </header>
 <noscript>Active JavaScript pour ouvrir l’atelier.</noscript>
 <p id="alert" role="alert" hidden></p>
+<div id="storageNotice" role="status" hidden></div>
+<section id="storageChoice" aria-labelledby="copiesTitle" hidden>
+<h2 id="copiesTitle" tabindex="-1">Deux copies différentes de ton registre</h2>
+<p>Choisis celle que tu veux modifier. L’autre reste intacte. Tu peux conserver les deux en JSON avant de continuer.</p>
+<div class="copyOptions">
+<div><h3>Copie principale</h3><p id="primaryInfo"></p>
+<button id="primaryUse" class="primary">Ouvrir la principale</button><button id="primaryExport">Exporter la principale en JSON</button></div>
+<div><h3>Copie de secours</h3><p id="backupInfo"></p>
+<button id="backupUse" class="primary">Ouvrir le secours</button><button id="backupExport">Exporter le secours en JSON</button></div>
+</div>
+<p id="choiceError" class="error" role="alert"></p>
+</section>
 <main id="workspace" inert>
 <details id="library" open>
 <summary><span>Registre</span><span id="tally"></span></summary>
@@ -148,7 +160,7 @@
 </section>
 <section id="emptyRegistry" hidden><h2>Le registre est vide</h2><p>Ajoute une fiche ou importe une sauvegarde JSON.</p><button class="primary" id="first">Créer une fiche</button></section>
 </main>
-<footer><span id="status" role="status" aria-live="polite">Ouverture du registre…</span><span>Enregistrement local · Publication sur demande</span></footer>
+<footer><span id="status" role="status" aria-live="polite">Ouverture du registre…</span><span id="storageName"></span><button id="changeStorage" class="small" hidden>Changer de copie</button></footer>
 </div>
 <input type="file" id="pickBackup" accept=".json,application/json" hidden>
 <input type="file" id="pickImage" accept="image/png,image/webp,image/jpeg" hidden>
@@ -324,6 +336,7 @@ window.HUDCadrages={{donnees/cadrages.json:espaces}};
 {{atelier/cadrage.js}}
 {{atelier/portraits.js}}
 {{atelier/transferts.js}}
+{{atelier/copies.js}}
 {{atelier/demarrage.js}}
 })(window);
 </script>

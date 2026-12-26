@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse } from 'acorn';
+import { assemble } from '../scripts/assembler.mjs';
 import { message, preview, read } from './helpers.mjs';
 
 const reference = JSON.parse(read('tests/fixtures/exceptions-4.20.json'));
@@ -93,7 +94,12 @@ test('Ciblage • les 27 règles sélectionnent uniquement leurs adresses, y com
 });
 
 test('Les adresses des tours restent dans le registre unique', () => {
-  const file = read('src/legacy/adresses.js');
+  // Comparer le fragment tel qu’il est livré, indépendamment des notes
+  // de développement laissées dans les sources.
+  const { code: file } = assemble(new Map([
+    ['core/pilote.js', '// @include legacy/adresses.js\n'],
+    ['legacy/adresses.js', read('src/legacy/adresses.js')]
+  ]));
   const js = read('hud.js');
   assert.equal(js.split(file).length, 2);
   const rest = js.replace(file, '');

@@ -57,6 +57,7 @@ function warn(s=''){
 function lock(on){
   busy=on;
   $('workspace').toggleAttribute('inert',on);
+  $('changeStorage').disabled=on;
   for(const id of ['importer','exporter','loadURL','publish','reloadSite'])$(id).disabled=on;
 }
 function ask(title,detail,go,action){

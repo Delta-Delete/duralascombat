@@ -9,6 +9,8 @@ npm run check
 
 Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler les anciennes mises en page et les exceptions, lancer `npm run test:archives`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
 
+L’[aperçu du forum en session membre](../docs/installation.md#vérifier-la-candidate-en-session-membre) est une vérification manuelle distincte. La suite automatique vérifie le périmètre des substitutions sans contacter le forum.
+
 ## Choisir un domaine
 
 Les noms de fichiers gardent leur numéro de phase pour retrouver les cas d’origine. La [sélection par domaine](../scripts/test-domaine.mjs) couvre toutes les phases. Un même fichier ne s’exécute qu’une fois même si plusieurs choix le désignent.

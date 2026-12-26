@@ -70,6 +70,14 @@ Ouvre par exemple [l’Hydre des mers maudites](https://delta-delete.github.io/d
 
 Si la référence du site ne charge pas, une sauvegarde locale reste utilisable. La comparaison et son filtre sont alors indisponibles. **Recharger le site** remplace le registre local entier après confirmation.
 
+### Choisir une copie après une panne
+
+Le bas de l’atelier indique où se trouvent les retouches. La copie principale utilise IndexedDB. Si elle devient inaccessible, vérifie les cadrages de la copie de secours dans localStorage avant de continuer. En mémoire temporaire, utilise **Exporter → Sauvegarde JSON** avant de quitter.
+
+Quand les deux copies diffèrent, l’atelier affiche leurs informations et un exemple de cadrage si les portraits diffèrent. Si tu as un doute, exporte les deux JSON avant de choisir. Ouvrir une copie laisse l’autre intacte. Aucune fusion automatique des deux registres locaux n’a lieu.
+
+Le choix reste valable tant que l’autre copie ne change pas. **Changer de copie** permet de revenir à la comparaison. Si un autre onglet a déjà enregistré des modifications, exporte le travail en cours en JSON. Vérifie le fichier avant de cliquer sur **Abandonner et comparer**. Annuler conserve le brouillon ouvert. Si une copie est illisible, son export brut permet de conserver son contenu en vue d’une récupération.
+
 ## Retrouver un ancien cadrage
 
 Dans **Cadrage → Historique**, choisis une publication. Bascule entre **Actuel** et **Cadrage choisi** pour les comparer en combat. Le menu regroupe les réglages identiques et masque le cadrage en cours. Si le portrait n’a jamais eu d’autre cadrage, la liste est vide.

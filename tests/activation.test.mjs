@@ -55,6 +55,13 @@ async function render(input) {
   const { document, window } = parseHTML('<html><head></head><body>' +
     (input.nav ?? '') + raw + '</body></html>');
   const location = new URL(input.path ?? topic, forum);
+  const initialURL = location.href;
+  if (input.canonical) {
+    const link = document.createElement('link');
+    link.rel = 'canonical';
+    link.href = input.canonical;
+    document.head.append(link);
+  }
   Object.defineProperties(document, {
     location: { value: location },
     readyState: { value: input.pending ? 'loading' : 'complete', writable: true },
@@ -81,7 +88,10 @@ async function render(input) {
       const html = typeof input.list === 'function' ? input.list(pages) : input.list ?? entry();
       return { ok: !input.refused, text: async () => '<html><body>' + html + '</body></html>' };
     }
-    if (file === 'config.json') return { ok: true, json: async () => cfg };
+    if (file === 'config.json') {
+      if (input.beforeConfig) location.href = new URL(input.beforeConfig, location).href;
+      return { ok: true, json: async () => cfg };
+    }
     if (file === 'hud.css') {
       if (input.navigate) location.pathname = input.navigate;
       if (input.offDuringLoad) location.search = '?hud=off';
@@ -95,6 +105,12 @@ async function render(input) {
   }
 
   const scope = { AbortController, fetch };
+  if (input.navigation) scope.performance = {
+    getEntriesByType(type) {
+      if (input.navigation === 'denied') throw Error('Mesures indisponibles');
+      return type === 'navigation' ? [{ name: initialURL }] : [];
+    }
+  };
   const append = document.head.appendChild.bind(document.head);
   document.head.appendChild = script => {
     append(script);
@@ -102,6 +118,7 @@ async function render(input) {
       requests.push(script.src);
       queueMicrotask(() => {
         if (input.fail === 'hud.js') return script.onerror();
+        if (input.beforeEngine) location.href = new URL(input.beforeEngine, location).href;
         document.currentScript = script;
         // Déclencher le délai d’annuaire sans attendre 6,5 secondes ni modifier les horloges globales.
         loadHUD(scope, document, fetch, location, DOMParser, log, input.interruptDirectory ? queueMicrotask : setTimeout);
@@ -241,6 +258,33 @@ check('Fil sans classe sur les liens', {
 }, excluded);
 check('Chemin ressemblant à une section paginée', { nav: nav('2p25bis') });
 check('Le sujet change pendant le chargement', { navigate: '/t7788-test' }, native);
+// Le lanceur installé a déjà retenu le sujet initial. Une mise à jour par
+// history.pushState ou replaceState ne remplace ni le document ni le lanceur.
+for (const stage of ['beforeConfig', 'beforeEngine']) {
+  for (const mode of ['sujets', 'essai']) {
+    const path = mode === 'essai' ? preview : topic;
+    check('Navigation • ' + mode + ' • changement de sujet • ' + stage, {
+      cfg: { mode }, path, navigation: true, [stage]: '/t7777-autre?hud=essai'
+    }, excluded);
+  }
+  check('Navigation • sortie du sujet • ' + stage, { [stage]: '/f332-fiche-de-statistiques' }, excluded);
+}
+check('Navigation • la page initiale paginée reste admise avec un titre normalisé', {
+  cfg: { mode: 'sujets' }, path: '/t6920p25-ancien', navigation: true,
+  beforeEngine: '/t6920p25-renomme?suivi=oui#111'
+});
+check('Navigation • adresse canonique en repli si les mesures sont absentes', {
+  cfg: { mode: 'sujets' }, canonical: topic, beforeConfig: '/t7777-autre'
+}, excluded);
+check('Navigation • adresse canonique en repli si les mesures sont refusées', {
+  cfg: { mode: 'sujets' }, canonical: forum + topic, navigation: 'denied', beforeEngine: '/t7777-autre'
+}, excluded);
+check('Navigation • une adresse canonique sans pagination identifie le même sujet', {
+  path: '/t6920p25-test', canonical: forum + topic, navigation: 'denied'
+});
+check('Navigation • une adresse canonique étrangère ne déclare pas de changement', {
+  canonical: 'https://ailleurs.invalid/t7777-exemple'
+});
 check('Sans fil d’Ariane', { html: combat });
 check('Stàralas sans exclusion générale', {
   nav: '<span class="nav"><a class="nav" href="/c11-objectif-staralas">Stàralas</a>' +

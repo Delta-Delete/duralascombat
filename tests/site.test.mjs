@@ -17,6 +17,15 @@ test('La révision 4.20 ne doit pas servir un autre moteur sous la même clé de
   }
 });
 
+test('Accueil et maintenance • les en-têtes ne figent aucune version du HUD', () => {
+  for (const path of ['index.html', 'maintenance/index.html']) {
+    const { document } = parseHTML(read(path));
+    const header = document.querySelector('header')?.textContent;
+    assert.match(header, /Dùralas/, path);
+    assert.doesNotMatch(header, /\bV(?:ersion)?\s*\d/i, path);
+  }
+});
+
 test('Les scripts distribués compilent et les identifiants HTML sont uniques par page', () => {
   const root = new URL('../', import.meta.url);
   const pages = [];

@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>Dùralas · Atelier des portraits</title>
-<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.16">
+<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.17">
 <style>:root{
   color-scheme:dark;--text:#eae5da;--muted:#b3ada4;--gold:#e3c18a;--rim:#443e35;--rim2:#766041;
   --serif:Georgia,'Times New Roman',serif;--panel:#191a1c;--shade:#111315;--copper:#c8a373;
@@ -151,6 +151,15 @@ nav a{font-size:13px;margin-inline-end:4px;white-space:nowrap}
 #sheetInput{resize:vertical;min-height:110px}
 .picker{flex-wrap:wrap}
 footer{padding:14px 0 18px;margin-top:19px;border-top:1px solid var(--rim);justify-content:space-between;flex-wrap:wrap;font-size:12px}
+#storageNotice{padding:10px 14px;background:#30261c;border-left:3px solid var(--gold);margin-top:12px;overflow-wrap:anywhere}
+#storageNotice button{margin:8px 8px 0 0;white-space:normal}
+#storageChoice{max-width:760px;margin:26px auto}
+#storageChoice h2,#storageChoice h3{margin-bottom:10px}
+.copyOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:14px;margin:18px 0}
+.copyOptions>div{border:1px solid var(--rim2);background:var(--panel);padding:16px;border-radius:8px;display:flex;flex-direction:column;min-width:0}
+.copyOptions p{white-space:pre-line;overflow-wrap:anywhere;flex:1;color:var(--muted)}
+.copyOptions button{justify-content:center;white-space:normal;margin-top:12px}
+#storageName{overflow-wrap:anywhere}
 #status{color:#d7c6a9}
 #status:before{content:'◆';color:#bca16f;font-size:9px;margin-right:8px}
 #alert,.error{color:#ffcca9;overflow-wrap:anywhere}
@@ -480,6 +489,18 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 </header>
 <noscript>Active JavaScript pour ouvrir l’atelier.</noscript>
 <p id="alert" role="alert" hidden></p>
+<div id="storageNotice" role="status" hidden></div>
+<section id="storageChoice" aria-labelledby="copiesTitle" hidden>
+<h2 id="copiesTitle" tabindex="-1">Deux copies différentes de ton registre</h2>
+<p>Choisis celle que tu veux modifier. L’autre reste intacte. Tu peux conserver les deux en JSON avant de continuer.</p>
+<div class="copyOptions">
+<div><h3>Copie principale</h3><p id="primaryInfo"></p>
+<button id="primaryUse" class="primary">Ouvrir la principale</button><button id="primaryExport">Exporter la principale en JSON</button></div>
+<div><h3>Copie de secours</h3><p id="backupInfo"></p>
+<button id="backupUse" class="primary">Ouvrir le secours</button><button id="backupExport">Exporter le secours en JSON</button></div>
+</div>
+<p id="choiceError" class="error" role="alert"></p>
+</section>
 <main id="workspace" inert>
 <details id="library" open>
 <summary><span>Registre</span><span id="tally"></span></summary>
@@ -577,7 +598,7 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 </section>
 <section id="emptyRegistry" hidden><h2>Le registre est vide</h2><p>Ajoute une fiche ou importe une sauvegarde JSON.</p><button class="primary" id="first">Créer une fiche</button></section>
 </main>
-<footer><span id="status" role="status" aria-live="polite">Ouverture du registre…</span><span>Enregistrement local · Publication sur demande</span></footer>
+<footer><span id="status" role="status" aria-live="polite">Ouverture du registre…</span><span id="storageName"></span><button id="changeStorage" class="small" hidden>Changer de copie</button></footer>
 </div>
 <input type="file" id="pickBackup" accept=".json,application/json" hidden>
 <input type="file" id="pickImage" accept="image/png,image/webp,image/jpeg" hidden>
@@ -703,11 +724,11 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <button id="verifyGit" class="primary">Vérifier sur GitHub</button>
 <button id="sendGit" class="primary" hidden>Publier la sélection</button></div>
 </dialog>
-<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.16"></script>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.16"></script>
-<script src="../simulateur/lecture.js?v=5.0.0-dev.5.16"></script>
-<script src="./apercu.js?v=5.0.0-dev.5.16"></script>
-<script src="../liens-atelier.js?v=5.0.0-dev.5.16"></script>
+<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.17"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.17"></script>
+<script src="../simulateur/lecture.js?v=5.0.0-dev.5.17"></script>
+<script src="./apercu.js?v=5.0.0-dev.5.17"></script>
+<script src="../liens-atelier.js?v=5.0.0-dev.5.17"></script>
 <script>window.AtelierExemples={"vahresh":{"stats":["thérianthrope",485,278,200],"traits":[]},"dilon":{"stats":["chevalier","3 847",677,"2 700"],"traits":[["Aura solaire","Une protection de 2 000 points absorbe les premiers coups.","imblocable"],["Écusson royal","Les dégâts augmentent de 300 par tour."]]},"holith":{"stats":["géant",396,64,348],"traits":[]},"vladimir":{"stats":["humain",168,89,93],"traits":[]},"loup":{"stats":["créature","3 vies",900,600],"traits":[["Meute","Un second loup rejoint le combat si le groupe compte au moins trois adversaires."]]},"oeil":{"stats":["créature","2 vies",720,180],"traits":[["Apprivoisement","Le taux initial est de 70 %. Un coup critique le fait progresser de 20 points."]]},"reine":{"stats":["créature",600,180,250],"traits":[["Essaim","Au moins deux guêpes géantes accompagnent la reine."]]},"dragon":{"stats":["dragon","30 000","5 000","2 500"],"traits":[["Calme millénaire","Le dragon résiste aux paralysies et aux malus de statistiques.","imblocable"],["Puissance ancestrale","Dès quatre adversaires, les statistiques du dragon doublent.","imblocable"],["Écailles de foudre","Pendant les deux premiers tours, une partie des dégâts est absorbée."],["Sortilège","Aux tours pairs, le dragon effectue une attaque magique."],["Orage","Un éclair frappe le sol aux pieds de sa cible.","inactive"]]}};
 window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors combat."],["Garde","Le prochain coup reçu est atténué.","imblocable"],["Seconde chance","Un jet manqué peut être relancé une fois.","utilisée"],["Riposte","Se déclenche à partir du troisième tour.","inactive"],["Frappe précise","Le prochain coup ignore la garde adverse.","bloquée"],["Élan","La vitesse augmente de 10 % à chaque tour."],["Sursaut","Une partie de la vitalité est récupérée.","volée"],["Célérité","Une action supplémentaire peut être jouée."],["Contretemps","La cible perd son prochain bonus de vitesse."],["Résistance","Les effets du poison sont réduits de moitié.","imblocable"],["Dernier souffle","Ce pouvoir se déclenche une seule fois.","utilisée"],["Aubaine","Une attaque critique rétablit la garde."]];
 
@@ -810,10 +831,11 @@ window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors co
   global.Registre=Object.freeze({categories,maxBytes,maxBackup,clean,key,search,url,source,playerId,opacity,validate});
 })(window);
 
-/* Un registre local par origine. Une révision évite d'écraser un autre onglet. */
+/* Les deux registres ont des révisions indépendantes. Ne jamais en déduire
+   lequel est le plus récent, ni remplacer une copie lors d'un choix. */
 (function(global){
   'use strict';
-  const base='duralas-hud-atelier-v25', key='registre', store='atelier';
+  const base='duralas-hud-atelier-v25', key='registre', store='atelier', preference=base+'-choix';
   const conflict='Un autre onglet a changé le registre. Exporte ta copie JSON avant de recharger cette page.';
   function openDatabase(){
     return new Promise((resolve,reject)=>{
@@ -825,49 +847,104 @@ window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors co
     });
   }
   async function open(){
-    let db,local,revision=0,origins=[],followOpacity=false;
-    function readRecord(value){
+    let db,local,revision=0,origins=[],followOpacity=false,selected,choices,alternative=false,notice='',damaged={};
+    try{db=await openDatabase()}catch{}
+    try{local=global.localStorage;local.getItem(base)}catch{local=null}
+    function use(name,value){
+      selected=name;
+      if(name)choices=null;
       revision=value?.revision||0;
       origins=value?.bases||[];
       followOpacity=value?.followOpacity===true;
       return value?.data;
     }
-    try{db=await openDatabase()}catch{
-      try{local=global.localStorage;local.getItem(base)}catch{local=null}
-    }
-    function run(data,bases,follow){
+    function run(record){
       return new Promise((resolve,reject)=>{
-        const tx=db.transaction(store,data?'readwrite':'readonly');
+        const tx=db.transaction(store,record?'readwrite':'readonly');
         const table=tx.objectStore(store);
         const req=table.get(key);
         let value,changed=false;
-        tx.oncomplete=()=>resolve(readRecord(value));
+        tx.oncomplete=()=>resolve(value);
         tx.onabort=()=>reject(Error(changed?conflict:'Enregistrement local impossible. Exporte une sauvegarde JSON.'));
         req.onsuccess=()=>{
           value=req.result;
-          if(!data)return;
+          if(!record)return;
           if((value?.revision||0)!==revision){changed=true;tx.abort();return}
-          value={revision:revision+1,data,bases,followOpacity:follow};
+          value=record;
           table.put(value,key);
         };
       });
     }
+    const backup=()=>local&&JSON.parse(local.getItem(base));
+    const other=name=>name==='primary'?'backup':'primary';
+    function same(a,b){
+      return a.followOpacity===b.followOpacity&&JSON.stringify(a.bases)===JSON.stringify(b.bases)&&
+        JSON.stringify(a.data)===JSON.stringify(b.data);
+    }
     return {
-      available:!!(db||local),
+      get available(){return selected==='primary'||selected==='backup'},
       get origins(){return origins},
       get followOpacity(){return followOpacity},
-      async read(){
-        if(db)return run();
-        const value=local&&JSON.parse(local.getItem(base));
-        return readRecord(value);
+      get selected(){return selected},
+      get notice(){return notice},
+      get damaged(){return damaged},
+      get choices(){return choices},
+      get alternative(){return alternative},
+      async read(verify){
+        choices=null;alternative=false;notice='';damaged={};
+        let primary,secondary,raw=null;
+        if(db)try{primary=await run()}catch{db=null}
+        if(local)try{raw=local.getItem(base)}catch{local=null}
+        function checked(name,value){
+          try{
+            const record=name==='backup'?JSON.parse(value):value;
+            if(!record?.data||!Number.isSafeInteger(record.revision)||record.revision<0)throw Error();
+            if(verify)verify(record);
+            return record;
+          }catch{
+            damaged[name]=name==='backup'?value:JSON.stringify(value);
+          }
+        }
+        if(primary!==undefined)primary=checked('primary',primary);
+        if(raw!==null)secondary=checked('backup',raw);
+        // Une copie illisible reste exportable. Ne jamais la remplacer avec
+        // le registre téléchargé au démarrage ou un enregistrement ultérieur.
+        const canUseMain=db&&!('primary' in damaged);
+        const canUseBackup=local&&!('backup' in damaged);
+        if(!canUseMain||(!primary&&secondary)){
+          if(!canUseBackup)return use('temporary');
+          if(!canUseMain)notice='Copie principale inaccessible. Le secours peut être plus ancien. Vérifie les cadrages avant de publier.';
+          return use('backup',secondary);
+        }
+        if(!secondary||same(primary,secondary))return use('primary',primary);
+        alternative=true;
+        choices={primary,backup:secondary};
+        // Une nouvelle écriture dans la copie écartée réouvre le choix.
+        let saved;
+        try{saved=JSON.parse(local.getItem(preference))}catch{}
+        if((saved?.name==='primary'||saved?.name==='backup')&&
+           saved.inactive===choices[other(saved.name)].revision)return use(saved.name,choices[saved.name]);
+        return use(null);
       },
+      async choose(name){
+        if(!choices||!['primary','backup'].includes(name))throw Error('Copie indisponible.');
+        const primary=await run(),secondary=backup();
+        if(primary?.revision!==choices.primary.revision||secondary?.revision!==choices.backup.revision)
+          throw Error('Une copie a changé dans un autre onglet. Recharge la page avant de choisir.');
+        const inactive=choices[other(name)].revision;
+        try{local.setItem(preference,JSON.stringify({name,inactive}))}
+        catch{notice='Choix temporaire. Le navigateur n’a pas pu mémoriser ta préférence.'}
+        return use(name,choices[name]);
+      },
+      reconsider(){local.removeItem(preference)},
       async write(data,bases=[],follow=false){
-        if(db)return run(data,bases,follow);
-        if(!local)throw Error('Stockage local indisponible. Exporte une sauvegarde JSON avant de quitter.');
-        const old=JSON.parse(local.getItem(base));
+        const record={revision:revision+1,data,bases,followOpacity:follow,savedAt:Date.now()};
+        if(selected==='primary')return use(selected,await run(record));
+        if(!selected)throw Error('Choisis une copie avant d’enregistrer.');
+        if(selected!=='backup'||!local)throw Error('Stockage local indisponible. Exporte une sauvegarde JSON avant de quitter.');
+        const old=backup();
         if((old?.revision||0)!==revision)throw Error(conflict);
-        const record={revision:revision+1,data,bases,followOpacity:follow};
-        try{local.setItem(base,JSON.stringify(record));readRecord(record)}
+        try{local.setItem(base,JSON.stringify(record));use(selected,record)}
         catch{throw Error('Stockage local saturé. Exporte une sauvegarde JSON avant de quitter.')}
       }
     };
@@ -2514,6 +2591,7 @@ function warn(s=''){
 function lock(on){
   busy=on;
   $('workspace').toggleAttribute('inert',on);
+  $('changeStorage').disabled=on;
   for(const id of ['importer','exporter','loadURL','publish','reloadSite'])$(id).disabled=on;
 }
 function ask(title,detail,go,action){
@@ -3206,6 +3284,109 @@ $('pickBackup').onchange=async()=>{
   }catch(e){warn(e instanceof SyntaxError?'JSON illisible. Choisis la sauvegarde de l’atelier.':e.message)}
   finally{lock(false);changed(dirty)}
 };
+// Ne comparer ni les numéros de révision ni les dates de deux stockages
+// indépendants. L'utilisateur garde la main sur le registre à poursuivre.
+function validCopy(record){
+  return fusion.validate(record.data,R,pub.deletedLots(pub.origins(record.bases),record.data));
+}
+let changeConfirmed=false;
+function switchCopy(){
+  if(publication.sending())return warn('Attends la fin de la publication avant de changer de copie.');
+  try{
+    store.reconsider();
+    changeConfirmed=true;
+    global.location.reload();
+  }catch{
+    changeConfirmed=false;
+    warn('Impossible de modifier le choix de stockage.');
+  }
+}
+function showStorage(){
+  const names={primary:'Copie principale · IndexedDB',backup:'Copie de secours · localStorage',temporary:'Mémoire temporaire · Exporte en JSON'};
+  $('storageName').textContent=names[store.selected];
+  const notice=$('storageNotice');
+  const explain=text=>{const p=node('p');p.textContent=text;notice.append(p)};
+  if(store.notice)explain(store.notice);
+  for(const [name,raw] of Object.entries(store.damaged)){
+    const label=name==='primary'?'principale':'de secours';
+    explain('La copie '+label+' est illisible. Son contenu reste intact dans le navigateur.');
+    const button=node('button');
+    button.textContent='Exporter la copie '+label+' brute';
+    button.id=name+'Recover';
+    button.onclick=()=>download(new Blob([raw],{type:'application/json'}),'Duralas-Recuperation-'+name+'.json');
+    notice.append(button);
+  }
+  notice.hidden=!notice.childElementCount;
+  $('changeStorage').hidden=!store.alternative;
+  $('changeStorage').onclick=()=>{
+    if(!unsaved()&&!temporary)return switchCopy();
+    ask('Abandonner les retouches non enregistrées ?',
+      'Le changement de copie fermera ce brouillon. Pour le garder, annule et utilise Exporter → Sauvegarde JSON. Si tu as déjà exporté, vérifie le fichier avant de continuer.',
+      'Abandonner et comparer',switchCopy);
+    $('proceed').classList.remove('primary');
+  };
+}
+function chooseCopy(pending){
+  const copies=store.choices;
+  $('storageChoice').hidden=false;
+  $('workspace').hidden=true;
+  $('copiesTitle').focus();
+  status('Choisis la copie à ouvrir.');
+  // Comparer la même fiche des deux côtés, en priorité celle du lien direct.
+  const primary=validCopy(copies.primary),backup=validCopy(copies.backup);
+  const differences=edits.compare(primary,backup);
+  const requested=new URLSearchParams(global.location.search).get('portrait');
+  const sample=differences.find(row=>row.id===requested)||differences[0];
+  const describe=(name,record)=>{
+    const text=[];
+    if(Number.isFinite(record.savedAt))text.push('Enregistrement du '+new Date(record.savedAt).toLocaleString('fr-FR'));
+    const data=name==='primary'?primary:backup;
+    text.push(data.portraits.length+' fiches · Opacité '+R.opacity(data)+' %');
+    if(sample){
+      const p=data.portraits.find(p=>p.id===sample.id);
+      if(differences.length>1)text.push(differences.length+' fiches différentes');
+      if(!p)text.push(sample.name+' · Fiche absente');
+      else{
+        text.push(p.name+' · X '+p.x+' · Y '+p.y+' · Zoom '+p.zoom+' %');
+        const details={
+          Miroir:p.mirror?'oui':'non',Fond:p.paper?'inversé':'normal',Débordement:p.overflow?'oui':'non',
+          Opacité:p.portraitOpacity===undefined?'globale':p.portraitOpacity+' %',
+          Alias:p.aliases.join(', ')||'aucun',Identité:[p.category,p.race,p.forumId].filter(Boolean).join(' · ')
+        };
+        for(const field of sample.fields){
+          if(field==='Image')text.push('Illustration différente');
+          else if(details[field])text.push(field+' · '+details[field]);
+        }
+      }
+    }
+    $(name+'Info').textContent=text.join('\n');
+  };
+  for(const name of ['primary','backup']){
+    const record=copies[name];
+    describe(name,record);
+    $(name+'Export').onclick=()=>{
+      const file=name==='primary'?'Principale':'Secours';
+      download(new Blob([JSON.stringify(record.data)],{type:'application/json'}),'Duralas-Portraits-'+file+'.json');
+    };
+    $(name+'Use').onclick=async()=>{
+      if($('storageChoice').inert)return;
+      $('storageChoice').inert=true;
+      try{
+        const saved=await store.choose(name);
+        $('storageChoice').hidden=true;
+        $('workspace').hidden=false;
+        $('primaryExport').onclick=$('backupExport').onclick=null;
+        $('primaryUse').onclick=$('backupUse').onclick=null;
+        global.AtelierPret=resume(saved,pending);
+        await global.AtelierPret;
+      }catch(e){
+        $('storageChoice').inert=false;
+        $('choiceError').textContent=e.message;
+        warn(e.message);
+      }
+    };
+  }
+}
 async function start(){
   lock(true);
   if(!global.ApercuPortrait)throw Error('Aperçu de combat indisponible. Recharge la page.');
@@ -3217,9 +3398,13 @@ async function start(){
   if(narrow?.matches)$('library').open=false;
   narrow?.addEventListener?.('change',e=>$('library').open=!e.matches);
   store=await global.AtelierLocal.open();
-  let saved;
+  const saved=await store.read(validCopy);
+  if(!store.selected)return chooseCopy(pending);
+  return resume(saved,pending);
+}
+async function resume(saved,pending){
+  showStorage();
   try{
-    saved=await store.read();
     origins=pub.origins(store.origins);
     if(saved)data=await global.migrerWebp(fusion.validate(saved,R,pub.deletedLots(origins,saved)));
   }
@@ -3271,6 +3456,7 @@ async function start(){
     profile(true,{name:target.nom,category:target.nouveau,forumId:target.profil,race:target.famille});
   }
   global.addEventListener('beforeunload',event=>{
+    if(changeConfirmed){changeConfirmed=false;return}
     if(unsaved()||temporary||publication.sending()){event.preventDefault();event.returnValue=true}
   });
 }

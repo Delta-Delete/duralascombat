@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.17](PHASE517.md) | Récupération des retouches, navigation, poids du moteur et aperçu sur le forum |
 | [5.16](PHASE516.md) | Règles communes, dépendances du moteur et contrôle de portée |
 | [5.15](../../outils/README.md) | Sources de l’éditeur et de la maintenance, pages autonomes reconstruites |
 | [5.14](../README.md) | Guides par usage et [tests par domaine](../../tests/README.md#choisir-un-domaine) |

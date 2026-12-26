@@ -4,7 +4,7 @@ import { parse } from 'acorn';
 import { dependencies } from './portee.mjs';
 
 // Le forum exécute un script classique unique. On conserve une portée privée
-// par moteur, son ordre d'initialisation et les octets entre deux déclarations.
+// par moteur, son ordre d'initialisation et le texte de chaque ligne de code.
 const namePattern = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*\.js$/;
 const options = { ecmaVersion: 2023, locations: true, ranges: true };
 
@@ -68,17 +68,24 @@ export function assemble(files) {
     syntax(name, text, comments);
     // Reconnaître uniquement des commentaires isolés, jamais une chaîne HTML.
     const directives = new Map();
+    const notes = new Set();
     const lines = text.slice(0, -1).split('\n');
     for (const note of comments) {
-      if (!note.value.trimStart().startsWith('@include')) continue;
       const line = note.loc.start.line;
+      if (!note.value.trimStart().startsWith('@include')) {
+        // Acorn distingue le texte des littéraux des commentaires. Conserver
+        // les notices, directives d’outils et lignes contenant aussi du code.
+        if (note.type === 'Line' && /^\s*\/\//.test(lines[line - 1]) &&
+            !/^\s*[!@#]|copyright|licen[cs]e|©/i.test(note.value)) notes.add(line);
+        continue;
+      }
       const match = /^\s*\/\/ @include (\S+)$/.exec(lines[line - 1]);
       if (!match || note.type !== 'Line') throw Error('Inclusion incorrecte ' + name + ' L' + line);
       directives.set(line, match[1]);
     }
     lines.forEach((value, i) => {
       if (directives.has(i + 1)) include(directives.get(i + 1));
-      else {
+      else if (!notes.has(i + 1)) {
         output.push(value);
         origins.push({ name, line: i + 1 });
       }

@@ -9,9 +9,13 @@ async function start(){
   if(narrow?.matches)$('library').open=false;
   narrow?.addEventListener?.('change',e=>$('library').open=!e.matches);
   store=await global.AtelierLocal.open();
-  let saved;
+  const saved=await store.read(validCopy);
+  if(!store.selected)return chooseCopy(pending);
+  return resume(saved,pending);
+}
+async function resume(saved,pending){
+  showStorage();
   try{
-    saved=await store.read();
     origins=pub.origins(store.origins);
     if(saved)data=await global.migrerWebp(fusion.validate(saved,R,pub.deletedLots(origins,saved)));
   }
@@ -63,6 +67,7 @@ async function start(){
     profile(true,{name:target.nom,category:target.nouveau,forumId:target.profil,race:target.famille});
   }
   global.addEventListener('beforeunload',event=>{
+    if(changeConfirmed){changeConfirmed=false;return}
     if(unsaved()||temporary||publication.sending()){event.preventDefault();event.returnValue=true}
   });
 }

@@ -8,7 +8,7 @@ Les pages publiques [editeur/index.html](../editeur/index.html) et [maintenance/
 | --- | --- |
 | Modifier l’interface | [Gabarit de l’éditeur](editeur/index.html.in), [style de l’éditeur](editeur/style.css), [gabarit de maintenance](maintenance/index.html.in), [style de maintenance](maintenance/style.css) |
 | Lire, valider ou fusionner les fiches | [Registre](editeur/registre.js), [lecture du site](editeur/lecture-site.js), [fusion](editeur/fusion.js), [migration WebP](editeur/migration-webp.js) |
-| Conserver le travail local et les cadrages | [Stockage](editeur/stockage.js), [retouches](editeur/retouches.js), [historique](editeur/historique.js) |
+| Conserver le travail local et les cadrages | [Stockage](editeur/stockage.js), [choix et récupération des copies](editeur/atelier/copies.js), [retouches](editeur/retouches.js), [historique](editeur/historique.js) |
 | Comparer les portraits | [Profil du forum](editeur/profil-forum.js), [comparaison](editeur/comparaison.js) |
 | Exporter ou publier un lot | [ZIP](editeur/export-zip.js), [construction du lot](editeur/lot.js), [relecture](editeur/publication.js), [client GitHub](editeur/github.js), [coffre](editeur/coffre.js) |
 | Modifier une interaction de l’éditeur | [État local, bibliothèque, aperçu, cadrage, portraits, transferts et démarrage](editeur/atelier/) |

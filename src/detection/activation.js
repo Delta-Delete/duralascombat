@@ -19,9 +19,28 @@
     }
     return fils;
   }
+  const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  // Le lanceur V2.6 autorise le sujet avant de télécharger ce script. Si un
+  // autre script a modifié l’URL entre-temps, la navigation du document garde
+  // le sujet de départ. Le titre et la pagination ne font pas partie de son ID.
+  function memeSujet(){
+    const actuel=idSujet(location.pathname);
+    if(!actuel||actuel==='556')return false;
+    try{
+      const adresse=window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
+      if(adresse){
+        const origine=new URL(adresse);
+        if(origine.origin===location.origin)return idSujet(origine.pathname)===actuel;
+      }
+    }catch{ /* Le navigateur peut restreindre les mesures de navigation. */ }
+    // Sans mesure, Forumactif donne l’adresse canonique dans l’en-tête.
+    const lien=document.head.querySelector('link[rel~="canonical"][href]');
+    const initial=lien&&idSujet(cheminInterne(lien));
+    return !initial||initial===actuel;
+  }
   function typePage(){
     if(window.DuralasHUD||document.head.querySelector('[data-duralas-pilote]')||
-       new URLSearchParams(location.search).get('hud')==='off'||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
+       new URLSearchParams(location.search).get('hud')==='off'||!memeSujet())return;
     const fils=filsAriane(document);
     if(fils.some(fil=>fil.some(id=>['2','67','46','342'].includes(id))))return;
     // Un désaccord sur f332 ne doit pas convertir une annonce comme un combat.

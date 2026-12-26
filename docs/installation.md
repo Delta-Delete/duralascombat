@@ -39,6 +39,25 @@ Pour retrouver ponctuellement l’affichage d’origine, ajouter `?hud=off` à l
 
 Le script préserve les signatures, les citations, les extraits de code, les fiches de profil et les messages dépourvus de contexte de combat. Il ne recalcule une vitesse d’équipe que si la valeur est explicitement `auto` et que la somme est déterminable. Une valeur chiffrée publiée reste prioritaire. La vitesse avec les classes `anti-bonus`, `anti-malus` ou `all` conserve sa valeur.
 
+## Vérifier la candidate en session membre
+
+Pour essayer une révision de `develop` avant sa publication, utiliser un clone de confiance, Node.js 24 et Google Chrome installé. Depuis la racine du clone, lancer les deux commandes suivantes.
+
+```sh
+npm ci --ignore-scripts
+npm run apercu:forum
+```
+
+La commande ouvre le duel d’Holith dans un profil temporaire distinct. Se connecter directement sur Dùralas et rouvrir le duel **dans le même onglet**. Le forum reste en ligne. Les actions habituelles comme poster une réponse auraient leur effet réel. Une consultation suffit.
+
+Le [script de test](../scripts/apercu-forum.mjs) laisse le lanceur du forum en place. Dans cet onglet seulement, il sert la configuration du clone, le moteur, la feuille de style, le registre et le décor de Vahresh. Les portraits individuels, le thème et les autres scripts viennent du site habituel. Le terminal affiche la révision et les fichiers substitués. Si la révision attendue et les quatre premiers fichiers ne s’affichent pas sur le duel, le contrôle est incomplet.
+
+- Vérifier les six cartes, les deux bandeaux, les quatre portraits et la légende du [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan). Vérifier que les commandes du membre fonctionnent toujours.
+- Ouvrir un sujet ordinaire, puis une fiche de statistiques. Vérifier les exclusions et les signatures.
+- Recharger le duel avec `?hud=off`. Le message d’origine doit rester visible et aucun moteur ne doit être chargé.
+
+Fermer l’onglet pour terminer. Aucune connexion au forum n’est nécessaire pour la suite automatique. La dépendance `playwright-core` reste sur la machine de développement. Pour utiliser un autre exécutable Chromium, renseigner `CHROME_BIN` avec son chemin.
+
 ## Dépannage et sources
 
 Si le HUD ne s’affiche pas, vérifier le mode, le numéro du sujet, le paramètre d’essai, les autorisations et l’absence de second script. Le site doit être accessible en HTTPS et permettre les lectures depuis le domaine du forum. Si les fichiers essentiels ne chargent pas, le message conserve sa présentation d’origine. Un portrait absent laisse la fiche sans illustration. La feuille de style doit conserver son commentaire final `/* duralas-hud:2.6 */`.

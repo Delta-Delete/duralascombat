@@ -7,13 +7,14 @@ export const storageKey='duralas-hud-atelier-v25';
 
 // Lancer les deux pages livrées sur des données locales. Aucun chargement de
 // profil, de script distant ni d’image réelle pendant ces essais.
-export async function openStaff(t,path,{site,record,beasts,offline=false,noModule=false}={}){
+export async function openStaff(t,path,{site,record,beasts,offline=false,noModule=false,database,rawRecord}={}){
   const name=path.split('/')[0];
   const {window:w}=new JSDOM(read(name+'/index.html'),{url:root+path,runScripts:'outside-only'});
   t.after(()=>w.close());
   const doc=w.document;
   Object.assign(w,{TextEncoder,TextDecoder,Blob});
-  if(record)w.localStorage.setItem(storageKey,JSON.stringify(record));
+  if(database)w.indexedDB=database;
+  if(record||rawRecord!==undefined)w.localStorage.setItem(storageKey,rawRecord??JSON.stringify(record));
   w.fetch=async (input,options={})=>{
     if(options.method&&options.method!=='GET')throw Error('Écriture imprévue');
     const url=new URL(input,w.location.href);

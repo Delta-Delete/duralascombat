@@ -3,7 +3,6 @@
   'use strict';
   if(!script)return;
   let enCours=false;
-  // Commun au préfiltre, au lecteur courant et aux reprises d’archives.
   const tradingCards='.ny-carte-tcg,.ny-carte-front,.ny-carte-back';
   const customCards=tradingCards+',.blur';
   const combatCards='.FdCBase,.FdCVahresh';
@@ -21,8 +20,6 @@
     '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale',
     '.capacité_spéciale_utilisée','.capacité_spéciale_imblocable'
   ].join(',');
-  // Forumactif laisse parfois une balise de citation brute à côté d'un
-  // combat valide. Repérer la seule plage citée, sans toucher au message.
   const rawOpening=/\[\s*(?:quote|spoiler|code)\s*(?:=[^\]]*)?\]/i;
   let rawProtected;
   function withRawProtection(post,read){
@@ -50,8 +47,6 @@
       return read();
     }finally{rawProtected=previous}
   }
-  // Partager le même test entre le préfiltre, les indices et les calculs.
-  // Une ancienne valeur barrée peut rester lisible mais ne fait pas foi.
   const hiddenStyle=/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;
   const invisibleStat=/(?:^|;)\s*(?:opacity\s*:\s*[+-]?(?:0+(?:\.0*)?|\.0+)%?|font-size\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?)\s*(?:!\s*important\s*)?(?:;|$)/i;
   function hiddenElement(el,style){
@@ -75,9 +70,6 @@
     }
     return false;
   }
-  // textContent contient également le texte des spoilers et des descendants
-  // masqués. Un libellé ambigu n'est pas une preuve de combat. Un pictogramme
-  // décoratif vide ne retire pas sa valeur à un libellé par ailleurs lisible.
   function visibleMarker(n,root){
     if(n?.nodeType!==1||n.closest(excluded)||displayHidden(root)||concealed(n,root,true))return false;
     return !(rawProtected&&rawOpening.test(n.textContent))&&readableChildren(n);
@@ -88,11 +80,8 @@
     }
     return true;
   }
-  // Un lien d’annuaire cité ou copié par un membre ne qualifie pas le sujet.
   const navigationLink=n=>!n.closest('.postbody,'+excluded)&&!displayHidden(n);
-  // Même sélection avant les téléchargements et après le retour du réseau.
   const eligiblePost=n=>!n.parentElement.closest('.postbody')&&!n.closest(excluded)&&!displayHidden(n);
-  // Un lien de navigation, de sujet ou de pagination ne fait foi que sur ce forum.
   function cheminInterne(lien){
     try{
       const url=new URL(lien.getAttribute('href'),location.origin);
@@ -102,7 +91,6 @@
   function filsAriane(doc){
     const fils=[];
     for(const nav of doc.querySelectorAll('span.nav')){
-      // Un thème mobile peut masquer le fil sans changer de section.
       if(nav.closest('.postbody,'+excluded))continue;
       const forums=[];
       for(const lien of nav.querySelectorAll('a[href]')){
@@ -113,18 +101,30 @@
     }
     return fils;
   }
+  const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  function memeSujet(){
+    const actuel=idSujet(location.pathname);
+    if(!actuel||actuel==='556')return false;
+    try{
+      const adresse=window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
+      if(adresse){
+        const origine=new URL(adresse);
+        if(origine.origin===location.origin)return idSujet(origine.pathname)===actuel;
+      }
+    }catch{ /* Le navigateur peut restreindre les mesures de navigation. */ }
+    const lien=document.head.querySelector('link[rel~="canonical"][href]');
+    const initial=lien&&idSujet(cheminInterne(lien));
+    return !initial||initial===actuel;
+  }
   function typePage(){
     if(window.DuralasHUD||document.head.querySelector('[data-duralas-pilote]')||
-       new URLSearchParams(location.search).get('hud')==='off'||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
+       new URLSearchParams(location.search).get('hud')==='off'||!memeSujet())return;
     const fils=filsAriane(document);
     if(fils.some(fil=>fil.some(id=>['2','67','46','342'].includes(id))))return;
-    // Un désaccord sur f332 ne doit pas convertir une annonce comme un combat.
     const fiches=fils.filter(fil=>fil.at(-1)==='332');
     if(!fiches.length)return 'combat';
     if(fiches.length===fils.length)return 'fiche';
   }
-  // Forumactif signale les annonces dans le répertoire. Un titre ordinaire
-  // ne contient que son lien, sans marque avant ou après, même dans le h2.
   function entreeOrdinaire(lien){
     const titre=lien.parentElement,bloc=titre?.parentElement;
     const seul=(parent,enfant)=>Array.from(parent.childNodes).every(n=>
@@ -133,11 +133,8 @@
       seul(bloc,titre)&&seul(titre,lien));
   }
   async function ficheOrdinaire(signal){
-    const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
     const sujet=idSujet(location.pathname);
     if(!sujet)return false;
-    // Le Set ordonné inclut les pages suivantes découvertes au fil de la lecture.
-    // Le délai du pilote porte sur l'ensemble des pages, sans requêtes parallèles.
     const maximum=16,pages=new Set(['/f332-fiche-de-statistiques']);
     let incomplet=false;
     for(const chemin of pages){
@@ -160,8 +157,6 @@
     if(incomplet)console.warn('Dùralas • répertoire incomplet après '+maximum+' pages. Affichage original conservé.');
     return false;
   }
-  // Le préfiltre, les titres et les PV partagent une seule graphie. Le
-  // motif à intégrer aux règles de vitalité ne porte pas les bornes du titre.
   const outsideCombat=(()=>{
     const outsideWords=/hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat/u;
     const expression=new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])`+outsideWords.source+String.raw`(?![\p{L}\p{N}_])`,'giu');
@@ -172,21 +167,16 @@
     });
   })();
 
-  // Retirer la mention narrative en conservant les autres indices du titre.
   function isCombatTitle(text){
     return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(outsideCombat.strip(text));
   }
-  // Repères communs au préfiltre et aux lecteurs des anciens tours.
-  // Aucun camp ni combattant ne peut être déduit de ces seuls indices.
   const archiveMarkers=(()=>{
     const archiveTitleSelector='.titre,.titrerace,div[align="center"],center,font[color]';
-    // La découverte et la lecture doivent accepter la même palette.
     const archiveColors={
       'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
       'vitesse':new Set(['orange','#ff9900','#ffcc00','#ff9933','#cc6600','#ffd700']),
       'dégâts':new Set(['red','#ff0000','#ff3300','#cc0000'])
     };
-    // Un ancien modèle n’utilisait aucune balise pour le titre.
     const textDuelTitle=/^début du combat\s+([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})$/i;
     function textDuelStart(n){
       return n?.nodeType===3&&n.parentElement?.localName==='div'&&n===n.parentNode.firstChild&&
@@ -216,8 +206,6 @@
     return archiveMarkers.isCapture(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
       Array.from(post.querySelectorAll('div.'+stat)).filter(n=>allowed(n)&&!n.closest('li,ul,ol')).length===2);
   }
-  // Préfiltre avant les requêtes. Le lecteur garde la décision finale,
-  // notamment pour les anciens combattants imbriqués dans une capacité.
   function candidat(fiche){
     for(const post of document.querySelectorAll('.postbody')){
       if(eligiblePost(post)&&withRawProtection(post,()=>candidatePost(post,fiche)))return true;
@@ -233,7 +221,6 @@
     if((vitalite||contient('strong[class]',n=>n.nextSibling?.nodeType===3&&/^\s*:\s*(?:mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.test(n.nextSibling.data)))&&
        contient('strong.vitesse,span.vitesse')&&
        contient('strong.dégâts,span.dégâts,strong.absorption,span.absorption,strong.soin,span.soin,strong.soins,span.soins'))return true;
-    // Les anciennes archives écrivaient parfois les PV en couleur.
     if(contient('font[color]',n=>archiveMarkers.hasColor('vitalité',n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
        (contient(archiveMarkers.titleSelector,n=>visibleMarker(n,post)&&
          (isCombatTitle(n.textContent)||/\b(?:capture|jcj|pnj|entraînement)\b/i.test(n.textContent)))||archiveMarkers.startsDuel(post.firstChild)||archiveMarkers.startsDuel(post.firstChild?.firstChild))&&
@@ -295,13 +282,11 @@
   if (global.DuralasHUD) return;
   const key = s => String(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');
   const presets=new Map(), aliases=new Map(), variants=new Map(), profiles=new Map();
-  // Les variantes ne servent qu'à trouver l'image. Le texte de la fiche reste intact.
   const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae')
     .replace(/[‐‑‒–—−]/g,'-').replace(/ *(['-]) */g,'$1');
   const joiner=/(\p{L})['-](?=\p{L})/gu;
   const words=s=>s.replace(joiner,'$1 ');
   function index(map,label,id){
-    // Deux portraits partagent une variante : la laisser ambiguë, quel que soit l'ordre du registre.
     if(label)map.set(label,map.has(label)&&map.get(label)!==id?null:id);
   }
   for(const p of (global.DuralasPortraits||[])){
@@ -324,15 +309,12 @@
   const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;
   const rally=/\( *ralliement *\)$/;
   const tower=/\( *(tour (?:blanche|noire)) *\)$/;
-  // Numéro explicite, éventuellement suivi d'un surnom comme « Mammouth 1 - Pachydermine ».
   const numbered=/(?: (\d{1,3})|(?:#|№|n[°º]) *(\d{1,3})|\( *(\d{1,3}) *\)|\[ *(\d{1,3}) *\])(?: [-–—] (\p{L}[\p{L}\p{M}' -]{0,49}))?$/u;
   function identify(s){
     const name=key(s);
     if(!name||name.length>240)return name;
     const direct=lookup(name);
     if(direct!==undefined)return direct||name;
-    // Un seul rôle, un seul indice et un seul état explicite. Ne jamais retirer
-    // une parenthèse quelconque, qui peut distinguer deux portraits homonymes.
     let base=name,role='',hasIndex=false,hasLetter=false,hasRally=false;
     for(let i=0;i<3;i++){
       const start=prefix.exec(base),tag=start||suffix.exec(base);
@@ -343,11 +325,9 @@
         hasRally=true;
         base=base.replace(rally,'').trim();
       }else if(!hasIndex){
-        // « Adepte du Dragon 2 (Tour Blanche) » garde toujours sa tour.
         const location=tower.exec(base);
         const stem=location?base.slice(0,location.index).trim():base;
         const number=numbered.exec(stem);
-        // Les groupes de pillards utilisent une lettre isolée à la place du numéro.
         const index=number||/ [a-z]$/.exec(stem);
         if(!index)return name;
         if(number&&!Number(number[1]||number[2]||number[3]||number[4]))return name;
@@ -358,8 +338,6 @@
       }else return name;
       const id=lookup(base);
       if(id===undefined)continue;
-      // Une ambiguïté ou une catégorie incompatible suspend la recherche.
-      // Un compte de joueur n'est jamais une solution de repli.
       const category=presets.get(id)?.category;
       if(hasLetter&&category!=='pnj'&&category!=='bestiaire')return name;
       if(hasRally&&category!=='pnj')return name;
@@ -368,7 +346,6 @@
     }
     return name;
   }
-  // Une valeur propre au portrait, même 0, prime sur le réglage commun.
   const toneDefaults=Object.freeze({opacity:38,saturation:22});
   const validOpacity=value=>Number.isInteger(value)&&value>=0&&value<=100;
   const opacity=(value,fallback=toneDefaults.opacity)=>validOpacity(value)?value:fallback;
@@ -377,24 +354,16 @@
     const id=identify(name), profile=profiles.get(id)||presets.get(id);
     return profile && {...profile,...tone,opacity:opacity(profile.portraitOpacity,tone.opacity)};
   }
-  // Un nom nu peut désigner plusieurs identités attestées. Le registre conserve
-  // des noms distincts, et le lecteur n'utilise la classe native que pour ces
-  // collisions recensées. Une classe de race n'est pas une preuve générale
-  // d'identité : les compagnons peuvent porter les mêmes classes que les joueurs.
   const scopeRules=new Map([
     ['corbeau',{joueur:'corbeau (joueur)',race:'humain',bestiaire:'corbeau'}],
     ['spectre',{joueur:'spectre (joueur)',race:'stryge-noir',bestiaire:'spectre (bestiaire)'}],
     ['sous-fifre',{bestiaire:'sous-fifre (cirque de l’éclipse)',invocation:'sous-fifre'}],
     ['seigneur des marais',{bestiaire:'seigneur des marais',invocation:'seigneur des marais (crapaud géant)'}],
-    // L'ancien compte Wyrm et le dragon du bestiaire ne sont pas assimilés.
     ['wyrm',{bestiaire:'wyrm'}],
-    // Deux historiques de personnage : aucune association au nom nu.
     ['styx',{}]
   ]);
   const scopeCreature=new Set(['bestiaire-nom','bestiaire-créature','créature','creature','monstre','boss']);
   const scopeRaces=new Set(['humain','humaine','elfe','géant','géante','djöllfulin','djöllfuline','thérianthrope','entomothrope','stryge','stryge-blanc','stryge-noir','vampire','nain','hybride','orc','peau-verte','abyssal','naga','lycanthrope','loup-garou','satyre','minotaure','demi-orc','tréorc','demi-elfe','haut-elfe','elfe-noir']);
-  // Quelques anciens arbitres ont inclus le séparateur dans le nom numéroté.
-  // Ne le lire comme tel qu'entre le nom exact d'une créature et ses PV.
   function numberedCreaturePortrait(card,id){
     const {name,health}=card;
     if(!id.endsWith(':')||card.archiveKey||card.role||card.ownership||card.auxiliary||
@@ -422,9 +391,6 @@
       if(ownership&&!roles.includes(ownership))roles.push(ownership);
     }
     const creature=Array.from(classes).some(c=>scopeCreature.has(c));
-    // Des indices contradictoires ou un nom sans classe probante ne choisissent
-    // jamais l'image de l'autre identité. Une source d'invocation explicite
-    // peut confirmer un sous-fifre, mais n'emprunte pas le portrait ennemi.
     let category,selected;
     if(roles.length===1&&!creature&&rule[roles[0]]){category=roles[0];selected=rule[category]}
     else if(!roles.length&&creature&&rule.bestiaire&&!(rule.race&&classes.has(rule.race))){category='bestiaire';selected=rule.bestiaire}
@@ -457,7 +423,6 @@
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
     if(p.category==='bestiaire'||extras.has(p.category)||(p.category==='joueur'&&key(p.name)!=='vahresh')){
-      // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
       img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);
       img.setAttribute('loading','lazy');
     }
@@ -496,16 +461,10 @@
   const line=n=>is(n,'br');
   const blank=n=>n?.nodeType===8 || (n?.nodeType===3 && /^[\s:]*$/.test(n.data));
   const trim=s=>key(s).replace(/\s*:\s*$/,'');
-  // Un état complet peut préciser le tour ou une variation. Une condition ou
-  // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
-  // Un même libellé est narratif dans un titre et décisif dans les PV.
   const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideCombat.words+')';
   const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
   const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
-  // Accepter une seule précision numérique après un état complet. Le signe
-  // négatif signale une perte. Un nombre positif doit préciser la base.
-  // Les unités, séparateurs de milliers et zéros suivent les règles des PV.
   function downNote(value){
     if(zeroHealth(value)||/^(?:t(?:our)?\s*\d+|[+−-]\s*\d+\s*(?:\/\s*t(?:our)?|%))$/i.test(value))return true;
     const amount=/^([−-])?\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?(\s+de\s+base)?$/i.exec(value);
@@ -523,8 +482,6 @@
     return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
   }
 
-  // Une parenthèse lue à côté du champ peut conditionner la défaite.
-  // Les effets du tour, barèmes et notes sans condition restent indépendants.
   function conditionalDefeat(after,root){
     if(after.some(n=>n.nodeType!==3&&!visibleMarker(n,root)))return false;
     const note=after.map(n=>n.textContent).join('').trim();
@@ -532,13 +489,9 @@
       /\b(?:si|s['’]il|en\s+cas|prochain|condition|chance|risque)\b/iu.test(note);
   }
 
-  // Le lecteur et le rendu reconnaissent les mêmes flèches. Une flèche en
-  // début de ligne ne suffit jamais à elle seule à annoncer une défaite.
   const correctionArrow=/(?:[➽➤➜→⇒»⟶⟹➔➡>]\uFE0F?|[-=]>)/u;
   const correctionStart=new RegExp('^'+correctionArrow.source+'\\s*','u');
   function oldHealth(bar){
-    // L’ancienne valeur peut encore porter une unité et des annotations.
-    // Exiger un nombre complet, sans joindre des fragments masqués.
     const text=bar.textContent.trim();
     if(text.length>240)return false;
     const old=/^([\d \u00a0\u202f]+)(?:\s*(?:pv|points? de vie|vies?))?(?:\s*(?:\([^()\n]{1,85}\)|\[[^\[\]\n]{1,85}\]|\{[^{}\n]{1,85}\})){0,3}$/iu.exec(text);
@@ -547,32 +500,21 @@
       !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
   }
 
-  // « ??? PV » et « ???/100 » n'indiquent pas la vitalité actuelle.
-  // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
-  // Un point d'interrogation dans une note après la mesure reste une note.
   function missingHealth(text){
-    // Un nombre négatif ne précise pas à lui seul si la cible est K.O.
     if(/^[−–—-]\s*\d/.test(text))return true;
     if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
     if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
     return /^(?:[aà] calculer|inconnue?)(?:\s*(?:pv|vies?|points?\s+de\s+vie))?(?:\s*\/|$)/i.test(text);
   }
   function healthResult(text,hidden=false,field){
-    // Même sans barre sur l'ancienne valeur, « 100 ➜ ? » ne permet pas
-    // d'additionner. La flèche seule n'atteste toujours pas une défaite.
     const arrow=correctionArrow.exec(text);
     const correction=arrow&&integer(text.slice(0,arrow.index).replace(/(?:pv|vies?|points?\s+de\s+vie)\s*$/i,''))!==null;
-    // « 0 % » peut être arrondi et « 0 - 20 » ne donne pas une
-    // vitalité absolue. Un modificateur de tour entre parenthèses reste distinct.
     const ambiguousZero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*(?:%|[−–—-]\s*\d)/i.test(text);
     const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
       correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
       /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
   }
-  // Ignorer les anciennes valeurs barrées. Si un fragment est masqué, seul
-  // un K.O. visible d'un seul tenant tranche le statut. On ne recolle jamais
-  // deux morceaux séparés par un texte invisible pour former un nouvel état.
   function healthReading(hp){
     if(concealed(hp,hp.parentElement,true))return {text:'',uncertain:true};
     if(!hp.children.length)return healthResult(hp.textContent.trim());
@@ -588,7 +530,6 @@
         if(n!==hp&&concealed(n,n.parentElement,true)){
           if(n.textContent.trim()){hidden=true;parts.push('')}
         }else if(is(n,'sub,sup')&&n.textContent.trim()){
-          // Un exposant ou un indice ne complète ni un nombre ni le mot KO.
           return {text:'',uncertain:true};
         }else if(is(n,strike)){
           if(n.textContent.trim()){
@@ -606,8 +547,6 @@
     let text=visible.length===1?visible[0]:'';
     if(crossed&&correctionStart.test(text))
       text=oldHealth(crossed)?text.replace(correctionStart,''):'';
-    // Une valeur barrée suivie d’une flèche vide ne permet pas de trancher.
-    // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
     return healthResult(text,hidden,hp);
   }
   const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
@@ -650,8 +589,6 @@
       is(step(readField(step(n),null,'vitalité').end),header)&&trim(step(readField(step(n),null,'vitalité').end).textContent)==='vitesse';
     return is(n,'strong[class]') && key(n.textContent) && !stats.some(s=>n.classList.contains(s)) && !is(n,'.equipe')&&(!is(n,'.bestiaire-champ')||oldName);
   }
-  // Tournois : le nom et son portrait sont centrés au-dessus du libellé Vitalité.
-  // Le simulateur neutralise les liens et transforme le BBCode [center] en div.
   function tournamentHeading(hp,label){
     if(trim(label.textContent)!=='vitalité'||label.children.length||!active(hp)||!active(label)||
        label.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(label.nextSibling.data)||label.nextSibling.nextSibling!==hp)return;
@@ -678,21 +615,16 @@
     const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
     return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }
-  // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
   function heading(hp,root,hunt){
     let start=hp.previousElementSibling, end=hp, name=start, role=null,ownership=null,nameMark=null;
     if(!start)return;
     if(is(start,header)&&!bareName(start))return tournamentHeading(hp,start);
-    // Un retour Forumactif entre le nom et les PV ne doit pas masquer le nom.
-    // N'accepter qu'un seul retour neutre et un seul deux-points.
     if(line(start)){
       const prev=start.previousElementSibling;
       if(start.attributes.length||!bareName(prev)||step(prev)!==hp||
          !/^\s*:\s*$/.test(range(prev,hp).slice(1,-1).map(n=>n.textContent).join('')))return;
       name=start=prev;
     }
-    // Une étoile de couleur identifie le destinataire d'une valeur alternative.
-    // Elle reste au nom affiché, mais ne participe jamais à l'identification du portrait.
     if(is(start,'font[color]')&&start.attributes.length===1&&!start.children.length&&
        /^(?:blue|yellow|#0000ff|#ffff00)$/i.test(start.getAttribute('color'))&&/^\*+$/.test(start.textContent.trim())&&newFormatAllowed(start)&&
        bareName(start.previousElementSibling)&&start.previousElementSibling.nextSibling===start&&
@@ -705,7 +637,6 @@
        start.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(start.nextSibling.data)&&start.nextSibling.nextSibling===hp&&newFormatAllowed(start)){
       nameMark=start;name=start=start.previousElementSibling;
     }
-    // Dans certaines anciennes fiches le rôle est entre le nom et les PV.
     if(is(start,'strong,em')&&!start.children.length&&/^(PNJ|Invocation)$/i.test(start.textContent.trim())&&
        start.previousSibling?.nodeType===3&&/^\s*\{\s*$/.test(start.previousSibling.data)&&
        start.nextSibling?.nodeType===3&&/^\s*\}\s*:\s*$/.test(start.nextSibling.data)&&
@@ -720,8 +651,6 @@
          !(line(start.previousSibling)||is(start.parentElement,strike)&&start.parentElement.firstChild===start&&start.parentElement.querySelector(fast)))return;
       ownership=owner;
     }
-    // Un nom libre sans classe peut ouvrir une fiche complète dans un combat attesté.
-    // Un nom en gras ne suffit jamais à lui seul à déclencher le HUD.
     const plain=!role&&is(name,'strong')&&!name.attributes.length&&!name.children.length&&
       name.textContent.trim().length>0&&name.textContent.length<=100&&
       name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
@@ -782,11 +711,9 @@
   const labels={
     vitesse:/^vitesse$/, 'dégâts':/^dégâts?$/, aura:/^aura(?: exaltée| exlatée| gardienne| solaire)?$/, absorption:/^absorption(?: de dégâts)?$/, soin:/^soins?$/
   };
-  // Rattacher uniquement une annotation complète, immédiatement après la statistique.
   function statAside(n){
     if(!is(n,'span')||n.hasAttribute('class')||n.textContent.length>90)return false;
     if(!n.children.length&&/^\s*\([+\-−]\s*\d+[^()]*\)\s*$/.test(n.textContent))return true;
-    // Libellé de l'effet, p. ex. -{Intoxication}-. Le simulateur neutralise le lien.
     return /^\s*-\{\s*[^{}]{1,70}\s*\}-\s*$/.test(n.textContent)&&n.children.length<=1&&
       (!n.children.length||(is(n.firstElementChild,'a,span')&&!n.firstElementChild.children.length));
   }
@@ -813,8 +740,6 @@
   }
   function readField(val,label,kind,fiche=false){
     const after=notes(val);
-    // Certaines archives utilisent le nom inversé de la classe du bonus.
-    // Ne rattacher qu'une variation chiffrée, fermée avant la ligne de vitesse.
     if(!after.length&&kind==='vitalité'&&!fiche){
       const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
       if(open?.nodeType===3&&/^\s*\(\s*\+\s*$/.test(open.data)&&is(amount,'span.bonus-stat')&&
@@ -823,8 +748,6 @@
          is(step(end),header)&&trim(step(end).textContent)==='vitesse'&&stat(step(step(end)))==='vitesse'&&
          visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
     }
-    // Un ancien bonus par tour peut se terminer par une deuxième parenthèse.
-    // Conserver les trois nœuds, seulement devant le libellé de dégâts.
     if(!after.length&&kind==='vitesse'&&!fiche){
       const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
       if(open?.nodeType===3&&/^\s*\(\s*\+\s*$/.test(open.data)&&is(amount,'span.stat-bonus')&&
@@ -833,7 +756,6 @@
          is(step(end),header)&&labels['dégâts'].test(trim(step(end).textContent))&&stat(step(step(end)))==='dégâts')
         after.push(open,amount,end);
     }
-    // Deux variations par tour sous la même couleur, parfois temporaires.
     if(!fiche&&!after.length&&kind==='vitalité'){
       const fx=step(val);
       if(is(fx,'font[color]')&&fx.attributes.length===1&&!fx.children.length&&!displayHidden(fx)&&
@@ -862,7 +784,6 @@
         after.push(...range(val.nextSibling,fx));
     }
     if(kind==='vitalité'&&!after.length){
-      // Certains parseurs fragmentent les espaces insécables précédant [Paralysé].
       let tag=val.nextSibling;
       while(tag?.nodeType===3&&!tag.data.trim())tag=tag.nextSibling;
       if(tag?.nodeType===3&&/^\s*\[[^\[\]\n]{1,70}\]\s*$/.test(tag.data)&&!separator(tag)&&
@@ -877,7 +798,6 @@
     }
     if(kind==='vitalité'&&after.length){
       const end=after.at(-1),tag=step(end);
-      // Old arena notes: a linked condition followed by an explicit stance with its weapon.
       const quote=is(tag,'span[style]')&&!tag.hasAttribute('class')&&tag.children.length===1&&is(tag.firstElementChild,'a[href]')&&
         /^\s*\([^()]{1,60}\)\s*$/.test(tag.textContent)&&range(end,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim());
       const posture=step(quote?tag:end),weapon=posture?.nextSibling,close=weapon?.nextSibling;
@@ -929,7 +849,6 @@
       const end=after.at(-1)||val,n=end.nextSibling;
       if(kind==='vitalité'&&n?.nodeType===3&&/^\s*\[Archi-boss\]\s*$/i.test(n.data)&&line(n.nextSibling)&&
          is(step(n),header)&&trim(step(n).textContent)==='vitesse')after.push(n);
-      // Des valeurs vertes/rouges additionnelles sont des annotations, pas des PV.
       const suffix=[];let cursor=after.at(-1)||val;
       for(let j=0;j<4;j++){
         const a=step(cursor);
@@ -958,8 +877,6 @@
     }
     return {val,label,kind,after,end:after[after.length-1]||val};
   }
-  // Un libellé complet et isolé vaut « aucune ». Ne pas absorber une
-  // annotation, une image ou un lien qui suivrait le texte.
   const noSkills=/^\s*:?\s*(?:aucun(?:e|es)?(?:\s+(?:capacit[ée]s?(?:\s+spéciales?)?|bonus))?|néant)\s*\.?\s*$/iu;
   const marker=t=>noSkills.test(t)||/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
   const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale,li.capacité_spéciale_utilisée,li.capacité_spéciale_imblocable';
@@ -968,8 +885,6 @@
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
   const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);
-  // Vocabulaire commun aux classes, aux fiches de l’atelier et aux suffixes
-  // des anciens messages. Les huit états d’affichage restent ceux de la légende.
   const powerClasses=new Map([
     ['normal','active'],['used','utilisée'],['inactive','inactive'],
     ['shield','imblocable'],['shield-used','imblocable utilisée'],
@@ -989,8 +904,6 @@
       const token=powerTokens.get(word.normalize('NFC').toLowerCase());
       if(token)tokens.add(token);
     }
-    // Une classe d’état décide avant toute annotation. Le bouclier
-    // est indépendant et peut accompagner le statut du tour.
     const action=['stolen','blocked','used','inactive','normal'].find(t=>tokens.has(t));
     return {action,shield:tokens.has('shield')};
   }
@@ -1007,18 +920,13 @@
     if(state==='stolen'||state==='blocked'||!(shield||flags.imblocable||rally))return state;
     return state==='normal'?'shield':'shield-'+state;
   }
-  // Texte simple déjà isolé. Dans le DOM, ownFlags contrôle d’abord
-  // l’appartenance et la visibilité du marqueur, y compris dans les détails.
   function legacyStateFlags(text){
-    // Normaliser seulement la copie de lecture. Le texte du juge reste intact.
     const end=text.normalize('NFC').trimEnd().replace(/\s*[.;]$/,'').trimEnd();
     const guard=/(?:\[imblocable\]|\(imblocable\)|\{imblocable\})$/iu;
     const suffix=/\[(utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|annul[ée]e?|vol[ée]e?)\]$/iu;
     const without=match=>end.slice(0,match.index).trimEnd().replace(/\s*[.;]$/,'').trimEnd();
     const last=guard.exec(end);
     const token=suffix.exec(last?without(last):end);
-    // Garder les précisions historiques après le bouclier, sans étendre
-    // la détection aux mots imblocable/bloquée cités au milieu du texte.
     const shield=!!last||/\[imblocable\]\s*[.;]?\s*(?:\([^()]{1,120}\)\s*[.;]?\s*){1,2}$/iu.test(end)||
       !!token&&guard.test(without(token));
     const label=token?.[1]||'';
@@ -1053,16 +961,12 @@
     }
     return parts;
   }
-  // Un intitulé en italique ne doit pas masquer un état écrit en fin de ligne.
-  // Garder les nœuds du forum et le comportement initial sans mention explicite.
   function oldFormattedRow(parts,unknown=false){
     const value=legacyTextEntry(parts.map(n=>n.textContent).join(''));
     if(!value||value.unknown||value.note)return {parts,unknown};
     const {text,...flags}=value;
     return {parts,...flags};
   }
-  // Ne rattacher que des lignes complètes. Un spoiler, une autre fiche ou
-  // une annotation libre reste en dehors de la liste et de son calcul.
   function oldList(label,first,title){
     const text=first?.nodeType===3?first.data.trim().replace(/^:\s*/,''):'';
     const rows=[];
@@ -1095,8 +999,6 @@
         const parts=oldRow(tag);if(!parts)break;
         rows.push(oldFormattedRow(parts));last=parts.at(-1);tag=step(last);
       }
-      // Capture avec des libellés en italique jusqu'au séparateur textuel.
-      // L'état de ces compétences n'est pas renseigné.
       if(rows.length&&tag?.nodeType===3&&/^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(tag.data)&&
          line(tag.previousSibling)&&line(tag.nextSibling)&&captureProof(label.closest('.postbody'))&&
          rows.every(r=>r.parts.length===2&&r.parts[1]?.nodeType===3&&/^\s*:\s*\S/.test(r.parts[1].data))){
@@ -1121,8 +1023,6 @@
     if(/^vitesse sur [\p{L} ’'-]{2,70}\.?$/iu.test(text)&&line(first.nextSibling)){
       rows.push({text});last=first;tag=step(first);
     }
-    // Une fausse balise <li="capacité-spéciale"> peut aussi englober tous
-    // les personnages suivants. Ne prélever que son début, jamais son contenu entier.
     if(legacyTag(tag))last=tag.previousSibling;
     while(legacyTag(tag)){
       const head=tag.firstChild,desc=head?.nextSibling;
@@ -1171,7 +1071,6 @@
         rows.push({text:next.data.trim(),note:true});last=next;next=step(last);
       }
       if(is(next,header)&&trim(next.textContent)===title){tag=next;continue;}
-      // Do not swallow RP, lists, hidden content or unrecognized headers.
       const peer=bareName(next)&&stat(step(next))==='vitalité';
       const end=!next||peer||boundary(next)||is(next,'.clear,.edited,.gensmall,.signature_div,.post-signature')||
         rows.length===1&&rows[0].note&&is(next,'dl.codebox')&&!is(next,'.spoiler')||is(next,header)&&lootHeading.test(next.textContent);
@@ -1263,7 +1162,6 @@
           flush();const copy=n.cloneNode(true);
           if(extended&&chain.some(a=>is(a,strike))){
             const strikeCopy=doc.createElement('s');strikeCopy.append(...copy.childNodes);copy.append(strikeCopy);
-            // A historical strike without a native explicit state is ambiguous.
             const {action,shield}=explicitPower(copy.classList);
             if(!action&&!shield)copy.dataset.fdcLegacyState='unknown';
           }
@@ -1288,7 +1186,6 @@
     function terminal(n){
       if(extended&&is(n,'i.icon')&&!n.children.length&&!n.textContent.trim()&&!displayHidden(n)&&bareName(step(n))&&stat(step(step(n)))==='vitalité')return true;
       if(!n||bareName(n)&&stat(step(n))==='vitalité'||extended&&bareName(n)&&is(step(n),'i.icon[class]')&&stat(step(step(n)))==='vitalité'||boundary(n)||is(n,'div[align="center"]')&&simpleRule(n)&&versus(n.textContent)||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature,.titre')||is(n,header)&&lootHeading.test(n.textContent))return true;
-      // Une enveloppe erronée d'italique peut commencer par un séparateur ou une fiche complète.
       if(is(n,extended?'i,em,span,s,strike,del':'i,em')&&!n.attributes.length&&n.querySelector(vital)&&n.querySelector(fast)&&n.querySelector('.dégâts')){
         let q=n;for(let i=0;i<8;i++){const c=Array.from(q.childNodes).find(v=>!line(v)&&!blank(v));if(!c)return false;if(boundary(c)||bareName(c)&&stat(step(c))==='vitalité'||extended&&is(c,'i.icon')&&bareName(step(c))&&stat(step(step(c)))==='vitalité'||extended&&bareName(c)&&is(step(c),'i.icon[class]')&&stat(step(step(c)))==='vitalité')return true;if(!is(c,extended?'i,em,span,s,strike,del':'i,em')||c.attributes.length)return false;q=c;}
       }
@@ -1298,7 +1195,6 @@
     for(let i=0;i<60&&at;i++){
       if(is(at,header)&&trim(at.textContent)===title){proof=true;at=step(at);continue;}
       if(is(at,'dl.codebox.spoiler')){
-        // Le spoiler demeure à sa place. Ne jamais analyser le contenu masqué.
         if(rows.length&&terminal(step(at)))break;
         return;
       }
@@ -1327,14 +1223,11 @@
       if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
       rows.push(...r);last=ns.at(-1);at=step(last);
       if(terminal(at))break;
-      // A clearly marked separate legacy note after an already bounded wrapper is not a new effect.
       if(wrapped&&is(at,'font[color]')&&!at.querySelector('br,li')&&!/^\s*[-–—*×x]\s+/i.test(at.textContent))break;
       if(!at)break;
     }
     if(!proof||!rows.length||rows.length>60||!last||rows.some(r=>r.none)&&rows.length!==1)return;
     if(rows[0].none)return {label,last,none:true};
-    // Une suite de puces natives est lue plus bas, sans la limite de 60
-    // lignes des archives. Ne pas cloner leurs liens et événements en cas de mélange.
     if(rows.every(r=>r.native))return;
     if(rows.some(r=>r.native))return {label,last,rows:rows.map(r=>({native:r.native||r.li})),none:false};
     ul.append(...rows.map(r=>r.li));
@@ -1390,7 +1283,6 @@
       const parts=[];for(let n=cursor;n&&!line(n)&&!validSpoiler(n);n=n.nextSibling){if(!inline(n)||parts.length>=40)return;parts.push(n);}
       if(!parts.length)return;
       const raw=parts.map(n=>n.textContent).join('').trim(),following=step(parts.at(-1)),hasSpoiler=validSpoiler(following);
-      // A real label or bullet is mandatory; do not capture narrative adjacent to a spoiler.
       if(!/^[:\s]*(?:(?:[\*–—-]|x|×)\s+|[x×]:\s+)/i.test(raw)&&!(hasSpoiler&&/^(?::\s*)?\*Livre magique\s*$/i.test(raw))&&!parts.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em')))return;
       if(/^[-–—]\s*Augmente les stats de 10% en début de combat[.]?\s*\[Appliqué\]$/i.test(raw)&&rows.at(-1)?.parts&&/guide de l['’]apprenti alchimiste/i.test(rows.at(-1).parts.map(n=>n.textContent).join(''))){
         rows.at(-1).parts.push(label.ownerDocument.createElement('br'),...parts.map(n=>n.cloneNode(true)));last=parts.at(-1);cursor=following;if(end(cursor))break;continue;
@@ -1402,9 +1294,6 @@
     if(!proof||!rows.length||!end(cursor))return;
     return {label,last,rows,none:false};
   }
-  // La classe bloquée porte parfois, à elle seule, une invocation complète.
-  // Sans prose préalable ce n'est pas une nouvelle fiche autonome. Conserver
-  // la puce entière, son état et ses chiffres sans ajouter de vitesse au camp.
   function blockedSummon(item){
     if(!is(item,'li.capacité_spéciale.bloquée')||item.classList.length!==2||
        item.attributes.length!==1||displayHidden(item)||item.children.length!==8||
@@ -1418,8 +1307,6 @@
       step(hp)===s&&step(speed)===d&&pair(name,hp)&&pair(s,speed)&&pair(d,damage)&&
       is(s,header)&&trim(s.textContent)==='vitesse'&&is(d,header)&&trim(d.textContent)==='dégâts';
   }
-  // Une mention barrée en fin de pouvoir conserve son identité et ses PV.
-  // Elle ne doit contenir ni champ supplémentaire ni deuxième personnage.
   function crossedZero(item,hp){
     const bar=hp.parentElement,shell=bar?.parentElement,name=bar?.firstChild;
     return is(hp,vital)&&hp.attributes.length===1&&!hp.children.length&&hp.textContent.trim()==='0'&&
@@ -1432,8 +1319,6 @@
     return !n||boundary(n)||is(n,header)&&lootHeading.test(n.textContent)||
       bareName(n)&&stat(step(n))==='vitalité'||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature');
   }
-  // Certaines archives répètent le libellé à chaque ligne. Ne reconnaître
-  // qu'une suite décrite de bout en bout, y compris les lignes barrées.
   function repeatedArchiveRows(label,first){
     if(!abilityText(first,/^:\s*\S/)||!line(first.nextSibling))return;
     const rows=[];
@@ -1461,9 +1346,6 @@
     if(rows.length<2||!archivedAbilityEnd(n))return;
     return {label,last,rows};
   }
-  // Les étoiles introduisent une capacité, jamais un commentaire libre.
-  // Une liste mal terminée reste entièrement native. La lecture se limite
-  // aux nœuds de surface, sans lire les pouvoirs cachés dans les spoilers.
   function starredArchiveRows(label,first){
     if(!star(first))return;
     const rows=[];
@@ -1486,7 +1368,6 @@
         }while(end.data.trim()===',');
         variant=true;
       }else if(speed){
-        // Sans effet publié, conserver le nom isolé comme texte sans état.
         if(!abilityText(desc,/^:$/)||!boundary(step(desc)))return;
         variant=true;
       }else if(abilityText(desc,/^:$/)){
@@ -1520,8 +1401,6 @@
     }
     if(variant&&archivedAbilityEnd(cursor))return {label,last,rows};
   }
-  // Un ancien effet peut précéder une fiche déjà barrée, ou une image
-  // rémanente à une seule mesure. Ne jamais absorber cette seconde fiche.
   function endOfOldPowers(n){
     if(archivedAbilityEnd(n)||is(n,'[data-fdc]')&&originals.has(n))return true;
     if(is(n,'div.combat-vaincu')&&n.attributes.length===1)n=firstAfterBreaks(n);
@@ -1530,8 +1409,6 @@
     return is(n,'strong[class],span.bestiaire-nom')&&!stat(n)&&!n.children.length&&
       !!n.textContent.trim()&&!displayHidden(n)&&stat(step(n))==='vitalité';
   }
-  // Ces indications n'existent que juste après un intitulé de capacités.
-  // Une mention de vitesse dans un effet ne fournit jamais une statistique.
   function oldPowerNote(label,first){
     if(first.nodeType!==3||rawProtected?.has(first)||first.previousSibling!==label||first.nextSibling&&!line(first.nextSibling))return;
     const value=first.data.trim().replace(/^:\s*/,'');
@@ -1552,9 +1429,6 @@
        abilityText(next,/^vitesse macabre\s*:\s*\S[^\n]{1,400}$/i)&&(!next.nextSibling||line(next.nextSibling))&&archivedAbilityEnd(step(next)))
       return {label,last:next,rows:[{text:value,note:true},{parts:[next],unknown:true}]};
   }
-  // Les anciennes puces utilisent une étoile ou une croix, puis un titre en
-  // italique et une description. Toute la série doit être reconnue. Conserver
-  // les nœuds du forum, notamment les images de lames et les volets repliables.
   const oldEquipment=/^(?:\([\p{L}0-9 ’'-]{1,72}\)|\[panoplie\])\s*:/iu;
   function markedOldPowers(label,first){
     const bullet=n=>(abilityText(n,/^:?\s*[×*]$/u)||abilityText(n,/^:?\s*x$/u)&&
@@ -1583,8 +1457,6 @@
       }
       if(parts.length&&text(parts).length<=1800)return parts;
     }
-    // Une série de tours ou des pertes parallèles appartiennent à la ligne
-    // annoncée. Aucune autre phrase ne rejoint l’effet par simple proximité.
     function continuation(parts,patterns){
       for(const pattern of patterns){
         const br=parts.at(-1).nextSibling;
@@ -1609,7 +1481,6 @@
       }
       if(marked?!bullet(cursor):!plainEmphasis(cursor))break;
       const head=marked?cursor.nextSibling:cursor;
-      // Une puce HTML peut avoir conservé son étoile de liste.
       if(legacyPlainItem(head)&&head.childNodes.length===2&&oldDescription(head.firstChild,head.lastChild)&&
          !head.firstChild.children.length&&(!head.nextSibling||line(head.nextSibling))){
         rows.push({native:head});last=head;cursor=step(last);continue;
@@ -1638,14 +1509,10 @@
         if(!continuation(parts,['vitalité','vitesse','dégâts'].map(k=>new RegExp('^- *[0-9]{1,8}/tour en '+k+' [(]max [0-9]{1,8}[)][.]$','i'))
           .concat(/^De plus les effets des potions .{1,140}\.$/i)))return;
       }
-      // Garder le volet de partitions entier avec la ligne qui l'annonce.
-      // Les balises [break] littérales restent visibles et ne donnent aucun état.
       const following=step(parts.at(-1)),heading=detailBlock(following);
       if(marked&&/\bpartitions?\b/i.test(body)&&heading&&/^partitions?\s*:?$/i.test(heading.textContent.trim())){
         parts.push(...range(parts.at(-1).nextSibling,following));
       }
-      // Une valeur corrigée dans une partie de la phrase ne consomme pas
-      // toute la capacité. N’appliquer « utilisé » qu’à l’effet barré entier.
       const suffix=/^\.?\s*(?:\[appliquée?\]|\{(?:appliquée?|utilisée?|bloquée?)\})$/i;
       const prefix=head.nextSibling;
       const struck=whole||full&&suffix.test(text(parts.slice(1)))||
@@ -1664,13 +1531,9 @@
         last=desc;cursor=step(last);
       }
     }
-    // Sans puce, exiger la borne d’une fiche barrée ou le nom d’un
-    // équipement et une seconde capacité. Une phrase isolée reste intacte.
     if(!marked&&!is(cursor,'span,div.combat-vaincu')&&!(source&&rows.length>=2))return;
     if(rows.length&&endOfOldPowers(cursor))return {label,last,rows};
   }
-  // Ces variantes sont lues après un triplet valide en combat uniquement.
-  // Un fragment de capacités ne constitue jamais une preuve de combat.
   function exposedContent(container,selector){
     return Array.from(container.querySelectorAll(selector)).filter(n=>!n.closest(reservedZones));
   }
@@ -1679,8 +1542,6 @@
     return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
       !label.children.length&&label.attributes.length===1;
   }
-  // Un même libellé peut introduire plusieurs listes ou puces natives. Seules les suites
-  // contiguës rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
   function adjacentAbilities(label,last,formatted=false){
     const following=[],first=step(last);
     const same=n=>is(n,header)&&trim(n.textContent)===trim(label.textContent);
@@ -1693,7 +1554,6 @@
     if(is(last,liSelector)&&blockedSummon(first))return {following:[first],last:first};
     if(formatted||plain(last)||native(last)){
       while(following.length<60){
-        // Un doublon n'est absorbé qu'avec la puce native qui le suit.
         const duplicate=same(cursor)&&combatDetail(cursor);
         const next=duplicate?step(cursor):cursor;
         if(!plain(next)&&!native(next))break;
@@ -1702,15 +1562,12 @@
         cursor=step(next);
       }
     }
-    // Une ligne laissée à part reste visible et son statut n'est jamais modifié.
     if(same(cursor)&&!displayHidden(cursor))cursor=step(cursor);
     for(let i=0;i<8&&is(cursor,'dl.codebox.spoiler');i++)cursor=step(cursor);
     const partial=cursor?.nodeType===1&&!displayHidden(cursor)&&(is(cursor,liSelector)||
       is(cursor,'ul,ol')&&Array.from(cursor.children).some(n=>is(n,liSelector)&&!displayHidden(n)));
     return following.length?{following,last:following.at(-1),partial,repeated}:{partial};
   }
-  // Un effet peut citer trois montants « (PV | vitesse | dégâts) ». Les
-  // accepter uniquement dans la même puce, sans autre statistique libre.
   function wrappedAmounts(list){
     const amounts=exposedContent(list,'.vitalité,.vitesse,.dégâts');
     if(amounts.length%3)return false;
@@ -1728,8 +1585,6 @@
     return true;
   }
   function readAbilityList(label,first,title,{combat,ambiguousHeading,wrapped}){
-    // Une mise en forme BBCode peut envelopper les éléments de liste.
-    // Les sous-listes et les citations n'établissent jamais une capacité.
     const items=Array.from(first.querySelectorAll('li')).filter(el=>{
       let parent=el.parentElement;
       while(parent!==first){
@@ -1749,8 +1604,6 @@
     const continuation=combat&&!none&&title!=='bonus'?adjacentAbilities(label,first):{};
     return {label,last:first,none,list:first,ambiguousHeading,...continuation};
   }
-  // Dans certaines archives, la même boîte contient le titre et sa liste.
-  // Une rubrique « Capture » ou « Malus » finale peut suivre, sans devenir une capacité.
   function wrappedAbilities(box,prior){
     const heading=box.firstElementChild,root=box.closest('.postbody');
     if(!is(heading,header)||!/^capacités? spéciales?$/.test(trim(heading.textContent))||
@@ -1784,7 +1637,6 @@
   }
   function abilities(label,prior,combat=false){
     if(combat&&is(label,'div.sans_br')&&label.attributes.length===1)return wrappedAbilities(label,prior);
-    // Des invocations de tournoi enchaînent directement dégâts et capacités.
     if(is(label,header)&&/^butins?\s*[?:]?$/i.test(label.textContent.trim()))return {last:prior,none:true};
     const direct=(is(label,liSelector)||legacyPlainItem(label))&&range(prior,label).some(line);
     if(!direct&&!is(label,header)){
@@ -1793,8 +1645,6 @@
         title.className='bestiaire-champ';title.textContent='Capacités spéciales';
         return {label:title,last:label,list:label};
       }
-      // Une liste de bonus sans titre suit parfois les dégâts. N'accepter
-      // que des effets « intitulé : description » après un gain par tour.
       if(is(label,'ul')&&!label.attributes.length&&label.children.length&&
          Array.from(label.childNodes).every(n=>blank(n)||line(n)||(is(n,'li')&&
            simpleTitle(n.firstChild)&&description(n.firstChild.nextSibling)))&&
@@ -1828,8 +1678,6 @@
     }
     if(duplicates&&(!first||!is(first,'ul,ol,li')&&!marker(first.textContent)))return;
     if(duplicates)duplicateLabels.set(label,duplicates);
-    // Une rubrique vide se termine devant une fiche complète, même après
-    // avoir dégagé les renforts d'une puce. Le nom et les PV seuls ne suffisent pas.
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&bareName(first)&&stat(step(first))==='vitalité'&&
        legacyTriplet(step(first))&&combatDetail(label)&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)))
       return {last:first.previousSibling,none:true};
@@ -1868,8 +1716,6 @@
     if(is(first,'div.combat-séparation,div.titre2,div.bestiaire-séparation')&&simpleRule(first)&&
        (versus(first.textContent)||!first.textContent.trim())&&range(label,first).some(line))
       return {last:first.previousSibling,none:true,emptyBefore:first};
-    // Certaines fiches indiquent Ralliement seul, sans liste ni état HTML.
-    // Lire uniquement ce mot isolé ; une barre complète vaut « imblocable utilisée ».
     if(!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
        is(first,'i,em,span,s,strike,del')&&/^ralliement$/i.test(first.textContent.trim())&&newFormatAllowed(first)&&
        (!first.nextSibling||line(first.nextSibling)||boundary(first.nextSibling))){
@@ -1889,8 +1735,6 @@
         return {...old,...adjacentAbilities(label,old.last,true)};
       return old;
     }
-    // Les croix et les équipements peuvent porter un état explicite entre
-    // accolades. Lire la portée du texte barré avant d’aplatir ces lignes.
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
        (abilityText(first,/^:?\s*×$/u)||plainEmphasis(first)&&abilityText(first.nextSibling,oldEquipment))&&combatDetail(label)){
       const equipped=markedOldPowers(label,first);
@@ -1959,14 +1803,11 @@
       const continuation=combat&&!direct&&title!=='bonus'?adjacentAbilities(label,last):{};
       return {label,last,loose,none:false,preface,...continuation};
     }
-    // Une ancienne liste de texte ou de balises invalides reste à sa place, titre compris.
-    // On ne redessine alors que les trois valeurs vérifiées.
     if((first?.nodeType===3 && first.data.trim() && !marker(first.data))||
        (is(first,'i,em')&&/^\s*[-–—]\s*\S/.test(first.textContent)&&!first.querySelector('.bestiaire-champ,.combat-séparation,.bestiaire-séparation')))
       return {last:prior,none:true,partial:true};
   }
   function legacyAbilityStart(n){
-    // No reinterpretation of the state: retain old prose, stars and explicit used crosses.
     const crossedItem=is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike)&&
       !n.firstChild.attributes.length&&n.firstChild.children.length===1&&is(n.firstChild.firstElementChild,liSelector)&&
       !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,.bestiaire-séparation,ul,ol')&&!unsafe([n]);
@@ -1976,8 +1817,6 @@
       !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,.bestiaire-séparation,li,ul,ol')&&
       !!n.firstChild.querySelector('i,em');
   }
-  // La barre rouverte après le dernier pouvoir peut contenir une seule
-  // puce. La remettre sur son texte, sans la qualifier d'utilisée.
   function finalCrossedPower(root,card,state,list,bar){
     const previous=list.lastElementChild;
     if(!is(bar,strike)||bar.attributes.length||displayHidden(bar)||step(bar)||
@@ -1998,9 +1837,6 @@
     list.append(item);
     return true;
   }
-  // Deux rubriques entières après des statistiques barrées. Les puces
-  // intermédiaires portent leur propre classe. Aucun état n'est déduit
-  // du retrait du combattant ou des deux phrases sans balisage.
   function splitRetiredPowers(root,card,state,label){
     if(!card.dataset.empty||!abilityHeading(label)||!visibleMarker(label,root)||
        !retiredHeading(state)?.untitled||!line(label.previousSibling))return;
@@ -2042,8 +1878,6 @@
     card.append(label,before,second,after);delete card.dataset.empty;
     return true;
   }
-  // La lecture d'une suite ne commence qu'après la création d'une carte.
-  // Une rubrique libre, une citation ou une autre statistique coupe la suite.
   const neutralBreak=n=>line(n)&&!n.attributes.length||n?.nodeType===3&&!n.data.trim();
   function firstAfterBreaks(parent){
     let node=parent.firstChild;
@@ -2064,8 +1898,6 @@
     for(let i=0;i<5&&plainEmphasis(n)&&!step(n);i++)n=firstAfterBreaks(n);
     return n;
   }
-  // Une liste de frappes explique une seule action. Ni les variantes ni
-  // leur délai de recharge ne sont des capacités autonomes.
   function actionDetails(item,detail){
     if(!is(detail,'ul')||detail.attributes.length||detail.children.length<2||detail.children.length>12||
        !is(item,'.imblocable')||!/^action de boss\s*:\s*$/i.test(item.textContent.trim())||
@@ -2074,9 +1906,6 @@
       is(n,'li')&&!n.attributes.length&&/^frappe\s+/i.test(n.textContent.trim())&&
       Array.from(n.querySelectorAll('*')).every(el=>is(el,'br,span,strike,s,del,u')&&!el.attributes.length));
   }
-  // Une italique ouverte dans le dernier effet peut envelopper les puces
-  // suivantes, la séparation et tout le camp adverse. Seul le préfixe de
-  // puces explicites est rattaché à la liste déjà reconnue.
   function resumeItalic(root,list,outer){
     const previous=list.lastElementChild;
     if(!plainEmphasis(outer)||!is(previous,liSelector)||previous.childNodes.length!==1||
@@ -2098,8 +1927,6 @@
     list.append(...group);
     return true;
   }
-  // Les balises barrées non fermées s'arrêtent à la puce suivante. Lire le
-  // libellé original dans la sauvegarde, sans confondre « / » et titre nu.
   function retiredHeading(state){
     if(state.nodes.length!==1||!is(state.nodes[0],'span'))return;
     for(const [bar,nodes] of state.saved){
@@ -2128,15 +1955,12 @@
       return true;
     }
     if(!rest.length)return true;
-    // Le butin inclus en fin de puce reste à la charge du lecteur de butin.
     const [label,text]=rest;
     return rest.length===2&&line(bar.nextSibling)&&is(label,header)&&label.attributes.length===1&&!label.children.length&&
       lootHeading.test(label.textContent)&&abilityText(text,/^:\s*[x×]?\d{1,5}\s+\S/);
   }
   function resumeRetired(card,state,first){
     if(!card.dataset.empty)return;
-    // Une barre vide suivie d’une puce barrée « Inutilisable » peut aussi
-    // précéder les pouvoirs d'un combattant encore en jeu.
     const gap=emptyBar(first)&&stat(state.nodes.at(-1))==='dégâts'&&line(first.previousSibling)?first:null;
     if(gap)first=gap.nextSibling;
     if(!is(first,liSelector)||!gap&&!card.dataset.retired&&!card.dataset.ko)return;
@@ -2166,8 +1990,6 @@
     list.append(...group);card.append(label,list);delete card.dataset.empty;
     return true;
   }
-  // Une puce sans signe égal peut annoncer une invocation. Exiger que la
-  // description, le titre du spoiler et la carte désignent le même nom.
   function orphanSummon(root,item,desc){
     const match=/^\s*:\s*Invoque automatiquement une? ([\p{L} ’'-]{2,80}) au début du combat\.?\s*$/iu.exec(desc.data);
     const book=step(desc),heading=detailBlock(book);
@@ -2177,7 +1999,6 @@
     const matches=n=>is(n,'[data-fdc]')&&originals.has(n)&&n.dataset.personnage===key(match[1])&&
       is(n.querySelector('.fdc-head > strong'),'.invocation');
     if(!embedded)return matches(next);
-    // Une rubrique « Malus » appartient au message et reste autonome.
     const malus=is(embedded,header)&&trim(embedded.textContent)==='malus'&&!embedded.children.length&&
       embedded.attributes.length===1&&!displayHidden(embedded)&&abilityText(embedded.nextSibling,/^:$/)&&
       nativeContinuation(next)&&matches(step(next));
@@ -2188,7 +2009,6 @@
          key(gift[1])!==key(match[1])||!nativeContinuation(next)||!oldDescription(next.firstChild,next.firstChild.nextSibling)||
          !is(step(next),'[data-fdc]')||!originals.has(step(next)))return;
     }
-    // Lors de la restauration, la carte imbriquée aura déjà rendu ses nœuds.
     const original=tail.flatMap(n=>originals.get(n)?.nodes.slice()||[n]);
     saveRepair(root,()=>item.append(...original));
     item.after(...tail);
@@ -2209,7 +2029,6 @@
     if(/^class["']capacité_spéciale["']$/i.test(attr.name)&&!attr.value){
       if(!orphanSummon(root,item,item.firstChild.nextSibling))return;
     }else{
-      // Des guillemets hétérogènes ne déterminent aucun état.
       const turn=is(next,'a.mentiontag')?next.nextSibling:next;
       if(attr.name!=='class'||!/^«\s+capacité_spéciale"$/i.test(attr.value)||item.childNodes.length!==2||
          !nativeContinuation(item,true)||!resumedEnd(next)&&
@@ -2221,13 +2040,9 @@
     list.append(item);
     return true;
   }
-  // Seul le rendu d'un triplet déjà validé peut faire lire une suite détachée.
-  // Une liste de détails imbriquée ne contribue jamais à la preuve de combat.
   function nativeContinuation(item,malformed=false){
     if(!malformed&&!is(item,liSelector)||item.attributes.length!==1||!item.textContent.trim()||
        displayHidden(item)||unsafe([item])||item.matches(reservedZones))return false;
-    // Un spoiler de partitions peut accompagner la puce. Le conserver entier,
-    // sans exploiter ses valeurs, ses listes intérieures ou ses états.
     const forbidden=reservedZones+',.titre,.titre2,.titrerace,.combat-séparation,.bestiaire-séparation,.bestiaire-champ,'+
       '.vitalité,.vitesse,.dégâts,.aura,.absorption,.soin,.soins,.equipe,ul,ol,li,[hidden],[inert],[aria-hidden="true"]';
     for(const node of item.querySelectorAll(forbidden))if(!node.closest('dl.codebox.spoiler')&&!crossedZero(item,node))return false;
@@ -2248,8 +2063,6 @@
     if(rows.length<2)return;
     for(const item of rows)nestedAbilities.set(item,card);
   }
-  // Ne jamais franchir un spoiler narratif. Le titre d'une précision du forum
-  // doit reprendre un terme du dernier pouvoir et introduire une liste entière.
   function detailBlock(spoiler){
     if(!is(spoiler,'dl.codebox.spoiler')||spoiler.classList.length!==2||spoiler.attributes.length!==1||
        displayHidden(spoiler)||unsafe([spoiler])||spoiler.children.length!==2)return false;
@@ -2267,8 +2080,6 @@
     const name=words(previous.firstElementChild);
     return words(title).some(w=>name.includes(w)&&!/^(?:avec|pour|dans|cette|tous|tour|effet|bonus|malus|attaque|combat|capacité|spéciale)$/.test(w));
   }
-  // Un « / » contredit parfois les puces explicitement classées de la ligne
-  // suivante. Ne pas étendre cette exception à « Aucune » ou à un texte libre.
   const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
     /^capacités? spéciales?$/.test(trim(n.textContent));
   const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());
@@ -2278,7 +2089,6 @@
     if(abilityHeading(prior)){
       if(abilityText(last,/^:?\s*\/$/))return {caption:prior};
       if(!abilityText(last,/^:$/)||next)return;
-      // Des italiques non fermées entourent parfois le titre et les stats.
       let base=card;
       while(!step(base)&&is(base.parentElement,'em,i')&&!base.parentElement.attributes.length)base=base.parentElement;
       if(base!==card&&is(base.parentElement,'div')&&!base.parentElement.closest(excluded))return {caption:prior,base};
@@ -2297,7 +2107,6 @@
     if(abilityText(node,/^(?:<|\(malus de terrain réduit à [-−]\d{1,3}%\))$/i)||
        is(node,'font[color]')&&node.attributes.length===1&&!node.children.length&&/^\(volée?\)$/i.test(node.textContent.trim()))
       return {annotation:[node],after:node};
-    // Une classe privée du signe « = » ne détermine aucun état.
     if(is(node,'li')&&node.attributes.length===1&&/^class["']capacité_spéciale["']$/i.test(node.attributes[0].name)&&
        !node.attributes[0].value&&oldDescription(node.firstChild,node.firstChild?.nextSibling)&&nativeContinuation(node,true))
       return {orphan:node,after:node};
@@ -2307,8 +2116,6 @@
     for(let n=first;result.length<100&&accept(n);n=step(n))result.push(n);
     return result;
   }
-  // Une italique rouverte après des puces nues peut contenir un autre
-  // combattant. N'en détacher que le préfixe de puces consécutives.
   function italicPrefix(root,group){
     let n=step(group.at(-1));
     while(is(n,'em,i')&&!n.attributes.length){
@@ -2330,8 +2137,6 @@
     }
     const end=group.at(-1),nodes=range(base.nextSibling,end),rest=step(end);
     if(!nodes.length||unsafe(nodes)||nodes.some(n=>line(n)&&n.attributes.length))return;
-    // Le retour au forum remet les mêmes nœuds, espaces et séparateurs.
-    // Une suite située dans le parent a besoin de son propre repère.
     if(base===card)state.nodes.push(...nodes);
     else{
       const anchor=root.ownerDocument.createComment('');
@@ -2355,8 +2160,6 @@
     if(is(rest,liSelector)||is(rest,'ul')&&rest.querySelector(liSelector))card.dataset.partial='1';
     return base===card&&abilityBreak(rest);
   }
-  // En f332, une série peut alterner puces nues et précisions repliables.
-  // Garder les précisions intactes, sans analyser les textes qu'elles masquent.
   function profileEffects(card,list,state){
     if(card.dataset.partial||!nativeContinuation(list.lastElementChild))return false;
     const blocks=[];
@@ -2369,7 +2172,6 @@
       blocks.push({detail,group});
     }
     if(!blocks.length)return false;
-    // Un dernier pouvoir peut annoncer les seuls PV de l'invocation qui suit.
     if(is(next,liSelector)&&next.attributes.length===1&&next.children.length===2&&
        next.childNodes.length===3&&simpleTitle(next.firstChild)&&abilityText(next.firstChild.nextSibling,/^:$/)&&
        is(next.lastChild,vital)&&!displayHidden(next)&&
@@ -2389,8 +2191,6 @@
     }
     return true;
   }
-  // Une puce barrée peut précéder plusieurs effets volés notés avec des
-  // tirets. Leur cible doit être l'adversaire qui suit le séparateur.
   function crossedTail(card,first,state){
     const cross=first.firstChild;
     if(first.attributes.length||first.childNodes.length!==1||!is(cross,strike)||
@@ -2412,7 +2212,6 @@
     if(unsafe(nodes)||nodes.some(n=>line(n)&&n.attributes.length))return false;
     state.nodes.push(...nodes);
     if(!target){
-      // La barre du juge suffit. Ne pas déduire une utilisation ou un vol.
       for(const node of nodes)node.remove();
       card.append(first);
       return true;
@@ -2458,8 +2257,6 @@
         malformedLastPower(root,card,card.lastElementChild,step(card));
     }
   }
-  // La fermeture d'un div peut laisser la fin de la liste à côté de la
-  // fiche. Ne franchir que ce parent et vérifier les deux bornes de la suite.
   function outsideAbilities(root,card,state,fiche,listed,list){
     const base=card.parentElement;
     if(base===root||!is(base,'div')||base.lastChild!==card||card.dataset.partial)return;
@@ -2487,8 +2284,6 @@
     }
     return true;
   }
-  // Le juge peut barrer la valeur ou la ligne entière. Forumactif ajoute
-  // parfois un span autour de la barre. Ne jamais en sortir un autre effet.
   function crossedAura(label,root,fiche){
     const valueOnly=is(label,header);
     if(valueOnly&&(fiche||trim(label.textContent)!=='aura'))return;
@@ -2512,22 +2307,16 @@
         end.nextSibling&&!line(end.nextSibling)&&!blank(end.nextSibling)))return;
     return {kind:'aura',crossed,wrapper,val,label:caption,end,after:[]};
   }
-  // La copie à destination de l'arbitre borne la fiche. Son contenu peut
-  // provenir d'un autre personnage et ne sert jamais de source de valeurs.
   function profileCode(n){
     return is(n,'dl.codebox')&&n.className==='codebox'&&n.attributes.length===1&&!displayHidden(n)&&
       is(n.firstElementChild,'dt')&&is(n.lastElementChild,'dd.code');
   }
-  // Avancer d'une ligne sans franchir de texte, de balise BBCode brute
-  // ou de saut de ligne portant un attribut.
   function profileNext(node){
     let n=node.nextSibling;
     if(!line(n))return;
     while(line(n)&&!n.attributes.length||n?.nodeType===3&&!n.data.trim())n=n.nextSibling;
     return n;
   }
-  // Une liste de tirets placée dans une seule italique. Valider toutes les
-  // lignes avant d'extraire les titres et les valeurs colorées d'origine.
   function profileBullets(box){
     const rows=[];
     let n=box.firstChild;
@@ -2568,15 +2357,11 @@
     const text=first.data.trim().replace(/^:\s*/,'');
     const next=profileNext(first);
     if(/^[-–—]\s*\/$/.test(text)&&profileCode(next))return {last:first,none:true};
-    // Un dé est une précision. La capacité nommée qui suit conserve son
-    // texte et, en l'absence de marqueur explicite, reste sans pictogramme.
     if(/^Peut utiliser le dé\s*[-–—]\s*[\p{L} ’'-]{1,60}\.(?: Peut également [^:\n\[\]]{1,150}\.)?$/iu.test(text)&&
        next?.nodeType===3&&!rawProtected?.has(next)&&profileCode(profileNext(next))){
       const entry=legacyTextEntry(next.data);
       if(entry&&!entry.note)return {label,last:next,rows:[{text,note:true},entry]};
     }
-    // Une seconde rubrique annonce le livre de partitions. Laisser le
-    // spoiler entier à sa place et ne lire aucun effet dans son contenu.
     if(!abilityHeading(next)||!combatDetail(next)||!visibleMarker(next,root))return;
     const note=next.nextSibling;
     if(!abilityText(note,/^:\s*Grand instrument à cordes?\s*\(\d{1,2} partitions?\)\s*;?$/i))return;
@@ -2585,8 +2370,6 @@
       return {label,last:note,rows:[entry,{text:note.data.trim().replace(/^:\s*/,''),note:true}]};
   }
 
-  // Ne pas faire sortir une nouvelle fiche ou un extrait caché de la puce.
-  // Après le bloc de code, seul le relevé d'équipement ordinaire est attendu.
   function profileEnd(code){
     if(!profileCode(code))return false;
     const title=step(code);
@@ -2601,9 +2384,6 @@
     }
     return true;
   }
-  // La dernière puce peut avoir absorbé une invocation, le code à copier
-  // et l'équipement. Ne la scinder qu'après une description, deux retours
-  // et un triplet numérique complet. La copie et la suite restent hors HUD.
   function repairProfileInvocation(root){
     if(!archiveContext(root))return;
     for(const name of root.querySelectorAll('li.capacité_spéciale > strong.invocation')){
@@ -2655,8 +2435,6 @@
       head.retired=!!head.crossed;
     }
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
-    // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière
-    // est barrée ou si le juge a écrit explicitement un état de défaite.
     if(head.crossed&&zeroEffect.test(effective(hp))){
       head.out=true;head.retired=false;
     }
@@ -2717,7 +2495,6 @@
     }
     let adjacent=false;
     while(label){
-      // Les en-têtes bestiaire-champ peuvent aussi porter le nom du suivant.
       if(round&&is(label,'strong.bestiaire-champ')&&bareName(label)&&legacyTriplet(step(label))&&
          visibleMarker(label,root)&&visibleMarker(step(label),root)){
         adjacent=true;break;
@@ -2730,7 +2507,6 @@
       if(!is(label,header)&&!(hunt?.contains(label)&&label.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)))break;
       const val=step(label),captionText=trim(label.textContent);let kind=stat(val);
       if((captionText==='aura exlatée'||captionText==='aura solaire'&&!fiche)&&!newFormatAllowed(label))return;
-      // D’anciennes fiches utilisent la couleur des dégâts pour une autre action.
       if(kind==='dégâts'&&labels.absorption.test(captionText))kind='absorption';
       if(kind==='dégâts'&&labels.soin.test(captionText))kind='soin';
       if(!kind&&labels.aura.test(captionText)&&is(val,'font[color]')&&val.attributes.length===1&&
@@ -2752,8 +2528,6 @@
       const f=readField(val,caption,kind,fiche);
       fields.push(f);prior=f.end;label=step(prior);
     }
-    // Les libellés sont remplacés par des pictogrammes. Une valeur masquée
-    // ou un libellé illisible doit conserver sa présentation d'origine.
     if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return;
     const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts'||f.kind==='absorption'&&!fields.some(x=>x.kind==='dégâts')||f.kind==='soin'&&!fields.some(x=>['dégâts','absorption'].includes(x.kind)));
     if(core.length!==2||core[0].kind!=='vitesse')return;
@@ -2775,8 +2549,6 @@
     }
     if(!tail&&!fiche)tail=actorDetails(root,label,prior,interstitial);
     if(round&&(!tail||tail.none&&is(label,'u')))tail=roundDetails(root,head,label,prior,interstitial)||tail;
-    // Dans le répertoire, une liste trop mal structurée peut rester native sous
-    // une fiche de statistiques valide. Ne jamais absorber la liste de force.
     if(!tail&&is(label,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(label.textContent))&&(fiche||legacyAbilityStart(step(label))))
       tail={last:prior,none:true,partial:true};
     if(!tail||tail.label?.nodeType===1&&!visibleMarker(tail.label,root))return;
@@ -2788,7 +2560,6 @@
     }
     if(!fiche&&key(head.name.textContent)==='vynotyx primaire'&&tail.rows&&
        exactTurn(root,'vynotyx',true)){
-      // A recovered historical line has no native state unless the text explicitly says so.
       tail.rows=tail.rows.map(row=>{
         if(row.note||row.unknown||row.used||row.inactive||row.blocked||row.stolen||row.active||row.imblocable)return row;
         const text=(row.text||row.parts?.map(n=>n.textContent).join('')||'').trim();
@@ -2800,20 +2571,15 @@
     let nodes=range(head.start,tail.last);
     if(!nodes.length||unsafe(nodes))return;
     if(head.crossed){
-      // Ne sortir du texte barré que si les deux enveloppes contiennent une
-      // seule fiche entière. Un autre texte ou une autre fiche reste intact.
       const content=new Set(nodes),outer=head.crossed.parentElement;
       const rest=Array.from(head.crossed.childNodes).filter(n=>!content.has(n)&&!line(n)&&!blank(n));
       if(rest.length){
-        // Les decks d'une fiche barrée sont parfois placés après les capacités.
-        // Déplacer uniquement les spoilers entiers qui suivent la dernière ligne.
         if(!rest.every(n=>is(n,'dl.codebox.spoiler')&&(tail.last.compareDocumentPosition(n)&4)&&
           !n.querySelector('form,script,style,[data-fdc]')))return;
         head.trailingSpoilers=rest;
       }
       head.parents.push(outer,head.crossed);
       nodes=[outer];
-      // Les statistiques seules sont barrées, la liste reste hors de la barre.
       const next=step(outer);
       if(tail.none&&!tail.partial&&untitledList(next)){
         nodes=range(outer,next);
@@ -2823,8 +2589,6 @@
     return {...head,...tail,health,fields,nodes,note,interstitial,legacyMirage};
   }
 
-  // Variantes conservées à la suite d'un triplet confirmé. Le libellé,
-  // les descriptions et les spoilers restent des nœuds du message.
   function actorDetails(root,label,prior,extra){
     if(!is(label,header)||!newFormatAllowed(label)||!active(label)||!archiveContext(root,true)||
        unsafe([label])||label.attributes.length!==1)return;
@@ -2871,7 +2635,6 @@
     if(!rows.length||n&&!boundary(n)&&!nextBar)return;
     return {label,last,rows};
   }
-  // Les éléments d'origine sont déplacés, sans recopier leurs attributs ou leur contenu.
   function replaceGroup(nodes,markerName,parents=[],tag='div'){
     const doc=nodes[0].ownerDocument,wrap=doc.createElement(tag);
     wrap.setAttribute(markerName,'1');
@@ -2892,7 +2655,6 @@
     if(state.trapped)state.trapped.listItem.append(...state.trapped.tail);
     originals.delete(wrap);
   }
-  // Les pictos existent sur le forum. Garder les mêmes nœuds, leur ordre et leurs titres.
   function insignia(start){
     let first=start,n=start.previousSibling;
     while(n){
@@ -2902,9 +2664,6 @@
     }
     return first===start?[]:range(first,start.previousSibling);
   }
-  // Isoler le commentaire du nombre sans interpréter le récit d'un joueur.
-  // Une ancienne valeur barrée peut précéder la valeur courante. Un bonus
-  // court (+20 %, -3/t) reste à sa place. Ne jamais couper une balise.
   const statPrefix=new RegExp('^\\s*(?:[+−-]?\\d[\\d\\s.,]*'+correctionArrow.source+
     '\\s*)?[+−-]?\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?%?','u');
   function statComment(v,children){
@@ -2931,8 +2690,6 @@
     }
     return {value,note};
   }
-  // Certains hébergeurs ont supprimé l'avatar du tournoi. Ne remplacer
-  // que les images cassées et les trois vignettes de remplacement vérifiées.
   function medallion(wrap,name,media,profile){
     const doc=wrap.ownerDocument,original=doc.createElement('span');
     const image=is(media,'img')?media:media.firstElementChild,state=originals.get(wrap);
@@ -2949,8 +2706,6 @@
     function withoutPortrait(){
       stop();
       copy?.remove();
-      // Garder le lien du juge, y compris ses écouteurs. Le nom seul
-      // devient cliquable, sans y inclure les insignes ajoutés par le HUD.
       original.className=linked?'fdc-name-link':'';
       original.removeAttribute('data-fdc-fallback');
       if(linked)media.append(...label);
@@ -2958,8 +2713,6 @@
     }
     function fallback(){
       stop();
-      // Ne pas modifier le src ou les attributs natifs, même temporairement.
-      // La restauration du centre ou du lien reprend exactement cette image.
       if(media!==image)state.saved.push([media,[image]]);
       const hidden=doc.createElement('span');
       hidden.hidden=true;
@@ -2995,8 +2748,6 @@
     const kind=card.ownership?'compagnon':card.role?.textContent.trim()||(['pnj','invocation'].find(c=>name.classList.contains(c)));
     const resolution=card.noPortrait||card.auxiliary&&!card.healthOnly?{profile:null}:scopedPortrait(card);
     const candidate=resolution.profile;
-    // Seul le lecteur des anciens duels établit les camps et vérifie les
-    // deux identités dans le titre. Écarter ici les alias et noms approchés.
     const side=card.archiveSide;
     const playerAllowed=!kind&&(!side||/^[ée]quipe [ab]$/i.test(side.textContent)&&presets.get(id)?.category==='joueur');
     const profile=!playerAllowed&&candidate?.category==='joueur'?null:candidate;
@@ -3016,7 +2767,6 @@
       const saved=originals.get(wrap).saved;
       if(rich||ward||f.crossed)saved.push([v,children]);
       if(f.crossed){
-        // Réutiliser la barre de l'aura épuisée sur le nombre, sans barrer le combattant.
         saved.push([f.crossed,Array.from(f.crossed.childNodes)]);
         if(f.wrapper)saved.push([f.wrapper,[f.crossed]]);
         f.crossed.replaceChildren(...children);
@@ -3097,7 +2847,6 @@
       }
       for(const field of fields){
         if(field.kind==='aura'){
-          // L'aura protège les PV et suit toujours le cœur, même si elle est écrite après les dégâts.
           const value=reading(field);
           health.val.after(value);
         }else if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
@@ -3126,7 +2875,6 @@
       else{
         const ul=list||doc.createElement('ul');
         if(card.listWrapper){
-          // Déplacer la liste d'origine pour garder les écouteurs Forumactif.
           const state=originals.get(wrap);
           state.unclassifiedItems=card.unclassifiedItems;
           state.saved.push([card.listWrapper,Array.from(card.listWrapper.childNodes)]);
@@ -3172,8 +2920,6 @@
       return wrap;
     }catch(e){undo(wrap);throw e}
   }
-  // Les archives sont d'abord lues hors du message. Ne déplacer un lien
-  // qu'une fois le groupe validé, sans chercher de correspondance par URL.
   const linkSources=new WeakMap();
   function archiveCopy(node){
     const copy=node.cloneNode(true);
@@ -3190,8 +2936,6 @@
     for(const copy of card.querySelectorAll('a')){
       const link=linkSources.get(copy);
       if(!link||card.contains(link)||!state.nodes.some(n=>n===link||n.contains(link)))continue;
-      // Le lien peut être un nœud de premier niveau ou le descendant d'un
-      // ancien italique. Dans le second cas, restaurer aussi son entourage.
       const parent=link.parentNode;
       if(parent&&!parents.has(parent)){
         state.saved.unshift([parent,Array.from(parent.childNodes)]);
@@ -3217,17 +2961,12 @@
     if(!combat)return false;
     if(named.test(t)||sideSpeed.test(trim(t))||/^vitesse tt de l'équipe$/i.test(trim(t))||
        /^[Vv]itesse de la team [A-ZÀ-ÖØ-ÞŒ][\p{L}\d’' .-]{1,60}$/u.test(t))return true;
-    // « Vitesse des enquêteurs du dimanche » reste une ligne de camp
-    // seulement si l'intitulé de ce camp se trouve aussi dans le titre.
     const lower=/^vitesse des ([\p{L}][\p{L}\d’' .-]{1,60})$/iu.exec(t);
     if(!lower)return false;
     const label=' '+key(lower[1])+' ';
     return Array.from(combat.querySelectorAll('[data-fdc-title]')).some(el=>
       ornaments.has(el)&&(' '+key(el.textContent).replace(/[\[\]():,;!?]+/g,' ')+' ').includes(label));
   }
-  // Dans les titres collectifs « Les X contre les Y », X et Y ne sont
-  // pas forcément des noms de combattants. Exiger deux valeurs du même type,
-  // dans le bon ordre et chacun immédiatement suivi d'une fiche reconnue.
   function pairedTotals(value,combat){
     const block=value.parentElement,title=block.firstElementChild;
     if(!combat||!is(title,'div.titre:not([data-fdc-title])')||title.children.length||title.textContent.length>180||
@@ -3242,11 +2981,8 @@
        ornaments.get(dividers[0])?.attr!=='data-fdc-versus'||
        step(rows[0])!==children.find(n=>is(n,'[data-fdc]'))||
        children.indexOf(rows[0])>children.indexOf(dividers[0]))return false;
-    // Dans ce format sans intitulé standard, seule une paire cohérente
-    // fait preuve. Les deux valeurs sont chiffrées ou toutes deux « auto ».
     const automatic=key(value.textContent)==='auto';
     for(const [i,row] of rows.entries()){
-      // À la seconde lecture, le premier bandeau peut déjà envelopper ses nœuds.
       const state=originals.get(row);
       const speed=state?.value||row,label=state?.nodes[0]||row.previousSibling;
       const start=state?row:label,next=step(row);
@@ -3289,8 +3025,6 @@
       split=true;
     }
     if(!nodes.length||unsafe(nodes)||value.textContent.length>48)return;
-    // Le nombre peut être visible alors que son intitulé est barré, masqué
-    // ou cité. Vérifier les deux moitiés avant de déplacer le moindre nœud.
     const caption=split?nodes.slice(0,-1):prefix;
     if(caption.some(n=>n.nodeType===1&&(!visibleMarker(n,root)||is(n,strike)||n.querySelector(strike))))return;
     const note=split&&trim(nodes[0].textContent)==='vitesse du groupe'&&value.nextSibling;
@@ -3322,8 +3056,6 @@
     data.published=value.textContent.trim();
     return wrap;
   }
-  // Traversée en ordre de lecture, y compris les <em> emboîtés par Forumactif.
-  // On ne franchit pas un bloc inconnu, même si d'autres fiches valides suivent.
   function* following(node,root){
     let n=node;
     while(n && n!==root){
@@ -3335,13 +3067,10 @@
     }
   }
   const versus=s=>/^(contre|versus|vs\.?)\s*:?$/i.test((s||'').trim());
-  // Ne modifier ni les liens de mention, ni les autres titres du message.
   const ornaments=new WeakMap();
   function duelTitleNames(title){
     return key(title.textContent).replace(/^\[pnj\]\s*/i,'').split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
   }
-  // « Contre » existe aussi dans les titres de récit. Exiger les deux noms
-  // publiés de part et d'autre lorsqu'il s'agit du seul indice.
   function versusNames(title,root,cards){
     if(!visibleMarker(title,root))return false;
     const sides=duelTitleNames(title);
@@ -3368,8 +3097,6 @@
   const opposition=n=>is(n,'div.titre2,div.combat-séparation,div.bestiaire-séparation')||inlineRule(n);
   const camps='div.titrerace,strong.equipe';
   const historical='div.titre2,div.combat-séparation,div.bestiaire-séparation,div[style],center[style]';
-  // Traques en BBCode : le bloc doit posséder titre, deux camps et séparateur.
-  // Un « versus » dans le récit ne doit jamais suffire à activer le HUD.
   function centeredHunt(root){
     for(const sep of root.querySelectorAll('div[align="center"]')){
       if(!visibleMarker(sep,root)||sep.childNodes.length!==1||sep.firstChild.nodeType!==3||
@@ -3393,8 +3120,6 @@
     el.setAttribute(attr,value);
     return replacements;
   }
-  // Le trait et la fiche ont déjà une marge. Ne jamais franchir du texte,
-  // une illustration ou une balise porteuse d'une mise en forme de l'arbitre.
   function compactAfterRule(block){
     const breaks=[];
     let node=block.previousSibling;
@@ -3416,8 +3141,6 @@
       }
     }
   }
-  // Ne décorer que les repères compris entre les fiches ou annonçant un camp.
-  // Les titres de récit, les encarts de terrain et les traits du butin restent intacts.
   function decorateCamps(root,cards){
     let seen=0;
     for(const n of root.querySelectorAll('[data-fdc],'+camps+','+historical)){
@@ -3439,9 +3162,6 @@
   function hasDivider(block,selector){
     return !!block&&Array.from(block.querySelectorAll(selector)).some(n=>visibleMarker(n,block));
   }
-  // Un tiret seul ne prouve rien. On exige une séparation de camps et,
-  // soit les deux noms des fiches, soit une indication de tour ou de finale.
-  // La validation du message exige ensuite des fiches de part et d'autre.
   function dashedEncounter(el){
     const block=el.parentElement;
     if(!is(el,'.titre')||!visibleMarker(el,block)||el.textContent.length>180||el.closest('li,ul,ol')||
@@ -3462,7 +3182,6 @@
     return sides.every(s=>names.has(s.replace(/^@/,'')));
   }
   function namedEncounter(el,cards){
-    // Certaines traques sont simplement intitulées « Nom et les créatures ».
     const parent=el.parentElement;
     if(cards.length<2||parent?.firstElementChild!==el||!parent.contains(cards[0])||
        !hasDivider(parent,'.combat-séparation')||el.textContent.length>180)return false;
@@ -3472,8 +3191,6 @@
   function decorateTitle(el,cards){
     if(!visibleMarker(el,el.closest('.postbody'))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     if(!isCombatTitle(el.textContent)){
-      // Le séparateur peut confirmer les deux fiches sans faire du premier
-      // titre narratif l'en-tête du duel.
       if(outsideCombat.matches(el.textContent))return;
       const legacy=cards.length>=2&&el===el.parentElement.firstElementChild&&hasDivider(el.parentElement,legacyRule)&&
         cards.every(c=>el.parentElement.contains(c))&&!/\bbestiaire\b/i.test(el.textContent);
@@ -3495,8 +3212,6 @@
       node.replaceWith(piece);
     }
   }
-  // Une carte de Lame juste après une fiche ne met pas fin à son équipe.
-  // Une bannière inconnue, y compris un « Contre » en image, reste une limite.
   function blade(n){
     return is(n,'img')&&!n.closest(excluded)&&!boundary(n)&&
       /^https:\/\/2img\.net\/r\/hpimg\d+\/pics\/\d+Lames?(?:Carreaux?|Coeurs?|Piques?|Trefles?)\.(?:jpe?g|png|gif|webp)$/i.test(n.getAttribute('src')||'');
@@ -3507,9 +3222,6 @@
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
     (is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim()));
-  // Un double ou une protection peut être décrit par son seul nom et ses PV.
-  // N'accepter que des lignes isolées à la suite d'une vraie fiche, jusqu'à la
-  // prochaine fiche ou à la fin du camp. Une vitesse isolée reste une erreur.
   const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect'||
     (originals.has(n)&&n.dataset?.fdcEffect==='auxiliaire');
   function mirageAbility(li){
@@ -3523,8 +3235,6 @@
     }
     return false;
   }
-  // Un double nommé appartient au combattant immédiatement précédent.
-  // Une liste sous ses PV ne peut contenir que son propre effet Mirage.
   function namedMirage(card,name,hp,owner){
     if(owner!==card.dataset.personnage||!hasMirage(card))return;
     const value=hp.textContent.trim(),list=step(hp);
@@ -3541,7 +3251,6 @@
       is(rival,'[data-fdc]')&&originals.has(rival);
     if(!ruled&&!boundary(sep))return;
     const copy=build({...shield,nodes:range(name,list),...abilities(list,hp)});
-    // Seule la ligne de soulignés validée entre l'image et le rival borne la vitesse.
     if(ruled)originals.get(copy).mirageEnd=sep;
   }
   function directNamedMirage(card){
@@ -3594,8 +3303,6 @@
        !/^(?:Mirage(?: d['’]Ehawee)?|Image rémanente)$/i.test(name.textContent.trim())||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
        !is(hp,vital)||hp.attributes.length!==1||hp.children.length||integer(hp.textContent)===null||
        crossed&&(bar.childNodes.length!==3||hp.textContent.trim()!=='0'))return false;
-    // Les deux libellés historiques peuvent citer Ehawee, y compris dans
-    // la ligne de description. L'adresse seule ne désigne pas le propriétaire.
     if(owner!=='ehawee'&&/^Mirage d['’]Ehawee$/i.test(name.textContent.trim()))return false;
     let last=crossed?n:hp,rows=null,next=step(last);
     if(!crossed&&/^Image rémanente$/i.test(name.textContent.trim())){
@@ -3642,7 +3349,6 @@
       }
       if(integer(hp.textContent)===null)return;
       const next=step(hp),between=is(next,'[data-fdc]')&&originals.has(next);
-      // Le Mirage conserve sa vérification particulière et sa ligne d'effet.
       if(label==='mirage'){
         if(rows.length||!is(name,'.bestiaire-nom')||!hasMirage(card)||
            (next&&!boundary(next)&&!between))return;
@@ -3654,8 +3360,6 @@
         fields:[],parents:[],nodes:[name,colon,hp],none:true});
       name=next;
       if(!name||boundary(name)||between){
-        // Entre deux fiches, le libellé est libre. En bout de camp, conserver
-        // les contrôles d'appartenance des images et des mirages.
         if(!between&&(hasMirage(card)||rows.some(row=>{
           const id=key(row.name.textContent);
           return id.startsWith('image de ')&&id.slice(9)!==card.dataset.personnage;
@@ -3693,7 +3397,6 @@
        colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||colon.previousSibling!==name||
        name.textContent.trim().length>150||!name.textContent.trim())return;
     const id=key(name.textContent),profile=getProfile(id);
-    // Les engins restent natifs. Les images/mirages appartiennent au lecteur de protections.
     const mirror=/^(?:mirage|image) d(?:e |')(.+)$/.exec(id);
     const owner=step(name,'previousSibling');
     const protection=fiche&&is(owner,'[data-fdc]')&&originals.has(owner)&&hasMirage(owner)&&
@@ -3702,8 +3405,6 @@
        (!protection&&/^(?:mirage|image)(?:$| d(?:e |'))/.test(id))||profile?.category==='joueur')return;
     if(!protection&&!is(name,'.bestiaire-nom,.créature,.creature,.monstre,.boss,.dragon,.invocation,.familier,.compagnon,.pnj,.animal')&&
        !['bestiaire','invocation','familier','compagnon','pnj'].includes(profile?.category))return;
-    // La ligne seule doit être une vraie ligne. Au moindre libellé de vitesse/dégâts
-    // orphelin, le contrôle d'intégrité habituel doit continuer à refuser le message.
     let end=hp;
     const unit=hp.nextSibling;
     if(integer(hp.textContent)!==null&&unit?.nodeType===3&&
@@ -3720,7 +3421,6 @@
     if(!tail||tail.partial||tail.implicit||tail.emptyBefore||
        (label&&!tail.label&&!tail.none))return;
     const next=step(tail.last);
-    // Le prochain bloc doit être une limite attestée ou une autre fiche.
     const sibling=bareName(next)&&stat(step(next))==='vitalité';
     const limit=!next||boundary(next)||is(next,'[data-fdc],.clear,.edited,.gensmall,.signature_div,.post-signature')||
       fiche&&is(next,'.codebox,.titre,.titre2,.titrerace,.spoiler,blockquote')||
@@ -3743,10 +3443,8 @@
     if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n!==hp&&
        (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')||
         Array.from(n.querySelectorAll(vital)).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v))))return;
-    // Un PV en nombre de vies reste la valeur publiée ; aucun zéro de vitesse/dégâts n'est créé.
     return {name,healthOnly:true,auxiliary:true,noPortrait:!!totem,out:ko(hp.textContent),health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,...tail};
   }
-  // Un butin identifié par le lecteur appartient à la fiche qui précède.
   const teamLoot=n=>isLoot(n);
   const inlineDivider=n=>is(n,'div[align="center"]')&&!n.children.length&&
     n.attributes.length===1&&/^\s*[-–—]{3,}\s*$/.test(n.textContent);
@@ -3754,17 +3452,12 @@
     (is(n,'[data-fdc-sep]')&&originals.has(n))||
     (is(n,'img[data-fdc-lame]')&&ornaments.has(n))||
     (is(n,'div.clear')&&!n.children.length&&!n.textContent.trim());
-  // Un bloc regroupant son bandeau et ses fiches délimite le camp.
-  // Un paragraphe contenant uniquement le bandeau laisse lire les fiches suivantes.
   function teamScope(team,root){
     for(let n=team.parentElement;n&&n!==root;n=n.parentElement){
       if(is(n,'div,p,section,article,li,td,th,fieldset,aside,center,dd')&&n.querySelector('[data-fdc]'))return n;
     }
     return root;
   }
-  // Une fermeture prématurée du bloc portant le titre de tout le combat
-  // peut laisser des alliés à sa suite. Un simple bloc de camp garde sa
-  // limite. Les séparateurs doivent être contrôlés comme dans le bloc.
   function calculationScope(team,scope,root){
     if(scope===root||!is(scope,'div'))return scope;
     const title=scope.querySelector(':scope > [data-fdc-title]')||
@@ -3777,8 +3470,6 @@
     }
     return scope;
   }
-  // Bloc de malus publié juste après la fiche à laquelle il s'applique.
-  // Accepter uniquement une liste d'effets sans autre champ ni séparateur.
   function penaltyList(label,root){
     if(!is(label,'span.bestiaire-champ')||boundary(label)||label.children.length||trim(label.textContent)!=='malus'||
        !visibleMarker(label,root))return;
@@ -3798,8 +3489,6 @@
     }
     return box;
   }
-  // Ne jamais additionner une valeur masquée, barrée ou construite avec
-  // des nombres voisins (ancienne valeur + nouvelle valeur, exposant, etc.).
   function simpleSpeed(speed){
     if(speed.matches('.stat-bonus,.stat-malus,.récompense')||
        speed.querySelector('s,del,strike,.fdc-note,.stat-bonus,.stat-malus,.récompense,br,img,.image-absente,sub,sup'))return false;
@@ -3807,15 +3496,12 @@
     while(layer.nodeType===1){
       const parts=Array.from(layer.childNodes).filter(n=>n.nodeType===3?n.data.trim():
         n.nodeType===1&&!(is(n,'.fdc-ward')&&!n.childNodes.length));
-      // Des entités comme &nbsp; peuvent partager le nombre en plusieurs nœuds texte.
       if(parts.every(n=>n.nodeType===3))return true;
       if(parts.length!==1||!is(parts[0],'strong,span,font,b,i,em,u,small')||concealed(parts[0],layer,true))return false;
       layer=parts[0];
     }
     return true;
   }
-  // Un « Contre » caché ou cité ne doit pas valider une somme tronquée.
-  // Les marqueurs ajoutés par le HUD exigent la trace de leur création.
   function ambiguousBoundary(n,root){
     if(n?.nodeType!==1||is(n,'.signature,.post-signature,.signature_div'))return false;
     if(is(n,'[data-fdc-team]')&&!originals.has(n))return true;
@@ -3825,9 +3511,6 @@
       concealed(child,n,true)||is(child,'[data-fdc-ignore],s,strike,del'));
   }
   function internalPlayerDivider(n,team,scope){
-    // Une ligne vide entre deux joueurs n'est pas le « Versus » suivant.
-    // L'exception demande un bandeau de joueurs, des cartes complètes entre les deux
-    // repères et une opposition explicite avant tout autre bandeau de vitesse.
     if(!is(n,'div.bestiaire-séparation[data-fdc-rule]')||n.textContent.trim()||!ornaments.has(n)||
        !/^vitesse des (?:joueurs|aventuriers)\s*:/i.test(key(team.textContent)))return false;
     let members=0;
@@ -3854,8 +3537,6 @@
     const result=(total,reason='')=>({published,members,total,reason,automatic:key(published)==='auto'});
     if(!state?.root||!state.root.contains(team))return result(null,'groupe');
     if(partialArchives.has(state.root))return result(null,'lecture partielle');
-    // Le thème peut aussi cacher une valeur uniquement dans le HUD.
-    // Reprendre une mesure après la construction et sur chaque comparaison.
     const masked=themeMask(state.root);
     if(maskedField(team,masked))return result(null,'groupe');
     let uncertain='',sum=0;
@@ -3870,7 +3551,6 @@
       }
       if(teamLoot(n)){trailingLoot=true;continue}
       if(is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim())){
-        // Un butin non reconnu ne doit jamais valider une somme partielle.
         for(const after of following(n,scope)){
           if(is(after,'[data-fdc]')){uncertain='limite';break}
           if(boundary(after)&&!is(after,'u,b')){
@@ -3909,8 +3589,6 @@
     if(!Number.isSafeInteger(sum))uncertain='valeur';
     return uncertain?result(null,uncertain):result(sum);
   }
-  // « Nom : K.O. » ou « Nom : MORT » ne contient pas de balise de vitalité. On utilise le
-  // même analyseur que pour les PV, avec retour exact au texte de départ.
   function deathText(name){
     const t=name.nextSibling;
     return t?.nodeType===3 && /^\s*:\s*(mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.exec(t.data);
@@ -3933,9 +3611,6 @@
       }finally{if(hp.parentNode===parent)hp.replaceWith(text)}
     }
   }
-  // Sur certaines archives, un <li> d'introduction sans balise de fin
-  // absorbe le début du combat jusqu'à la première capacité. N'accepter
-  // que le triplet complet annoncé après l'initiative et suivi de vrais li.
   function readTrapped(root){
     for(const item of root.querySelectorAll(liSelector)){
       if(displayHidden(item)||!is(item.parentElement,'div')||item.parentElement.closest(excluded)||
@@ -3959,9 +3634,6 @@
       }finally{if(!group)item.append(...tail)}
     }
   }
-  // Certaines traques finissent par un camp entier en texte brut. Il faut une
-  // fiche balisée juste avant, une opposition, la vitesse du camp et quatre
-  // lignes par adversaire. Ne rien prélever dans une prose ou un camp incomplet.
   function readPlainCamp(card){
     const sep=step(card);
     if(!is(sep,'div.combat-séparation,div[align="center"]')||!originals.has(card)||!active(sep)||
@@ -4011,9 +3683,6 @@
     for(const row of rows)build(row);
     if(decorate(sep,'data-fdc-versus'))compactEdges(sep);
   }
-  // Un butin reste au même endroit dans le message. Il ne valide ni une
-  // opposition ni une capacité. Seules nos propres lignes sont ignorées
-  // pour la somme, jamais une classe fournie par le message.
   const lootOwners=new WeakMap();
   function isLoot(n){
     const row=lootOwners.get(n);
@@ -4029,8 +3698,6 @@
       part.className='fdc-loot-'+cls;part.textContent=text;el.append(part);
     };
     function rewardText(body,s){
-      // Conserver les quantités, les conditions, les majuscules et le texte
-      // d’origine. Un OU explicite signale une alternative, sans scinder les liens.
       for(const token of s.split(/(\s+OU\s+)/)){
         if(/^\s+OU\s+$/.test(token)){word(body,'or',token);continue}
         const q=/^(\s*(?:[x×]\s*\d{1,5}|\d{1,5}\s*[x×]?))(?=\s+\S)/i.exec(token);
@@ -4038,12 +3705,8 @@
         if(token.length>(q?.[1].length||0))body.append(token.slice(q?.[1].length||0));
       }
     }
-    // Pour les formes ambiguës, exiger un lot chiffré court et écarter
-    // les unités de temps ou de combat les plus courantes.
     function quantified(text){
       if(text.length>240)return false;
-      // L'équivalence du lot peut proposer plusieurs choix. Examiner le
-      // produit hors de la parenthèse et afficher la formulation entière.
       const lot=text.trim().replace(/\s+\([^()]{1,180}\)[.;]?(?=\s+(?:OU|\+)\s+|$)/giu,'');
       return lot.split(/\s+(?:OU|\+)\s+/i).every(part=>{
         const m=/^(?:[x×]\s*\d{1,5}|\d{1,5}\s*[x×]?)\s+(\p{L}[\p{L}’'-]*(?:\s+[\p{L}’'-]+){0,5})$/iu.exec(part);
@@ -4068,8 +3731,6 @@
       if(!start||!/^\s*butins?\b/i.test(start.textContent)||start.nodeType===8)return;
       const nodes=inlineRow(start);
       if(!nodes)return;
-      // Un libellé isolé en gras ou souligné peut précéder un lien, une image
-      // ou un texte sans deux-points. Ne jamais absorber une phrase de récit.
       const tagged=is(start,'u,b,em,i,strong,span,font');
       if(!tagged&&start.nodeType!==3)return;
       if(tagged&&(!lootHeading.test(start.textContent)||
@@ -4097,8 +3758,6 @@
         }
       }
       if(inList){
-        // Une ligne de butin doit clore la puce. Le titre d’une capacité
-        // s’écrit aussi en italique et demande donc une quantité explicite.
         if(step(owner||nodes.at(-1)))return;
         const ambiguous=is(owner||start,'i,em')||start.nodeType===3&&!owner;
         if(ambiguous&&!quantified(text+parts.map(n=>n.textContent).join('')))return;
@@ -4128,7 +3787,6 @@
     }
     function itemAt(n,inList=false){
       let first=n;
-      // Certains juges barrent la ligne entière à la mort de la créature.
       if(is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike))first=n.firstChild;
       const isolated=first?.parentElement===n||!first?.nextSibling||line(first.nextSibling)||boundary(first.nextSibling);
       if(isolated&&is(first,'u,b,strong,span,em,i,'+strike)&&!first.attributes.length&&
@@ -4156,8 +3814,6 @@
       for(const li of card.querySelectorAll('li')){
         if(!/butin/i.test(li.textContent)||!visibleAbility(li,card)||
            li.querySelector('li,blockquote,code,.spoiler,.quote,[data-fdc-loot]'))continue;
-        // Dans une liste mal fermée, le butin peut être la dernière ligne
-        // d'une vraie capacité. Conserver alors le picto de cette capacité.
         const first=Array.from(li.childNodes).find(n=>!blank(n)&&!line(n));
         const {action,shield}=explicitPower(li.classList);
         const marked=action||shield||li.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
@@ -4172,8 +3828,6 @@
         }
       }
     }
-    // Dans certains donjons, « Contre / » indique que la salle est vidée.
-    // L'encadré de remise des gains reste entièrement celui du juge.
     for(const title of root.querySelectorAll('div.titre2,div.titrerace')){
       if(!active(title)||ornaments.has(title)||title.children.length||!lootHeading.test(title.textContent))continue;
       const prev=step(title,'previousSibling');
@@ -4184,8 +3838,6 @@
       }
     }
   }
-  // L'invocation barrée est à zéro avant les pertes rouges publiées à part.
-  // Une mention de soin, une condition ou un nom partiellement barré ne suffit pas.
   function crossedZeroLosses(name,hp){
     if(!is(name,'.invocation'))return false;
     const bar=name.querySelector(strike);
@@ -4193,8 +3845,6 @@
        !bar.textContent.trim()||name.textContent.trim()!==bar.textContent.trim())return false;
     return reportedLosses(hp);
   }
-  // Ces pertes sont des annotations du juge séparées du zéro d’origine.
-  // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
   function reportedLosses(hp){
     const value=hp.querySelector(':scope > .fdc-reading'),note=value?.lastChild;
     if(!is(note,'.fdc-note')||!note.children.length||value.childNodes.length!==2||
@@ -4203,8 +3853,6 @@
       is(n,'font[color]')&&!n.children.length&&/^(?:red|#ff0000)$/i.test(n.getAttribute('color'))&&
       /^\s*[-−]\d{1,8}\s*$/.test(n.textContent)&&!concealed(n,value,true));
   }
-  // Un libellé de remplacement ajouté par le HUD (« Soin 0 ») ne change
-  // pas la valeur de l'action. Ne retirer ce libellé que sur une copie.
   function zeroAction(value){
     if(is(value.firstChild,'.fdc-absorption-label')){
       value=value.cloneNode(true);
@@ -4212,8 +3860,6 @@
     }
     return effective(value)==='0';
   }
-  // Les unités de vitalité et le maximum explicite font partie de la
-  // mesure. Un maximum nul, incomplet ou ambigu ne valide pas un zéro.
   function zeroHealth(text){
     if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
     const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
@@ -4234,7 +3880,6 @@
       const allZero=full&&action.every(zeroAction);
       const profile=getProfile(card.dataset.personnage);
       const invocation=name.matches('.invocation')||profile?.category==='invocation';
-      // Une épée magique intouchable peut avoir 0 à toutes les statistiques sans être K.O.
       const invulnerable=invocation&&allZero&&(/^(?:abigaël|abigael)$/.test(key(name.textContent))||
         /(?:arme|épée|entité) (?:magique )?intouchable/i.test(card.textContent));
       const creature=card.dataset.healthOnly==='1'&&(name.matches('.bestiaire-nom,.créature,.creature,.monstre,.boss,.dragon,.animal')||profile?.category==='bestiaire');
@@ -4243,9 +3888,6 @@
       card.dataset.ko='1';delete card.dataset.retired;
     }
   }
-  // Dans les anciennes listes à étoiles, le détail d'un sort pouvait séparer
-  // deux pouvoirs. Attendre la conversion des deux fiches avant de décider
-  // si toutes les lignes intermédiaires appartiennent à la première.
   function turnDetails(root,cards){
     if(!archiveContext(root,true))return;
     for(const card of cards){
@@ -4280,8 +3922,6 @@
   function readTurnDetails(card,{choice,guide,deck,speed}){
     const groups=[];
     let next=card.nextSibling;
-    // Un spoiler de détail reste entier. Son contenu caché ne sert jamais à
-    // reconnaître un sort, un combattant ou un état.
     function skipLines(){
       while(line(next)&&!next.attributes.length||next?.nodeType===3&&!next.data.trim())next=next.nextSibling;
     }
@@ -4364,26 +4004,21 @@
            !add(/^Longue vie au Roi\s*:\s*\+\d+% dégâts\/tour .+$/iu))return;
       }
     }
-    // Le consommable reste une rubrique indépendante et ne rejoint pas la carte.
     const end=speed&&nativeContinuation(next)&&trim(next.firstChild.textContent)==='consommable utilisé'?step(next):next;
     if(is(end,'[data-fdc]')&&originals.has(end)||
        is(end,'.combat-séparation')&&simpleRule(end)&&versus(end.textContent)&&!displayHidden(end))return groups;
   }
-  // Les formes suivantes sont réservées au second passage. Aucun nom,
-  // numéro de sujet ou identifiant de message n'intervient dans la lecture.
   function roundHead(hp,root){
     const name=hp.previousElementSibling,colon=hp.previousSibling;
     if(!name||name.children.length>1||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
        colon.previousSibling!==name||hp.children.length||!visibleMarker(hp,root))return;
     const bar=name.parentElement,shell=bar.parentElement;
-    // Le nom et les PV sont barrés ensemble, le mot K.O. est hors de la barre.
     if(is(bar,strike)&&!bar.attributes.length&&is(shell,'span')&&!shell.attributes.length&&
        shell.childNodes.length===1&&bar.childNodes.length===3&&bareName(name)&&!name.children.length&&
        line(shell.previousSibling)&&!shell.closest('li,ul,ol,'+strike)&&hp.textContent.trim()==='0'&&
        shell.nextSibling?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(shell.nextSibling.data)&&
        line(shell.nextSibling.nextSibling)&&is(step(shell.nextSibling),header))
       return {name,start:shell,end:shell.nextSibling,parents:[shell,bar],out:true};
-    // Un ancien nom d’invocation porte sa classe sur le span intérieur.
     if(is(name,'strong')&&!name.attributes.length&&name.childNodes.length===1&&
        is(name.firstChild,'span.invocation')&&name.firstChild.attributes.length===1&&!name.firstChild.children.length&&
        name.textContent.trim()&&name.textContent.length<=100&&line(name.previousSibling)&&
@@ -4433,7 +4068,6 @@
     if(!first||!range(prior,first).some(line)||unsafe([first])||concealed(first,root,true))return;
     const end=n=>!n||is(n,'div.combat-séparation,div.bestiaire-séparation')&&simpleRule(n)&&visibleMarker(n,root)&&
       (!n.textContent.trim()||versus(n.textContent));
-    // Le spoiler entier reste un contrôle natif. Aucun contenu n'est lu à l'intérieur.
     if(is(label,'span.bestiaire-champ')&&label.attributes.length===1&&label.childNodes.length===1&&
        is(label.firstChild,'dl.codebox.spoiler')&&end(step(label))&&
        /^capacités? spéciales?\s*:?$/i.test(label.firstChild.querySelector(':scope > dt.spoiler_title')?.textContent.trim()||'')&&
@@ -4441,7 +4075,6 @@
       extra.push(label);return {last:label,none:true};
     }
     const make=()=>{const title=prior.ownerDocument.createElement('span');title.className='bestiaire-champ';title.textContent='Capacités spéciales';return title};
-    // Guillemets parasites après le nom de classe, sans interpréter les attributs.
     if(is(first,'li')&&first.className==='capacité_spéciale"'){
       let li=first;const rows=[],items=[];
       while(is(li,'li')&&li.className==='capacité_spéciale"'&&rows.length<32){
@@ -4464,8 +4097,6 @@
        trim(label.textContent)==='capacités spéciales'&&visibleMarker(label,root)))return;
     const item=step(label);
     if(item?.nodeType!==1||unsafe([item])||concealed(item,root,true)||!readableChildren(item))return;
-    // Dans certaines fiches le libellé porte les deux-points et
-    // l'unique capacité est un bonus barré, sans état explicite.
     if(is(item,'span')&&!item.attributes.length&&item.childNodes.length===1&&is(item.firstChild,strike)&&
        !item.firstChild.attributes.length&&!item.firstChild.children.length&&end(step(item))&&
        /:\s*$/.test(label.textContent)&&/^[+−-]\s*\d{1,3}% de dégâts\s+[^:\n]{1,140}$/i.test(item.textContent.trim()))
@@ -4496,15 +4127,11 @@
        !is(box.lastElementChild,'dd'))return false;
     const caption=box.firstElementChild,body=box.lastElementChild;
     if(is(caption,'dt.spoiler_title'))return is(body.firstElementChild,'.spoiler_content');
-    // La correction des balises par le navigateur peut rouvrir le strike
-    // autour du titre et ajouter une barre vide juste avant le contenu.
     return is(caption,'strike')&&!caption.attributes.length&&caption.childNodes.length===1&&
       is(caption.firstChild,'dt.spoiler_title')&&body.childNodes.length===2&&is(body.firstChild,'strike')&&
       !body.firstChild.attributes.length&&!body.firstChild.childNodes.length&&is(body.lastChild,'.spoiler_content');
   }
   function repairRoundLists(root){
-    // Une carte barrée est suivie de son spoiler puis de l'opposition.
-    // Ne jamais lire les éléments du spoiler ni englober le camp suivant.
     for(const box of root.querySelectorAll('span > strike + dl.codebox.spoiler')){
       const frame=box.parentElement,bar=box.previousSibling,sep=step(box);
       if(!roundSpoiler(box)||!is(bar,'strike')||frame.attributes.length||bar.attributes.length||
@@ -4516,8 +4143,6 @@
       const tail=range(box.nextSibling,frame.lastChild);
       bar.append(box);frame.after(...tail);
     }
-    // Une puce sans balise de fermeture peut englober une autre fiche
-    // après un spoiler de partitions. Exiger le triplet entier en fin de puce.
     for(const box of root.querySelectorAll('li.capacité_spéciale > dl.codebox.spoiler,li.capacité_spéciale > strike > dl.codebox.spoiler')){
       const holder=box.parentElement,dead=is(holder,'strike'),li=dead?holder.parentElement:holder;
       if(!roundSpoiler(box)||!/^\s*(?:liste des )?partitions\b/i.test(box.firstElementChild.textContent)||
@@ -4542,8 +4167,6 @@
         copy.append(...range(name,holder.lastChild),item);frame.append(copy);li.after(frame);
       }
     }
-    // Le navigateur a fermé la liste APRÈS le camp adverse. Exiger une
-    // séparation et un second triplet, tous deux enfants directs de la liste.
     for(const sep of root.querySelectorAll('ul > div.combat-séparation')){
       const list=sep.parentElement,label=step(list,'previousSibling');
       if(list.attributes.length||list.parentElement.closest('li,ul,ol,'+strike)||!active(list)||unsafe([list])||
@@ -4558,8 +4181,6 @@
       rememberChildren(root,list.parentNode,list);
       list.after(...after);
     }
-    // Une seule barre couvre plusieurs capacités, puis la liste continue
-    // sans barre. La répartir à l'intérieur des seules puces concernées.
     for(const bar of root.querySelectorAll('span > strike')){
       const box=bar.parentElement,label=step(box,'previousSibling');
       if(box.attributes.length||bar.attributes.length||box.childNodes.length!==1||!active(bar)||
@@ -4578,8 +4199,6 @@
     }
   }
   function roundProtections(root){
-    // Une protection sans vitesse ni dégâts a besoin de preuves propres.
-    // Ne jamais franchir une séparation pour rechercher son invocation.
     for(const name of root.querySelectorAll('strong.bestiaire-nom')){
       if(!active(name)||!visibleMarker(name,root)||name.closest('li,ol,ul')||name.attributes.length!==1||
          name.children.length||!['mirage','image rémanente'].includes(key(name.textContent)))continue;
@@ -4618,7 +4237,6 @@
   }
   function render(root,hunt,fiche=false,legacyPartial=false){
     if(!root || root.closest?.(excluded))return 0;
-    // Réserver les formes d’archives au deuxième passage sur un combat déjà établi.
     const round=legacyPartial&&!fiche&&archiveContext(root)&&newFormatAllowed(root)&&!rawOpening.test(root.textContent);
     if(round)repairRoundLists(root);
     if(fiche)repairProfileInvocation(root);
@@ -4662,10 +4280,8 @@
       const t=teamLine(speed,root,combat);
       if(t)fresh.push(t);
     }
-    // Certains anciens messages réunissent le libellé et la valeur en un seul texte.
     if(cards.length)for(const e of root.querySelectorAll('em,i,.vitesse-equipe')){
       if(e.children.length||!active(e)||e.closest(strike)||concealed(e,root))continue;
-      // Sur les anciens arbitrages l'italique peut s'arrêter avant le nombre.
       const tail=e.nextSibling;
       if(tail?.nodeType===3&&(!e.previousSibling||line(e.previousSibling)||
          is(e.previousSibling,'.titre,[data-fdc-title],[data-fdc],[data-fdc-camp],[data-fdc-versus],.combat-séparation,.bestiaire-séparation,hr'))&&line(tail.nextSibling)&&
@@ -4704,7 +4320,6 @@
        cards.some(c=>c.querySelector('.fdc-head > .fdc-stats > .vitesse')&&c.querySelector('.fdc-head > .fdc-stats > .dégâts,.fdc-head > .fdc-stats > .absorption,.fdc-head > .fdc-stats > .soin,.fdc-head > .fdc-stats > .soins'))){
       partialArchives.add(root);
     }
-    // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.
     for(const b of fresh){
       compactAfterRule(b);
       const r=compare(b),s=originals.get(b);
@@ -4718,8 +4333,6 @@
     }
     return cards.length;
   }
-  // La classe de la capacité reste celle du forum. Le picto et le rappel
-  // sont déduits ensemble pour que les états combinés restent cohérents.
   const legends=new WeakSet();
   const nestedAbilities=new WeakMap();
   const stateNames=[
@@ -4729,10 +4342,6 @@
   const stateLabels=new Map(stateNames);
   const statNames=[['v','Vitalité'],['s','Vitesse'],['d','Dégâts']];
   const wardNames=[['open','Anti-malus'],['upper','Anti-bonus'],['closed','Anti-malus et anti-bonus']];
-  // Le simulateur prépare ses fiches hors du document. Sur le forum, tenir
-  // également compte des lignes masquées par une règle CSS du thème.
-  // L’opacité nulle invalide un marqueur. Elle ne retire pas à elle seule
-  // une ligne ou un contrôle de l’ordre de tabulation du navigateur.
   function visibleForHUD(node,marker=false){
     return !displayHidden(node)&&(!node.isConnected||!node.checkVisibility||
       node.checkVisibility({visibilityProperty:true,opacityProperty:marker}));
@@ -4752,8 +4361,6 @@
   }
   function ownFlags(item){
     if(!/[\[({]/.test(item.textContent))return {};
-    // Un extrait placé sur la ligne suivante et les sous-listes ont leur
-    // propre contexte. Ne pas emprunter leur dernier marqueur à la puce.
     let text='',previous;
     for(const n of item.childNodes){
       if(n.nodeType===8)continue;
@@ -4761,9 +4368,6 @@
         if(step(n))return {};
         break;
       }
-      // Lire les balises imbriquées dans l’ordre du texte. Un lien ou un
-      // fragment masqué coupe la lecture, même au milieu d’un mot. Une
-      // annotation complète qui suit reste lisible dans le même encadré.
       const pending=[n];
       while(pending.length){
         const part=pending.pop();
@@ -4781,8 +4385,6 @@
     }
     return legacyStateFlags(text);
   }
-  // Anciennes listes sans classe. Le marqueur final entre accolades doit
-  // suivre une description barrée, hors des liens et des textes masqués.
   function usedBrace(item,whole=false){
     if(item.attributes.length||!/\{utilisée?\}\s*$/i.test(item.textContent))return false;
     const label=item.firstChild,colon=label?.nextSibling;
@@ -4803,9 +4405,6 @@
     return /^\s*\.?\s*$/.test(mark.data)&&tail===item.lastChild&&is(tail,'strong,b')&&
       !tail.attributes.length&&!tail.children.length&&/^\s*\{utilisée?\}\s*$/i.test(tail.textContent);
   }
-  // Un aperçu reconstruit en texte simple peut avoir perdu la structure
-  // des liens. Seul l’outil qui a lu le DOM original peut fixer cet état.
-  // Une classe ou un attribut collé dans le message ne peut pas le faire.
   const resolvedAbilities=new WeakMap();
   function setAbilityClasses(item,classes){
     if(!is(item,'li'))throw TypeError('Ligne de capacité attendue');
@@ -4816,7 +4415,6 @@
   }
   function abilityState(item){
     if(resolvedAbilities.has(item))return resolvedAbilities.get(item);
-    // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
     if(usedBrace(item))return 'used';
     const flags=ownFlags(item);
@@ -4828,15 +4426,12 @@
        /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))flags.used=true;
     return powerState(item.classList,flags,rall);
   }
-  // Ne pas dessiner de picto devant une simple ligne de remplissage.
   function emptyAbility(item){
     if(item.attributes.length!==1||!is(item,liSelector)||!/^(?:\s*|\s*\/\s*(?::\s*\.{3}\s*)?)$/.test(item.textContent))return false;
     return Array.from(item.querySelectorAll('*')).every(n=>is(n,'em,i,b,span,br,s,del,strike')&&!n.attributes.length);
   }
   function markAbilities(cards){
     const brief=new Set(),pending=[];
-    // Lire la visibilité avant de modifier le DOM. Sur les gros combats,
-    // cela évite de recalculer la mise en page à chaque pictogramme ajouté.
     for(const card of cards){
       for(const item of card.querySelectorAll('li')){
         if(!visibleAbility(item,card))continue;
@@ -4852,8 +4447,6 @@
         }
         const state=originals.get(card)?.resumedStates?.get(item)??abilityState(item);
         if(!state)continue;
-        // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
-        // un deuxième arrêt de tabulation, ni modifier un choix du juge.
         const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.utilisé,.capacité_spéciale_utilisée):not(.inactive,.inactif)')&&
           !item.hasAttribute('tabindex')&&!hasTabStop(item);
         pending.push({item,state,focus});
@@ -4866,8 +4459,6 @@
       }
       if(!decorate(item,'data-fdc-state',state))continue;
       const added=ornaments.get(item);
-      // Le pictogramme seul ne donne pas son sens au lecteur d'écran.
-      // Préserver le nom et les descriptions accessibles fournis par le forum.
       if(!item.matches('[aria-description],[aria-describedby],[aria-label],[aria-labelledby]')){
         added.description=stateLabels.get(state);
         item.setAttribute('aria-description',added.description);
@@ -4885,7 +4476,6 @@
     const found=[];
     function afterValue(value,kind){
       let end=readField(value,null,kind).end,n=step(end);
-      // Une variation périodique peut avoir reçu la même classe que le nombre publié.
       if(stat(n)===kind&&/^\s*[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent))n=step(n);
       return n;
     }
@@ -4916,7 +4506,6 @@
     if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
        comparison.members.length<2||comparison.members.some(m=>m.out))return;
     const scope=teamScope(team,root);
-    // Un écart affichable demande un camp simple, entièrement borné et sans membre auxiliaire.
     if(team.parentElement!==scope||scope!==root&&scope.parentElement!==root)return;
     const members=[];let ended=false;
     for(let n=team.nextSibling;n;n=n.nextSibling){
@@ -4932,7 +4521,6 @@
       members.push(actor.textContent.trim());
     }
     if(!ended&&scope!==root){
-      // Ne pas déclarer un écart si le camp peut se poursuivre après l’enveloppe HTML.
       for(let n=scope.nextSibling;n;n=n.nextSibling)if(!blank(n)&&!line(n)&&!is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]'))return;
     }
     if(members.length!==comparison.members.length||members.some((name,i)=>name!==comparison.members[i].name))return;
@@ -5005,8 +4593,6 @@
         add(entry,'span','fdc-warning-description',issue.description);
       }
     }
-    // Une classe « dégâts » peut habiller un soin. Se fier à l’action lue sur
-    // la fiche, et ignorer les mentions de statistiques dans les capacités.
     const displayed=new Set();
     for(const card of cards){
       const row=card.querySelector('.fdc-head > .fdc-stats');
@@ -5032,7 +4618,6 @@
       frame.setAttribute('aria-hidden','true');
       entry.append(name);
     }
-    // La signature et les mentions d'édition de Forumactif restent en dehors.
     let tail=last;
     while(tail.parentElement&&tail.parentElement!==root)tail=tail.parentElement;
     let end=tail.nextElementSibling;
@@ -5060,8 +4645,6 @@
     for(const revert of (repairs.get(root)||[]).reverse())revert();
     repairs.delete(root);
   }
-  // Forumactif ferme certains li à la capacité suivante, après une ou
-  // deux autres fiches. Ne dégager que des blocs complets et réversibles.
   function attestedDefeat(hp,name,root){
     if(!name||!root||!/^atomisé(?:e)?$/i.test(hp.textContent.trim())||
        !hp.querySelector(strike)||name.textContent.trim().length>100)return false;
@@ -5103,8 +4686,6 @@
     }
     return speed&&damage?{name,last}:null;
   }
-  // Dans les anciens tours de faction, les noms collectifs ne sont pas
-  // des combattants. Le titre seul ne suffit pas pour autoriser une reprise.
   function factionProof(title,root){
     if(!archiveHas(root,'guerreFaction')||!/\b(?:guerre|faction|garde|clan|armée)\b/i.test(title.textContent))return false;
     const sides=key(title.textContent).split(' contre ');
@@ -5129,8 +4710,6 @@
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
   function archivedTriplet(hp,root){
-    // Un li de capacité non refermé peut envelopper une fiche complète.
-    // Ne jamais prendre pour témoin un triplet masqué ou cité.
     if(hp.closest(untouched)||concealed(hp,root,true))return false;
     if(legacyTriplet(hp))return true;
     if(!active(hp))return false;
@@ -5258,9 +4837,6 @@
       box.before(anchor,...nodes);box.remove();
     }
   }
-  // Un li non fermé peut se terminer au milieu du camp adverse. Ne le
-  // couper qu'entre deux fiches vérifiables, à une opposition explicite.
-  // Les statistiques, le séparateur et les puces gardent leurs nœuds.
   function repairOpponentTails(root){
     if(!root.querySelector('li > div.combat-séparation')||!archiveContext(root)||!archiveProof(root))return;
     const iconless=n=>n.attributes.length===1&&!n.children.length&&!displayHidden(n);
@@ -5268,8 +4844,6 @@
       is(n,'span[class],strong[class]')&&iconless(n)&&n.classList.length===1&&!n.matches(reservedZones)||
       is(n,'font[color]')&&n.attributes.length===1&&!displayHidden(n)&&
         !/[^0-9a-z#]/i.test(n.getAttribute('color'))&&Array.from(n.querySelectorAll('*')).every(v=>is(v,'span,s,strike,del')&&!v.attributes.length);
-    // Chaque fiche doit avoir précisément ses trois valeurs dans cet ordre.
-    // Les modificateurs restent attachés à leur valeur par le lecteur courant.
     function triplet(name){
       if(!bareName(name)||!line(name.previousSibling)||name.nextSibling?.nodeType!==3||
          !/^\s*:\s*$/.test(name.nextSibling.data))return;
@@ -5334,8 +4908,6 @@
         if(!summons)continue;
         plans.push(summons);
       }
-      // Valider également chaque fiche après séparation. Au moindre doute
-      // restaurer les deux puces avant de reprendre le parcours normal.
       const undo=()=>{for(const p of plans)p.item.append(...p.nodes)};
       let valid=false;
       try{
@@ -5348,8 +4920,6 @@
       }finally{if(!valid)undo()}
     }
   }
-  // La protection est une fiche auxiliaire distincte, sans propriétaire
-  // supposé. Ne jamais associer sa ligne de dégâts au combattant suivant.
   function freeIllusion(root){
     if(!root.querySelector('li > div.combat-séparation')||!archiveContext(root)||!archiveProof(root)||!newFormatAllowed(root))return;
     for(const hp of root.querySelectorAll('strong.bestiaire-nom + strong.vitalité')){
@@ -5392,12 +4962,9 @@
       }
       if(!is(next,'.combat-séparation,[data-fdc]')||(!originals.has(next)&&!(visibleMarker(next,root)&&versus(next.textContent))))continue;
       let prev=step(first,'previousSibling');
-      // Italique resté ouvert entre un effet de protection et son camp.
       if(!prev&&is(first.parentElement,'em')&&!first.parentElement.attributes.length)prev=step(first.parentElement,'previousSibling');
       if(!is(prev,'[data-fdc]')||!originals.has(prev)||!line(first.previousSibling)&&!loose)continue;
       if(!loose){
-        // Un compagnon peut s'intercaler dans le même camp. Ne remonter
-        // que les fiches contiguës, jamais une opposition ou un bandeau.
         let found=false,actor=prev;
         while(is(actor,'[data-fdc]')&&originals.has(actor)){
           if(Array.from(actor.querySelectorAll('li')).some(li=>!li.closest(reservedZones)&&!displayHidden(li)&&readableChildren(li)&&
@@ -5418,8 +4985,6 @@
     const protectedBlock=tradingCards+',.codebox,.quote,blockquote,q,code,pre,.signature,[hidden],[inert]';
     if(!Array.from(root.querySelectorAll('.titre,.combat-séparation')).some(n=>active(n)&&!n.closest(protectedBlock)&&
        (n.matches('.titre')?isCombatTitle(n.textContent):versus(n.textContent))))return;
-    // Un ancien conteneur de liste n'est retiré que s'il ne contient qu'un
-    // en-tête de capacités suivi d'une liste, et suit trois statistiques attestées.
     for(const box of Array.from(root.querySelectorAll('div.sans_br'))){
       if(!active(box)||box.closest(protectedBlock)||unsafe([box])||box.attributes.length!==1)continue;
       const label=box.firstElementChild,list=step(label),damage=step(box,'previousSibling');
@@ -5431,9 +4996,6 @@
       box.before(anchor,...nodes);box.remove();
     }
   }
-  // Dans les tours sans numéro, le titre « A CONTRE B » ne suffit pas.
-  // Une puce de partitions peut se fermer à la première capacité de la
-  // fiche suivante. Le spoiler entier reste chez le premier propriétaire.
   function partitionBoundary(root,item,actor){
     const block=item.parentElement,lead=item.firstChild,box=step(lead),next=step(item);
     const previous=n=>step(n,'previousSibling');
@@ -5444,7 +5006,6 @@
        !/^liste des partitions magiques\s*:?$/i.test(box.querySelector(':scope > dt')?.textContent.trim()||'')||
        !box.querySelector(':scope > dd .spoiler_content')||
        !is(next,liSelector)||concealed(next,root,true)||!is(next.firstElementChild,'em,i')||unsafe([next]))return false;
-    // Le second musicien peut avoir une capacité personnelle avant son jeu.
     let before=previous(item);
     if(is(before,liSelector)&&!before.querySelector('.bestiaire-champ,.vitalité')&&!concealed(before,root,true))before=previous(before);
     const last=step(actor.last);
@@ -5483,7 +5044,6 @@
            /^(?:mirage|image rémanente)$/i.test(actor.textContent.trim())&&healthOnlyValue(pv.textContent)&&
            pv.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(pv.previousSibling.data)&&line(actor.previousSibling))begin=actor;
       }
-      // Preserve the published initiative and team speed as separate lines where their boundary is exact.
       if(!separatorBefore){
         const speed=step(begin,'previousSibling'),caption=step(speed,'previousSibling');
         if(is(speed,fast)&&is(caption,'em,i,span.bestiaire-champ')&&official.test(trim(caption.textContent))&&
@@ -5498,12 +5058,10 @@
       const tail=range(begin,item.lastChild);
       if(!tail.length||tail.some(n=>!safeTail(n))||unsafe(tail)||tail.some(n=>is(n,'blockquote,q,pre,code,[hidden],[inert]')||
         n.nodeType===1&&!is(n,'dl.codebox.spoiler')&&n.querySelector('blockquote,q,pre,code,[data-fdc-ignore],.FdCBase,.FdCVahresh,.CV56,.dr56')))continue;
-      // The exact stat lines must be separated from ability prose. A second unproven fighter is never extracted.
       const contained=first.filter(x=>tail.includes(x.hp));
       if(contained.some(x=>!x.triplet&&!(bareName(x.hp.previousElementSibling)&&healthOnlyValue(x.hp.textContent)&&
          x.hp.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(x.hp.previousSibling.data)&&line(x.hp.previousElementSibling.previousSibling)&&
          (is(x.hp.previousElementSibling,'.bestiaire-nom,.invocation,.compagnon,.familier')||getProfile(x.hp.previousElementSibling.textContent)?.category==='bestiaire'))))continue;
-      // An explicit opponent, another genuine actor, or the next native ability confirms the archive boundary.
       if(!contained.some(x=>x.triplet)||!tail.some(n=>opposition(n)||is(n,header)&&trim(n.textContent)==='capacités spéciales')&&
          !previous&&!is(step(item),liSelector))continue;
       saveRepair(root,()=>item.append(...tail));item.after(...tail);
@@ -5544,8 +5102,6 @@
            !is(item.lastElementChild,header)||trim(item.lastElementChild.textContent)!=='butin')continue;
         first=split;
       }else if(!is(step(item),liSelector))continue;
-      // Une barre commencée sur l'arme peut se terminer après une
-      // invocation K.O. Garder la première partie sur l'arme.
       const weapon=first===item.firstChild&&is(first,strike)&&!first.attributes.length&&
         name.parentElement===first&&is(first.firstChild,'em')&&line(name.previousSibling)&&
         ko(effective(heads[0]))&&first.querySelectorAll(vital).length===1;
@@ -5568,8 +5124,6 @@
         const fields=Array.from(item.querySelectorAll(header)),last=fields.at(-1);
         if(!last||!/^capacités? spéciales?$/.test(trim(last.textContent))||step(last))continue;
       }
-      // Les libellés sont ceux d'une autre fiche. Ne pas laisser un triplet
-      // incomplet se faire avaler par le texte de la capacité précédente.
       const damage=item.querySelectorAll('strong.dégâts,span.dégâts');
       if(damage.length!==heads.length||item.querySelectorAll(fast).length!==heads.length+(split||embeddedTeam?1:0))return false;
       if(weapon){
@@ -5590,8 +5144,6 @@
     const skip=n=>line(n)&&!n.attributes.length||n?.nodeType===3&&!n.data.trim();
     const separators=Array.from(root.querySelectorAll('div.combat-séparation,div.bestiaire-séparation')).filter(n=>active(n)&&!n.closest('li,ul,ol'));
     if(!separators.length)return;
-    // Deux vitesses et l'initiative avant la première fiche : le trait vide
-    // est ornemental. La vraie séparation reste soumise au contrôle des camps.
     const [rule,between]=separators;
     if(between&&is(rule,legacyRule)&&is(between,legacyRule)&&rule.attributes.length===1&&
        !rule.childNodes.length&&rule.parentNode===between.parentNode){
@@ -5619,8 +5171,6 @@
       if(!root.contains(bar)||!clean(bar)||!active(bar)||bar.parentElement.closest(strike+',ul,ol,li')||
          !bar.querySelector(vital)||!bar.querySelector(fast))continue;
       const frame=enclosed(bar.parentElement)?bar.parentElement:bar;
-      // Les li chargés de la suite d'une fiche sont parfois des frères
-      // de la barre. N'accepter que les li intégralement barrés.
       let end=frame;
       while(marked(end.nextSibling)||gap(end.nextSibling)&&marked(end.nextSibling.nextSibling))end=end.nextSibling;
       const source=range(frame,end),flat=[],saved=[];
@@ -5647,8 +5197,6 @@
         else if(skip(node))out.push(node);
         else return false;
       }
-      // Sauvegarder les enveloppes d'origine avant de bouger le moindre
-      // nœud. Même un échec au dernier combattant restitue le groupe entier.
       const anchor=doc.createComment('');
       frame.before(anchor);
       saveRepair(root,()=>{
@@ -5684,8 +5232,6 @@
   }
   const questTitles=new WeakSet();
   function repairQuests(root){
-    // L'Aura a parfois reçu la classe de Vitesse. Il faut une seconde ligne
-    // Vitesse et des Dégâts distincts, dans une véritable fiche de combat.
     for(const aura of root.querySelectorAll('strong.vitesse')){
       const label=step(aura,'previousSibling');
       if(!is(label,header)||trim(label.textContent)!=='aura'||!active(aura)||aura.closest('li,ol,ul')||
@@ -5704,7 +5250,6 @@
       if(!active(title)||title.closest('li,ol,ul')||title.textContent.length>180||unsafe([title])||
          !/^\[quête\]\s*\S/.test(key(title.textContent))||/\bbestiaire\b/i.test(title.textContent))continue;
       const block=title.parentElement;
-      // Des balises em non fermées entourent parfois le séparateur et ses fiches.
       function inBlock(n){
         let parent=n.parentElement;
         while(parent!==block&&is(parent,'em')&&!parent.attributes.length)parent=parent.parentElement;
@@ -5729,7 +5274,6 @@
       if(!left.slice(team+1).some(nameHp)||!right.slice(enemy+1).some(nameHp))continue;
       const field=right[enemy],value=field.firstElementChild||step(field);
       if(stat(value)!=='vitesse'||!active(value)||integer(value.textContent)===null||!line(value.nextSibling))continue;
-      // Sur certains tours le span de l'intitulé contient tout le camp adverse.
       if(field.contains(value)){
         if(field.firstChild.nextSibling!==value||!field.querySelector(vital)||unsafe([field]))continue;
         const tail=Array.from(field.childNodes).slice(1);
@@ -5738,8 +5282,6 @@
       }
       questTitles.add(title);
       saveRepair(root,()=>questTitles.delete(title));
-      // Capacité volée isolée hors liste. Conserver le barré, le libellé et
-      // l'annotation d'origine, y compris si le combattant est lui-même barré.
       for(const label of right){
         if(!is(label,header)||trim(label.textContent)!=='capacités spéciales'||
            stat(step(label,'previousSibling'))!=='dégâts')continue;
@@ -5759,8 +5301,6 @@
       }
     }
   }
-  // Anciens duels : libellés en gras, invocations en gris et listes sans <li>.
-  // Chaque correction reste locale à une fiche complète sous un titre de combat.
   function repairDuels(root){
     const doc=root.ownerDocument;
     function replace(node,tag,css,text){
@@ -5819,7 +5359,6 @@
         const grey=!name.attributes.length||(name.attributes.length===1&&/^gr[ae]y$/i.test(name.getAttribute('color')));
         const plain=grey&&is(name,'font')&&sl.nodeType===3&&dl.nodeType===3&&
           /^\s*vitesse\s*:\s*$/i.test(sl.data)&&/^\s*dégâts\s*:\s*$/i.test(dl.data);
-        // Le simulateur retire « color » et neutralise fiche-champ en personnage.
         const bold=grey&&is(name,'strong')&&is(sl,'strong.bestiaire-champ')&&trim(sl.textContent)==='vitesse'&&
           field(dl,'dégâts')&&field(cap,'capacités spéciales');
         if(plain||bold){
@@ -5853,9 +5392,6 @@
     if(!repairs.has(root))repairs.set(root,[]);
     repairs.get(root).push(revert);
   }
-  // Une liste mal fermée peut englober le bandeau adverse et le début
-  // de la première fiche barrée. La capacité de celle-ci et les autres
-  // fiches barrées sont alors deux frères du premier li.
   function freeCrossedDuel(root,item,sep,team){
     const first=item.nextSibling,group=first?.nextSibling;
     const shell=step(team),bar=shell?.firstElementChild,speed=team.lastElementChild;
@@ -5874,8 +5410,6 @@
     while(line(begin.previousSibling)&&!begin.previousSibling.attributes.length)begin=begin.previousSibling;
     const tail=range(begin,shell);
     if(!tail.every(n=>n===sep||n===team||n===shell||line(n)||blank(n)))return false;
-    // Découper uniquement les lignes de fiches. Vérifier ensuite chacune
-    // avec le lecteur habituel, y compris les capacités et les PV restants.
     const raw=Array.from(group.childNodes),leading=[],rows=[],shells=[];
     for(const n of raw){
       if(bareName(n)&&stat(step(n))==='vitalité')rows.push([]);
@@ -5905,8 +5439,6 @@
     }
     return true;
   }
-  // Un <li> sans fermeture a parfois avalé le séparateur et l'en-tête
-  // suivant. N'en sortir que ce motif précis, jamais une liste structurée.
   function freeDuel(root,sep){
     const item=sep.parentElement;
     if(!is(item,liSelector)||!is(item.parentElement,'div')||!active(item.parentElement)||
@@ -5930,9 +5462,6 @@
     return 0;
   }
   function incomplete(root){
-    // Une ligne de vitesse ou de dégâts non rattachée signale une fiche
-    // incomplète. Les mentions de stats en prose et les engins à PV seuls
-    // ne sont pas des fiches de combattant.
     for(const n of root.querySelectorAll(header)){
       if(active(n)&&!concealed(n,root)&&!n.closest('li')&&/^(vitesse|dégâts?|absorption|soins?)$/.test(trim(n.textContent)))return true;
     }
@@ -5949,8 +5478,6 @@
     if(done.length)return done.length;
     refused.delete(root);
     try{
-      // Une citation non fermée dans class peut avaler le nom d’une capacité
-      // et les récompenses. Ne jamais transformer le contenu de l’attribut en HTML.
       if(Array.from(root.querySelectorAll('li[class]')).some(li=>active(li.parentElement)&&
          /(?:<|&lt;)(?:em|strong|span|br|div)\b/i.test(li.getAttribute('class'))))return reject(root);
       if(!repairDuels(root)||repairLists(root)===false||repairGroups(root)===false)return reject(root);
@@ -5996,8 +5523,6 @@
       return count;
     }catch(error){restore(root);throw error}
   }
-  // Dans les sujets ordinaires du répertoire, le titre est purement visuel.
-  // Garder son contenu exact, y compris si aucun bloc de statistiques ne le suit.
   function titresFiche(root){
     for(const titre of root.querySelectorAll('.titre')){
       if(active(titre)&&!concealed(titre,root))decorate(titre,'data-fdc-title');
@@ -6006,9 +5531,6 @@
   function hasTitles(root){
     return Array.from(root.querySelectorAll('.titre[data-fdc-title]')).some(t=>ornaments.get(t)?.attr==='data-fdc-title');
   }
-  // Le lanceur sur le forum est plus strict que le banc d'essai hors ligne.
-  // L'ancienne liste d'aura pouvait rester ouverte jusqu'au récit du combattant.
-  // Détacher le texte final, jamais un li ou le contenu d'un spoiler, sans réécrire les nœuds.
   function repairAuraTail(root){
     if(!/exlatée/i.test(root.textContent)||!archiveProof(root)||!independentArchive(root))return;
     for(const auraLabel of root.querySelectorAll(header)){
@@ -6030,8 +5552,6 @@
       list.after(...tail);
     }
   }
-  // Un sujet, la liste exacte des messages et les seules règles autorisées.
-  // Une adresse peut activer plusieurs règles. Aucune règle par défaut.
   const archiveTargets=[
     [1804,[53822,55430,56559,58827],'bonusBataille'],
     [2039,[62820,63078,65055,65401,65739,67167],'bonusDartiques'],
@@ -6086,13 +5606,9 @@
     const post=root.closest('.post[id]')?.id;
     return archiveIndex.get(topic+'/'+post)?.includes(rule)===true;
   }
-  // Un fragment ignoré peut jouxter deux fiches autonomes. Ces lecteurs
-  // vérifient chaque nœud séparément et laissent le fragment sur place.
   function independentArchive(root){
     return !root.querySelector(archiveLayouts+','+combatCards);
   }
-  // Une fiche déjà produite par cette instance est permise lors de la
-  // lecture des suites. Une classe identique écrite à la main ne suffit pas.
   function archiveContext(root,rendered=false){
     return !!root&&root.matches('.postbody')&&!root.closest(excluded)&&
       !root.querySelector(archiveBlockers)&&
@@ -6101,8 +5617,6 @@
   function exactTurn(root,rule,rendered=false){
     return archiveHas(root,rule)&&archiveContext(root,rendered);
   }
-  // Les listes ouvertes de ces archives précises contiennent des fiches complètes.
-  // Extraire seulement des nœuds publiés et conserver un retour strict à leur DOM d'origine.
   function repairScopedPartialLists(root){
     const clique=exactTurn(root,'listeClique');
     const duel=exactTurn(root,'listeDuel');
@@ -6154,7 +5668,6 @@
     let outer=shell;
     while(is(outer.parentElement,'em,i')&&!outer.parentElement.attributes.length&&Array.from(outer.parentElement.childNodes).every(n=>n===outer||blank(n)))outer=outer.parentElement;
     if(!is(outer.parentElement,'div')||!visible(outer)||unsafe([outer]))return;
-    // Include the gap, never the description of the preceding ability.
     function extraction(item,start){
       const kids=Array.from(item.childNodes);let i=kids.indexOf(start);if(i<1)return;
       while(i>0&&(line(kids[i-1])||blank(kids[i-1])))i--;
@@ -6171,8 +5684,6 @@
     firstItem.after(...firstTail);secondItem.after(...secondTail);
     const content=Array.from(shell.childNodes);outer.replaceWith(...content);
   }
-  // Un li de terrain non fermé englobe parfois le titre et les deux fiches.
-  // Ne dégager que ce tour identifié et les enveloppes d'italique purement structurelles.
   function repairArchivePack(root){
     if(!exactTurn(root,'rejetonsImbriques'))return;
     const expected=['rejeton rafistolé a','rejeton rafistolé b','rejeton rafistolé c','rejeton rafistolé d'];
@@ -6247,18 +5758,15 @@
     remember(first.parentElement);remember(first);remember(second);
     for(const r of rows)for(let n=r.bar;n!==r.li;n=n.parentElement)remember(n);
     const firstTail=range(sep,first.lastChild);if(!firstTail.length||unsafe(firstTail)||!firstTail.some(n=>n===rows[0].name||n.contains?.(rows[0].name)))return;
-    // Snapshot the original containers. Every original node returns to its original position on restore.
     saveRepair(root,()=>{for(const [n,kids] of Array.from(saved).reverse())n.replaceChildren(...kids);});
     first.after(...firstTail);
     const gap=()=>doc.createElement('br');
     function wrapper(r){if(!r.crossed)return r.parts;const span=doc.createElement('span'),bar=doc.createElement('strike');bar.append(...r.parts);span.append(bar);return [span]}
-    // For the first row preserve the visible separator and the team line, including their original barring.
     if(rows[0].crossed){const r=rows[0];let shell=r.bar;while(shell.parentElement!==first.parentElement)shell=shell.parentElement;
       const moved=wrapper(r);shell.after(gap(),...moved,gap());
       if(!shell.textContent.trim()&&!shell.querySelector('dl,img'))shell.remove();
     }
     const rest=[];for(const r of rows.slice(1))rest.push(gap(),gap(),...wrapper(r));second.after(...rest);
-    // Remove only emptied formatting shells (not markers, effects or text).
     for(const r of rows.slice(1))for(let n=r.bar;n&&n!==r.li;){const parent=n.parentElement;if(!n.textContent.trim()&&!n.querySelector('dl,img')&&is(n,'span,s,strike,del'))n.remove();n=parent;}
   }
   function repairScopedDirectTail(root){
@@ -6296,8 +5804,6 @@
     saveRepair(root,()=>{for(const [n,kids] of Array.from(parents).reverse())n.replaceChildren(...kids);});
     for(const {item,tail} of rows)item.after(...tail);
   }
-  // Deux balisages défectueux de Shelzee. Dans les deux cas, vérifier tous
-  // les bords du bloc avant de déplacer le premier nœud.
   function repairWrappedAbilities(root){
     if(!root.querySelector('strong.naga')||!archiveProof(root))return;
     const names=Array.from(root.querySelectorAll('strong.naga'))
@@ -6323,8 +5829,6 @@
       return;
     }
 
-    // L'autre enveloppe contient la liste et les deux adversaires. Seuls
-    // les span neutres de la liste sont retirés. Conserver les puces elles-mêmes.
     const shell=first,children=Array.from(shell.children);
     const lists=children.filter(n=>is(n,'ul')),seps=children.filter(divider);
     if(lists.length!==1||lists[0].attributes.length||seps.length!==1||
@@ -6361,9 +5865,6 @@
     list.replaceChildren(...flat);
     shell.replaceWith(list,...shellKids.slice(pos+1));
   }
-  // Un ancien duel peut n'avoir ni classe de séparation ni titre « Combat ».
-  // Pour ce seul format, recouper les deux identités du titre, l'ordre des
-  // camps et la fiche déjà lisible en face avant de normaliser le nom libre.
   function underlinedDuel(root){
     if(!root.querySelector('u')||!archiveContext(root))return;
     const visible=n=>visibleMarker(n,root)&&!n.closest('li,ul,ol');
@@ -6387,8 +5888,6 @@
     return heads[index];
   }
 
-  // Réparer les anciens libellés seulement si un triplet complet dans le
-  // même parent établit les limites. Aucun nombre n'est lu dans la prose.
   function normalizeArchiveFields(root){
     if(!root.querySelector('span.bestiaire-nom,u'))return;
     const known=archiveProof(root),isolated=!known&&underlinedDuel(root);
@@ -6432,8 +5931,6 @@
     }
   }
 
-  // Certains anciens messages laissent une fiche en fin d'effet. Ne pas
-  // extraire un exemple cité, une liste imbriquée ou une phrase chiffrée.
   const actorExample=prefix=>/\b(?:exemples?|illustrations?|modèles?|simulations?)\b/i.test(
     prefix.map(n=>n.textContent).join(' '));
   function repairArchiveActors(root){
@@ -6468,11 +5965,7 @@
     }
   }
 
-  // Une liste mal fermée peut se terminer au milieu du camp suivant.
-  // Les triplets candidats sont vérifiés dans le message d'origine. Le
-  // lecteur normal reste seul responsable de la construction des cartes.
   function repairActorBlocks(root){
-    // Conserver le lecteur dédié des archives à structure ambiguë.
     if(archiveHas(root,"lectureFinale"))return;
     if(!root.querySelector('li .vitalité,ul .vitalité,span>strike .vitalité,span>strike>.bestiaire-champ:first-child,span>ul,span.bestiaire-champ>span.bestiaire-champ')||
        !archiveContext(root)||!newFormatAllowed(root)||!archiveProof(root))return;
@@ -6486,8 +5979,6 @@
       (versus(n.textContent)||!n.textContent.trim());
     const centered=n=>is(n,'div[align="center"]')&&n.attributes.length===1&&visible(n)&&
       (n.childNodes.length===1&&rule(n.firstChild)||!n.children.length&&/^\s*-\s*contre\s*-\s*$/i.test(n.textContent));
-    // Un bloc de calcul du juge peut suivre une valeur déjà explicite.
-    // Ne jamais consulter les nombres à l'intérieur de ce bloc.
     const readable=n=>readableChildren(n)||stat(n)&&n.childNodes.length===2&&
       n.firstChild.nodeType===3&&/^\d+$/.test(n.firstChild.data.trim())&&
       is(n.lastChild,'dl.codebox.spoiler')&&trim(n.lastChild.firstElementChild?.textContent||'')==='calc';
@@ -6504,8 +5995,6 @@
     }
     if(validRows.size<2)return;
     const pair=Array.from(validRows.keys());
-    // Initiative nominative puis séparation dans la puce suivante.
-    // Deux fiches enfouies dans une simple liste ne suffisent jamais.
     if(!pair.some(n=>!n.closest('li,ul,ol'))){
       const [a,b]=pair.map(n=>n.parentElement),intro=step(pair[0].previousElementSibling,'previousSibling');
       if(pair.length!==2||!is(a,liSelector)||!is(b,'li[class="capacité_spéciale_"]')||step(a)!==b||
@@ -6513,8 +6002,6 @@
          !/\bcommence le combat[.!]?$/i.test(intro.textContent.trim())||
          !rule(step(pair[1].previousElementSibling,'previousSibling')))return;
     }
-    // Les balises vides de mise en forme entourent parfois chaque puce.
-    // Ne jamais retirer un span portant un attribut ou un texte libre.
     function unwrapList(frame){
       const parts=[],saved=[],empty=n=>bar(n)&&!n.childNodes.length;
       const list=Array.from(frame.children).find(n=>is(n,'ul'));
@@ -6549,8 +6036,6 @@
         rememberChildren(root,cap.parentNode,cap);cap.replaceWith(...cap.childNodes);
       }
     }
-    // Une vraie séparation ou un « Compagnon : » marque la fin de la
-    // liste de capacités. Aucune autre rubrique n'est franchie.
     for(const list of root.querySelectorAll('ul')){
       if(!visible(list)||list.attributes.length||list.parentElement.closest('li,ul,ol')||
          !heading(step(list,'previousSibling'))||unsafe([list])||!list.querySelector(vital))continue;
@@ -6608,16 +6093,12 @@
     repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule});
   }
 
-  // Si le juge a rayé un camp entier, on garde la barre sur chaque
-  // groupe et chaque en-tête. Les marqueurs de vitesse restent publiés.
   function repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule}){
     const names=new Set(Array.from(validRows.values(),r=>r.name));
     for(const first of root.querySelectorAll('span > :is(s,strike,del):first-child')){
       const frame=first.parentElement;
       if(!shell(frame)||!root.contains(frame)||!bar(frame.firstChild)||!visible(frame)||frame.closest('li,ul,ol,'+strike)||unsafe([frame]))continue;
       const inner=frame.firstChild,raw=Array.from(inner.childNodes);
-      // Si la première barre se referme au milieu d'une liste, la
-      // capacité suivante appartient encore au combattant barré.
       const item=inner.nextSibling;
       if(names.has(inner.firstChild)&&is(item,liSelector)&&bar(item.firstChild)&&Array.from(item.childNodes).slice(1).every(gap)&&
          !item.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,li')&&names.has(step(item))&&
@@ -6626,8 +6107,6 @@
         inner.append(item);frame.after(...Array.from(frame.childNodes).slice(1));continue;
       }
       if(!crossed(frame))continue;
-      // Seules la vitesse et les actions sont rayées. Les PV en
-      // toutes lettres restent ceux du juge, sans déduire un K.O.
       const hp=step(frame,'previousSibling');
       if(is(hp,vital)&&bareName(hp.previousElementSibling)&&!hp.children.length&&visible(hp)&&
          /^[\p{L} ’'-]{4,48}$/u.test(hp.textContent.trim())&&hp.nextSibling===frame.previousSibling&&line(hp.nextSibling)&&
@@ -6645,8 +6124,6 @@
         }
         frame.before(sl,sep1,s,br1,dl,sep2,d,br2);continue;
       }
-      // Deux barres indépendantes de part et d'autre d'une mention de
-      // décès explicite. La mention reste un nœud du message.
       const note=step(frame),stats=step(note);
       if(raw.length===3&&bareName(raw[0])&&raw[1].nodeType===3&&/^\s*:\s*$/.test(raw[1].data)&&
          is(raw[2],vital)&&!raw[2].children.length&&is(note,'i')&&!note.attributes.length&&!note.children.length&&
@@ -6689,7 +6166,6 @@
         if(start(g[0]))shells.push(span);
       }
       frame.replaceWith(...result);
-      // Une ambiguïté dans une seule ligne annule la scission entière.
       if(shells.every(s=>{
         const hp=s.querySelector(vital),card=hp&&parse(hp,root);
         return card?.crossed&&!card.partial&&card.nodes.length===1&&card.nodes[0]===s;
@@ -6743,8 +6219,6 @@
     firstList.replaceChildren(...firstItems);
     shell.replaceWith(...bodyParts);
   }
-  // Statistiques du véhicule, non celles de son conducteur après l'abordage.
-  // Le lecteur refuse de mêler l'Esquive à l'Aura et ne franchit pas le spoiler.
   function scopedVessels(root){
     if(!exactTurn(root,'vaisseaux'))return 0;
     const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!isCombatTitle(title.textContent))return 0;
@@ -6763,7 +6237,6 @@
     const rows=[];
     for(const hp of heads){
       const previous=hp.previousElementSibling,typeText=previous?.previousSibling,prior=previous?.previousElementSibling;
-      // Les deux retours délimitent « Nom : », « Type : ... », puis les quatre valeurs.
       const typeMatch=typeText?.nodeType===3&&/^\s*Type\s*:\s*([\p{L} -]{1,40})\s*$/iu.exec(typeText.data);
       const n=prior?.previousElementSibling;
       if(!line(previous)||!line(prior)||!typeMatch||!bareName(n)||!visibleMarker(n,root)||n.children.length||
@@ -6816,16 +6289,12 @@
       repairLegacyTerrain(root);
       repairAuraTail(root);
     }
-    // Seuls les PV visibles constituent un indice. Le lecteur de chaque fiche
-    // tranche ensuite le statut des valeurs révisées et des fragments masqués.
     const candidates=Array.from(root.querySelectorAll(vital)).filter(active);
     if(!candidates.length&&!Array.from(root.querySelectorAll('strong[class]')).some(n=>active(n)&&deathText(n))){
       if(repairs.has(root))restore(root);
       if(fiche)titresFiche(root);return 0;
     }
     const heads=candidates.filter(n=>visibleMarker(n,root));
-    // Les galeries de portraits créent ce repère directement dans l'aperçu.
-    // Un message du forum ne doit jamais pouvoir s'en servir comme indice.
     const first=root.firstElementChild;
     const gallery=typeof script!=='undefined'&&script?.hasAttribute?.('data-simulateur')&&root.hasAttribute('aria-label')&&
       is(first,'span.titre[hidden]')&&!first.children.length&&first.textContent.trim()==='Combat';
@@ -6842,8 +6311,6 @@
       const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
-    // Les triplets complets ne servent qu'aux anciens séparateurs. En
-    // l'absence de ces séparateurs, ne pas relire toutes les statistiques.
     const separators=Array.from(root.querySelectorAll('div[align="center"]')).filter(n=>
       n.attributes.length===1&&!n.children.length&&/^[-–—]{2,}\s*(?:contre|versus|vs\.?)\s*[-–—]{2,}$/i.test(n.textContent.trim())&&visibleMarker(n,root));
     const needLegacy=!fiche&&!proof&&heads.length>=2&&root.querySelector(legacyRule);
@@ -6877,14 +6344,10 @@
     return count;
   }
 
-  // Les modifications provisoires restent locales au message. Restaurer les
-  // mêmes objets, y compris les nœuds texte et les liens déjà écoutés.
   function rememberChildren(root,...parents){
     const snapshots=parents.map(p=>[p,Array.from(p.childNodes)]);
     saveRepair(root,()=>{for(const [p,nodes] of snapshots)p.replaceChildren(...nodes)});
   }
-  // Un VS en gras ne sert de séparation que si les deux fiches renvoient à
-  // des profils ou à des entrées du règlement, avec des triplets complets.
   function repairProfileDuel(root){
     const rules=Array.from(root.querySelectorAll('strong:not([class])')).filter(n=>
       !n.attributes.length&&!n.children.length&&versus(n.textContent)&&line(n.nextSibling)&&
@@ -6919,8 +6382,6 @@
       (!n.textContent.trim()||versus(n.textContent))&&range(start,n).length&&range(n,right).length);
     if(rules.length!==1)return;
     const sep=rules[0];
-    // Un div de titre refermé juste après les PV peut couper le premier
-    // combattant en deux. Limiter la reprise à cette frontière exacte.
     const block=left.parentNode,name=left.previousElementSibling;
     if(block!==right.parentNode&&block.parentNode===right.parentNode&&
        is(block,'div')&&!block.attributes.length&&block.lastChild===left&&
@@ -6947,8 +6408,6 @@
       return;
     }
     if(heads.some(hp=>hp.parentNode!==sep.parentNode))return;
-    // Deux anciens modèles placent les dégâts avant la vitesse ou réutilisent
-    // par erreur la classe de vitesse. Vérifier les deux adversaires à la fois.
     const simple=n=>is(n,'span,strong')&&n.attributes.length===1&&!n.children.length&&valid(n);
     function pair(hp){
       if(!simple(hp)||integer(hp.textContent)===null)return;
@@ -6967,8 +6426,6 @@
     }
     const pairings=heads.map(pair);
     if(pairings.every(Boolean)&&pairings[0].reverse===pairings[1].reverse){
-      // Si les deux classes sont identiques, les deux noms et leur ordre
-      // dans le titre doivent aussi confirmer cette structure de duel.
       if(!pairings[0].reverse){
         const names=heads.map(hp=>key(hp.previousElementSibling.textContent));
         const match=/^\[duel\] (.{1,100}) contre (.{1,100}?)\s*(?:- t\d{1,3})?$/.exec(key(titled.textContent));
@@ -6991,7 +6448,6 @@
       }
       return;
     }
-    // Une liste de capacités sans en-tête accompagne parfois chaque adversaire.
     const lists=heads.map(hp=>step(legacyTriplet(hp)?.last));
     if(lists.every(ul=>is(ul,'ul')&&!ul.attributes.length&&ul.children.length&&visibleMarker(ul,root)&&!unsafe([ul])&&
       Array.from(ul.childNodes).every(n=>blank(n)||legacyPlainItem(n)&&is(n.firstChild,'em')&&
@@ -7004,8 +6460,6 @@
       }
     }
   }
-  // Un guillemet final introduit par l’ancien éditeur invalide ici toutes
-  // les classes de la liste. Une ligne de Mirage ne doit pas devenir un acteur.
   function repairMisspelledList(root,heads){
     const [left,hp,right]=heads,name=hp.previousElementSibling,sep=step(hp),block=name?.parentElement;
     if(!is(name,'span.bestiaire-name')||name.attributes.length!==1||name.children.length||
@@ -7049,8 +6503,6 @@
       if(!valid(name)||!colon(name)||name.nextSibling.nextSibling!==hp||name.children.length||
          !name.textContent.trim()||name.textContent.length>100)continue;
       const label=step(readField(hp,null,'vitalité').end),speed=step(label),damageLabel=step(speed),damage=step(damageLabel);
-      // Ne pas confondre un malus périodique avec une valeur de base
-      // absente. La marque ? n'est pas numérique pour le calcul d'équipe.
       if(bareName(name)&&is(label,header)&&trim(label.textContent)==='vitesse'&&is(speed,'strong.vitesse')&&
          !speed.childNodes.length&&speed.attributes.length===1&&valid(speed)&&valid(label)&&colon(label)&&
          speed.nextSibling?.nodeType===3&&/^\s*\([-−]\d+\/tour\)\s*$/i.test(speed.nextSibling.data)&&
@@ -7065,16 +6517,12 @@
          !line(label.previousSibling)||!line(damageLabel.previousSibling)||!/^vitesse$/i.test(trim(label.textContent))||
          !/^dégâts?$/i.test(trim(damageLabel.textContent))||stat(speed)!=='vitesse'||stat(damage)!=='dégâts'||
          !/^\d/.test(speed.textContent.trim())||!/^\d/.test(damage.textContent.trim()))continue;
-      // Dans ces duels le nom est lui-même une ancre du règlement ou la
-      // cible d'un fragment. Garder l'ancre fonctionnelle dans les deux cas.
       if(is(label,header)&&is(damageLabel,header)){
         if(is(name,'span.bestiaire-nom[id]')&&name.attributes.length===2&&/^[a-z][\w-]{0,60}$/i.test(name.id)||
            is(name,'a[href]')&&name.attributes.length===1&&/^https:\/\/www\.lemondededuralas\.org\/t\d+[-\w]*#[\w-]+$/i.test(name.getAttribute('href')))
           wrap(name,'bestiaire-nom');
         continue;
       }
-      // Le juge a repris la classe de la race pour les deux intitulés,
-      // ou simplement utilisé du gras. Jamais de conversion d'un mot isolé.
       const legacy=n=>is(n,'span,strong')&&!n.children.length&&(
         !n.attributes.length&&is(n,'strong')||n.attributes.length===1&&n.className.toLowerCase()===name.className.toLowerCase()&&name.classList.length===1);
       if(!bareName(name)||!legacy(label)||!legacy(damageLabel))continue;
@@ -7086,9 +6534,6 @@
       }
     }
   }
-  // Un filet vide entre l'annonce et les camps peut précéder la première
-  // fiche. Il n'est décoratif que si une deuxième opposition sépare déjà
-  // deux camps complets et si le titre de combat est attesté.
   function openingRule(root,rules){
     const first=rules[0];
     if(rules.length!==2||!is(first,'div.bestiaire-séparation')||first.childNodes.length||first.attributes.length!==1||
@@ -7102,8 +6547,6 @@
        !heads.some(n=>rules[1].compareDocumentPosition(n)&4))return;
     if(decorate(first,'data-fdc-rule'))rules.shift();
   }
-  // Un juge peut barrer le couple nom/PV, la fiche entière ou seulement
-  // l'aura. Aucun retrait ne doit être déduit d'un nombre positif isolé.
   function repairStrikeForms(root){
     if(!root.querySelector('strike,s,del')||!archiveContext(root)||!archiveProof(root)||!newFormatAllowed(root))return;
     for(const bar of root.querySelectorAll(strike)){
@@ -7114,10 +6557,7 @@
       let hp=sep?.nextSibling;
       if(!is(name,'strong,span')||name.children.length||!visibleMarker(name,root)||!name.textContent.trim()||
          name.textContent.length>100||siegeEngine(name.textContent)||sep?.nodeType!==3||!hp||hp!==bar.lastChild&&!is(hp,vital))continue;
-      // Deux fautes de fermeture courantes. Ne pas interpréter le contenu
-      // d'un attribut. Exiger zéro puis un triplet strict dans la même barre.
       const wrongTag=hp.localName==='strongclass="vitalité"'&&!hp.attributes.length;
-      // Un parseur peut séparer l'entité &gt; en un deuxième nœud texte.
       const first=hp.firstChild,second=first?.nextSibling;
       const split=first?.data==='0/strong'&&second?.nodeType===3&&second.data==='>';
       const badZero=is(hp,vital)&&hp.attributes.length===1&&(first?.data==='0/strong>'||split);
@@ -7139,16 +6579,12 @@
         }catch(error){undo();throw error}
       }
       if(!is(hp,vital)||!visibleMarker(hp,root)||hp.children.length)continue;
-      // Seul le nom et ses PV ont été barrés. La valeur de base ou la
-      // variation reste dans l'annotation, jamais dans le total de vitesse.
       if(bareName(name)&&ko(hp.textContent)&&/^\s*:\s*$/.test(sep.data)&&hp.nextSibling===bar.lastChild&&
          hp.nextSibling?.nodeType===3&&hp.nextSibling.data.trim().startsWith('(')&&ko(hp.textContent+hp.nextSibling.data)&&
          shell.lastChild===bar&&line(shell.nextSibling)&&is(step(shell),header)&&trim(step(shell).textContent)==='vitesse'&&stat(step(step(shell)))==='vitesse'){
         rememberChildren(root,hp,bar);hp.append(hp.nextSibling);continue;
       }
       if(!bar.querySelector(fast))continue;
-      // La mise en forme d'un Rédempteur se ferme au début du bloc sans_br
-      // et reprend indépendamment sur le titre et les puces.
       const box=bar.nextSibling;
       if(box&&is(box,'div.sans_br')&&box.attributes.length===1&&box.childNodes.length===2&&
          is(box.firstChild,strike)&&!box.firstChild.attributes.length&&is(box.lastChild,'ul')&&!box.lastChild.attributes.length&&
@@ -7184,7 +6620,6 @@
   }
   function archiveSubset(root){
     if(!archiveProof(root)||!independentArchive(root))return 0;
-    // Un groupe mal fermé reste natif. Seules les cartes indépendantes, entièrement lisibles, sont déplacées.
     const candidates=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root)&&!n.closest('li,ul,ol,s,del,strike'))
       .map(hp=>parse(hp,root)).filter(c=>c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
     if(candidates.length<2)return 0;
@@ -7205,15 +6640,11 @@
     const count=enhancePostNative(root,{fiche});
     if(count||fiche||!refused.has(root)||!root.matches('.postbody')||root.closest(excluded)||!independentArchive(root)||!archiveProof(root))return count;
     repairArchiveExtras(root);
-    // Le second essai ne convertit que les cartes que le lecteur normal sait lire.
-    // Deux triplets indépendants sont la preuve d'un combat, pas d'un inventaire.
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>archivedTriplet(n,root));
     if(heads.length<2){restore(root);refused.add(root);return 0;}
     return enhancePostNative(root,{fiche:false,legacyPartial:true})||archiveSubset(root);
   }
 
-  // Archive reader. This is a last resort, after the ordinary parser has refused
-  // a post. It consumes only three consecutive, independently attested stat lines.
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
@@ -7249,7 +6680,6 @@
       if(nodes.length)end();
       return out;
     }
-    // Quelques duels écrivent seulement les deux noms et le tour dans le titre.
     const shortDuel=/^([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})\s+[-–—]\s+tour\s*\d{1,3}$/i;
     function title(row){
       if(!row||row.nodes.length!==1)return null;
@@ -7262,8 +6692,6 @@
       return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(isCombatTitle(s)||jcjTitle(s))?n:null;
     }
     const labelKind=s=>/^vitesse\s*:\s*$/i.test(s)?'vitesse':/^dégâts?\s*:\s*$/i.test(s)?'dégâts':'';
-    // Une variante orthographique ou un point-virgule ne vaut que si la
-    // classe ou la couleur de la valeur confirme la mesure, sans ambiguïté.
     const variantLabel=(s,kind)=>kind==='vitesse'?/^(?:vitese\s*[:;]|vitesse\s*;)$/i.test(s):
       kind==='dégâts'&&/^(?:dégats?\s*[:;]|dégâts?\s*;)$/i.test(s);
     const archiveName=s=>s.replace(/^\[b\s*([^\[\]]{1,100})\[\/b\]$/i,'$1').trim();
@@ -7281,7 +6709,6 @@
           Array.from(parts[0].childNodes).every(c=>c.nodeType===3);
       };
       const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&archiveMarkers.knownColor(v.color));
-      // At most one value-bearing element; note markup may not masquerade as another stat.
       let prefix='',value='',after=[],typed=false,source=null,lead=[];
       let matches=known.filter(v=>(v.kind===kind||!v.kind&&(archiveMarkers.hasColor(kind,v.color)||
         kind==='vitalité'&&archiveMarkers.hasColor('dégâts',v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
@@ -7304,8 +6731,6 @@
           after=suffix.map(archiveCopy);
         }
       }else if(!matches.length&&!known.length){
-        // An explicitly written death or one uncoloured numeric line can be
-        // admitted only alongside two other typed, valid lines.
         const m=/^(.{1,130}:)\s*([^:]*)$/u.exec(row.text);
         if(!m||!exactValue(m[2],kind))return null;
         prefix=m[1].trim();value=m[2];lead=row.nodes.slice();
@@ -7326,8 +6751,6 @@
       const name=doc.createElement('strong');
       const original=h.lead.find(n=>is(n,'strong[class]')&&trim(n.textContent)===trim(display));
       name.className=original&&bareName(original)?original.className:'personnage';
-      // Le profil peut être entouré d'une balise de race ou d'une emphase.
-      // L'identité repose toujours sur le texte, jamais sur le numéro de profil.
       const mentions=h.lead.flatMap(n=>is(n,'a.mentiontag')?[n]:Array.from(n.querySelectorAll?.('a.mentiontag')||[]))
         .filter(n=>n.textContent.trim()===display&&/^(?:https:\/\/www\.lemondededuralas\.org)?\/u\d+(?:rpg)?(?:[?#]|$)/i.test(n.getAttribute('href')||''));
       const link=mentions.length===1&&mentions[0];
@@ -7347,8 +6770,6 @@
           Array.from(t.childNodes).every(safeSkill))&&
         !n.querySelector('.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.titrerace,.combat-séparation,.bestiaire-séparation');
     }
-    // Rubriques anciennes après un triplet confirmé. Le séparateur d’origine
-    // reste visible et les spoilers de decks restent en dehors de la carte.
     function writtenPowers(seq,index,rowEnd){
       const first=seq[index],start=first?.nodes[0];
       if(start?.nodeType!==3||!safeSkill(start))return;
@@ -7381,8 +6802,6 @@
          !/^(?:contre|versus|vs\.?)$/i.test(next.text))return partial;
       return {last,none:false,label:capLabel(),rows};
     }
-    // Les effets du groupe peuvent suivre une première liste de capacités.
-    // Garder leur propre intitulé, sans confondre deux combattants voisins.
     function listedEffects(seq,index,main){
       const labelRow=seq[index],row=seq[index+1],list=row?.nodes.length===1&&row.nodes[0];
       if(!labelRow||!/^effets?\s*:$/i.test(labelRow.text)||!labelRow.nodes.every(safeSkill)||
@@ -7398,8 +6817,6 @@
       merged.append(note,...Array.from(list.childNodes).map(archiveCopy));
       return {last:list,none:false,label,list:merged};
     }
-    // Une liste BBCode non interprétée peut finir sans balise de fermeture.
-    // Ne jamais prendre de texte libre pour une puce, ni traverser un bloc.
     function literalBonus(seq,index){
       const rows=[];
       let last;
@@ -7427,8 +6844,6 @@
       const following=main?index+1:index;
       const effects=listedEffects(seq,main&&next&&!next.nodes.length?following+1:following,main);
       if(effects)return effects;
-      // Le bloc des decks est opaque. Garder les nœuds de Forumactif et
-      // rattacher uniquement les effets placés juste après, s'ils existent.
       if(is(box,'dl.codebox.spoiler')&&!displayHidden(box)&&!unsafe([box])&&box.children.length===2&&
          is(box.firstElementChild,'dt')&&!displayHidden(box.firstElementChild)&&readableChildren(box.firstElementChild)&&
          /^decks?\s*:?$/i.test(box.firstElementChild.textContent.trim())&&is(box.lastElementChild,'dd')&&
@@ -7443,8 +6858,6 @@
         if(attached)return {...kept,...attached};
         return;
       }
-      // Dans certaines anciennes listes, le navigateur laisse un li barré et
-      // un li intact dans le même span. Ne pas barrer les puces suivantes.
       if(isCap(first)&&!first.text.replace(capPrefix,'').trim()&&first.nodes.every(safeSkill)&&next?.nodes.length===1){
         const list=next.nodes[0];
         if(is(list,'ul,ol')&&!list.attributes.length&&list.querySelector(':scope > span > :is(strike,s,del) > li')){
@@ -7474,8 +6887,6 @@
           return {last:list,none:false,label:capLabel(),list:ul};
         }
       }
-      // Hors d'une liste, exiger un marqueur de règle et une fin de bloc
-      // identifiable. Ne pas avaler de dialogue ou de commentaire adjacent.
       if(!first.nodes.every(safeSkill)||first.text.length>1000)return;
       const own=first.text,rows=[];
       const add=row=>rows.push({...(oldBonusEntry(row.text)||legacyStateFlags(row.text)),parts:row.nodes.map(archiveCopy)});
@@ -7501,10 +6912,8 @@
       if(first&&/^\s*(?:bonus|capacités? spéciales?)\s*:\s*$/i.test(first.text)&&
          first.nodes.every(safeSkill)&&seq[index+1]?.nodes.length===1&&canList(seq[index+1].nodes[0]))
         return {last:seq[index+1].nodes[0],list:seq[index+1].nodes[0],label:capLabel(),none:false};
-      // Un exemple cité ou masqué qui suit la fiche n'est pas son bonus.
       if(first?.nodes.length===1&&(is(list,'blockquote,q,pre,code,.quote,.quotecontent')||displayHidden(list)))
         return {last,none:true};
-      // L’ancien éditeur indente parfois les italiques avec des espaces insécables.
       const firstContent=first?.nodes.find(n=>n.nodeType!==3||n.data.trim());
       const implicit=!!first&&is(firstContent,'i,em')&&/^[^:]{1,100}:\s*\S/u.test(first.text)&&first.nodes.every(safeSkill);
       if(!isCap(first)&&!implicit)return {last,none:true,partial:!!(first?.text&&
@@ -7527,11 +6936,8 @@
         }else if(j===index&&!implicit)contents[0].data=contents[0].data.replace(capPrefix,'');
         const t=text(contents).trim();
         if(!t){if(j===index){last=row.nodes.at(-1);continue}break;}
-        // Continuations must look like an explicit ability, never a free RP line.
         if(j!==index&&!/^[^:]{1,100}:\s*\S/u.test(t)&&!is(row.nodes[0],'i,em,span,s,strike,del')){partial=true;break}
         const li=doc.createElement('li');
-        // A historical line without an explicit class is a basic capability.
-        // Keep barring and status wording as published; do not infer immunity.
         li.append(...contents);
         const state=/[\[{]\s*(utilisé(?:e)?|bloqué(?:e)?(?: par [^\]}]{1,60})?|inacti(?:f|ve)|imblocable)\s*[\]}]\s*$/i.exec(t)?.[1]?.toLowerCase();
         if(state)li.className='capacité_spéciale '+(state.startsWith('utilis')?'utilisée':state.startsWith('bloqu')?'bloquée':state.startsWith('inacti')?'inactive':'imblocable');
@@ -7577,7 +6983,6 @@
         const t=text(contents).trim();last=row.nodes.at(-1);
         if(!t&&explicit)continue;
         if(!explicit&&dart&&!/^(?:Reine pondeuse|Drain de vie(?: royal)?)\s*:/i.test(t))return old;
-        // L'intitulé de talent reste affiché dans sa couleur et dans sa position.
         const talent=explicit&&rows.length&&is(contents[0],'font[color]')&&
           /^\[talent caché\]$/i.test(contents[0].textContent.trim())&&is(contents[2],'i,em');
         const a=oldBonusEntry(talent?t.slice(contents[0].textContent.length).trim():t,spoiler(seq[j+1]));
@@ -7588,10 +6993,7 @@
       return {last,none:!rows.length,rows,label:capLabel(),partial:false,opaque,interstitial};
     }
     function capLabel(){const n=doc.createElement('span');n.className='bestiaire-champ';n.textContent='Capacités spéciales';return n;}
-    // Les bonus d'attaque intitulés « Vitesse » ne sont pas un champ de fiche.
     const speedLine=s=>/^vitesse\s*:/i.test(s)&&!/^vitesse\s*:\s*(?:peut (?:attaquer|lancer|taper)|attaque|tape)\s+(?:deux|2)\s+(?:fois|dés)\b/i.test(s);
-    // Un titre JcJ doit désigner les deux combattants, dans l'ordre et de
-    // part et d'autre d'une séparation visible. Le sigle seul ne suffit pas.
     const jcjTitle=s=>/^\[jcj\]\s*([^<>\[\]:]{1,100})\s+contre\s+([^<>\[\]:]{1,100})$/i.exec(s);
     function confirmedDuel(heading,duel,rows){
       const pair=rows.filter(r=>r.archiveHeading===heading);
@@ -7609,8 +7011,6 @@
       const raw=lines(block),result=[];
       for(let i=0;i<raw.length;i++){
         const row=raw[i],n=row.nodes.length===1&&row.nodes[0];
-        // Le récit du tour peut finir contre le titre en couleur, sans
-        // retour. Exiger une annonce d’initiative distincte juste après.
         const [prose,banner]=row.nodes;
         if(row.nodes.length===2&&prose.nodeType===3&&/[.!?]\s*$/.test(prose.data)&&clean(prose)&&
            is(banner,'font[color]')&&!banner.children.length&&banner.attributes.length===1&&
@@ -7620,8 +7020,6 @@
           result.push({block,nodes:[prose],text:prose.data.trim()},{block,nodes:[banner],text:banner.textContent.trim()});
           continue;
         }
-        // Un combattant tombé peut être grisé en entier. Garder l'enveloppe
-        // d'origine et ne jamais raccorder son contenu à une ligne extérieure.
         if(is(n,'font[color]')&&n.attributes.length===1&&/^(?:grey|gray)$/i.test(n.getAttribute('color'))&&
            visible(n)&&is(n.firstChild,'strong')&&n.querySelector('br')){
           const sub=lines(n),gap={block:n,nodes:[],text:''};
@@ -7630,8 +7028,6 @@
             result.push(gap,...sub,gap);continue;
           }
         }
-        // Une ligne de présentation n'est pas une statistique. N'accepter le
-        // saut avant les PV qu'après la mention « corps réceptacle ».
         const next=raw[i+1];
         if(n?.nodeType===3&&/^.{1,76}\(corps? réceptacle\s*:\s*[^()]{1,75}\)$/i.test(row.text)&&
            next?.nodes.length===1&&(is(next.nodes[0],'font[color]')||next.nodes[0].nodeType===3&&ko(next.text))&&
@@ -7643,8 +7039,6 @@
       }
       return result;
     }
-    // Dans le format « Équipe A : Nom », les PV seuls suivent le nom.
-    // Les deux noms doivent correspondre au titre, dans le même ordre.
     function duelSides(seq){
       const first=seq[0],heading=title(first);
       if(!is(heading,'div[align="center"]')||!/^début du combat\s/i.test(first.text)||!newFormatAllowed(root))return seq;
@@ -7681,8 +7075,6 @@
       const ordinary=field(row,'vitalité');
       if(ordinary)return row.start?{...ordinary,start:row.start}:ordinary;
       const [first,sep,n]=row.nodes;
-      // Si l'ouverture de couleur est restée en texte brut juste devant
-      // le nom, l'écarter de l'identité sans la retirer du message.
       if(row.nodes.length===3&&first.nodeType===3&&/^\s*\[color:[0-9a-f]{4,8}=gr[ae]y\s*$/i.test(first.data)&&
          is(sep,'strong')&&n.nodeType===3&&/^\s*:\s*morte?\s*$/i.test(n.data)){
         const hp=field({...row,nodes:[sep,n],text:text([sep,n]).trim()},'vitalité');
@@ -7691,8 +7083,6 @@
       if(row.nodes.length!==3||!is(first,'strong')||sep?.nodeType!==3||!is(n,'font[color]')||
          n.children.length||n.attributes.length!==1||!archiveMarkers.hasColor('dégâts',n.getAttribute('color').toLowerCase())||
          !row.nodes.every(v=>clean(v)))return;
-      // Restes de balise et notes de défaite. Ne rien réécrire à
-      // l'écran et ne jamais déduire une mort de la seule couleur rouge.
       const damaged=/^\s*:\s*$/.test(sep.data)&&/^d\]MORTE?$/i.test(n.textContent.trim());
       const explanation=/^\s*:\s*morte?\s*$/i.test(sep.data)&&
         /^[\p{L}’' -]{1,60} succombe de ses blessures\b.{0,90}$/iu.test(n.textContent.trim());
@@ -7704,9 +7094,6 @@
       else hp.after=[doc.createTextNode(' '),archiveCopy(n)];
       return hp;
     }
-    // Une vitesse de la mauvaise couleur et des PV en texte brut ne valent
-    // pas deux témoins. Exiger une fiche sœur numérotée, de même série,
-    // avec les deux valeurs identiques et leurs couleurs non ambiguës.
     function numberedAlly(hp,speed,damage,seq,i){
       if(hp.source||!speed.mismatch||!damage.typed||!/^\d+$/.test(hp.val.textContent)||
          !/^\d+$/.test(speed.val.textContent)||!/^\d+$/.test(damage.val.textContent))return false;
@@ -7728,8 +7115,6 @@
       const seq=duelSides(archiveLines(block));let proof=null;
       const firstProof=seq.findIndex(r=>title(r));
       if(firstProof>=0)for(const r of seq.slice(firstProof+1)){
-        // Le textContent d'un ensemble barré commence aussi par « Vitesse ».
-        // Compter ses vraies lignes une seule fois, même si le groupe est refusé.
         const bar=crossedGroup(r);
         for(const row of bar?lines(bar):[r]){
           if(speedLine(row.text)||/^(?:vitese\s*[:;]|vitesse\s*;)\s*[-+−\d]/i.test(row.text))counts.speed++;
@@ -7752,7 +7137,6 @@
           if(crossTail.partial||lastIndex<0||sub.slice(lastIndex+1).some(r=>r.text))continue;
           crossed=shell;
           if(crossTail.list){
-            // Preserve a whole-list strike in the HUD; the source stays intact.
             const copy=archiveCopy(crossTail.list);
             for(const li of copy.querySelectorAll(':scope > li')){
               const bar=doc.createElement('s');bar.append(...Array.from(li.childNodes));li.append(bar);
@@ -7764,7 +7148,6 @@
         const speed=field(a,'vitesse')||field(b,'vitesse'),damage=field(a,'dégâts')||field(b,'dégâts');
         if(!speed||!damage||Number(hp.typed)+Number(speed.typed)+Number(damage.typed)<2&&!numberedAlly(hp,speed,damage,seq,i)||
            !(field(a,'vitesse')&&field(b,'dégâts')||field(a,'dégâts')&&field(b,'vitesse')))continue;
-        // A completely modern native triplet is not a reason to run this fallback.
         const colored=[hp,speed,damage].some(f=>is(f.source,'font[color]'));
         const underlined=[a,b].some(r=>r.nodes.some(n=>is(n,'u')&&/^(?:vitesse|dégâts?)$/i.test(trim(n.textContent))));
         if(!colored&&!underlined&&![hp,speed,damage].every(f=>!!f.source&&stat(f.source)===f.kind))continue;
@@ -7795,8 +7178,6 @@
               /^[-–—]*\s*versus\s*[-–—]*$/i.test(n.textContent.trim())))return 0;
       }
     }
-    // Some historical turns have several snapshots. Never combine or recalculate
-    // teams, and never move the original speed summaries or separators.
     if(counts.speed>rows.length||counts.damage>rows.length||rows.some(r=>r.partial))partialArchives.add(root);
     try{
       const used=new Set();
@@ -7823,9 +7204,6 @@
     }catch(error){restore(root);throw error}
   }
 
-  // Ces archives admettent des formes trop ambiguës pour le lecteur courant.
-  // Un séparateur peut être englouti par une puce mal fermée. Il ne prouve
-  // rien seul dans une capacité. Vérifier aussi le bandeau hors de la liste.
   function nestedContest(root){
     return Array.from(root.querySelectorAll('em,i')).some(n=>{
       if(!visibleMarker(n,root)||n.children.length||!official.test(trim(n.textContent)))return false;
@@ -7838,7 +7216,6 @@
   }
   function scopedArchive(root){
     if(!archiveHas(root,'lectureFinale'))return 0;
-    // Une réédition d'un tour connu peut avoir remplacé le duel par un texte.
     const attested=archiveProof(root)||nestedContest(root)||Array.from(root.querySelectorAll('.titre')).some(n=>versusNames(n,root))||
       Array.from(root.querySelectorAll(legacyRule)).some(n=>visibleMarker(n,root)&&simpleRule(n)&&versus(n.textContent));
     if(!archiveContext(root)||
@@ -7874,7 +7251,6 @@
     function scopedField(v,label,kind){
       let field=readField(v,label,kind),end=field.end;
       const a=end.nextSibling,b=a?.nextSibling,c=b?.nextSibling;
-      // A printed change is not an additional combatant or a new value.
       if(a?.nodeType===3&&/^\s*\([+−-]\s*$/.test(a.data)&&is(b,'strong.vitalité,strong.vitesse,strong.dégâts')&&b.className===v.className&&
          !b.children.length&&/^\d+$/.test(b.textContent.trim())&&c?.nodeType===3&&/^\s*\)\s*$/.test(c.data)&&line(c.nextSibling)){
         field.after.push(a,b,c);field.end=c;
@@ -7895,7 +7271,6 @@
       health=healthValue;
       if(!num(health.val.textContent)&&!hp.querySelector(strike)&&!/^\d/.test(health.val.textContent.trim()))return;
       let end=health.end,next=step(end),mirage=null;
-      // Bounded auxiliary lines: the published label and its value must both exist.
       for(let i=0;i<3;i++){
         if(is(next,header)&&trim(next.textContent)==='mirage'){
           const v=step(next);
@@ -7939,8 +7314,6 @@
       if(!complete&&!auxiliary)return;
       return {...head,hp,health,fields,end,next,mirage,extra,saved,auxiliary,complete};
     }
-    // Deux anciens formats ciblés ont un titre de fiche ou de capture.
-    // Ne jamais abaisser la preuve commune, ni changer les adresses reconnues.
     function oldDuel(){
       const titles=Array.from(root.querySelectorAll('div.titre')).filter(n=>visibleMarker(n,root));
       if(titles.length!==1)return false;
@@ -7971,8 +7344,6 @@
     }
     if(!attested&&!oldDuel())return 0;
     saveRepair(root,()=>{for(const [n,children] of parents)n.replaceChildren(...children)});
-    // Move only the suffix starting at a verified native fighter or a known
-    // separator. Keep the ability/terrain prose ahead of it in its own node.
     function beforeBoundary(start){
       for(let n=start.previousSibling;n;n=n.previousSibling){
         if(is(n,vital)||is(n,header)||is(n,liSelector))break;
@@ -7985,7 +7356,6 @@
     function lift(c){
       let start=c.source,parent=start.parentElement;
       if(!parent||!parent.closest(liSelector))return false;
-      // A crossed shell is preserved as a shell, not turned into active prose.
       if(is(parent,strike)){
         const shell=parent.parentElement;
         if(is(shell,'span')&&!shell.attributes.length&&shell.firstChild===parent&&parent.firstElementChild===start&&
@@ -8008,7 +7378,6 @@
         remember(parent);remember(container);
         parent.after(...tail);
         start=begin;parent=container;
-        // Don't keep an empty synthetic bullet. All original nodes remain in snapshots.
         const prev=begin.previousSibling;
         if(is(prev,liSelector)&&!prev.textContent.trim()&&!prev.querySelector('img,dl,ul,ol'))prev.remove();
       }
@@ -8022,8 +7391,6 @@
         }
         if(!moved)break;
       }
-      // A label in a sans_br box or an old run of dash/star lines has a bounded
-      // list; convert only the list, preserving original markup and state words.
       function scopedTail(c){
         const label=c.next,prior=c.end;
         if(archiveHas(root,'invocationPartielle')&&is(c.source,'.invocation')&&cap(label))
@@ -8039,7 +7406,6 @@
         const first=step(label);
         if(is(first,'span,s,strike,del')&&first.querySelector(vital)&&Array.from(first.querySelectorAll(vital)).some(n=>nameOf(n)))
           return {last:label.nextSibling&&blank(label.nextSibling)?label.nextSibling:label,none:true};
-        // Keep the entire spoiler as a visible native control, not a list of cards.
         if(is(first,'dl.codebox.spoiler')&&!unsafe([first])&&/^partitions\s*:?$/i.test(first.querySelector(':scope > dt')?.textContent.trim()||'')){
           const next=step(first),r=abilities(next,first);
           if(r&&!r.partial)return {...r,interstitial:[first]};
@@ -8109,7 +7475,6 @@
             const item=step(outer);nodes=range(outer,item);tail={label:c.next,last:item,loose:[item],none:false};
           }
         }else if(bar.closest(strike)){unread.push(hp);continue;}
-        // Do not eat a second native actor when moving a list.
         const alien=nodes.flatMap(n=>n.nodeType===1?(is(n,vital)?[n]:[...n.querySelectorAll(vital)]):[]).filter(n=>n!==hp&&nameOf(n));
         if(alien.length){unread.push(hp);continue;}
         const health=effective(hp),out=ko(health)||/^0(?:\s+vies?)?\s*$/.test(health)||attestedDefeat(hp,c.source,root)||
@@ -8126,9 +7491,6 @@
         if(!root.contains(n)||Array.from(used).some(x=>x===n||x.contains(n)||n.contains(x))){restore(root);return 0}
         used.add(n);
       }
-      // Une rubrique libre après plusieurs combattants et une invocation
-      // ne désigne pas nécessairement cette dernière. Garder les puces
-      // dans un groupe autonome si la totalité de la rubrique est bornée.
       const independent=[];
       if(archiveHas(root,'invocationPartielle'))for(const [i,row] of rows.entries()){
         if(!row.partial||i<2||!is(row.nodes[0],'.invocation')||!rows[i+1])continue;
@@ -8162,13 +7524,9 @@
       refused.delete(root);return cards.length;
     }catch(error){restore(root);throw error}
   }
-  // Un style du forum peut dépendre de la position de la statistique dans
-  // le message. Une fois déplacée dans une carte, elle a déjà perdu ce contexte.
-  // Une sonde ne vit que pendant une série de lectures sans écriture dans le DOM.
   function themeMask(root,source=false){
     const doc=root?.ownerDocument,view=doc?.defaultView;
     if(!root?.isConnected||!view?.getComputedStyle)return;
-    // Un lecteur HTML hors navigateur peut n’avoir ni thème ni moteur de mise en page.
     if(!view.matchMedia&&!doc.querySelector('style:not([data-duralas-pilote]),link[rel~="stylesheet"]'))return;
     const cache=new WeakMap();
     return function masked(node){
@@ -8178,13 +7536,9 @@
         if(cache.has(n)){hidden=cache.get(n);break}
         path.push(n);
         const css=view.getComputedStyle(n);
-        // Les corrections balisées et les styles en ligne ont leur propre
-        // lecteur. Après conversion le HUD barre lui-même les noms K.O.,
-        // mais une vitesse barrée reste impropre à la somme.
         const crossed=css.textDecorationLine?.includes('line-through')&&
           !is(n,strike)&&!/line-through/i.test(n.getAttribute('style')||'')&&
           (source||n.closest('.vitesse')&&!n.closest('[data-retired]'));
-        // display:contents ne crée pas de boîte, mais conserve un texte lisible.
         if(crossed||css.display==='none'||css.visibility==='hidden'||css.visibility==='collapse'||
            css.contentVisibility==='hidden'||css.opacity==='0'||css.fontSize==='0px'){
           hidden=true;
@@ -8197,7 +7551,6 @@
   }
   const themeFields=['strong[class]','font[color]',header,...stats.map(t=>'span.'+t),
     '.titre','.titre2','.titrerace','.vitesse-equipe','.combat-séparation','.bestiaire-séparation','hr'].join(',');
-  // Identifier aussi les repères sans classe et la partie textuelle des anciens bandeaux.
   function themeCandidate(el){
     if(el.matches(themeFields)||is(step(el),vital))return true;
     if(is(el,'img'))return boundary(el);
@@ -8208,8 +7561,6 @@
   function outsideReading(el){
     const zone=el.closest(excluded);
     if(!zone)return false;
-    // Une ancienne puce non fermée peut contenir le début d’un combat.
-    // readTrapped en extrait les statistiques avant le rendu ordinaire.
     return !is(zone,liSelector)||zone.closest('ul,ol,'+untouched)||!zone.querySelector(vital);
   }
   function beforeReading(root,options,read){
@@ -8218,15 +7569,11 @@
       return read(root,options);
     if(masked(root))return 0;
     const details=[];
-    // Les zones réservées et les attributs natifs ont leurs propres règles.
-    // Ne jamais lancer une réparation d’archive sur un champ caché par le thème.
     for(const n of root.querySelectorAll(themeFields+',span,em,i,b,strong,img,u,center,div[align],div[style]')){
       if(!themeCandidate(n)||outsideReading(n)||displayHidden(n))continue;
       if(masked(n))return 0;
       for(const child of n.querySelectorAll('*')){
         if(!child.textContent.trim()||displayHidden(child)||outsideReading(child)||!masked(child))continue;
-        // La fiche du juge propose un détail au survol. Il doit rester
-        // masqué dans sa nouvelle position et ne jamais fournir un total.
         if(child.closest('.Yeux-Juge .texte-cache'))details.push(child);
         else return 0;
       }
@@ -8246,8 +7593,6 @@
     }
     return false;
   }
-  // Une seule lecture du fil d'Ariane par message, même sur les longs tours.
-  // Une prévisualisation ultérieure peut appartenir à un autre forum.
   let currentForums;
   function enhancePost(root,options){
     if(displayHidden(root))return 0;
@@ -8276,7 +7621,6 @@
       profiles.set(id,{name,src:url,ratio:limit(ratio,.01,100),x:50,y:28,zoom:100,category,portraitOpacity});
     }
   }
-  // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.
   const previewAPI=script.hasAttribute?.('data-simulateur')?{
     isHidden:n=>hiddenElement(n,n.getAttribute('style')||''),
     isReserved:n=>n.matches(untouched),
@@ -8292,7 +7636,6 @@
 
     return window.DuralasHUD;
   }
-  // Le simulateur partage le lecteur et le registre du forum, sans parcourir la page.
   if(script.hasAttribute?.('data-simulateur')){
     script.duralasPreview=(registre,base,revision)=>moteur(lireRegistre(registre,https(base),revision),registre.opacity);
     return;
@@ -8331,13 +7674,10 @@
       verifier(!controleur.signal.aborted&&typeof css==='string'&&!/^\s*</.test(css));
       verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
       const portraits=lireRegistre(registre,racine,revision);
-      // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
       if(location.pathname!==cheminInitial||typePage()!==type)return false;
       hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');
-      // Une feuille liée résout ses URL depuis hud.css. Injectée sur le
-      // forum, elle doit toujours viser les ressources du site du HUD.
       const assets=new URL('assets/',racine).href;
       style.textContent=css.replaceAll('url("assets/',()=>'url("'+assets);
       document.head.append(style);

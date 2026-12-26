@@ -8,7 +8,6 @@
       seul(bloc,titre)&&seul(titre,lien));
   }
   async function ficheOrdinaire(signal){
-    const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
     const sujet=idSujet(location.pathname);
     if(!sujet)return false;
     // Le Set ordonné inclut les pages suivantes découvertes au fil de la lecture.

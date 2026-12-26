@@ -31,6 +31,24 @@ test('Assemblage • une directive dans une chaîne de texte reste du texte', ()
   assert.equal(assemble(sample(text)).code, text);
 });
 
+test('Assemblage • les notes de développement restent dans les sources, avec les bons numéros de ligne', () => {
+  const { code, origins } = assemble(sample('// pilote\n' + directive + 'agir();\n',
+    '  // aide interne\nfunction agir(){\n  // explication\n  return 42;\n}\n'));
+  assert.equal(code, 'function agir(){\n  return 42;\n}\nagir();\n');
+  assert.deepEqual(origins, [
+    { name: part, line: 2 }, { name: part, line: 4 }, { name: part, line: 5 }, { name: entry, line: 3 }
+  ]);
+});
+
+test('Assemblage • protection des chaînes, des notices et des commentaires en fin de ligne', () => {
+  const source = [
+    '//! Dùralas', '// @license Exemple', '// Copyright Dùralas', '/* notice */',
+    'const texte = `', '  // contenu conservé', 'https://exemple.org/`;',
+    'const valeur = 2; // indication', '//# sourceURL=exemple.js', ''
+  ].join('\n');
+  assert.equal(assemble(sample(source)).code, source);
+});
+
 test('Assemblage • refus des directives qui feraient perdre des instructions', () => {
   assert.throws(() => assemble(sample('agir(); ' + directive, 'lire();\n')), /incorrecte/);
 });
