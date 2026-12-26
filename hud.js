@@ -8315,7 +8315,10 @@
       hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');
-      style.textContent=css;
+      // Une feuille liée résout ses URL depuis hud.css. Injectée sur le
+      // forum, elle doit toujours viser les ressources du site du HUD.
+      const assets=new URL('assets/',racine).href;
+      style.textContent=css.replaceAll('url("assets/',()=>'url("'+assets);
       document.head.append(style);
       verifier(style.sheet?.cssRules?.length);
       let total=0;

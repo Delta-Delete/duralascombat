@@ -1,0 +1,90 @@
+/* Compléments à FdC. Le paquet fourni limite les sélecteurs aux fiches générées. */
+div[data-fdc]:is(.FdCBase,.FdCVahresh) {
+  box-sizing:border-box; width:100%; min-width:0; max-width:900px;
+  padding:12px 0; margin:0; font-size:15px; line-height:1.55;
+}
+/* Ombre locale. Les lettres conservent les couleurs et les métriques du thème. */
+div[data-fdc]:has(>.fdc-art) :is(.fdc-head>strong,.fdc-extras,.bestiaire-champ,li:is(.capacité_spéciale,[data-fdc-state]),li:is(.capacité_spéciale,[data-fdc-state])>em){
+  text-shadow:0 0 1px #000,0 1px 2px #000,0 0 4px #000e,0 0 7px #000a;
+}
+div[data-fdc]:has(>.fdc-art) .fdc-stats>:is(strong,span):not(.bestiaire-champ){
+  text-shadow:0 0 1px #000,0 1px 2px #000,0 0 3px #000,0 0 6px #000f,0 0 10px #000a;
+}
+div[data-fdc]:has(>.fdc-art) .fdc-stats>:is(strong,span):not(.bestiaire-champ)::before{
+  filter:drop-shadow(0 1px 2px #000);
+}
+/* Deux éléments flex indépendants. La longueur du pseudo et les bonus
+   déterminent si les statistiques doivent descendre ensemble. */
+div[data-fdc]>.fdc-head {
+  display:flex;flex-flow:row wrap;align-items:center;
+  gap:8px clamp(12px,3cqw,28px);min-width:0;
+}
+div[data-fdc]>.fdc-head>strong,
+div[data-fdc]>.fdc-head>.fdc-stats {
+  box-sizing:border-box;flex:0 0 auto;width:max-content;max-width:100%;
+  min-width:0;margin:0;padding:0;
+}
+div[data-fdc]>.fdc-head>strong {
+  display:block;font:italic clamp(21px,4.2cqw,25px)/1.22 Georgia,serif!important;
+  white-space:normal;word-break:normal;overflow-wrap:anywhere;hyphens:none;text-wrap:balance;
+}
+/* Dans une colonne étroite, garder les nombres d'une valeur sur la même
+   ligne tant que le groupe tient. Le bloc de statistiques peut passer dessous. */
+div[data-fdc] .fdc-stats .fdc-reading>:is(s,del,strike){display:inline-block;max-width:100%;overflow-wrap:anywhere}
+div[data-fdc] .fdc-head>.fdc-role{min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* Les pictogrammes et leurs couleurs restent ceux du forum. */
+div[data-fdc]>.fdc-head>strong>.fdc-insignes{white-space:nowrap;margin-inline-end:.2em}
+div[data-fdc].FdCVahresh>.fdc-head>strong {
+  position:relative;transform:rotate(-3deg);transform-origin:12% 65%;
+  font:400 clamp(26px,5.1cqw,31px)/1.35 "La Belle Aurore","Segoe Script",Georgia,serif!important;
+}
+div[data-fdc].FdCVahresh>.fdc-head>strong::after{width:90%;max-width:100%;bottom:-1px}
+div[data-fdc][data-ko]>.fdc-head>strong{text-decoration:line-through;text-decoration-thickness:1.5px}
+div[data-fdc] .fdc-stats{
+  display:flex;flex-flow:row wrap;align-items:center;row-gap:8px;
+  column-gap:clamp(9px,2.6cqw,23px);
+}
+div[data-fdc] .fdc-stats>.bestiaire-champ{display:none!important}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ){
+  display:inline-flex;flex:0 0 auto;min-width:0;max-width:100%;align-items:center;
+  gap:clamp(4px,.8cqw,6px);margin:0;padding:0;box-sizing:border-box;
+  font:700 clamp(16px,3.2cqw,23px)/1.15 Georgia,serif!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:center;
+}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ)::before{
+  content:""!important;content:"" / var(--nom)!important;
+  display:block;flex:none;width:clamp(19px,3.6cqw,24px);height:clamp(19px,3.6cqw,24px);
+  background:var(--stat) center/contain no-repeat!important;
+}
+/* Les boucliers entourent le pictogramme sans prendre de place sur la ligne. */
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):has(>.fdc-ward)::before{content:none!important;display:none!important}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitesse::before,
+div[data-fdc-team] :is(strong,span).vitesse::before,.guide-fdc .FdCLegende>.fdc-s::before{transform:rotate(-20deg)}
+div[data-fdc] .fdc-stats .fdc-ward{
+  display:block;position:relative;flex:none;box-sizing:border-box;pointer-events:none;
+  width:clamp(19px,3.6cqw,24px);height:clamp(19px,3.6cqw,24px);
+  margin:0;padding:0;border:0;overflow:visible;filter:drop-shadow(0 1px 2px #000a);
+}
+div[data-fdc] .fdc-ward[data-ward="open"],.guide-fdc .wardGuide [data-ward="open"]{--ward-frame:url("../assets/bouclier-ouvert.svg")}
+div[data-fdc] .fdc-ward[data-ward="upper"],.guide-fdc .wardGuide [data-ward="upper"]{--ward-frame:url("../assets/bouclier-haut.svg")}
+div[data-fdc] .fdc-ward[data-ward="closed"],.guide-fdc .wardGuide [data-ward="closed"]{--ward-frame:url("../assets/bouclier-ferme.svg")}
+div[data-fdc] .fdc-ward::before, div[data-fdc] .fdc-ward::after{content:"";position:absolute;display:block}
+div[data-fdc] .fdc-ward::before{inset:-16%;background:var(--ward-frame) center/contain no-repeat}
+div[data-fdc] .fdc-ward::after{inset:4% 5% 10%;background:var(--stat) center/contain no-repeat}
+div[data-fdc] .fdc-ward[data-ward="closed"]::after{inset:9% 9% 13%}
+div[data-fdc] .fdc-ward[data-ward="upper"]::after{inset:19% 9% -1%}
+div[data-fdc] .vitalité>.fdc-ward[data-ward="upper"]::after{inset:18% 11% 4%}
+div[data-fdc] .vitesse>.fdc-ward[data-ward]::after{
+  inset:0;transform-origin:center;
+  transform:translate(4%,var(--plume-y,0%)) rotate(-20deg) scale(var(--plume-scale,.71))
+}
+div[data-fdc] .vitesse>.fdc-ward[data-ward="open"]{--plume-y:-10%;--plume-scale:.82}
+div[data-fdc] .vitesse>.fdc-ward[data-ward="upper"]{--plume-y:10%;--plume-scale:.82}
+@container drpilote (max-width:420px) {
+  div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ){flex-direction:column;justify-content:start;gap:3px}
+  div[data-fdc] .fdc-stats{align-items:flex-start}
+}
+div[data-fdc]>.fdc-extras{
+  display:flex;flex-wrap:wrap;gap:8px 18px;font:14px Georgia,serif;margin-top:12px;
+}

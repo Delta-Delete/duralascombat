@@ -1,0 +1,43 @@
+/* Les annotations appartiennent à leur valeur même si le forum les écrit à côté. */
+div[data-fdc] .fdc-reading{min-width:0;max-width:100%;overflow-wrap:anywhere}
+div[data-fdc] .fdc-reading :is(s,del,strike){font-size:.77em;font-weight:400}
+div[data-fdc] .fdc-note{font:italic 14px/1.35 Georgia,serif;letter-spacing:0;margin-inline-start:.26em}
+div[data-fdc][data-annotated] .fdc-stats{row-gap:8px;align-items:baseline}
+div[data-fdc][data-annotated] .fdc-stats>:is(strong,span):not(.bestiaire-champ){align-items:center;text-align:left}
+div[data-fdc]>.fdc-extras .fdc-reading{font:inherit}
+/* Le chiffre garde son picto. Les précisions longues se lisent juste dessous. */
+div[data-fdc] .fdc-stats .fdc-caption{
+  display:block;margin:2px 0 0;max-width:23ch;white-space:normal;
+  font:italic clamp(13px,2.1cqw,15px)/1.3 Georgia,serif;
+  color:#e1cba5;overflow-wrap:anywhere;text-wrap:pretty;
+}
+div[data-fdc] .fdc-stats>.aura:has(>:is(s,strike,del)){opacity:.76}
+div[data-fdc] .fdc-stats>.aura>:is(s,strike,del){text-decoration-thickness:1.5px}
+div[data-fdc]>.fdc-head:has(.fdc-caption),
+div[data-fdc]>.fdc-head .fdc-stats:has(.fdc-caption),
+div[data-fdc][data-annotated] .fdc-stats>:is(strong,span):not(.bestiaire-champ):has(.fdc-caption){
+  align-items:flex-start;
+}
+div[data-fdc] .fdc-stats:has(.fdc-caption) .fdc-reading :is(s,del,strike){
+  opacity:.78;font-size:.73em;
+}
+div[data-fdc]>:is(i,em):not(.icon){display:block;font:italic 14px/1.45 Georgia,serif;margin:8px 0}
+div[data-fdc-team] .bestiaire-champ{font:inherit;text-decoration:none}
+div[data-fdc]>:is(ul,ol) :is(span,em,strike):has(>li)>br{display:none}
+div[data-fdc]>:is(ol,ul)>li:not(.capacité_spéciale,[data-fdc-state]){
+  list-style:none;position:relative;margin:0;padding:4px 0 4px 19px;line-height:1.43;
+}
+div[data-fdc]>:is(ol,ul)>li:not(.capacité_spéciale,[data-fdc-state])::before{
+  content:"";position:absolute;left:5px;top:calc(.715em + 2px);width:5px;height:5px;
+  transform:rotate(45deg);background:#d6b475;
+}
+div[data-fdc]>:is(ol,ul)>li:not(.capacité_spéciale,[data-fdc-state])>em:first-child{font:italic bold 1em Georgia,serif}
+div[data-fdc-team]>:first-child>span:not(.vitesse){min-width:0;overflow-wrap:anywhere}
+div[data-fdc-team][data-calcul] .vitesse::after{font:italic 14px/1.4 Georgia,serif;letter-spacing:0}
+div[data-fdc-team][data-calcul="auto"] .vitesse::after{content:"calculée"}
+div[data-fdc-team][data-calcul="indisponible"] .vitesse::after{content:"à vérifier"}
+div[data-fdc]+div[data-fdc]{border-top:1px solid #af905944}
+@container drpilote (max-width:550px){
+  div[data-fdc][data-annotated] .fdc-stats{flex-wrap:wrap;align-items:flex-start}
+  div[data-fdc][data-annotated] .fdc-stats>:is(strong,span):not(.bestiaire-champ){flex-direction:row;gap:4px}
+}

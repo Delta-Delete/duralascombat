@@ -1,0 +1,24 @@
+/* La ligne utilisée retrouve sa taille de lecture à la souris ou au clavier.
+   Les états d'inactivité, de blocage et de vol gardent leur propre présentation. */
+div[data-fdc] li:is(.utilisée,.utilisé,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive,.inactif){
+  font-size:12.5px;line-height:18px;text-decoration:line-through;
+  transition:font-size .18s ease;
+}
+div[data-fdc] li:is(.utilisée,.utilisé,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive,.inactif):is(:hover,:focus-within){
+  font-size:15px;line-height:1.43;text-decoration:none;
+}
+div[data-fdc] li[data-fdc-state]:focus-visible,
+div[data-fdc] .fdc-head>strong>:is(.fdc-original,.fdc-name-link)>a:focus-visible,
+.postbody [data-fdc-loot] a:focus-visible{
+  outline:2px solid #e8c378;outline-offset:2px;
+}
+@media (hover:none){
+  div[data-fdc] li:is(.utilisée,.utilisé,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive,.inactif){
+    font-size:15px;line-height:1.43;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  div[data-fdc] li:is(.utilisée,.utilisé,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive,.inactif){
+    transition:none;
+  }
+}

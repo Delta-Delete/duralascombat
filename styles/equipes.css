@@ -1,0 +1,30 @@
+div[data-fdc-team]{
+  --fdc-asset:url("../assets/vitesse.png");
+  box-sizing:border-box;max-width:900px; margin:10px 0 6px;
+  background:linear-gradient(90deg,rgba(187,143,54,.125),rgba(176,143,67,.045) 58%,transparent);
+  border-block:1px solid transparent;
+  border-image:linear-gradient(90deg,#9c8149,#74623e82 70%,transparent) 1;
+  padding:9px clamp(8px,2.4%,20px);
+}
+div[data-fdc-team]>:first-child{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  font:normal small-caps 17px/1.15 Georgia,serif;letter-spacing:.055em;margin:0;
+}
+div[data-fdc-team] :is(strong,span).vitesse{
+  display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-wrap:anywhere;
+  font:600 23px/1.2 Georgia,serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+}
+div[data-fdc-team] :is(strong,span).vitesse::before {
+  content:""!important;display:inline-block;flex:none;width:25px;height:25px;
+  background:var(--fdc-asset) center/contain no-repeat!important;
+}
+div[data-fdc] + br + br + br + [data-fdc-sep],
+[data-fdc-sep]{font-size:0;display:block;width:100%;margin:1px 0 5px;height:1px;background:linear-gradient(to right,#af905970,transparent 83%)}
+[data-fdc-sep]+br,[data-fdc-sep]+br+br{display:none}
+div:is([data-fdc],[data-fdc-team])+br,
+div:is([data-fdc],[data-fdc-team])+br+br,
+div[data-fdc]+br+br+br{display:none}
+@media(max-width:480px){
+  div[data-fdc-team]>:first-child{font-size:15px;gap:7px;letter-spacing:0}
+  div[data-fdc-team] :is(strong,span).vitesse{gap:4px;font-size:20px}
+}

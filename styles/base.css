@@ -1,0 +1,60 @@
+@font-face {
+  font-family:DRPilotePonctuation;
+  src:url("../assets/ponctuation.woff2") format("woff2");
+  unicode-range:U+003A;
+  font-display:block;
+}
+div[data-fdc]{
+  --opacite:.13;
+  position:relative;isolation:isolate;container:drpilote / inline-size;
+  display:block;max-width:900px;margin:0 auto;padding:6px 0;
+  text-align:left;overflow-wrap:anywhere;white-space:normal;
+  font:14px/1.35 DRPilotePonctuation,Arial,sans-serif;text-shadow:0 1px 2px #000b
+}
+div[data-fdc]>br,div[data-fdc]>:is(ul,ol)>br,div[data-fdc] li:is(.capacité_spéciale,[data-fdc-state])>br:last-child{display:none!important}
+
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitalité,.guide-fdc .FdCLegende>.fdc-v{--stat:url("../assets/vitalite.png");--nom:"Vitalité"}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitesse,.guide-fdc .FdCLegende>.fdc-s{--stat:url("../assets/vitesse.png");--nom:"Vitesse"}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):is(.dégâts,.absorption),.guide-fdc .FdCLegende>.fdc-d{--stat:url("../assets/degats.png");--nom:"Dégâts"}
+div[data-fdc] .fdc-stats>:is(strong,span).aura,.guide-fdc .FdCLegende>.fdc-a{--stat:url("../assets/aura.svg");--nom:"Aura"}
+
+div[data-fdc]>:is(span,strong).bestiaire-champ:has(+ :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol), + br + :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol)){
+  display:inline-flex!important;width:calc(100% - 6px);vertical-align:middle;gap:12px;align-items:center;margin:6px 0 2px!important;
+  font:600 11px/1.4 Georgia,serif!important;
+  letter-spacing:1.7px;text-transform:uppercase;white-space:nowrap
+}
+div[data-fdc]>:is(span,strong).bestiaire-champ:has(+ :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol), + br + :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol))::after{
+  content:"";flex:1;height:20px;opacity:.86;background:url("../assets/separateur.svg") center/100% 100% no-repeat
+}
+div[data-fdc]>:is(ul,ol){padding:0!important;margin:0!important;list-style:none}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li:is(.capacité_spéciale,[data-fdc-state]){
+  --pic:url("../assets/normal.svg");
+  /* Isoler le titre flottant en laissant au forum le contrôle de display. */
+  position:relative;contain:layout;list-style:none!important;
+  margin:0!important;padding:4px 0 4px 23px!important;
+  line-height:1.43;text-align:left;white-space:normal
+}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state]::before{
+  content:""!important;position:absolute;left:0;top:max(4px,calc(4px + (1lh - 17px)/2));width:17px;height:17px;
+  margin:0!important;background:var(--pic) center/contain no-repeat!important
+}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li:is(.capacité_spéciale,[data-fdc-state])>em:first-child{
+  max-width:100%; overflow-wrap:anywhere;
+  float:left;margin:0 4px 0 0;padding:0;
+  font-family:Georgia,serif;font-weight:bold;font-size:inherit;text-decoration:inherit
+}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li:is(.capacité_spéciale,[data-fdc-state])>em:first-child::after{
+  content:"";display:inline-block;height:10px;vertical-align:middle;
+  margin:0 2px 2px 7px;background:url("../assets/puce.svg") center/contain no-repeat;width:19px
+}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li:is(.capacité_spéciale,[data-fdc-state])::first-letter{font-family:DRPilotePonctuation,Arial,sans-serif}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="shield"],.guide-fdc .FdCLegende>.fdc-shield{--pic:url("../assets/imblocable.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="inactive"],.guide-fdc .FdCLegende>.fdc-inactive{--pic:url("../assets/inactive.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="shield-inactive"],.guide-fdc .FdCLegende>.fdc-shield-inactive{--pic:url("../assets/imblocable-inactive.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="used"],.guide-fdc .FdCLegende>.fdc-used{--pic:url("../assets/utilisee.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="shield-used"],.guide-fdc .FdCLegende>.fdc-shield-used{--pic:url("../assets/imblocable-utilisee.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="blocked"],.guide-fdc .FdCLegende>.fdc-blocked{--pic:url("../assets/bloquee.svg")}
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state="stolen"],.guide-fdc .FdCLegende>.fdc-stolen{--pic:url("../assets/volee.svg")}
+
+/* Les libellés natifs restent en place pour les états réservés au forum. */
+:is(div[data-fdc],div[data-fdc-powers]>ul) li[data-fdc-state]::after{content:none!important}

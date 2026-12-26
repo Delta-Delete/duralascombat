@@ -1,0 +1,104 @@
+/* Tournois anciens. Le portrait choisi par le juge accompagne le nom. */
+div[data-fdc] .fdc-head>strong>.fdc-name-link>a{
+  color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:.14em;
+}
+div[data-fdc] .fdc-head>strong>.fdc-original{display:inline-block;vertical-align:middle;line-height:0;margin-inline-end:.42em}
+div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;width:40px!important;height:40px!important;width:clamp(34px,6cqw,46px)!important;height:clamp(34px,6cqw,46px)!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 20%;border:1px solid #aa874f!important;border-radius:50%;background:#151314;box-shadow:0 0 0 2px #151314;font-size:0}
+
+/* Le butin ouvre une ligne compacte sous la fiche. Le forum garde les couleurs
+   des objets et les liens, même si le juge barre les gains. */
+.postbody [data-fdc-loot],.postbody [data-fdc-rewards]{
+  --coffre:url("../assets/coffre.svg");
+  --liseret:linear-gradient(90deg,transparent 0,#bb905b69 14px,#bb905b30 64%,transparent 100%);
+  box-sizing:border-box;position:relative;max-width:100%;
+  color:#e4d7ba;font:normal 14px/1.48 Georgia,'Times New Roman',serif;
+  white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;text-shadow:0 1px 2px #000;
+  text-indent:0;text-transform:none;text-align:left;
+}
+.postbody span[data-fdc-loot]{
+  /* La ligne de base du premier pseudo-élément est le bas du coffre.
+     Aligner les deux premières lignes de texte, y compris si le gain se replie. */
+  display:flex!important;align-items:flex-start;flex-wrap:wrap;gap:4px 12px;
+  padding:6px 9px 7px 8px!important;margin:3px 0 7px!important;
+  background:var(--liseret) top left/100% 1px no-repeat,linear-gradient(95deg,#9d692322 0%,#98713d0e 51%,transparent 93%)!important;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title,.postbody [data-fdc-rewards]{
+  color:#efcd8d!important;font:small-caps bold 15px/1.35 Georgia,'Times New Roman',serif!important;
+  letter-spacing:.045em;white-space:nowrap;display:inline-flex!important;align-items:center;
+  text-decoration:none;flex:none;gap:7px;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title:before,.postbody [data-fdc-rewards]:before{
+  content:"";display:inline-block;width:20px;height:19px;flex:none;
+  background:var(--coffre) center/contain no-repeat;align-self:center;filter:drop-shadow(0 1px 1px #000);
+}
+.postbody [data-fdc-loot]:not([data-solo])>.fdc-loot-title:after,.postbody [data-fdc-rewards]:after{
+  content:"";width:4px;height:4px;box-sizing:content-box;border:1px solid #bc9456;
+  transform:rotate(45deg);margin:0 0 0 5px;background:#a6763633;flex:none;
+}
+.postbody [data-fdc-loot]:not([data-solo]) .fdc-loot-punct{display:none!important}
+.postbody [data-fdc-loot] .fdc-loot-content{min-width:0;flex:1 1 11em;overflow-wrap:anywhere}
+.postbody [data-fdc-loot] .fdc-loot-content a{
+  text-decoration:underline;text-underline-offset:.18em;white-space:normal;overflow-wrap:anywhere;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title{max-width:100%;box-sizing:border-box}
+.postbody [data-fdc-loot] .fdc-loot-content{word-break:normal}
+.postbody [data-fdc-loot] .fdc-loot-content img{max-width:100%;height:auto;vertical-align:middle}
+.postbody [data-fdc-loot] .fdc-loot-qty{font-weight:bold;color:#f7d89a}
+.postbody [data-fdc-loot] .fdc-loot-or,.postbody [data-fdc-loot] .fdc-loot-choice{
+  color:#dbb376;font:italic 13px/1.4 Georgia,serif;text-transform:lowercase;letter-spacing:.015em
+}
+.postbody [data-fdc-loot] .fdc-loot-or{padding:0 .28em}
+.postbody div[data-fdc-rewards]{
+  box-sizing:border-box;justify-content:center;display:flex!important;
+  margin:13px 0 9px!important;padding:7px!important;border:0!important;
+  height:auto!important;width:100%!important;
+  background:var(--liseret) top left/100% 1px no-repeat,var(--liseret) bottom left/100% 1px no-repeat,
+    linear-gradient(90deg,transparent,#a77b3924,transparent)!important;
+}
+.postbody div[data-fdc-rewards]:after{display:none}
+.postbody div[data-fdc] :is(ul,ol)>li[data-fdc-loot-item]{
+  padding:0!important;margin:0!important;text-indent:0!important;list-style:none!important;
+  background:none!important
+}
+.postbody div[data-fdc] li[data-fdc-loot-item]::before,.postbody div[data-fdc] li[data-fdc-loot-item]::marker{content:none!important;display:none!important}
+.postbody div[data-fdc] li[data-fdc-loot-item] [data-fdc-loot]{margin-bottom:1px!important}
+/* Le barré du juge se propage déjà au contenu. Éviter un deuxième trait. */
+@media (max-width:520px){
+ .postbody span[data-fdc-loot]{column-gap:9px;padding-inline:4px!important}
+ .postbody [data-fdc-loot]>.fdc-loot-title{gap:4px;font-size:14px!important}
+ .postbody [data-fdc-loot] .fdc-loot-choice{font-size:12px}
+}
+.postbody [data-fdc-loot]>.fdc-loot-title>:is(u,b,em,i,strong,font,span.bestiaire-champ){
+  display:inline!important;font:inherit!important;color:inherit!important;text-decoration:none!important;
+  margin:0!important;padding:0!important;letter-spacing:inherit!important;background:none!important;
+}
+.postbody [data-fdc-loot]>.fdc-loot-title>span.bestiaire-champ::after{content:none!important}
+
+
+.guide-fdc[data-fdc-legend] .fdc-warning-badge{
+  display:inline-flex;align-items:center;flex:none;gap:6px;margin-left:auto;
+  padding:2px 6px;border:1px solid #d5a35b78;border-radius:3px;
+  background:#ad6d241a;color:#f0c17a;font:bold 12px/1.3 Georgia,serif;white-space:nowrap;
+}
+.guide-fdc .fdc-warning-badge::before{
+  content:"!";display:inline-grid;place-items:center;box-sizing:border-box;
+  width:13px;height:13px;border:1px solid #e8b66d;border-radius:50%;font:bold 10px/1 Georgia,serif;
+}
+.guide-fdc[data-fdc-legend][data-fdc-anomalies]:not([open]) .fdc-brief:not(:empty)+.fdc-warning-badge{margin-left:0}
+.guide-fdc[data-fdc-legend][open] .fdc-warning-badge{margin-left:auto}
+.guide-fdc[data-fdc-legend] .fdc-warning-group{border-top-color:#c995506e;background:#b6742112}
+.guide-fdc .fdc-warning-group .fdc-key-title{color:#f0c17a}
+.guide-fdc[data-fdc-legend] .fdc-warning-list{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.guide-fdc .fdc-warning-row{margin:0;padding:0 0 0 10px;border-left:1px solid #c9955080;min-width:0;overflow-wrap:anywhere}
+.guide-fdc .fdc-warning-title{display:block;color:#f0c17a;font-weight:bold;font-size:13px}
+.guide-fdc .fdc-warning-description{display:block;color:#efdcb9;font-size:13px}
+@container fdc-guide (max-width:480px){
+  .guide-fdc[data-fdc-legend][data-fdc-anomalies]>summary{gap:7px;padding-block:4px}
+  .guide-fdc[data-fdc-legend][data-fdc-anomalies] .fdc-key-label{gap:6px}
+  .guide-fdc[data-fdc-legend][data-fdc-anomalies] .fdc-brief{flex:1 1 auto;min-width:0;margin-left:0;justify-content:flex-end;column-gap:6px}
+  .guide-fdc[data-fdc-legend][data-fdc-anomalies] .fdc-warning-badge{padding:2px 4px;font-size:11px}
+}
+
+div[data-fdc] .fdc-stats>:is(strong,span):has(>.fdc-absorption-label)::before,
+.guide-fdc .fdc-values>:is(.fdc-soin,.fdc-absorption)::before{content:none!important;display:none!important}
+div[data-fdc] .fdc-absorption-label{display:inline!important;font-size:.80em;font-weight:600;white-space:nowrap}

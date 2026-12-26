@@ -172,6 +172,12 @@ function check(label, input = {}, expected = duel) {
     const query = selector => [...document.querySelectorAll(selector)];
     assert.equal(query('head script').length, 0, 'Suppression du script de chargement');
     assert.equal(query('head style[data-duralas-pilote]').length, Number(active));
+    if (active) {
+      const style = query('head style[data-duralas-pilote]')[0].textContent;
+      const decor = css.match(/assets\/vahresh\.svg\?v=[0-9a-f]{16}/)[0];
+      assert.ok(style.includes('url("' + assets + decor + '")'), 'Décor résolu depuis le site du HUD');
+      assert.ok(!style.includes('url("assets/'), 'Aucun chemin relatif au forum');
+    }
     assert.equal(query('[data-fdc]').length, names.length);
     assert.deepEqual(query('[data-fdc] .fdc-head > strong').map(n => n.textContent), names);
     assert.equal(query('.fdc-art img').length, names.length);

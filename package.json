@@ -8,14 +8,14 @@
   },
   "description": "Sources et contrôles du HUD de combat de Dùralas",
   "scripts": {
-    "build": "node scripts/build.mjs && node scripts/versions.mjs --write",
+    "build": "node scripts/build.mjs && node scripts/styles.mjs && node scripts/versions.mjs --write",
     "source": "node scripts/build.mjs --line",
     "test": "node --test --test-reporter=spec tests/*.test.mjs",
-    "check": "node scripts/build.mjs --check && node scripts/versions.mjs && npm test && node scripts/test-chrome.mjs",
+    "check": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/versions.mjs && npm test && node scripts/test-chrome.mjs",
     "test:chrome": "node scripts/test-chrome.mjs --required && node --test tests/phase51-mesures.test.mjs tests/phase58-visibilite.test.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs tests/phase51-archives.test.mjs tests/phase51-dinos.test.mjs",
-    "test:corpus": "node scripts/build.mjs --check && node scripts/corpus.mjs",
+    "test:corpus": "node scripts/build.mjs --check && node scripts/styles.mjs --check && node scripts/corpus.mjs",
     "validate": "npm run check && npm run test:corpus"
   }
 }
