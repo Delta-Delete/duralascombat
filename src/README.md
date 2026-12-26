@@ -1,6 +1,6 @@
 # Développer le HUD de combat
 
-La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. La [phase 4](PHASE4.md) traite les exclusions, les fiches, les capacités et les vitesses. La [phase 5](PHASE5.md) améliore la présentation et la lecture au clavier. La [phase 5.1](PHASE51.md) corrige les reprises d’archives et ajoute le rejeu privé des messages originaux. La [phase 5.2](PHASE52.md) sécurise les valeurs masquées, les totaux automatiques et les rattachements de capacités. La [phase 5.3](PHASE53.md) complète les 118 tours partiels et reprend 22 anciens duels. La [phase 5.4](PHASE54.md) révise les exceptions et les fiches de personnages. La [phase 5.5](PHASE55.md) éprouve les combats de grande taille et les balises irrégulières. La [phase 5.6](PHASE56.md) vérifie les attributions et les zones protégées sur les originaux. La [phase 5.7](PHASE57.md) rétablit les galeries et unifie la lecture des états entre le forum et les aperçus. La [phase 5.8](PHASE58.md) traite les K.O. annotés, les sommes automatiques et la visibilité des valeurs avant déplacement. La [phase 5.9](PHASE59.md) protège les suppressions locales, la lecture de l’annuaire et les liens entre les outils du staff. La [phase 5.10](PHASE510.md) reprend les duels et les capacités des anciens tours. La [phase 5.11](PHASE511.md) traite les titres hors combat, le lien des portraits de tournoi et la version de l’installateur. La [phase 5.12](PHASE512.md) présente les dix audits, les corrections de lecture et les essais privés du thème et des outils. Le lanceur Forumactif reste en place.
+Le lanceur Forumactif démarre le [pilote](core/pilote.js). Le simulateur partage son moteur. Consulter les [guides d’utilisation](../docs/README.md), les [bilans par version](../docs/versions/README.md) ou les [tests par domaine](../tests/README.md#choisir-un-domaine).
 
 ## Préparer une modification
 
@@ -20,19 +20,21 @@ npm run check
 
 ## Où intervenir
 
+La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `assets/`. Modifier les sources puis reconstruire, comme pour le JavaScript.
+
 | Dossier | Responsabilité |
 | --- | --- |
-| [core](core/) | Démarrage, registre, parcours des messages, conversion et restauration |
-| [detection](detection/) | Sections autorisées, annuaire des fiches, candidats et exclusions |
-| [parser](parser/) | Lecture des nœuds, champs et limites d’un combattant |
-| [fighters](fighters/) | En-têtes, fiches atypiques, vitalité seule et protections |
-| [stats](stats/) | Valeurs, états et reconnaissance du K.O. |
-| [teams](teams/) | Bandeaux, périmètre et vitesse de chaque équipe |
-| [abilities](abilities/) | Lecture des capacités, marqueurs et états combinés |
-| [portraits](portraits/) | Identités, homonymes, illustration et réglages |
-| [render](render/) | Fiches, titres, butins, séparateurs et légende |
-| [legacy](legacy/) | Compatibilité des anciens formats et cas ciblés |
-| [diagnostics](diagnostics/) | Détection des anomalies de lecture |
+| [core](core) | Démarrage, registre, parcours des messages, conversion et restauration |
+| [detection](detection) | Sections autorisées, annuaire des fiches, candidats et exclusions |
+| [parser](parser) | Lecture des nœuds, champs et limites d’un combattant |
+| [fighters](fighters) | En-têtes, fiches atypiques, vitalité seule et protections |
+| [stats](stats) | Valeurs, états et reconnaissance du K.O. |
+| [teams](teams) | Bandeaux, périmètre et vitesse de chaque équipe |
+| [abilities](abilities) | Lecture des capacités, marqueurs et états combinés |
+| [portraits](portraits) | Identités, homonymes, illustration et réglages |
+| [render](render) | Fiches, titres, butins, séparateurs et légende |
+| [legacy](legacy) | Compatibilité des anciens formats et cas ciblés |
+| [diagnostics](diagnostics) | Détection des anomalies de lecture |
 
 Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L’apparence reste dans `hud.css`. Le registre et les fiches sont dans `data/`. Ces ressources ne sont pas régénérées par l’assemblage.
 
@@ -46,6 +48,6 @@ Les vérifications refusent une inclusion absente, répétée, circulaire, un fi
 
 ### Règles d’archives
 
-La [revue des 113 exceptions](ARCHIVES.md) détaille les décisions et les vérifications restantes. Les couples encore nécessaires sont regroupés dans [le registre des adresses](legacy/adresses.js).
+La [revue des 113 exceptions](../docs/versions/ARCHIVES.md) détaille les décisions et les vérifications restantes. Les couples encore nécessaires sont regroupés dans [le registre des adresses](legacy/adresses.js).
 
 L’[inventaire initial](../tests/fixtures/exceptions-4.20.json) identifie les couples sujet/message de référence. Il sert aux tests. Le moteur ne consulte pas ce fichier sur le forum. Une généralisation doit reposer sur la structure du message et laisser les zones exclues intactes. Préserver la possibilité de restaurer le message original. Ne retirer une exception qu’après avoir reproduit son cas et vérifié les messages voisins.

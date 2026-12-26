@@ -4,25 +4,25 @@ La révision `5.0.0-dev.5.11` reste sur `develop`. Le forum conserve la V4.20. L
 
 ## Quand le HUD se déclenche
 
-En 5.10, une fiche isolée sous « Hors combat » pouvait activer le HUD. Le [lecteur de titres](detection/candidat.js) ignore cette expression lorsqu’il cherche un indice de combat. Il accepte les espaces insécables, les tirets et les variantes « hors de combat » et « hors du combat ». Il ne modifie aucun texte du message.
+En 5.10, une fiche isolée sous « Hors combat » pouvait activer le HUD. Le [lecteur de titres](../../src/detection/candidat.js) ignore cette expression lorsqu’il cherche un indice de combat. Il accepte les espaces insécables, les tirets et les variantes « hors de combat » et « hors du combat ». Il ne modifie aucun texte du message.
 
-« Duel • un joueur hors combat » conserve son indice de duel. Une séparation entre les deux camps peut aussi justifier les cartes sans [habiller le titre narratif](render/titres.js). Les fiches ordinaires de la section 332 gardent leurs propres règles. Le simulateur peut montrer une fiche seule avec la mention « Aperçu isolé ».
+« Duel • un joueur hors combat » conserve son indice de duel. Une séparation entre les deux camps peut aussi justifier les cartes sans [habiller le titre narratif](../../src/render/titres.js). Les fiches ordinaires de la section 332 gardent leurs propres règles. Le simulateur peut montrer une fiche seule avec la mention « Aperçu isolé ».
 
 ## Quand le portrait de tournoi ne charge pas
 
-Le [médaillon](render/elements.js) essaie le portrait du registre si l’image du juge est indisponible ou correspond à une vignette grise connue. Si le secours manque ou échoue aussi, le nom devient cliquable lorsque l’image portait un lien. Le même lien conserve son adresse, sa cible et ses événements. Sans lien, seul le nom apparaît.
+Le [médaillon](../../src/render/elements.js) essaie le portrait du registre si l’image du juge est indisponible ou correspond à une vignette grise connue. Si le secours manque ou échoue aussi, le nom devient cliquable lorsque l’image portait un lien. Le même lien conserve son adresse, sa cible et ses événements. Sans lien, seul le nom apparaît.
 
 Le retour à l’original rétablit les nœuds initiaux. Une erreur tardive du premier essai ne modifie pas une nouvelle lecture.
 
 ## Quelle révision l’installateur propose
 
-La [reconstruction](../scripts/versions.mjs) synchronise désormais le modèle de [l’installateur](../installation/index.html) avec la version du moteur. L’ouverture et **Réglages initiaux** utilisent ce modèle hors ligne. Une révision manquante, dupliquée ou périmée fait échouer la vérification.
+La [reconstruction](../../scripts/versions.mjs) synchronise désormais le modèle de [l’installateur](../../installation/index.html) avec la version du moteur. L’ouverture et **Réglages initiaux** utilisent ce modèle hors ligne. Une révision manquante, dupliquée ou périmée fait échouer la vérification.
 
 Lors d’une retouche de portraits, le suffixe de cache appartient à la configuration publiée. Importer le fichier publié pour en reprendre la révision complète, le mode et les sujets avant export.
 
 ## Vérifications sur copies
 
-Les [40 nouveaux tests](../tests/README.md#détection-et-outils-de-la-phase-511) portent sur les trois corrections. Les 1 948 tests locaux ont réussi sans échec ni test ignoré. Les empreintes des trois lots correspondent aux références de la [phase 5.10](PHASE510.md). Le contrôle porte aussi sur le second passage et la restitution du contenu original.
+Les [40 nouveaux tests](../../tests/README.md#détection-et-outils-de-la-phase-511) portent sur les trois corrections. Les 1 948 tests locaux ont réussi sans échec ni test ignoré. Les empreintes des trois lots correspondent aux références de la [phase 5.10](PHASE510.md). Le contrôle porte aussi sur le second passage et la restitution du contenu original.
 
 | Lot | Messages | Cartes | Lignes | Bandeaux | Lectures partielles |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -4,15 +4,15 @@ La révision `5.0.0-dev.5.2` reprend les défauts de [SOC-008](https://github.co
 
 ## Décisions de lecture
 
-- Les [protections](detection/exclusions.js) s’appliquent aux titres, aux champs de statistiques, aux séparateurs et aux libellés de vitesse. Une balise BBCode brute non refermée protège la suite du message. Le lecteur coloré examine le titre en tant qu’élément pour éviter de concaténer « Combat » et le nom suivant.
-- La [vitesse d’équipe](teams/calcul.js) ne remplace que la valeur `auto`. La fin d’un bloc contenant le titre commun peut laisser un allié en dehors de ce bloc. Une séparation ou un nouveau bandeau arrête toujours la lecture. Les malus reconnus restent autonomes. Une correction de PV illisible empêche de donner une somme certaine.
-- Les [suites de capacités](abilities/suites.js) ne sont examinées qu’après validation de la fiche. Les précisions repliables gardent leurs nœuds et leur ordre. Une ligne barrée sans état reste barrée. Une attribution incertaine laisse le texte en place et peut produire une alerte.
-- Pour les [pictogrammes](abilities/etats.js), la mention finale visible `[Imblocable]` complète une capacité active, utilisée ou inactive. Les classes de vol et de blocage ont priorité. Les extraits de code, sous-listes et spoilers ne transmettent pas leur état à la ligne parente.
-- Les [butins](render/butin.js) chiffrés acceptent une équivalence entre parenthèses. Le texte du juge reste intégral. Les [liens d’archive](render/liens.js) reprennent les nœuds d’origine une fois la conversion validée, ce qui conserve les interactions du forum.
+- Les [protections](../../src/detection/exclusions.js) s’appliquent aux titres, aux champs de statistiques, aux séparateurs et aux libellés de vitesse. Une balise BBCode brute non refermée protège la suite du message. Le lecteur coloré examine le titre en tant qu’élément pour éviter de concaténer « Combat » et le nom suivant.
+- La [vitesse d’équipe](../../src/teams/calcul.js) ne remplace que la valeur `auto`. La fin d’un bloc contenant le titre commun peut laisser un allié en dehors de ce bloc. Une séparation ou un nouveau bandeau arrête toujours la lecture. Les malus reconnus restent autonomes. Une correction de PV illisible empêche de donner une somme certaine.
+- Les [suites de capacités](../../src/abilities/suites.js) ne sont examinées qu’après validation de la fiche. Les précisions repliables gardent leurs nœuds et leur ordre. Une ligne barrée sans état reste barrée. Une attribution incertaine laisse le texte en place et peut produire une alerte.
+- Pour les [pictogrammes](../../src/abilities/etats.js), la mention finale visible `[Imblocable]` complète une capacité active, utilisée ou inactive. Les classes de vol et de blocage ont priorité. Les extraits de code, sous-listes et spoilers ne transmettent pas leur état à la ligne parente.
+- Les [butins](../../src/render/butin.js) chiffrés acceptent une équivalence entre parenthèses. Le texte du juge reste intégral. Les [liens d’archive](../../src/render/liens.js) reprennent les nœuds d’origine une fois la conversion validée, ce qui conserve les interactions du forum.
 
 ## Vérification de la révision
 
-[Procédure et corpus](../tests/README.md#corpus-privé) · [Masquage](../tests/phase52-masquage.test.mjs) · [Vitesses et KO](../tests/phase52-vitesses.test.mjs) · [Capacités](../tests/phase52-capacites.test.mjs) · [Liens et butins](../tests/phase52-archives.test.mjs)
+[Procédure et corpus](../../tests/README.md#corpus-privé) · [Masquage](../../tests/phase52-masquage.test.mjs) · [Vitesses et KO](../../tests/phase52-vitesses.test.mjs) · [Capacités](../../tests/phase52-capacites.test.mjs) · [Liens et butins](../../tests/phase52-archives.test.mjs)
 
 Le corpus contient 1 465 messages publics archivés, dont 82 fiches. Le contrôle utilise le lecteur isolé, le pilote avec navigation et une vérification complémentaire dans Chromium. Les comparaisons portent sur chaque occurrence de combattant. L’identité des liens est contrôlée pendant le rendu, puis celle des nœuds lors de la restauration.
 

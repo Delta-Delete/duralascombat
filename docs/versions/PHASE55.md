@@ -4,9 +4,9 @@ Révision `5.0.0-dev.5.5` après la [phase 5.4](PHASE54.md). Ces mesures concern
 
 ## Contrôles conservés dans le dépôt
 
-- [Aura barrée](parser/aura.js) avant, entre et après les valeurs principales. Les trois balises `s`, `strike` et `del` peuvent entourer la ligne, la valeur ou les chiffres. La vitesse d’équipe et le statut du combattant restent indépendants de cette barre. On laisse les enveloppes qui contiennent autre chose intactes.
-- [Résistance](../tests/phase55-resistance.test.mjs) avec 50 camps successifs, 150 acteurs, K.O., invocations, alternance de totaux imposés et automatiques sans séparateur. Un second cas vérifie une liste de 500 capacités et le passage au camp suivant.
-- [Contrôles de présentation](../tests/controles-dom.mjs) avec images BBCode dans les titres, noms, valeurs, capacités et butins. Les portraits et les Lames gardent leurs propres règles.
+- [Aura barrée](../../src/parser/aura.js) avant, entre et après les valeurs principales. Les trois balises `s`, `strike` et `del` peuvent entourer la ligne, la valeur ou les chiffres. La vitesse d’équipe et le statut du combattant restent indépendants de cette barre. On laisse les enveloppes qui contiennent autre chose intactes.
+- [Résistance](../../tests/phase55-resistance.test.mjs) avec 50 camps successifs, 150 acteurs, K.O., invocations, alternance de totaux imposés et automatiques sans séparateur. Un second cas vérifie une liste de 500 capacités et le passage au camp suivant.
+- [Contrôles de présentation](../../tests/controles-dom.mjs) avec images BBCode dans les titres, noms, valeurs, capacités et butins. Les portraits et les Lames gardent leurs propres règles.
 - L’essai qui compte les recherches sur le message entier permet de repérer une nouvelle relecture globale par combattant, indépendamment de la puissance de la machine.
 
 ## Essais complémentaires

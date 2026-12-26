@@ -1,0 +1,33 @@
+# Historique du HUD
+
+[Guides](../README.md) · [Développement](../../src/README.md) · [Révision de cette branche](../../config.json)
+
+Ces bilans décrivent les vérifications et les limites au moment de chaque lot. La [configuration en ligne](https://delta-delete.github.io/duralascombat/config.json) indique la révision effectivement diffusée.
+
+## V5
+
+La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. Le lanceur Forumactif reste en place.
+
+| Phase | Objet du lot |
+| --- | --- |
+| [5.14](../README.md) | Guides par usage et [tests par domaine](../../tests/README.md#choisir-un-domaine) |
+| [5.13](../../styles/README.md) | Feuilles de style par composant et décor de Vahresh chargé à la demande |
+| [5.12](PHASE512.md) | Dix audits, corrections de lecture et essais privés du thème et des outils |
+| [5.11](PHASE511.md) | Titres hors combat, lien des portraits de tournoi et version de l’installateur |
+| [5.10](PHASE510.md) | Duels et capacités des anciens tours |
+| [5.9](PHASE59.md) | Suppressions locales, lecture de l’annuaire et liens entre les outils du staff |
+| [5.8](PHASE58.md) | K.O. annotés, sommes automatiques et visibilité des valeurs avant déplacement |
+| [5.7](PHASE57.md) | Galeries et lecture commune des états sur le forum et dans les aperçus |
+| [5.6](PHASE56.md) | Attributions et zones protégées sur les originaux |
+| [5.5](PHASE55.md) | Combats de grande taille et balises irrégulières |
+| [5.4](PHASE54.md) | [Revue des exceptions](REVUE54.md) et fiches des personnages |
+| [5.3](PHASE53.md) | Reprise de 118 tours partiels et de 22 anciens duels |
+| [5.2](PHASE52.md) | Valeurs masquées, totaux automatiques et attribution des capacités |
+| [5.1](PHASE51.md) | Reprises d’archives et rejeu privé des messages originaux |
+| [5](PHASE5.md) | Présentation et lecture au clavier |
+| [4](PHASE4.md) | Exclusions, fiches, capacités et vitesses |
+| [3](ARCHIVES.md) | Premiers changements du moteur sur `develop` |
+
+## Archives antérieures
+
+Les [essais sur dix combats](essais.md) présentent les relevés de la V3. Les commandes de l’[ancienne archive de fabrication](ressources.md) concernent uniquement cette archive.

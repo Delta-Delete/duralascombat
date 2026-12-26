@@ -12,14 +12,14 @@ La version `5.0.0-dev.5.6` reste sur `develop` pour relecture. Le forum reste en
 
 | Structure retrouvée | Messages | Lignes reprises |
 | --- | ---: | ---: |
-| [Italiques et listes interrompues](abilities/reprises.js), variantes d’action et suites | 28 | 54 |
-| [Puces mal fermées](abilities/puces.js) pour Oracle naturel et Organisme hors du commun | 15 | 28 |
-| [Anciennes listes étoilées](abilities/tours.js), choix, sorts et détails par tour | 17 | 116 |
-| [Capacités barrées](abilities/retraits.js) détachées du reste de la liste | 2 | 6 |
-| [Conteneurs séparés](../tests/phase56-conteneurs.test.mjs) sur quatre fiches de Glima et deux tours de Castielle | 6 | 12 |
+| [Italiques et listes interrompues](../../src/abilities/reprises.js), variantes d’action et suites | 28 | 54 |
+| [Puces mal fermées](../../src/abilities/puces.js) pour Oracle naturel et Organisme hors du commun | 15 | 28 |
+| [Anciennes listes étoilées](../../src/abilities/tours.js), choix, sorts et détails par tour | 17 | 116 |
+| [Capacités barrées](../../src/abilities/retraits.js) détachées du reste de la liste | 2 | 6 |
+| [Conteneurs séparés](../../tests/phase56-conteneurs.test.mjs) sur quatre fiches de Glima et deux tours de Castielle | 6 | 12 |
 | **Total** | **68** | **216** |
 
-Pour 102 des 166 capacités réintégrées, le message ne détermine pas l’état. Le lecteur conserve l’indication d’état inconnu. Les notes ne reçoivent aucun état. Les [marqueurs vides](../tests/phase56-remplissage.test.mjs) conservent leur texte. Pour un [nom numéroté du bestiaire](portraits/homonymes.js) suivi de deux-points, une correspondance exacte et sans ambiguïté avec une image disponible est nécessaire. Aucun portrait n’est inventé.
+Pour 102 des 166 capacités réintégrées, le message ne détermine pas l’état. Le lecteur conserve l’indication d’état inconnu. Les notes ne reçoivent aucun état. Les [marqueurs vides](../../tests/phase56-remplissage.test.mjs) conservent leur texte. Pour un [nom numéroté du bestiaire](../../src/portraits/homonymes.js) suivi de deux-points, une correspondance exacte et sans ambiguïté avec une image disponible est nécessaire. Aucun portrait n’est inventé.
 
 ## Rejeu des originaux hors ligne
 
@@ -34,7 +34,7 @@ Les 1 465 messages du corpus AUD-003 et les 22 duels complémentaires AUD-005 so
 
 Les 20 messages sans carte ont été examinés. Dix en contexte de combat contiennent des citations, des zones masquées, un récit sans triplet ou une présentation personnalisée. Les dix autres sont en section de fiches et comprennent notamment des inventaires, des listes et des consignes. Aucune alerte de conversion partielle ne subsiste. Les [140 messages repris en phase 5.3](PHASE53.md) conservent leurs 852 cartes, 1 962 lignes et 65 bandeaux.
 
-Le [rejeu privé](../scripts/rejeu.mjs) contrôle désormais l’identité des liens et images, leur adresse et le HTML des zones protégées pendant l’affichage. Il contrôle ensuite la réapplication et la restitution du contenu initial. Le [contrôle de référence](../scripts/corpus.mjs) distingue les conversions partielles sur les fiches et dans les combats. Les [instructions de test](../tests/README.md) séparent les témoins publics et les originaux conservés hors du dépôt.
+Le [rejeu privé](../../scripts/rejeu.mjs) contrôle désormais l’identité des liens et images, leur adresse et le HTML des zones protégées pendant l’affichage. Il contrôle ensuite la réapplication et la restitution du contenu initial. Le [contrôle de référence](../../scripts/corpus.mjs) distingue les conversions partielles sur les fiches et dans les combats. Les [instructions de test](../../tests/README.md) séparent les témoins publics et les originaux conservés hors du dépôt.
 
 ### Contrôles complémentaires hors de la CI publique
 

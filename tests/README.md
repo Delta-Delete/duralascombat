@@ -9,6 +9,31 @@ npm run check
 
 Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler les anciennes mises en page et les exceptions, lancer `npm run test:archives`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
 
+## Choisir un domaine
+
+Les noms de fichiers gardent leur numéro de phase pour retrouver les cas d’origine. La [sélection par domaine](../scripts/test-domaine.mjs) couvre toutes les phases. Un même fichier ne s’exécute qu’une fois même si plusieurs choix le désignent.
+
+| Domaine | Questions à vérifier |
+| --- | --- |
+| `assemblage` | Le code distribué est-il cohérent avec les sources et les pages ? |
+| `activation` | Le HUD s’active-t-il au bon endroit, sans toucher aux zones protégées ? |
+| `archives` | Les anciens tours et leurs exceptions sont-ils toujours reconnus ? |
+| `capacites` | Les effets et leurs états restent-ils attachés au bon combattant ? |
+| `stats` | Les PV, les K.O. et les vitesses d’équipe respectent-ils la décision du juge ? |
+| `rendu` | La légende, les icônes et les textes restent-ils accessibles ? |
+| `portraits` | Les noms, alias, images et galeries correspondent-ils au registre ? |
+| `simulateur` | Le collage, les exemples et les modes d’affichage fonctionnent-ils ? |
+| `staff` | L’éditeur, les lots, l’annuaire et l’installateur fonctionnent-ils ? |
+
+Pour afficher la liste des fichiers puis tester ensemble les portraits et le simulateur, lancer les deux commandes suivantes.
+
+```sh
+npm run test:domaine -- --liste
+npm run test:domaine -- portraits simulateur
+```
+
+La commande sélectionne des fichiers de tests Node.js. Pour valider le lot complet, exécuter `npm run check` puis le [rejeu des archives privées](#corpus-privé). Le [contrôle de l’index](navigation.test.mjs) signale les nouvelles suites à classer.
+
 ## Contrôle dans Chrome
 
 Sur GitHub Actions, `npm run check` lance également Chrome en mode sans interface sur une page temporaire. Elle charge le moteur assemblé et sa feuille de style, avec un registre vide. Aucun accès au forum ni au profil du navigateur habituel. Le test échoue si Chrome manque sur le serveur de vérification.
@@ -19,25 +44,25 @@ Les [26 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplic
 
 Les [mesures de la phase 5.1](phase51-mesures.test.mjs) ajoutent 47 scénarios, dont 224 mesures de largeur et 224 vérifications de la couleur héritée du thème. Un écart fait échouer le contrôle Chrome.
 
-Les [tests de la phase 5.2](../src/PHASE52.md) ajoutent les témoins de masquage, de calcul, de rattachement et de conservation des liens. Les scénarios communs mesurent aussi la visibilité des valeurs et les encarts du juge en colonne étroite.
+Les [tests de la phase 5.2](../docs/versions/PHASE52.md) ajoutent les témoins de masquage, de calcul, de rattachement et de conservation des liens. Les scénarios communs mesurent aussi la visibilité des valeurs et les encarts du juge en colonne étroite.
 
-Les [tests de la phase 5.3](../src/PHASE53.md) couvrent les effets anciens, les listes qui débordent sur le camp suivant, les combattants barrés, les protections et les valeurs manquantes. Les 22 duels complémentaires ont été vérifiés à part sur leurs messages publics. Les tests de GitHub utilisent des exemples synthétiques.
+Les [tests de la phase 5.3](../docs/versions/PHASE53.md) couvrent les effets anciens, les listes qui débordent sur le camp suivant, les combattants barrés, les protections et les valeurs manquantes. Les 22 duels complémentaires ont été vérifiés à part sur leurs messages publics. Les tests de GitHub utilisent des exemples synthétiques.
 
-La [phase 5.4](../src/PHASE54.md) couvre les fiches, les zones réservées et les exceptions historiques. La [phase 5.5](../src/PHASE55.md) vérifie les grands groupes, les images et les auras barrées.
+La [phase 5.4](../docs/versions/PHASE54.md) couvre les fiches, les zones réservées et les exceptions historiques. La [phase 5.5](../docs/versions/PHASE55.md) vérifie les grands groupes, les images et les auras barrées.
 
-La [phase 5.6](../src/PHASE56.md) vérifie les [reprises](phase56-reprises.test.mjs), les [puces](phase56-puces.test.mjs), les [détails par tour](phase56-tours.test.mjs), les [retraits](phase56-retraits.test.mjs), les [lignes vides](phase56-remplissage.test.mjs) et les [conteneurs séparés](phase56-conteneurs.test.mjs).
+La [phase 5.6](../docs/versions/PHASE56.md) vérifie les [reprises](phase56-reprises.test.mjs), les [puces](phase56-puces.test.mjs), les [détails par tour](phase56-tours.test.mjs), les [retraits](phase56-retraits.test.mjs), les [lignes vides](phase56-remplissage.test.mjs) et les [conteneurs séparés](phase56-conteneurs.test.mjs).
 
-La [phase 5.7](../src/PHASE57.md) contrôle toutes les pages des [galeries](phase57-galeries.test.mjs), les [états](phase57-etats.test.mjs), les [collages dans l’éditeur](phase57-editeur.test.mjs) et les [aperçus du simulateur](phase57-simulateur.test.mjs). [Chrome](../scripts/portraits-chrome.mjs) charge et dessine chaque fichier local du registre. Ce contrôle exige les images du dépôt dans GitHub Actions et avec `npm run test:chrome`. Les URL distantes et les entrées sans illustration restent hors de ce test de fichiers.
+La [phase 5.7](../docs/versions/PHASE57.md) contrôle toutes les pages des [galeries](phase57-galeries.test.mjs), les [états](phase57-etats.test.mjs), les [collages dans l’éditeur](phase57-editeur.test.mjs) et les [aperçus du simulateur](phase57-simulateur.test.mjs). [Chrome](../scripts/portraits-chrome.mjs) charge et dessine chaque fichier local du registre. Ce contrôle exige les images du dépôt dans GitHub Actions et avec `npm run test:chrome`. Les URL distantes et les entrées sans illustration restent hors de ce test de fichiers.
 
-La [phase 5.8](../src/PHASE58.md) vérifie les [statuts et totaux](phase58-statut.test.mjs), les [collages](phase58-collage.test.mjs) et le [masquage par le thème](phase58-visibilite.test.mjs). Dans Chrome, un observateur de mutations vérifie qu’une valeur masquée par son contexte n’a pas été déplacée puis remise en place.
+La [phase 5.8](../docs/versions/PHASE58.md) vérifie les [statuts et totaux](phase58-statut.test.mjs), les [collages](phase58-collage.test.mjs) et le [masquage par le thème](phase58-visibilite.test.mjs). Dans Chrome, un observateur de mutations vérifie qu’une valeur masquée par son contexte n’a pas été déplacée puis remise en place.
 
-La [phase 5.9](../src/PHASE59.md) vérifie les [lots de l’atelier](phase59-lots.test.mjs), les [pages de l’annuaire](phase59-annuaire.test.mjs) et les [liens vers l’atelier](phase59-liens.test.mjs). Le [chargement local des deux outils](outils-staff.mjs) utilise des réponses simulées. Pour isoler cette phase, lancer `node --test tests/phase59-*.test.mjs`.
+La [phase 5.9](../docs/versions/PHASE59.md) vérifie les [lots de l’atelier](phase59-lots.test.mjs), les [pages de l’annuaire](phase59-annuaire.test.mjs) et les [liens vers l’atelier](phase59-liens.test.mjs). Le [chargement local des deux outils](outils-staff.mjs) utilise des réponses simulées. Pour isoler cette phase, lancer `node --test tests/phase59-*.test.mjs`.
 
 ## Anciens combats de la phase 5.10
 
 Lancer `node --test tests/phase510-*.test.mjs` après assemblage. Les quatre séries vérifient les [duels et libellés](phase510-duels.test.mjs), les [anciennes capacités](phase510-capacites.test.mjs), les [présentations natives](phase510-natifs.test.mjs) et les [tours avec listes ou effets imbriqués](phase510-tours.test.mjs). Elles sont aussi exécutées par `npm run check`.
 
-Le [bilan de la phase 5.10](../src/PHASE510.md) indique les limites de lecture. Dans le rejeu privé des deux compléments, la table `inserted` fixe les positions des nouvelles cartes par rapport aux références initiales. Le contrôle vérifie le nombre de cartes et chaque occurrence déjà présente en conservant son ordre. L’empreinte du rendu couvre toutes les positions. Aucun cas de test ne modifie les règles du forum.
+Le [bilan de la phase 5.10](../docs/versions/PHASE510.md) indique les limites de lecture. Dans le rejeu privé des deux compléments, la table `inserted` fixe les positions des nouvelles cartes par rapport aux références initiales. Le contrôle vérifie le nombre de cartes et chaque occurrence déjà présente en conservant son ordre. L’empreinte du rendu couvre toutes les positions. Aucun cas de test ne modifie les règles du forum.
 
 ## Détection et outils de la phase 5.11
 
@@ -53,7 +78,7 @@ Pour isoler ces vérifications après assemblage, lancer `node --test tests/acti
 - [Vitalité](phase58-statut.test.mjs) distingue le statut « Hors combat », une phrase conditionnelle et des PV négatifs. [Les mesures dans Chrome](controles-dom.mjs) comparent les marqueurs totalement transparents aux marqueurs encore visibles.
 - [Galeries](phase57-galeries.test.mjs), [simulateur](simulateur.test.mjs) et [annuaire](phase59-annuaire.test.mjs) vérifient la réindexation des classes, le secours du médaillon et les relevés interrompus.
 
-Après assemblage, lancer `node --test tests/phase512-*.test.mjs tests/phase5{7-galeries,8-statut,9-annuaire}.test.mjs tests/simulateur.test.mjs` sous Bash pour isoler ces fichiers. La suite `npm run check` inclut les mesures dans Chrome. Les [essais complémentaires](../src/PHASE512.md) sur le thème et les trois lots d’archives ont lieu hors de la CI publique.
+Après assemblage, lancer `node --test tests/phase512-*.test.mjs tests/phase5{7-galeries,8-statut,9-annuaire}.test.mjs tests/simulateur.test.mjs` sous Bash pour isoler ces fichiers. La suite `npm run check` inclut les mesures dans Chrome. Les [essais complémentaires](../docs/versions/PHASE512.md) sur le thème et les trois lots d’archives ont lieu hors de la CI publique.
 
 ## Corpus privé
 
@@ -94,9 +119,9 @@ DURALAS_CORPUS="../Duralas-Corpus-Public-201-AUD008" npm run test:corpus
 | staff | Lanceur, configuration, indisponibilité du registre et écriture GitHub simulée |
 | site | Syntaxe du code distribué et conservation du moteur sous la révision 4.20 |
 
-La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../src/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. La [phase 5.11](../src/PHASE511.md) remplace le témoin du décalage de version de l’installateur par une vérification de la révision du moteur.
+La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../docs/versions/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. La [phase 5.11](../docs/versions/PHASE511.md) remplace le témoin du décalage de version de l’installateur par une vérification de la révision du moteur.
 
-Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../src/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
+Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../docs/versions/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
 
 Les essais utilisent LinkeDOM et des requêtes simulées. Les images, le rendu des polices, les tailles physiques et les accès connectés sont à contrôler en navigateur. Ne pas mettre de jeton ou de message privé dans une donnée de test.
 

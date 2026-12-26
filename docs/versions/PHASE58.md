@@ -15,22 +15,22 @@ Le juge garde la main sur tout bandeau saisi. Le HUD remplace uniquement le mot 
 | `??? PV`, `???/100`, `0 ➜ ?`, `0 %` ou `0 - 20` | Calcul indisponible |
 | Vitesse barrée, double vitesse ou modificateur non résolu | Calcul indisponible |
 
-[La lecture des PV](stats/statut.js) distingue les annotations chiffrées, les conditions, les pertes du juge et les anciennes valeurs barrées. Une puissance ou un indice ne complète pas artificiellement un nombre. [Les cas à zéro](stats/zero.js) gardent leurs règles propres, notamment l’invocation intouchable et les pertes rouges après un nom barré.
+[La lecture des PV](../../src/stats/statut.js) distingue les annotations chiffrées, les conditions, les pertes du juge et les anciennes valeurs barrées. Une puissance ou un indice ne complète pas artificiellement un nombre. [Les cas à zéro](../../src/stats/zero.js) gardent leurs règles propres, notamment l’invocation intouchable et les pertes rouges après un nom barré.
 
 Le moteur reconnaît quatre K.O. supplémentaires sur les archives, trois pour Ptchit’Zap et un pour Jahiel Rougelame. Leurs textes et les totaux publiés restent intacts. Les règles de lecture ne dépendent ni de leurs noms ni des adresses des messages. Les identifiants des quatre témoins figurent uniquement dans les contrôles de cette phase.
 
 ## Visibilité et périmètre des équipes
 
-- [La vérification du thème](detection/visibilite.js) lit les styles calculés sur la page, les descendants et les parents avant les premières réparations. La mise en carte peut en effet modifier les sélecteurs CSS applicables. Si la conversion risque de révéler une donnée ou de valider un groupe ambigu, le message conserve son HTML natif.
-- [Le calcul](teams/calcul.js) vérifie à nouveau les champs après construction. Une vitesse masquée par une règle qui cible uniquement les cartes ne peut plus fournir un total. Les aperçus détachés restent utilisables. Le contrôle porte sur l’état de la page au moment de la lecture.
-- [Le lecteur de collage](../simulateur/lecture.js) garde le sens d’une barre mêlée à d’autres styles et la coupure des nombres masqués par certaines balises BBCode. Il n’importe pas la feuille de style de la page source.
-- [Les anciens duels](legacy/suites-duel.js) acceptent la demande automatique dans un bandeau de meute absorbé par une puce. Dans le [format à deux camps nommés uniquement par le titre](teams/bandeau.js), les deux valeurs doivent être chiffrées ou toutes deux automatiques. Une paire mixte dans ce format ancien reste native.
+- [La vérification du thème](../../src/detection/visibilite.js) lit les styles calculés sur la page, les descendants et les parents avant les premières réparations. La mise en carte peut en effet modifier les sélecteurs CSS applicables. Si la conversion risque de révéler une donnée ou de valider un groupe ambigu, le message conserve son HTML natif.
+- [Le calcul](../../src/teams/calcul.js) vérifie à nouveau les champs après construction. Une vitesse masquée par une règle qui cible uniquement les cartes ne peut plus fournir un total. Les aperçus détachés restent utilisables. Le contrôle porte sur l’état de la page au moment de la lecture.
+- [Le lecteur de collage](../../simulateur/lecture.js) garde le sens d’une barre mêlée à d’autres styles et la coupure des nombres masqués par certaines balises BBCode. Il n’importe pas la feuille de style de la page source.
+- [Les anciens duels](../../src/legacy/suites-duel.js) acceptent la demande automatique dans un bandeau de meute absorbé par une puce. Dans le [format à deux camps nommés uniquement par le titre](../../src/teams/bandeau.js), les deux valeurs doivent être chiffrées ou toutes deux automatiques. Une paire mixte dans ce format ancien reste native.
 
 ## Contrôles sur copies
 
-Le [rejeu privé](../tests/README.md#corpus-privé) utilise les 1 887 messages avec leurs 6 138 cartes. Il contrôle l’identité des nœuds, le deuxième passage et la restauration. Les 659 bandeaux de 453 messages ont tous été renseignés par les juges. Aucun chiffre publié n’a été remplacé.
+Le [rejeu privé](../../tests/README.md#corpus-privé) utilise les 1 887 messages avec leurs 6 138 cartes. Il contrôle l’identité des nœuds, le deuxième passage et la restauration. Les 659 bandeaux de 453 messages ont tous été renseignés par les juges. Aucun chiffre publié n’a été remplacé.
 
-Pour tester les demandes automatiques, [un essai supplémentaire](../scripts/equipes-auto.mjs) remplace chaque valeur simple par `auto` sur une copie restaurée. Il vérifie la composition des groupes, les statuts, la somme ou le motif d’abstention, l’affichage et la restitution. Une valeur contenant une correction barrée reste intacte.
+Pour tester les demandes automatiques, [un essai supplémentaire](../../scripts/equipes-auto.mjs) remplace chaque valeur simple par `auto` sur une copie restaurée. Il vérifie la composition des groupes, les statuts, la somme ou le motif d’abstention, l’affichage et la restitution. Une valeur contenant une correction barrée reste intacte.
 
 | Lot | Bandeaux | Sommes affichées | Calculs suspendus | Fiches sans calcul | Correction conservée |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -41,7 +41,7 @@ Pour tester les demandes automatiques, [un essai supplémentaire](../scripts/equ
 
 Les 282 abstentions se répartissent entre 114 modificateurs, 101 limites d’équipe ambiguës, 38 groupes mal délimités, 23 retraits, 4 lectures partielles et 2 vitalités incertaines. Cette mesure sur copies ne prescrit aucune correction aux chiffres des arbitres.
 
-Les tests publics couvrent les [K.O. et les groupes](../tests/phase58-statut.test.mjs), la [meute](../tests/phase53-suites-duel.test.mjs), les [collages](../tests/phase58-collage.test.mjs) et [67 cas CSS sous Chrome](../tests/phase58-visibilite.test.mjs). Le lanceur a aussi été essayé hors ligne, avec des styles de contrôle. Une vérification privée du thème en conditions réelles reste à faire avant diffusion.
+Les tests publics couvrent les [K.O. et les groupes](../../tests/phase58-statut.test.mjs), la [meute](../../tests/phase53-suites-duel.test.mjs), les [collages](../../tests/phase58-collage.test.mjs) et [67 cas CSS sous Chrome](../../tests/phase58-visibilite.test.mjs). Le lanceur a aussi été essayé hors ligne, avec des styles de contrôle. Une vérification privée du thème en conditions réelles reste à faire avant diffusion.
 
 ## Suite proposée
 

@@ -14,13 +14,13 @@ Les 123 messages modifiés apportent 141 cartes, 428 lignes et trois bandeaux su
 
 ## Règles de lecture
 
-- Pour un [duel avec nom sans classe](legacy/acteurs.js) et anciens libellés soulignés, le lecteur vérifie les deux noms et leur ordre dans le titre, le séparateur et la fiche adverse complète. Le butin reste en dehors des statistiques.
-- Dans les [archives en couleur](legacy/couleurs.js), une faute telle que « Vitese » ou « Dégats » exige une valeur de la couleur ou de la classe attendue. Un modèle de code présent dans le message empêche cette tolérance. Les deux orthographes sont également prévues dans la [détection du forum](detection/candidat.js).
-- Les [anciens duels](legacy/duels-alternatifs.js) peuvent inverser vitesse et dégâts. Quand la classe vitesse a été recopiée sur les dégâts, les libellés, les deux adversaires et leur ordre dans le titre doivent tous concorder. Seule la vitesse contribue à la somme. La restauration rend les classes du message à l’identique.
-- Les [puces anciennes](abilities/anciennes.js) gardent les effets, les pictogrammes et les volets du forum. Une correction barrée à l’intérieur d’une phrase ne suffit pas à déclarer la capacité utilisée. Un état non documenté reste signalé. Les balises littérales `[break]` ne créent aucun état.
-- La [reprise des tours](legacy/tours.js) vérifie les limites des listes, les retraits, les auras et les invocations. Une image rémanente liée à une capacité de Mirage garde ses propres PV sans recevoir de vitesse fictive.
+- Pour un [duel avec nom sans classe](../../src/legacy/acteurs.js) et anciens libellés soulignés, le lecteur vérifie les deux noms et leur ordre dans le titre, le séparateur et la fiche adverse complète. Le butin reste en dehors des statistiques.
+- Dans les [archives en couleur](../../src/legacy/couleurs.js), une faute telle que « Vitese » ou « Dégats » exige une valeur de la couleur ou de la classe attendue. Un modèle de code présent dans le message empêche cette tolérance. Les deux orthographes sont également prévues dans la [détection du forum](../../src/detection/candidat.js).
+- Les [anciens duels](../../src/legacy/duels-alternatifs.js) peuvent inverser vitesse et dégâts. Quand la classe vitesse a été recopiée sur les dégâts, les libellés, les deux adversaires et leur ordre dans le titre doivent tous concorder. Seule la vitesse contribue à la somme. La restauration rend les classes du message à l’identique.
+- Les [puces anciennes](../../src/abilities/anciennes.js) gardent les effets, les pictogrammes et les volets du forum. Une correction barrée à l’intérieur d’une phrase ne suffit pas à déclarer la capacité utilisée. Un état non documenté reste signalé. Les balises littérales `[break]` ne créent aucun état.
+- La [reprise des tours](../../src/legacy/tours.js) vérifie les limites des listes, les retraits, les auras et les invocations. Une image rémanente liée à une capacité de Mirage garde ses propres PV sans recevoir de vitesse fictive.
 
-Ces règles ne dépendent d’aucun nouveau numéro de sujet ou de message. Les identifiants de contrôle figurent uniquement dans le [rejeu des tests](../scripts/corpus.mjs).
+Ces règles ne dépendent d’aucun nouveau numéro de sujet ou de message. Les identifiants de contrôle figurent uniquement dans le [rejeu des tests](../../scripts/corpus.mjs).
 
 ## Ce qui reste au format d’origine
 
@@ -39,7 +39,7 @@ Les 28 autres messages sans carte gardent le comportement antérieur. Ils inclue
 | AUD-008 | 201 | 196 | 573 | 1 268 | 54 | 1 |
 | **Total** | **1 887** | **1 855** | **6 279** | **15 243** | **662** | **1** |
 
-Le [rejeu privé](../tests/README.md#corpus-privé) contrôle chaque ancienne carte à sa position après insertion des nouvelles. Les empreintes couvrent le résultat complet, y compris les ajouts. La comparaison porte aussi sur le pilote avec navigation, la conservation des liens, images et zones protégées, le deuxième passage et le retour aux nœuds initiaux. Les originaux ne sont pas déposés sur GitHub.
+Le [rejeu privé](../../tests/README.md#corpus-privé) contrôle chaque ancienne carte à sa position après insertion des nouvelles. Les empreintes couvrent le résultat complet, y compris les ajouts. La comparaison porte aussi sur le pilote avec navigation, la conservation des liens, images et zones protégées, le deuxième passage et le retour aux nœuds initiaux. Les originaux ne sont pas déposés sur GitHub.
 
 Les 662 bandeaux gardent leur valeur publiée. En remplaçant les valeurs simples par `auto` sur des copies, 382 sommes peuvent être affichées. 276 restent en attente quand les modificateurs, la composition de l’équipe, les retraits ou la vitalité ne permettent pas de trancher. Les trois bandeaux de fiches ne demandent aucun calcul et une correction barrée garde son contenu riche.
 
