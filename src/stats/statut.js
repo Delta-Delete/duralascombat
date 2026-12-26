@@ -1,7 +1,7 @@
   // Un état complet peut préciser le tour ou une variation. Une condition ou
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
   // Un même libellé est narratif dans un titre et décisif dans les PV.
-  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideWords.source+')';
+  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideCombat.words+')';
   const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
   const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;

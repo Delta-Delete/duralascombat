@@ -68,7 +68,8 @@ test('Assemblage • vérification sans écriture et conservation du dernier ré
   mkdirSync(join(root, 'src/core'), {recursive:true});
   const source = join(root, 'src', entry);
   const output = join(root, 'hud.js');
-  writeFileSync(source, 'agir();\n');
+  const valid = 'function agir(){} agir();\n';
+  writeFileSync(source, valid);
   writeFileSync(output, 'ancien();\n');
   assert.throws(() => build(root, ['--check']), /diffère/);
   assert.equal(readFileSync(output, 'utf8'), 'ancien();\n');
@@ -78,5 +79,5 @@ test('Assemblage • vérification sans écriture et conservation du dernier ré
   assert.throws(() => build(root, ['--line', '2']), /Ligne attendue/);
   writeFileSync(source, directive);
   assert.throws(() => build(root, []), /introuvable/);
-  assert.equal(readFileSync(output, 'utf8'), 'agir();\n');
+  assert.equal(readFileSync(output, 'utf8'), valid);
 });

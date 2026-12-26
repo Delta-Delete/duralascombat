@@ -76,7 +76,7 @@
     return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
   }
   function captureProof(root){
-    return captureMarkers(root,n=>active(n)&&!concealed(n,root,true));
+    return archiveMarkers.isCapture(root,n=>active(n)&&!concealed(n,root,true));
   }
   function repairCapture(root){
     if(!root.querySelector('div.vitalité')||!captureProof(root)||!independentArchive(root))return;

@@ -1,6 +1,6 @@
 # Guides de Dùralas
 
-[Accueil du dépôt](../README.md) · [Bilans par version](versions/README.md)
+[Accueil du dépôt](../README.md) · [Dépendances du moteur](dependances.md) · [Styles](../styles/README.md) · [Sources du staff](../outils/README.md) · [Bilans par version](versions/README.md)
 
 | Pour… | Ouvrir |
 | --- | --- |

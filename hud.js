@@ -50,7 +50,6 @@
       return read();
     }finally{rawProtected=previous}
   }
-  const archiveTitleSelector='.titre,.titrerace,div[align="center"],center,font[color]';
   // Partager le même test entre le préfiltre, les indices et les calculs.
   // Une ancienne valeur barrée peut rester lisible mais ne fait pas foi.
   const hiddenStyle=/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;
@@ -161,37 +160,60 @@
     if(incomplet)console.warn('Dùralas • répertoire incomplet après '+maximum+' pages. Affichage original conservé.');
     return false;
   }
-  // Un état « hors combat » ne prouve rien à lui seul. Ne retirer que
-  // cette expression pour conserver un autre indice dans le même titre.
-  const outsideWords=/hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat/u;
-  const outsideCombat=new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])`+outsideWords.source+String.raw`(?![\p{L}\p{N}_])`,'giu');
+  // Le préfiltre, les titres et les PV partagent une seule graphie. Le
+  // motif à intégrer aux règles de vitalité ne porte pas les bornes du titre.
+  const outsideCombat=(()=>{
+    const outsideWords=/hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat/u;
+    const expression=new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])`+outsideWords.source+String.raw`(?![\p{L}\p{N}_])`,'giu');
+    return Object.freeze({
+      words:outsideWords.source,
+      strip:text=>text.replace(expression,' '),
+      matches:text=>text.search(expression)!==-1
+    });
+  })();
+
+  // Retirer la mention narrative en conservant les autres indices du titre.
   function isCombatTitle(text){
-    return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(text.replace(outsideCombat,' '));
+    return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(outsideCombat.strip(text));
   }
-  // La découverte et la lecture doivent accepter la même palette.
-  const archiveColors={
-    'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
-    'vitesse':new Set(['orange','#ff9900','#ffcc00','#ff9933','#cc6600','#ffd700']),
-    'dégâts':new Set(['red','#ff0000','#ff3300','#cc0000'])
-  };
-  // Un ancien modèle n’utilisait aucune balise pour le titre.
-  const textDuelTitle=/^début du combat\s+([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})$/i;
-  function textDuelStart(n){
-    return n?.nodeType===3&&n.parentElement?.localName==='div'&&n===n.parentNode.firstChild&&
-      !rawProtected?.has(n)&&!n.parentNode.closest(excluded)&&!displayHidden(n.parentNode)&&
-      n.nextSibling?.localName==='br'&&textDuelTitle.test(n.data.trim());
-  }
-  function captureMarkers(root,allowed){
-    const title=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>allowed(n)&&
-      n.firstChild?.nodeType===3&&/^\s*\[CAPTURE\]/i.test(n.firstChild.data)&&n.firstChild.data.length<=200);
-    if(!title)return false;
-    return Array.from(root.querySelectorAll('div')).some(n=>allowed(n)&&Array.from(n.childNodes).some(t=>t.nodeType===3&&
-      /^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(t.data)));
-  }
+  // Repères communs au préfiltre et aux lecteurs des anciens tours.
+  // Aucun camp ni combattant ne peut être déduit de ces seuls indices.
+  const archiveMarkers=(()=>{
+    const archiveTitleSelector='.titre,.titrerace,div[align="center"],center,font[color]';
+    // La découverte et la lecture doivent accepter la même palette.
+    const archiveColors={
+      'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
+      'vitesse':new Set(['orange','#ff9900','#ffcc00','#ff9933','#cc6600','#ffd700']),
+      'dégâts':new Set(['red','#ff0000','#ff3300','#cc0000'])
+    };
+    // Un ancien modèle n’utilisait aucune balise pour le titre.
+    const textDuelTitle=/^début du combat\s+([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})$/i;
+    function textDuelStart(n){
+      return n?.nodeType===3&&n.parentElement?.localName==='div'&&n===n.parentNode.firstChild&&
+        !rawProtected?.has(n)&&!n.parentNode.closest(excluded)&&!displayHidden(n.parentNode)&&
+        n.nextSibling?.localName==='br'&&textDuelTitle.test(n.data.trim());
+    }
+    function captureMarkers(root,allowed){
+      const title=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>allowed(n)&&
+        n.firstChild?.nodeType===3&&/^\s*\[CAPTURE\]/i.test(n.firstChild.data)&&n.firstChild.data.length<=200);
+      if(!title)return false;
+      return Array.from(root.querySelectorAll('div')).some(n=>allowed(n)&&Array.from(n.childNodes).some(t=>t.nodeType===3&&
+        /^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(t.data)));
+    }
+    const knownColors=new Set(Object.values(archiveColors).flatMap(group=>[...group]));
+    return Object.freeze({
+      titleSelector:archiveTitleSelector,
+      knownColor:value=>knownColors.has(value),
+      hasColor:(kind,value)=>archiveColors[kind].has(value),
+      startsDuel:textDuelStart,
+      duelNames:text=>textDuelTitle.exec(text),
+      isCapture:captureMarkers
+    });
+  })();
   function captureCandidate(post){
     if(!post.querySelector('div.vitalité'))return false;
     const allowed=n=>!n.closest(excluded)&&!displayHidden(n);
-    return captureMarkers(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
+    return archiveMarkers.isCapture(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
       Array.from(post.querySelectorAll('div.'+stat)).filter(n=>allowed(n)&&!n.closest('li,ul,ol')).length===2);
   }
   // Préfiltre avant les requêtes. Le lecteur garde la décision finale,
@@ -212,9 +234,9 @@
        contient('strong.vitesse,span.vitesse')&&
        contient('strong.dégâts,span.dégâts,strong.absorption,span.absorption,strong.soin,span.soin,strong.soins,span.soins'))return true;
     // Les anciennes archives écrivaient parfois les PV en couleur.
-    if(contient('font[color]',n=>archiveColors['vitalité'].has(n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
-       (contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
-         (isCombatTitle(n.textContent)||/\b(?:capture|jcj|pnj|entraînement)\b/i.test(n.textContent)))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
+    if(contient('font[color]',n=>archiveMarkers.hasColor('vitalité',n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
+       (contient(archiveMarkers.titleSelector,n=>visibleMarker(n,post)&&
+         (isCombatTitle(n.textContent)||/\b(?:capture|jcj|pnj|entraînement)\b/i.test(n.textContent)))||archiveMarkers.startsDuel(post.firstChild)||archiveMarkers.startsDuel(post.firstChild?.firstChild))&&
        /vitess?e\s*[:;]/i.test(post.textContent)&&/dég[aâ]ts?\s*[:;]/i.test(post.textContent))return true;
     return captureCandidate(post);
   }
@@ -477,7 +499,7 @@
   // Un état complet peut préciser le tour ou une variation. Une condition ou
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
   // Un même libellé est narratif dans un titre et décisif dans les PV.
-  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideWords.source+')';
+  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideCombat.words+')';
   const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
   const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
@@ -3452,7 +3474,7 @@
     if(!isCombatTitle(el.textContent)){
       // Le séparateur peut confirmer les deux fiches sans faire du premier
       // titre narratif l'en-tête du duel.
-      if(el.textContent.search(outsideCombat)!==-1)return;
+      if(outsideCombat.matches(el.textContent))return;
       const legacy=cards.length>=2&&el===el.parentElement.firstElementChild&&hasDivider(el.parentElement,legacyRule)&&
         cards.every(c=>el.parentElement.contains(c))&&!/\bbestiaire\b/i.test(el.textContent);
       if(!legacy&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&
@@ -5116,7 +5138,7 @@
     return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
   }
   function captureProof(root){
-    return captureMarkers(root,n=>active(n)&&!concealed(n,root,true));
+    return archiveMarkers.isCapture(root,n=>active(n)&&!concealed(n,root,true));
   }
   function repairCapture(root){
     if(!root.querySelector('div.vitalité')||!captureProof(root)||!independentArchive(root))return;
@@ -7196,7 +7218,6 @@
     if(!archiveContext(root))return 0;
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
     const doc=root.ownerDocument;
-    const colors=archiveColors;
     const exactValue=(s,kind)=>{
       s=s.trim();
       if(kind==='vitalité'&&(ko(s)||/^\d+\s+vies?$/i.test(s)))return true;
@@ -7233,8 +7254,8 @@
     function title(row){
       if(!row||row.nodes.length!==1)return null;
       const n=row.nodes[0],s=row.text;
-      if(textDuelStart(n)&&newFormatAllowed(root))return n;
-      if(!is(n,archiveTitleSelector)||!visible(n)||!visibleMarker(n,root)||
+      if(archiveMarkers.startsDuel(n)&&newFormatAllowed(root))return n;
+      if(!is(n,archiveMarkers.titleSelector)||!visible(n)||!visibleMarker(n,root)||
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
@@ -7259,11 +7280,11 @@
             /^font-size:\s*(?:1[0-9]|2[0-4])px;\s*line-height:\s*normal;?$/i.test(parts[0].getAttribute('style')))&&
           Array.from(parts[0].childNodes).every(c=>c.nodeType===3);
       };
-      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&Object.values(colors).some(c=>c.has(v.color)));
+      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&archiveMarkers.knownColor(v.color));
       // At most one value-bearing element; note markup may not masquerade as another stat.
       let prefix='',value='',after=[],typed=false,source=null,lead=[];
-      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(colors[kind].has(v.color)||
-        kind==='vitalité'&&colors['dégâts'].has(v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
+      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(archiveMarkers.hasColor(kind,v.color)||
+        kind==='vitalité'&&archiveMarkers.hasColor('dégâts',v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
         exactValue(v.n.textContent,kind)&&numericLayer(v.n));
       let mismatch=false;
       if(!matches.length&&kind!=='vitalité'&&known.length===1&&known[0].color&&!known[0].kind&&
@@ -7635,7 +7656,7 @@
            !row.nodes.slice(1).every(t=>t.nodeType===3&&!t.data.trim())||!nameOK(label[2]))return;
         const gap=seq[i+1],health=seq[i+2],amount=health?.nodes[0];
         if(!gap||gap.nodes.length||health?.nodes.length!==1||!is(amount,'font[color]')||
-           !colors['vitalité'].has(amount.getAttribute('color').toLowerCase())||!clean(amount)||
+           !archiveMarkers.hasColor('vitalité',amount.getAttribute('color').toLowerCase())||!clean(amount)||
            integer(health.text)===null||!field(seq[i+3],'vitesse')?.typed||!field(seq[i+4],'dégâts')?.typed)return;
         return {i,n,label,health,amount};
       }).filter(Boolean);
@@ -7668,7 +7689,7 @@
         if(hp)return {...hp,start:sep};
       }
       if(row.nodes.length!==3||!is(first,'strong')||sep?.nodeType!==3||!is(n,'font[color]')||
-         n.children.length||n.attributes.length!==1||!colors['dégâts'].has(n.getAttribute('color').toLowerCase())||
+         n.children.length||n.attributes.length!==1||!archiveMarkers.hasColor('dégâts',n.getAttribute('color').toLowerCase())||
          !row.nodes.every(v=>clean(v)))return;
       // Restes de balise et notes de défaite. Ne rien réécrire à
       // l'écran et ne jamais déduire une mort de la seule couleur rouge.
@@ -7761,7 +7782,7 @@
     for(const h of headings){
       const duel=jcjTitle(h.textContent.trim());
       if(duel&&!confirmedDuel(h,duel,rows))return 0;
-      const names=h.nodeType===3?textDuelTitle.exec(h.textContent.trim()):
+      const names=h.nodeType===3?archiveMarkers.duelNames(h.textContent.trim()):
         is(h,'div[align="center"]')&&shortDuel.exec(h.textContent.trim());
       if(names){
         const pair=rows.filter(r=>r.archiveHeading===h);

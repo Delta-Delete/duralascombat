@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'acorn';
+import { dependencies } from './portee.mjs';
 
 // Le forum exécute un script classique unique. On conserve une portée privée
 // par moteur, son ordre d'initialisation et les octets entre deux déclarations.
@@ -90,5 +91,6 @@ export function assemble(files) {
   const code = output.join('\n') + '\n';
   const ast = syntax('hud.js', code);
   checkDeclarations(ast, origins);
-  return { code, ast, origins, included };
+  const imports = dependencies(ast, origins, options.ecmaVersion);
+  return { code, ast, origins, included, imports };
 }

@@ -4,8 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { assemble, sources } from './assembler.mjs';
 
 export function build(root, args) {
+  // La commande de consultation ne doit jamais recréer hud.js, même sans argument.
+  if (args[0] === '--source') {
+    if (args[1] === '--uses' && args.length === 3) args = args.slice(1);
+    else if (args.length === 2) args = ['--line', args[1]];
+    else throw Error('Usage • npm run source -- 4040 ou npm run source -- --uses legacy/couleurs.js');
+  }
   const bundle = join(root, 'hud.js');
-  const { code, included, origins } = assemble(sources(join(root, 'src')));
+  const { code, included, origins, imports } = assemble(sources(join(root, 'src')));
+  if (args[0] === '--uses' && args.length === 2) {
+    const name = args[1].replace(/^src\//, '');
+    if (!included.has(name)) throw Error('Source inconnue ' + args[1]);
+    const links = imports.get(name);
+    if (!links) return 'src/' + name + ' • aucune dépendance entre fichiers';
+    return [...links.keys()].sort().map(file =>
+      'src/' + file + ' • ' + [...links.get(file)].sort().join(', ')).join('\n');
+  }
   if (args[0] === '--line' && args.length === 2) {
     const n = Number(args[1]);
     if (!Number.isInteger(n) || !origins[n - 1]) throw Error('Ligne attendue entre 1 et ' + origins.length);
@@ -26,7 +40,7 @@ export function build(root, args) {
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }
-  } else throw Error('Arguments attendus pour build.mjs [--check | --line N]');
+  } else throw Error('Arguments attendus pour build.mjs [--check | --line N | --uses chemin]');
   return 'hud.js ' + (args.length ? 'vérifié' : 'reconstruit') +
     ' • ' + included.size + ' sources • ' + origins.length + ' lignes • ' + Buffer.byteLength(code) + ' octets';
 }

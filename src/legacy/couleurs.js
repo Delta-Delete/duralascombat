@@ -4,7 +4,6 @@
     if(!archiveContext(root))return 0;
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
     const doc=root.ownerDocument;
-    const colors=archiveColors;
     const exactValue=(s,kind)=>{
       s=s.trim();
       if(kind==='vitalité'&&(ko(s)||/^\d+\s+vies?$/i.test(s)))return true;
@@ -41,8 +40,8 @@
     function title(row){
       if(!row||row.nodes.length!==1)return null;
       const n=row.nodes[0],s=row.text;
-      if(textDuelStart(n)&&newFormatAllowed(root))return n;
-      if(!is(n,archiveTitleSelector)||!visible(n)||!visibleMarker(n,root)||
+      if(archiveMarkers.startsDuel(n)&&newFormatAllowed(root))return n;
+      if(!is(n,archiveMarkers.titleSelector)||!visible(n)||!visibleMarker(n,root)||
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
@@ -67,11 +66,11 @@
             /^font-size:\s*(?:1[0-9]|2[0-4])px;\s*line-height:\s*normal;?$/i.test(parts[0].getAttribute('style')))&&
           Array.from(parts[0].childNodes).every(c=>c.nodeType===3);
       };
-      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&Object.values(colors).some(c=>c.has(v.color)));
+      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&archiveMarkers.knownColor(v.color));
       // At most one value-bearing element; note markup may not masquerade as another stat.
       let prefix='',value='',after=[],typed=false,source=null,lead=[];
-      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(colors[kind].has(v.color)||
-        kind==='vitalité'&&colors['dégâts'].has(v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
+      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(archiveMarkers.hasColor(kind,v.color)||
+        kind==='vitalité'&&archiveMarkers.hasColor('dégâts',v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
         exactValue(v.n.textContent,kind)&&numericLayer(v.n));
       let mismatch=false;
       if(!matches.length&&kind!=='vitalité'&&known.length===1&&known[0].color&&!known[0].kind&&
@@ -293,7 +292,7 @@
     for(const h of headings){
       const duel=jcjTitle(h.textContent.trim());
       if(duel&&!confirmedDuel(h,duel,rows))return 0;
-      const names=h.nodeType===3?textDuelTitle.exec(h.textContent.trim()):
+      const names=h.nodeType===3?archiveMarkers.duelNames(h.textContent.trim()):
         is(h,'div[align="center"]')&&shortDuel.exec(h.textContent.trim());
       if(names){
         const pair=rows.filter(r=>r.archiveHeading===h);

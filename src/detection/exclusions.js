@@ -45,7 +45,6 @@
       return read();
     }finally{rawProtected=previous}
   }
-  const archiveTitleSelector='.titre,.titrerace,div[align="center"],center,font[color]';
   // Partager le même test entre le préfiltre, les indices et les calculs.
   // Une ancienne valeur barrée peut rester lisible mais ne fait pas foi.
   const hiddenStyle=/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;

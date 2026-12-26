@@ -138,7 +138,7 @@
     if(!isCombatTitle(el.textContent)){
       // Le séparateur peut confirmer les deux fiches sans faire du premier
       // titre narratif l'en-tête du duel.
-      if(el.textContent.search(outsideCombat)!==-1)return;
+      if(outsideCombat.matches(el.textContent))return;
       const legacy=cards.length>=2&&el===el.parentElement.firstElementChild&&hasDivider(el.parentElement,legacyRule)&&
         cards.every(c=>el.parentElement.contains(c))&&!/\bbestiaire\b/i.test(el.textContent);
       if(!legacy&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&

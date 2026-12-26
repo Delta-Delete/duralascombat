@@ -40,6 +40,8 @@ Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L�
 
 ## Comment fonctionne le découpage
 
+La commande `npm run source -- --uses legacy/couleurs.js` énumère les dépendances directes. Voir le [guide des dépendances](../docs/dependances.md) pour les limites de l’analyse et les règles de lecture partagées.
+
 Le [pilote](core/pilote.js) regroupe les fonctions de démarrage et construit le [moteur](core/moteur.js). Celui-ci crée une portée privée par instance. Le forum et le simulateur utilisent la même logique. Les fichiers d’une même portée peuvent encore utiliser les fonctions et variables partagées. Les dépendances entre fonctions ne sont donc pas toutes explicites. Ce découpage permet de les isoler progressivement en conservant l’ordre d’origine.
 
 L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `// @include dossier/fichier.js` par son fichier. Chaque fragment contient du JavaScript syntaxiquement complet et se termine par un retour LF. Un ajout doit figurer une seule fois dans l’arbre. Les chemins sont relatifs à `src/`. La liste d’inclusions reste visible dans les deux points d’entrée. Aucun chargement de fragment, outil de développement ou accès réseau supplémentaire dans le navigateur.

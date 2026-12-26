@@ -64,7 +64,7 @@
            !row.nodes.slice(1).every(t=>t.nodeType===3&&!t.data.trim())||!nameOK(label[2]))return;
         const gap=seq[i+1],health=seq[i+2],amount=health?.nodes[0];
         if(!gap||gap.nodes.length||health?.nodes.length!==1||!is(amount,'font[color]')||
-           !colors['vitalité'].has(amount.getAttribute('color').toLowerCase())||!clean(amount)||
+           !archiveMarkers.hasColor('vitalité',amount.getAttribute('color').toLowerCase())||!clean(amount)||
            integer(health.text)===null||!field(seq[i+3],'vitesse')?.typed||!field(seq[i+4],'dégâts')?.typed)return;
         return {i,n,label,health,amount};
       }).filter(Boolean);
@@ -97,7 +97,7 @@
         if(hp)return {...hp,start:sep};
       }
       if(row.nodes.length!==3||!is(first,'strong')||sep?.nodeType!==3||!is(n,'font[color]')||
-         n.children.length||n.attributes.length!==1||!colors['dégâts'].has(n.getAttribute('color').toLowerCase())||
+         n.children.length||n.attributes.length!==1||!archiveMarkers.hasColor('dégâts',n.getAttribute('color').toLowerCase())||
          !row.nodes.every(v=>clean(v)))return;
       // Restes de balise et notes de défaite. Ne rien réécrire à
       // l'écran et ne jamais déduire une mort de la seule couleur rouge.
