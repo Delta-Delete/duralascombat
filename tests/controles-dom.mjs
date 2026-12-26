@@ -30,7 +30,13 @@ export function controlesDOM(document, hud, mesure = false) {
     check(hud.enhancePost(post) === expected && rendered === post.outerHTML, 'Second passage différent');
     inspect?.(post, [...post.querySelectorAll('[data-fdc]')]);
     hud.restore(post);
-    check(post.outerHTML === before, 'Restauration HTML différente, scénario ' + (total + 1));
+    const after = post.outerHTML;
+    if (after !== before) {
+      let i = 0;
+      while (before[i] === after[i]) i++;
+      throw new Error('Restauration différente au scénario ' + (total + 1) + ', position ' + i +
+        ', texte attendu ' + before.slice(i, i + 75) + ', texte obtenu ' + after.slice(i, i + 75));
+    }
     check(tree.every(([n, kids]) => kids.length === n.childNodes.length &&
       kids.every((child, j) => child === n.childNodes[j])), 'Nœud remplacé à la restauration');
     total++;
@@ -67,14 +73,15 @@ export function controlesDOM(document, hud, mesure = false) {
     summary.focus();
     check(document.activeElement === summary, 'Légende inaccessible au clavier');
     for (const width of sizes) {
-      post.style.width = width + 'px';
+      // Le banc de mesure ne doit pas écrire sur le message à restaurer.
+      document.body.style.width = width + 'px';
       for (const card of post.querySelectorAll('[data-fdc]')) {
         const head = card.querySelector('.fdc-head');
         check(head.offsetWidth > 0 && head.scrollWidth <= head.clientWidth + 1, 'Débordement à ' + width + ' px');
         check(getComputedStyle(head.querySelector('strong')).color === 'rgb(135, 101, 43)', 'Couleur du forum modifiée');
       }
     }
-    post.removeAttribute('style');
+    document.body.removeAttribute('style');
   });
   return { scenarios:total, widths:mesure ? sizes.length : 0 };
 }
