@@ -41,8 +41,9 @@ export function controlesDOM(document, hud, mesure = false) {
       kids.every((child, j) => child === n.childNodes[j])), 'Nœud remplacé à la restauration');
     total++;
   }
-  const picture = '<div align="center"><img style="width:360px;height:200px" alt="Écu" ' +
-    'src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 200%22/%3E"></div><br>';
+  const image = (w, h) => '<img style="width:' + w + 'px;height:' + h + 'px" alt="Écu" ' +
+    'src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 360 200%22/%3E">';
+  const picture = '<div align="center">' + image(360, 200) + '</div><br>';
   for (const attr of ['class="spoiler"', 'class="ny-carte-tcg"', 'class="signature"', 'hidden',
     'aria-hidden="true"', 'style="display:none"', 'data-fdc-ignore']) {
     verify('<div ' + attr + '>' + picture + html + '</div>', 0, post => {
@@ -77,7 +78,9 @@ export function controlesDOM(document, hud, mesure = false) {
   const many = ['', 'imblocable', 'inactive', 'imblocable inactive', 'utilisée',
     'imblocable utilisée', 'bloquée', 'volée'].map(c =>
     '<li class="capacité_spéciale ' + c + '"><em>Charge</em> : Effet.</li>').join('');
-  verify(title + first + cap + '<ul>' + many + '</ul>' + vs + second, 2, (post, [a]) => {
+  const wide = image(900, 500);
+  const banner = '<br><a href="/effet">' + wide + '</a>';
+  verify(title + first + cap + '<ul>' + many + '</ul>' + banner + vs + second, 2, (post, [a]) => {
     check(a.querySelectorAll('li[aria-description]').length === 8, 'États accessibles');
     check(a.querySelectorAll('li[tabindex="0"]').length === 2, 'Tabulations des lignes réduites');
     if (!mesure) return;
@@ -88,6 +91,7 @@ export function controlesDOM(document, hud, mesure = false) {
     const panel = post.querySelector('details');
     for (const width of sizes) {
       document.body.style.width = width + 'px';
+      fits(post, 'Bannière liée entre la fiche et le séparateur', width);
       fits(panel.querySelector('summary'), 'Rappel fermé', width);
       panel.querySelector('summary').click();
       check(panel.open, 'Ouverture de la légende');
@@ -96,14 +100,27 @@ export function controlesDOM(document, hud, mesure = false) {
     }
     document.body.removeAttribute('style');
   });
-  const loot = '<br><u>Butin ?</u> <a href="/butin">' + 'Fragment'.repeat(12) + '</a>';
-  verify(title + perso('Orage'.repeat(15), '30000', '5000') + loot + vs + second, 2, (post, [a]) => {
+  const loot = '<br><u>Butin ?</u> <a href="/butin">' + 'Fragment'.repeat(12) + wide + '</a>';
+  const illustrated = title.replace('Combat', 'Combat ' + wide) + wide +
+    perso('Orage'.repeat(15) + wide, '30000 ' + wide, '5000') + cap +
+    '<ul><li class="capacité_spéciale"><em>Élan ' + wide + '</em> : <a href="/elan">' + wide + '</a></li></ul>';
+  verify(illustrated + loot + vs + second, 2, (post, [a]) => {
     check(post.querySelector('[data-fdc-loot] a')?.textContent === 'Fragment'.repeat(12), 'Nom du butin');
+    const pictures = post.querySelectorAll('[data-fdc-title] img, .fdc-head img, [data-fdc-state] img, [data-fdc-loot] img');
+    check(pictures.length === 6 && a.querySelector('a[href="/elan"] img'), 'Illustration ou lien perdu');
     if (!mesure) return;
     for (const width of sizes) {
       document.body.style.width = width + 'px';
       fits(a.querySelector('.fdc-head'), 'Nom sans espaces', width);
       fits(post.querySelector('[data-fdc-loot]'), 'Lien de butin', width);
+      fits(post, 'Message avec illustrations', width);
+      for (const img of pictures) {
+        const owner = img.closest('[data-fdc-title], .fdc-head > strong, .fdc-stats, [data-fdc-state], .fdc-loot-content');
+        fits(owner, 'Illustration dans ' + owner.className, width);
+        const frame = owner.getBoundingClientRect(), rect = img.getBoundingClientRect();
+        check(rect.width > 0 && rect.left >= frame.left - 1 && rect.right <= frame.right + 1,
+          'Illustration hors de sa ligne à ' + width + ' px');
+      }
     }
     document.body.removeAttribute('style');
   });

@@ -8,11 +8,11 @@
     return !!match&&integer(match[1])!==null;
   }
   function fallenInvocation(root,hp,fiche){
-    if(fiche||!archiveProof(root)||hp.closest('ul,li,ol')||!active(hp)||concealed(hp,root)||!newFormatAllowed(hp))return;
+    if(fiche||!is(hp.parentElement,strike)||hp.closest('ul,li,ol')||!active(hp)||concealed(hp,root)||!newFormatAllowed(hp))return;
     const bar=hp.parentElement,shell=bar?.parentElement,name=hp.previousElementSibling,colon=hp.previousSibling;
-    if(!is(bar,strike)||bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
+    if(bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
        !bareName(name)||!visibleMarker(name,root)||key(name.textContent)!=='diablotine d'||bar.firstChild!==name||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
-       !ko(hp.textContent)||hp.children.length||hp.nextSibling?.nodeType!==3||!/^\s*\(\+50\/t\)\s*$/.test(hp.nextSibling.data)||hp.nextSibling!==bar.lastChild)return;
+       !ko(hp.textContent)||hp.children.length||hp.nextSibling?.nodeType!==3||!/^\s*\(\+50\/t\)\s*$/.test(hp.nextSibling.data)||hp.nextSibling!==bar.lastChild||!archiveProof(root))return;
     return {name,healthOnly:true,auxiliary:true,out:true,health:{kind:'vitalité',val:hp,after:[hp.nextSibling]},fields:[],parents:[shell,bar],nodes:[shell],none:true};
   }
   function readHealthOnly(root,hp,fiche=false){

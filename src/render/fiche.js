@@ -22,7 +22,8 @@
       if(rich||ward||f.crossed)saved.push([v,children]);
       if(f.crossed){
         // Réutiliser la barre de l'aura épuisée sur le nombre, sans barrer le combattant.
-        saved.push([f.crossed,Array.from(f.crossed.childNodes)],[f.crossed.parentNode,[f.crossed]]);
+        saved.push([f.crossed,Array.from(f.crossed.childNodes)]);
+        if(f.wrapper)saved.push([f.wrapper,[f.crossed]]);
         f.crossed.replaceChildren(...children);
         v.append(f.crossed);
         if(auraType){const note=doc.createElement('span');note.className='fdc-note fdc-caption';note.textContent=' '+auraType[0][0].toUpperCase()+auraType[0].slice(1).toLowerCase();v.append(note);wrap.dataset.annotated='1';}

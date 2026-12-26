@@ -1592,7 +1592,9 @@
     if(extendedArchive)return extendedArchive;
     const spoilerArchive=archiveSpoilerRows(label,first,title);
     if(spoilerArchive)return spoilerArchive;
-    if(combat&&!direct&&abilityHeading(label)&&combatDetail(label)){
+    // Ces deux variantes commencent par un nœud texte. Une liste ordinaire
+    // n'a pas besoin d'une nouvelle recherche dans le message entier.
+    if(combat&&!direct&&first?.nodeType===3&&abilityHeading(label)&&combatDetail(label)){
       const grouped=repeatedArchiveRows(label,first)||starredArchiveRows(label,first);
       if(grouped)return grouped;
     }
@@ -1888,6 +1890,31 @@
       for(let i=0;i<8&&start;i++)start=addAbilityRun(root,card,state,start);
     }
   }
+  // Le juge peut barrer la valeur ou la ligne entière. Forumactif ajoute
+  // parfois un span autour de la barre. Ne jamais en sortir un autre effet.
+  function crossedAura(label,root,fiche){
+    const valueOnly=is(label,header);
+    if(valueOnly&&(fiche||trim(label.textContent)!=='aura'))return;
+    const end=valueOnly?step(label):label;
+    const wrapper=is(end,'span')&&!end.attributes.length&&end.childNodes.length===1?end:null;
+    const crossed=wrapper?wrapper.firstChild:end;
+    if(!is(crossed,strike)||crossed.attributes.length)return;
+    const caption=valueOnly?label:crossed.firstElementChild,val=crossed.lastElementChild;
+    if(!is(caption,header)||stat(val)!=='aura'||!visibleMarker(caption,root)||!visibleMarker(val,root))return;
+    const colon=caption.nextSibling;
+    if(valueOnly){
+      if(crossed.children.length!==1||!Array.from(crossed.childNodes).every(n=>n===val||n.nodeType===3&&!n.data.trim())||
+         colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||colon.nextSibling!==end)return;
+    }else{
+      const text=trim(caption.textContent);
+      if(text!=='aura'&&!(text==='aura solaire'&&newFormatAllowed(caption)))return;
+      if(crossed.children.length!==2||crossed.firstChild!==caption||crossed.lastChild!==val||step(caption)!==val)return;
+      if(!wrapper&&(colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||colon.nextSibling!==val))return;
+    }
+    if((valueOnly||!wrapper)&&(val.children.length||integer(val.textContent)===null||
+        end.nextSibling&&!line(end.nextSibling)&&!blank(end.nextSibling)))return;
+    return {kind:'aura',crossed,wrapper,val,label:caption,end,after:[]};
+  }
   // La copie à destination de l'arbitre borne la fiche. Son contenu peut
   // provenir d'un autre personnage et ne sert jamais de source de valeurs.
   function profileCode(n){
@@ -2074,32 +2101,6 @@
        !unsafe([label])&&is(step(label),header)&&/^(?:vitesse|aura)$/.test(trim(step(label).textContent))){
       interstitial.push(label);prior=label;label=step(prior);
     }
-    // Une aura épuisée peut être barrée indépendamment du combattant.
-    function crossedAura(){
-      if(is(label,'span')&&!label.attributes.length&&label.childNodes.length===1){
-        const crossed=label.firstElementChild;
-        if(is(crossed,strike)&&!crossed.attributes.length&&crossed.children.length===2&&
-           is(crossed.firstElementChild,header)&&(trim(crossed.firstElementChild.textContent)==='aura'||
-             trim(crossed.firstElementChild.textContent)==='aura solaire'&&newFormatAllowed(crossed.firstElementChild))&&
-           stat(crossed.lastElementChild)==='aura'&&step(crossed.firstElementChild)===crossed.lastElementChild&&
-           crossed.firstChild===crossed.firstElementChild&&crossed.lastChild===crossed.lastElementChild){
-          fields.push({kind:'aura',crossed,val:crossed.lastElementChild,label:crossed.firstElementChild,after:[]});
-          prior=label;label=step(prior);
-        }
-      }
-    }
-    if(!fiche&&is(label,header)&&trim(label.textContent)==='aura'&&visibleMarker(label,root)){
-      const shell=step(label),bar=shell?.firstChild,value=bar?.firstElementChild;
-      if(is(shell,'span')&&!shell.attributes.length&&shell.childNodes.length===1&&is(bar,strike)&&!bar.attributes.length&&
-         bar.children.length===1&&stat(value)==='aura'&&visibleMarker(value,root)&&!value.children.length&&integer(value.textContent)!==null&&
-         Array.from(bar.childNodes).every(n=>n===value||n.nodeType===3&&!n.data.trim())&&
-         label.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(label.nextSibling.data)&&label.nextSibling.nextSibling===shell&&
-         line(shell.nextSibling)&&is(step(shell),header)&&trim(step(shell).textContent)==='vitesse'){
-        fields.push({kind:'aura',crossed:bar,val:value,label,after:[]});
-        prior=shell;label=step(shell);
-      }
-    }
-    crossedAura();
     if(is(label,'strong.aura,span.aura')&&stat(label)==='aura'&&/^\d[\d\s]*$/.test(label.textContent.trim())&&
        !label.children.length&&label.previousSibling?.nodeType===3&&!label.previousSibling.data.trim()&&
        label.previousSibling.previousSibling===prior){
@@ -2112,7 +2113,13 @@
       const field=readField(val,label,kind);
       fields.push(field);prior=field.end;label=step(prior);
     }
-    while(is(label,header)||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
+    while(label){
+      const aura=crossedAura(label,root,fiche);
+      if(aura){
+        if(fields.some(f=>f.kind==='aura'))return;
+        fields.push(aura);prior=aura.end;label=step(prior);continue;
+      }
+      if(!is(label,header)&&!(hunt?.contains(label)&&label.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)))break;
       const val=step(label),captionText=trim(label.textContent);let kind=stat(val);
       if((captionText==='aura exlatée'||captionText==='aura solaire'&&!fiche)&&!newFormatAllowed(label))return;
       // D’anciennes fiches utilisent la couleur des dégâts pour une autre action.
@@ -2137,7 +2144,6 @@
       const f=readField(val,caption,kind,fiche);
       fields.push(f);prior=f.end;label=step(prior);
     }
-    if(!fields.some(f=>f.kind==='aura'))crossedAura();
     // Les libellés sont remplacés par des pictogrammes. Une valeur masquée
     // ou un libellé illisible doit conserver sa présentation d'origine.
     if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return;
@@ -2376,7 +2382,8 @@
       if(rich||ward||f.crossed)saved.push([v,children]);
       if(f.crossed){
         // Réutiliser la barre de l'aura épuisée sur le nombre, sans barrer le combattant.
-        saved.push([f.crossed,Array.from(f.crossed.childNodes)],[f.crossed.parentNode,[f.crossed]]);
+        saved.push([f.crossed,Array.from(f.crossed.childNodes)]);
+        if(f.wrapper)saved.push([f.wrapper,[f.crossed]]);
         f.crossed.replaceChildren(...children);
         v.append(f.crossed);
         if(auraType){const note=doc.createElement('span');note.className='fdc-note fdc-caption';note.textContent=' '+auraType[0][0].toUpperCase()+auraType[0].slice(1).toLowerCase();v.append(note);wrap.dataset.annotated='1';}
@@ -3019,11 +3026,11 @@
     return !!match&&integer(match[1])!==null;
   }
   function fallenInvocation(root,hp,fiche){
-    if(fiche||!archiveProof(root)||hp.closest('ul,li,ol')||!active(hp)||concealed(hp,root)||!newFormatAllowed(hp))return;
+    if(fiche||!is(hp.parentElement,strike)||hp.closest('ul,li,ol')||!active(hp)||concealed(hp,root)||!newFormatAllowed(hp))return;
     const bar=hp.parentElement,shell=bar?.parentElement,name=hp.previousElementSibling,colon=hp.previousSibling;
-    if(!is(bar,strike)||bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
+    if(bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
        !bareName(name)||!visibleMarker(name,root)||key(name.textContent)!=='diablotine d'||bar.firstChild!==name||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
-       !ko(hp.textContent)||hp.children.length||hp.nextSibling?.nodeType!==3||!/^\s*\(\+50\/t\)\s*$/.test(hp.nextSibling.data)||hp.nextSibling!==bar.lastChild)return;
+       !ko(hp.textContent)||hp.children.length||hp.nextSibling?.nodeType!==3||!/^\s*\(\+50\/t\)\s*$/.test(hp.nextSibling.data)||hp.nextSibling!==bar.lastChild||!archiveProof(root))return;
     return {name,healthOnly:true,auxiliary:true,out:true,health:{kind:'vitalité',val:hp,after:[hp.nextSibling]},fields:[],parents:[shell,bar],nodes:[shell],none:true};
   }
   function readHealthOnly(root,hp,fiche=false){

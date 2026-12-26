@@ -361,6 +361,21 @@ div[data-fdc]+div[data-fdc]{border-top:1px solid #af905944}
 .postbody :is(.titre,div[align="center"])[data-fdc-title]+br,.postbody :is(.titre,div[align="center"])[data-fdc-title]+br+br,
 .postbody img[data-fdc-lame]+br,.postbody img[data-fdc-lame]+br+br{display:none!important}
 .postbody img[data-fdc-lame]{display:block;max-width:100%!important;height:auto!important;margin:1px 0 16px}
+/* Les images de BBCode peuvent être plus larges que la ligne disponible,
+   notamment après le picto d’une capacité. Conserver leur rapport de forme.
+   Hors de la fiche, viser seulement l’illustration située entre deux éléments
+   reconnus, sans changer le rôle d’une bannière dans le calcul des équipes. */
+.postbody :is([data-fdc-title],div[data-fdc]>.fdc-head,[data-fdc-loot] .fdc-loot-content,
+  :is(div[data-fdc],div[data-fdc-powers]) li[data-fdc-state],
+  :is([data-fdc-title],div[data-fdc])+br
+    +:is(a,span,b,em):not([class],[id],[data-fdc-ignore]):has(+div[data-fdc],+br+[data-fdc-versus]))
+  img:not([class],[id],[data-fdc-ignore],:is(.fdc-original,.fdc-insignes,[data-fdc-ignore],
+    code,pre,q,blockquote,.codebox,.code,.quote,.quotecontent,.spoiler,.spoiler_content,
+    .signature_div,.signature,.sig,.post-signature,.ny-carte-tcg,.ny-carte-front,.ny-carte-back) *),
+.postbody :is([data-fdc-title],div[data-fdc])+br
+  +img:not([class],[id],[data-fdc-ignore],[data-fdc-lame]):has(+div[data-fdc],+br+[data-fdc-versus]){
+  box-sizing:border-box;max-width:100%;height:auto!important
+}
 .postbody br[data-fdc-gap]{display:none!important}
 /* Les anciens bandeaux et séparateurs gardent leur libellé d'origine. */
 .postbody :is([data-fdc-camp],[data-fdc-versus],[data-fdc-rule]){

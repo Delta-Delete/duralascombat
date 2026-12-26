@@ -219,7 +219,9 @@
     if(extendedArchive)return extendedArchive;
     const spoilerArchive=archiveSpoilerRows(label,first,title);
     if(spoilerArchive)return spoilerArchive;
-    if(combat&&!direct&&abilityHeading(label)&&combatDetail(label)){
+    // Ces deux variantes commencent par un nœud texte. Une liste ordinaire
+    // n'a pas besoin d'une nouvelle recherche dans le message entier.
+    if(combat&&!direct&&first?.nodeType===3&&abilityHeading(label)&&combatDetail(label)){
       const grouped=repeatedArchiveRows(label,first)||starredArchiveRows(label,first);
       if(grouped)return grouped;
     }
