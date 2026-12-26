@@ -103,19 +103,46 @@ header nav a{padding-inline:10px}
 <script>
 (async function(){
  const el=id=>document.getElementById(id);
- const base=new URL('./',location.href).href;
+ const combat=el('combat'),base=new URL('./',location.href).href;
+ if(new URLSearchParams(location.search).get('hud')==='off'){
+   el('status').textContent='Affichage du message original';
+   return;
+ }
+ const controller=new AbortController(),{signal}=controller;
+ const timer=setTimeout(()=>controller.abort(),12000);
+ const script=document.createElement('script'),style=document.createElement('link');
+ let hud;
+ async function json(path){
+   const response=await fetch(path,{signal,cache:'no-store',credentials:'omit',redirect:'error'});
+   if(!response.ok)throw Error();
+   return response.json();
+ }
+ function attach(node){
+   return new Promise((ok,fail)=>{
+     if(signal.aborted)return fail();
+     signal.addEventListener('abort',fail,{once:true});
+     node.onload=ok;node.onerror=fail;
+     document.head.append(node);
+   });
+ }
  try{
-   const response=await fetch('./config.json',{cache:'no-store',credentials:'omit'});
-   const config=await response.json();
-   if(config.schema!==1||!/^[a-zA-Z0-9._-]{1,80}$/.test(config.revision))throw Error();
-   const script=document.createElement('script');
-   script.src='./hud.js?v='+config.revision;
-   await new Promise((ok,fail)=>{script.onload=ok;script.onerror=fail;document.head.append(script)});
-   if(!await script.duralasStart(base,config.revision))throw Error();
-   let active=true;
+   const config=await json('./config.json');
+   if(config?.schema!==1||typeof config.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(config.revision))throw Error();
+   // Comme le simulateur, limiter l’aperçu à son exemple. Le pilote du
+   // forum vérifie l’adresse du sujet et ne s’applique pas à cette page.
+   const version='?v='+config.revision;
+   script.setAttribute('data-simulateur','');
+   script.src='./hud.js'+version;
+   style.rel='stylesheet';style.href='./hud.css'+version;
+   const [registry]=await Promise.all([json('./data/portraits.json'+version),attach(script),attach(style)]);
+   if(!style.sheet?.cssRules?.length)throw Error();
+   hud=script.duralasPreview(registry,base,config.revision);
+   let active=false;
    function show(draw){
      if(draw!==active){
-       if(draw)window.DuralasHUD.enhancePost(el('combat'));else window.DuralasHUD.restore(el('combat'));
+       if(draw){
+         if(!hud.enhancePost(combat))throw Error();
+       }else hud.restore(combat);
        active=draw;
      }
      el('draw').setAttribute('aria-pressed',String(draw));el('native').setAttribute('aria-pressed',String(!draw));
@@ -124,7 +151,16 @@ header nav a{padding-inline:10px}
    el('draw').onclick=()=>show(true);el('native').onclick=()=>show(false);
    const names={essai:'Essai par lien',sujets:'Sujets sélectionnés',forum:'Tous les sujets',off:'Désactivé'};
    el('status').textContent='Réglage du pilote · '+(names[config.mode]||'Indéterminé');
- }catch(e){el('status').textContent='HUD indisponible · Affichage du message original'}
+ }catch{
+   controller.abort();
+   hud?.restore(combat);
+   style.remove();
+   el('status').textContent='HUD indisponible · Affichage du message original';
+ }finally{
+   clearTimeout(timer);
+   script.remove();
+   script.onload=script.onerror=style.onload=style.onerror=null;
+ }
 })();
 </script>
 </body></html>
