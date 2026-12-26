@@ -2,13 +2,33 @@
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
   const downState=/^(?:k\s*\.?\s*o\.?|mort(?:e)?)(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$/i;
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
+  // Accepter une seule précision numérique après un état complet. Le signe
+  // négatif signale une perte. Un nombre positif doit préciser la base.
+  // Les unités, séparateurs de milliers et zéros suivent les règles des PV.
+  function downNote(value){
+    if(zeroHealth(value)||/^(?:t(?:our)?\s*\d+|[+−-]\s*\d+\s*(?:\/\s*t(?:our)?|%))$/i.test(value))return true;
+    const amount=/^([−-])?\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?(\s+de\s+base)?$/i.exec(value);
+    if(!amount||integer(amount[2])===null)return false;
+    const [,loss,,base]=amount;
+    return loss?!base:!!base;
+  }
   function ko(text){
     const s=text.trim().replace(/^0(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*(?:[-–—]\s*)?/i,'')
       .replace(/✟$/,'').trimEnd().replace(/!+$/,'').trim();
     if(downState.test(s))return true;
     const wrapped=/^(?:\(([^()]+)\)|\[([^\[\]]+)\])$/.exec(s);
     if(wrapped)return downState.test((wrapped[1]||wrapped[2]).trim());
-    return /^(?:k\s*\.?\s*o\.?|mort(?:e)?)\s*(?:\(\s*(?:t(?:our)?\s*\d+|[+−-]\s*\d+\s*(?:\/\s*t(?:our)?|%))\s*\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.test(s);
+    const annotated=/^(?:k\s*\.?\s*o\.?|morte?)\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.exec(s);
+    return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
+  }
+
+  // Une parenthèse lue à côté du champ peut conditionner la défaite.
+  // Les effets du tour, barèmes et notes sans condition restent indépendants.
+  function conditionalDefeat(after,root){
+    if(after.some(n=>n.nodeType!==3&&!visibleMarker(n,root)))return false;
+    const note=after.map(n=>n.textContent).join('').trim();
+    return /^\([^()]{1,85}\)$/u.test(note)&&
+      /\b(?:si|s['’]il|en\s+cas|prochain|condition|chance|risque)\b/iu.test(note);
   }
 
   // Le lecteur et le rendu reconnaissent les mêmes flèches. Une flèche en
@@ -26,10 +46,24 @@
       !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
   }
 
-  function healthResult(text,hidden=false){
-    // Un « ? », des points de suspension ou une flèche sans valeur ne
-    // donnent aucune indication sur l'état actuel du combattant.
-    const uncertain=!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text)||hidden&&!ko(text)||
+  // « ??? PV » et « ???/100 » n'indiquent pas la vitalité actuelle.
+  // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
+  // Un point d'interrogation dans une note après la mesure reste une note.
+  function missingHealth(text){
+    if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
+    if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
+    return /^(?:[aà] calculer|inconnue?)(?:\s*(?:pv|vies?|points?\s+de\s+vie))?(?:\s*\/|$)/i.test(text);
+  }
+  function healthResult(text,hidden=false,field){
+    // Même sans barre sur l'ancienne valeur, « 100 ➜ ? » ne permet pas
+    // d'additionner. La flèche seule n'atteste toujours pas une défaite.
+    const arrow=correctionArrow.exec(text);
+    const correction=arrow&&integer(text.slice(0,arrow.index).replace(/(?:pv|vies?|points?\s+de\s+vie)\s*$/i,''))!==null;
+    // « 0 % » peut être arrondi et « 0 - 20 » ne donne pas une
+    // vitalité absolue. Un modificateur de tour entre parenthèses reste distinct.
+    const ambiguousZero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*(?:%|[−–—-]\s*\d)/i.test(text);
+    const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
+      correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
       /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
   }
@@ -50,6 +84,9 @@
       else if(n.nodeType===1){
         if(n!==hp&&concealed(n,n.parentElement,true)){
           if(n.textContent.trim()){hidden=true;parts.push('')}
+        }else if(is(n,'sub,sup')&&n.textContent.trim()){
+          // Un exposant ou un indice ne complète ni un nombre ni le mot KO.
+          return {text:'',uncertain:true};
         }else if(is(n,strike)){
           if(n.textContent.trim()){
             if(!started)crossed=n;
@@ -68,5 +105,5 @@
       text=oldHealth(crossed)?text.replace(correctionStart,''):'';
     // Une valeur barrée suivie d’une flèche vide ne permet pas de trancher.
     // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
-    return healthResult(text,hidden);
+    return healthResult(text,hidden,hp);
   }

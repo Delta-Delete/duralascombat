@@ -106,6 +106,10 @@
     const result=(total,reason='')=>({published,members,total,reason,automatic:key(published)==='auto'});
     if(!state?.root||!state.root.contains(team))return result(null,'groupe');
     if(partialArchives.has(state.root))return result(null,'lecture partielle');
+    // Le thème peut aussi cacher une valeur uniquement dans le HUD.
+    // Reprendre une mesure après la construction et sur chaque comparaison.
+    const masked=themeMask(state.root);
+    if(maskedField(team,masked))return result(null,'groupe');
     let uncertain='',sum=0;
     let trailingLoot=false;
     const block=teamScope(team,state.root),scope=calculationScope(team,block,state.root);
@@ -129,7 +133,7 @@
         break;
       }
       if(boundary(n)){
-        if(ambiguousBoundary(n,state.root)){uncertain='limite';break}
+        if(ambiguousBoundary(n,state.root)||maskedField(n,masked)){uncertain='limite';break}
         if(block.contains(n)&&internalPlayerDivider(n,team,block))continue;
         break;
       }
@@ -143,8 +147,9 @@
       if(!speed||!name){uncertain='fiche';break}
       const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
       const hp=n.querySelector('.fdc-head > .fdc-stats > .vitalité');
-      if(concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
-      else if(!hp||healthReading(hp).uncertain)uncertain='vitalité';
+      if(maskedField(speed,masked)||maskedField(name,masked)||
+         concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
+      else if(!hp||maskedField(hp,masked)||healthReading(hp).uncertain)uncertain='vitalité';
       else if(n.dataset.retired==='1')uncertain='retrait';
       else if(!out){
         if(v===null||!simpleSpeed(speed))uncertain='modificateur';

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { parentPort, workerData } from 'node:worker_threads';
 import { JSDOM } from 'jsdom';
 import { snapshot } from '../tests/archive.mjs';
+import { verifyAuto } from './equipes-auto.mjs';
 
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -122,8 +123,12 @@ async function replay(data, row, navigation) {
     const sample = collect(post, hud);
     if (hud.enhancePost(post, opts) !== sample.cards.length || post.outerHTML !== once)
       throw Error('deuxième lecture différente');
+    const values = !navigation && sample.teams.length
+      ? Array.from(post.querySelectorAll('[data-fdc-team]'), team => team.querySelector('.vitesse'))
+      : null;
     hud.restore(post);
     restore();
+    if (values) verifyAuto(post, hud, row, sample, values);
     return sample;
   } finally { window.close(); }
 }

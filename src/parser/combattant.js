@@ -7,6 +7,10 @@
     if(!head||!visibleMarker(head.name,root)||siegeEngine(head.name.textContent))return;
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
+    if(head.out&&health.after.length&&conditionalDefeat(health.after,root)){
+      head.out=false;
+      head.retired=!!head.crossed;
+    }
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
     // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière
     // est barrée ou si le juge a écrit explicitement un état de défaite.

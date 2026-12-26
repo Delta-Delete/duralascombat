@@ -18,7 +18,7 @@ const batches = [
   { name: 'AUD003', size: 1465, fiches: 82,
     manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
     navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: '6546d9299833f068df6895347a50044ea393e65775ba75350093d3af7b55fd70' },
+    expected: '1ee7f195ebd319a45902bdd1b618bfa88cef9f8185173677bf9de2da5af58e34' },
   { name: 'AUD006', size: 221, fiches: 0,
     manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
     navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
@@ -98,7 +98,22 @@ const additions = new Map([
   ...['p164586','p164939','p165052'].map(id => [id, ['diablotine d', 'K.O (+50/t)', 'Vitesse150 (+50/t)Dégâts150 (+50/t)']]),
   ['p106431', ['sournoiserie c (hélène)', '56Vitesse56Dégâts87', '(+3/tour)']]
 ]);
+// Les références de départ précèdent la lecture des K.O. annotés.
+// Contrôler chaque occurrence, y compris celle absente des anciens relevés.
+const defeats = new Map([
+  ...['p149134','p149139','p149146'].map(id => [id, ["ptchit'zap (tourelle curative)", 'K.O (-1104)']]),
+  ['p165052', ['jahiel rougelame', 'K.O (5104 de base)']]
+]);
+function defeatKey(id) {
+  const change = defeats.get(id);
+  return change && JSON.stringify([change[0], 1]);
+}
 function expectedValue(id, k, field, prev) {
+  if (field === 'ko' && k === defeatKey(id)) {
+    if (prev.ko !== '' || !prev.stats.startsWith(defeats.get(id)[1]))
+      throw Error('État d’origine différent pour ' + id);
+    return '1';
+  }
   const change = additions.get(id);
   if (!change || field !== 'stats' || k !== JSON.stringify([change[0], 1])) return prev[field];
   if (prev.stats !== change[1]) throw Error('Valeur d’origine différente pour ' + id);
@@ -113,6 +128,11 @@ for (const row of rows) {
   const fail = why => issues.add(id + ' • ' + why);
   const {cards, teams, warnings} = isolated;
   const actual = indexed(cards);
+  if (defeats.has(id)) {
+    const card = actual.get(defeatKey(id));
+    if (card?.ko !== '1' || card.retired || !card.stats.startsWith(defeats.get(id)[1]))
+      fail('K.O. annoté non reconnu ou texte altéré');
+  }
   if (forum.skipped ? cards.length || teams.length || warnings.length : JSON.stringify(forum) !== JSON.stringify(isolated))
     fail('écart entre le lecteur et le pilote avec navigation');
   if (snapshots) {

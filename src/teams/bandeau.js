@@ -23,7 +23,7 @@
       ornaments.has(el)&&(' '+key(el.textContent).replace(/[\[\]():,;!?]+/g,' ')+' ').includes(label));
   }
   // Dans les titres collectifs « Les X contre les Y », X et Y ne sont
-  // pas forcément des noms de combattants. Exiger les deux totaux publiés,
+  // pas forcément des noms de combattants. Exiger deux valeurs du même type,
   // dans le bon ordre et chacun immédiatement suivi d'une fiche reconnue.
   function pairedTotals(value,combat){
     const block=value.parentElement,title=block.firstElementChild;
@@ -39,13 +39,17 @@
        ornaments.get(dividers[0])?.attr!=='data-fdc-versus'||
        step(rows[0])!==children.find(n=>is(n,'[data-fdc]'))||
        children.indexOf(rows[0])>children.indexOf(dividers[0]))return false;
+    // Dans ce format sans intitulé standard, seule une paire cohérente
+    // fait preuve. Les deux valeurs sont chiffrées ou toutes deux « auto ».
+    const automatic=key(value.textContent)==='auto';
     for(const [i,row] of rows.entries()){
       // À la seconde lecture, le premier bandeau peut déjà envelopper ses nœuds.
       const state=originals.get(row);
       const speed=state?.value||row,label=state?.nodes[0]||row.previousSibling;
       const start=state?row:label,next=step(row);
       if(!is(speed,fast)||stat(speed)!=='vitesse'||speed.children.length||speed.textContent.length>48||
-         integer(speed.textContent)===null||(state?state.root!==combat:!visibleMarker(speed,combat))||
+         (automatic?key(speed.textContent)!=='auto':integer(speed.textContent)===null)||
+         (state?state.root!==combat:!visibleMarker(speed,combat))||
          label?.nodeType!==3||trim(label.data)!=='vitesse des '+sides[i]||!/:\s*$/.test(label.data)||
          !line(start.previousSibling)||i===1&&step(start,'previousSibling')!==dividers[0]||
          !line(row.nextSibling)||!is(next,'[data-fdc]')||!originals.has(next)||

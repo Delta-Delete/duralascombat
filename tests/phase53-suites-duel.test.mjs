@@ -68,3 +68,19 @@ for(const [name,html] of [
     });
   });
 }
+
+test('Une demande auto dans la puce de la meute conserve tous ses membres',()=>{
+  const auto=pack.replace(team,team.replace('>36<','>auto<'));
+  replayArchive(9771,622100,auto,post=>{
+    const banner=post.querySelector('[data-fdc-team]');
+    assert.equal(banner.dataset.calcul,'auto');
+    assert.equal(banner.querySelector('.vitesse').textContent,'36');
+    assert.equal(post.querySelector('li [data-fdc-team]'),null);
+  },{expected:4});
+  const penalty=auto.replace(unit('Sud',bonus),unit('Sud',bonus,' (-10/tour)'));
+  replayArchive(9771,622100,penalty,post=>{
+    const banner=post.querySelector('[data-fdc-team]');
+    assert.equal(banner.dataset.calcul,'indisponible');
+    assert.equal(banner.querySelector('.vitesse').textContent,'auto');
+  },{expected:4});
+});

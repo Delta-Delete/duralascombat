@@ -5,6 +5,11 @@
     const bar=name.querySelector(strike);
     if(!bar||bar.children.length||concealed(bar,name.parentElement,true)||
        !bar.textContent.trim()||name.textContent.trim()!==bar.textContent.trim())return false;
+    return reportedLosses(hp);
+  }
+  // Ces pertes sont des annotations du juge séparées du zéro d’origine.
+  // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
+  function reportedLosses(hp){
     const value=hp.querySelector(':scope > .fdc-reading'),note=value?.lastChild;
     if(!is(note,'.fdc-note')||!note.children.length||value.childNodes.length!==2||
        value.firstChild.nodeType!==3||value.firstChild.data.trim()!=='0'||concealed(value,hp.parentElement,true))return false;

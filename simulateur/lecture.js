@@ -55,10 +55,16 @@
     let ignorees=0,budget=12000,messages=0,images=0;
     const html=texte.replace(/\[img(?:=[^\]\n]{0,255})?\]([^\[\n]*)\[\/img\]/gi,
       (tout,valeur)=>'<img src="'+sourceImage(valeur)+'">')
-      .replace(/\[(\/?)(\w+|\*)(?:=[^\]\n]{0,255})?\]/g,(tout,fin,nom)=>{
+      .replace(/\[(\/?)(\w+|\*)(?:=([^\]\n]{0,255}))?\]/g,(tout,fin,nom,option)=>{
         const cle=nom.toLowerCase();
         if(!Object.hasOwn(bb,cle))return tout;
         if(!fin&&cle==='url')ignorees++;
+        // Garder la coupure d'une valeur masquée sans réinjecter l'option.
+        if(!fin&&option&&(cle==='size'||cle==='color')){
+          const value=option.trim().replace(/^["']|["']$/g,'').trim();
+          if(cle==='size'?/^[+-]?(?:0+(?:\.0*)?|\.0+)(?:px|em|rem|%)?$/i.test(value):
+             /^(?:transparent|#[\da-f]{3}0|#[\da-f]{6}00)$/i.test(value))return '<font hidden>';
+        }
         return '<'+fin+bb[cle]+'>';
       });
     if((html.match(/<\/?[a-z]/gi)||[]).length>12000)throw Error(complexe);
@@ -203,7 +209,7 @@
         else if(tag==='strong'&&noms.length)dest.className='personnage';
         // N’importer que cette décoration isolée. Elle distingue une ancienne
         // valeur d’une valeur courante, mais ne vaut pas un état « bloqué ».
-        if(/^\s*text-decoration(?:-line)?\s*:\s*line-through;?\s*$/i.test(src.getAttribute('style')||''))
+        if(/(?:^|;)\s*text-decoration(?:-line)?\s*:[^;]*\bline-through\b/i.test(src.getAttribute('style')||''))
           dest.setAttribute('style','text-decoration:line-through');
         if(tag==='div'){
           if(/^center$/i.test(src.getAttribute('align')||''))dest.setAttribute('align','center');

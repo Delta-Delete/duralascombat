@@ -38,7 +38,7 @@
       // Seul le nom et ses PV ont été barrés. La valeur de base ou la
       // variation reste dans l'annotation, jamais dans le total de vitesse.
       if(bareName(name)&&ko(hp.textContent)&&/^\s*:\s*$/.test(sep.data)&&hp.nextSibling===bar.lastChild&&
-         hp.nextSibling?.nodeType===3&&/^\s*\((?:\d+ de base|[+−-]\d+\/t(?:our)?)\)\s*$/i.test(hp.nextSibling.data)&&
+         hp.nextSibling?.nodeType===3&&hp.nextSibling.data.trim().startsWith('(')&&ko(hp.textContent+hp.nextSibling.data)&&
          shell.lastChild===bar&&line(shell.nextSibling)&&is(step(shell),header)&&trim(step(shell).textContent)==='vitesse'&&stat(step(step(shell)))==='vitesse'){
         rememberChildren(root,hp,bar);hp.append(hp.nextSibling);continue;
       }

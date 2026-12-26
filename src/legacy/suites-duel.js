@@ -54,7 +54,8 @@
       let name=step(sep),team;
       if(is(name,'em,i')&&!name.attributes.length&&!name.children.length&&trim(name.textContent)==='vitesse de la meute'){
         const speed=step(name);
-        if(!is(speed,fast)||!iconless(speed)||displayHidden(name)||integer(speed.textContent)===null||range(name,speed).some(line))continue;
+        if(!is(speed,fast)||!iconless(speed)||displayHidden(name)||range(name,speed).some(line)||
+           integer(speed.textContent)===null&&key(speed.textContent)!=='auto')continue;
         team=name;name=step(speed);
       }
       const row=triplet(name);

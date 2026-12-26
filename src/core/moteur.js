@@ -61,6 +61,7 @@
   // @include legacy/reprise.js
   // @include legacy/couleurs.js
   // @include legacy/archives-ciblees.js
+  // @include detection/visibilite.js
   // @include core/lecture.js
   // @include portraits/surcharge.js
   // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.
@@ -71,7 +72,10 @@
     abilityClasses,setAbilityClasses,
     abilityClassesFor:item=>powerClasses.get(ornaments.has(item)&&item.dataset.fdcState||abilityState(item))||''
   }:{};
-  global.DuralasHUD=Object.freeze({...previewAPI,enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+  global.DuralasHUD=Object.freeze({...previewAPI,
+    enhance:(root,options)=>beforeReading(root,options,enhance),
+    enhancePost:(root,options)=>beforeReading(root,options,enhancePost),
+    hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
 
     return window.DuralasHUD;

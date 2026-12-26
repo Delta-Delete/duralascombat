@@ -464,13 +464,33 @@
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
   const downState=/^(?:k\s*\.?\s*o\.?|mort(?:e)?)(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$/i;
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
+  // Accepter une seule précision numérique après un état complet. Le signe
+  // négatif signale une perte. Un nombre positif doit préciser la base.
+  // Les unités, séparateurs de milliers et zéros suivent les règles des PV.
+  function downNote(value){
+    if(zeroHealth(value)||/^(?:t(?:our)?\s*\d+|[+−-]\s*\d+\s*(?:\/\s*t(?:our)?|%))$/i.test(value))return true;
+    const amount=/^([−-])?\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?(\s+de\s+base)?$/i.exec(value);
+    if(!amount||integer(amount[2])===null)return false;
+    const [,loss,,base]=amount;
+    return loss?!base:!!base;
+  }
   function ko(text){
     const s=text.trim().replace(/^0(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*(?:[-–—]\s*)?/i,'')
       .replace(/✟$/,'').trimEnd().replace(/!+$/,'').trim();
     if(downState.test(s))return true;
     const wrapped=/^(?:\(([^()]+)\)|\[([^\[\]]+)\])$/.exec(s);
     if(wrapped)return downState.test((wrapped[1]||wrapped[2]).trim());
-    return /^(?:k\s*\.?\s*o\.?|mort(?:e)?)\s*(?:\(\s*(?:t(?:our)?\s*\d+|[+−-]\s*\d+\s*(?:\/\s*t(?:our)?|%))\s*\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.test(s);
+    const annotated=/^(?:k\s*\.?\s*o\.?|morte?)\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.exec(s);
+    return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
+  }
+
+  // Une parenthèse lue à côté du champ peut conditionner la défaite.
+  // Les effets du tour, barèmes et notes sans condition restent indépendants.
+  function conditionalDefeat(after,root){
+    if(after.some(n=>n.nodeType!==3&&!visibleMarker(n,root)))return false;
+    const note=after.map(n=>n.textContent).join('').trim();
+    return /^\([^()]{1,85}\)$/u.test(note)&&
+      /\b(?:si|s['’]il|en\s+cas|prochain|condition|chance|risque)\b/iu.test(note);
   }
 
   // Le lecteur et le rendu reconnaissent les mêmes flèches. Une flèche en
@@ -488,10 +508,24 @@
       !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
   }
 
-  function healthResult(text,hidden=false){
-    // Un « ? », des points de suspension ou une flèche sans valeur ne
-    // donnent aucune indication sur l'état actuel du combattant.
-    const uncertain=!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text)||hidden&&!ko(text)||
+  // « ??? PV » et « ???/100 » n'indiquent pas la vitalité actuelle.
+  // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
+  // Un point d'interrogation dans une note après la mesure reste une note.
+  function missingHealth(text){
+    if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
+    if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
+    return /^(?:[aà] calculer|inconnue?)(?:\s*(?:pv|vies?|points?\s+de\s+vie))?(?:\s*\/|$)/i.test(text);
+  }
+  function healthResult(text,hidden=false,field){
+    // Même sans barre sur l'ancienne valeur, « 100 ➜ ? » ne permet pas
+    // d'additionner. La flèche seule n'atteste toujours pas une défaite.
+    const arrow=correctionArrow.exec(text);
+    const correction=arrow&&integer(text.slice(0,arrow.index).replace(/(?:pv|vies?|points?\s+de\s+vie)\s*$/i,''))!==null;
+    // « 0 % » peut être arrondi et « 0 - 20 » ne donne pas une
+    // vitalité absolue. Un modificateur de tour entre parenthèses reste distinct.
+    const ambiguousZero=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*(?:%|[−–—-]\s*\d)/i.test(text);
+    const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
+      correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
       /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
   }
@@ -512,6 +546,9 @@
       else if(n.nodeType===1){
         if(n!==hp&&concealed(n,n.parentElement,true)){
           if(n.textContent.trim()){hidden=true;parts.push('')}
+        }else if(is(n,'sub,sup')&&n.textContent.trim()){
+          // Un exposant ou un indice ne complète ni un nombre ni le mot KO.
+          return {text:'',uncertain:true};
         }else if(is(n,strike)){
           if(n.textContent.trim()){
             if(!started)crossed=n;
@@ -530,7 +567,7 @@
       text=oldHealth(crossed)?text.replace(correctionStart,''):'';
     // Une valeur barrée suivie d’une flèche vide ne permet pas de trancher.
     // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
-    return healthResult(text,hidden);
+    return healthResult(text,hidden,hp);
   }
   const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
   const bad=customCards+',[data-fdc-ignore],[contenteditable]:not([contenteditable="false"]),form,script,style,template,.signature,[data-fdc],.FdCBase,.FdCVahresh,.CV56';
@@ -2393,6 +2430,10 @@
     if(!head||!visibleMarker(head.name,root)||siegeEngine(head.name.textContent))return;
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
+    if(head.out&&health.after.length&&conditionalDefeat(health.after,root)){
+      head.out=false;
+      head.retired=!!head.crossed;
+    }
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
     // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière
     // est barrée ou si le juge a écrit explicitement un état de défaite.
@@ -2931,7 +2972,7 @@
       ornaments.has(el)&&(' '+key(el.textContent).replace(/[\[\]():,;!?]+/g,' ')+' ').includes(label));
   }
   // Dans les titres collectifs « Les X contre les Y », X et Y ne sont
-  // pas forcément des noms de combattants. Exiger les deux totaux publiés,
+  // pas forcément des noms de combattants. Exiger deux valeurs du même type,
   // dans le bon ordre et chacun immédiatement suivi d'une fiche reconnue.
   function pairedTotals(value,combat){
     const block=value.parentElement,title=block.firstElementChild;
@@ -2947,13 +2988,17 @@
        ornaments.get(dividers[0])?.attr!=='data-fdc-versus'||
        step(rows[0])!==children.find(n=>is(n,'[data-fdc]'))||
        children.indexOf(rows[0])>children.indexOf(dividers[0]))return false;
+    // Dans ce format sans intitulé standard, seule une paire cohérente
+    // fait preuve. Les deux valeurs sont chiffrées ou toutes deux « auto ».
+    const automatic=key(value.textContent)==='auto';
     for(const [i,row] of rows.entries()){
       // À la seconde lecture, le premier bandeau peut déjà envelopper ses nœuds.
       const state=originals.get(row);
       const speed=state?.value||row,label=state?.nodes[0]||row.previousSibling;
       const start=state?row:label,next=step(row);
       if(!is(speed,fast)||stat(speed)!=='vitesse'||speed.children.length||speed.textContent.length>48||
-         integer(speed.textContent)===null||(state?state.root!==combat:!visibleMarker(speed,combat))||
+         (automatic?key(speed.textContent)!=='auto':integer(speed.textContent)===null)||
+         (state?state.root!==combat:!visibleMarker(speed,combat))||
          label?.nodeType!==3||trim(label.data)!=='vitesse des '+sides[i]||!/:\s*$/.test(label.data)||
          !line(start.previousSibling)||i===1&&step(start,'previousSibling')!==dividers[0]||
          !line(row.nextSibling)||!is(next,'[data-fdc]')||!originals.has(next)||
@@ -3545,6 +3590,10 @@
     const result=(total,reason='')=>({published,members,total,reason,automatic:key(published)==='auto'});
     if(!state?.root||!state.root.contains(team))return result(null,'groupe');
     if(partialArchives.has(state.root))return result(null,'lecture partielle');
+    // Le thème peut aussi cacher une valeur uniquement dans le HUD.
+    // Reprendre une mesure après la construction et sur chaque comparaison.
+    const masked=themeMask(state.root);
+    if(maskedField(team,masked))return result(null,'groupe');
     let uncertain='',sum=0;
     let trailingLoot=false;
     const block=teamScope(team,state.root),scope=calculationScope(team,block,state.root);
@@ -3568,7 +3617,7 @@
         break;
       }
       if(boundary(n)){
-        if(ambiguousBoundary(n,state.root)){uncertain='limite';break}
+        if(ambiguousBoundary(n,state.root)||maskedField(n,masked)){uncertain='limite';break}
         if(block.contains(n)&&internalPlayerDivider(n,team,block))continue;
         break;
       }
@@ -3582,8 +3631,9 @@
       if(!speed||!name){uncertain='fiche';break}
       const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
       const hp=n.querySelector('.fdc-head > .fdc-stats > .vitalité');
-      if(concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
-      else if(!hp||healthReading(hp).uncertain)uncertain='vitalité';
+      if(maskedField(speed,masked)||maskedField(name,masked)||
+         concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
+      else if(!hp||maskedField(hp,masked)||healthReading(hp).uncertain)uncertain='vitalité';
       else if(n.dataset.retired==='1')uncertain='retrait';
       else if(!out){
         if(v===null||!simpleSpeed(speed))uncertain='modificateur';
@@ -3877,6 +3927,11 @@
     const bar=name.querySelector(strike);
     if(!bar||bar.children.length||concealed(bar,name.parentElement,true)||
        !bar.textContent.trim()||name.textContent.trim()!==bar.textContent.trim())return false;
+    return reportedLosses(hp);
+  }
+  // Ces pertes sont des annotations du juge séparées du zéro d’origine.
+  // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
+  function reportedLosses(hp){
     const value=hp.querySelector(':scope > .fdc-reading'),note=value?.lastChild;
     if(!is(note,'.fdc-note')||!note.children.length||value.childNodes.length!==2||
        value.firstChild.nodeType!==3||value.firstChild.data.trim()!=='0'||concealed(value,hp.parentElement,true))return false;
@@ -4747,7 +4802,8 @@
       let name=step(sep),team;
       if(is(name,'em,i')&&!name.attributes.length&&!name.children.length&&trim(name.textContent)==='vitesse de la meute'){
         const speed=step(name);
-        if(!is(speed,fast)||!iconless(speed)||displayHidden(name)||integer(speed.textContent)===null||range(name,speed).some(line))continue;
+        if(!is(speed,fast)||!iconless(speed)||displayHidden(name)||range(name,speed).some(line)||
+           integer(speed.textContent)===null&&key(speed.textContent)!=='auto')continue;
         team=name;name=step(speed);
       }
       const row=triplet(name);
@@ -6394,7 +6450,7 @@
       // Seul le nom et ses PV ont été barrés. La valeur de base ou la
       // variation reste dans l'annotation, jamais dans le total de vitesse.
       if(bareName(name)&&ko(hp.textContent)&&/^\s*:\s*$/.test(sep.data)&&hp.nextSibling===bar.lastChild&&
-         hp.nextSibling?.nodeType===3&&/^\s*\((?:\d+ de base|[+−-]\d+\/t(?:our)?)\)\s*$/i.test(hp.nextSibling.data)&&
+         hp.nextSibling?.nodeType===3&&hp.nextSibling.data.trim().startsWith('(')&&ko(hp.textContent+hp.nextSibling.data)&&
          shell.lastChild===bar&&line(shell.nextSibling)&&is(step(shell),header)&&trim(step(shell).textContent)==='vitesse'&&stat(step(step(shell)))==='vitesse'){
         rememberChildren(root,hp,bar);hp.append(hp.nextSibling);continue;
       }
@@ -7306,6 +7362,89 @@
       refused.delete(root);return cards.length;
     }catch(error){restore(root);throw error}
   }
+  // Un style du forum peut dépendre de la position de la statistique dans
+  // le message. Une fois déplacée dans une carte, elle a déjà perdu ce contexte.
+  // Une sonde ne vit que pendant une série de lectures sans écriture dans le DOM.
+  function themeMask(root,source=false){
+    const doc=root?.ownerDocument,view=doc?.defaultView;
+    if(!root?.isConnected||!view?.getComputedStyle)return;
+    // Un lecteur HTML hors navigateur peut n’avoir ni thème ni moteur de mise en page.
+    if(!view.matchMedia&&!doc.querySelector('style:not([data-duralas-pilote]),link[rel~="stylesheet"]'))return;
+    const cache=new WeakMap();
+    return function masked(node){
+      const path=[];
+      let hidden=false;
+      for(let n=node;n;n=n.parentElement){
+        if(cache.has(n)){hidden=cache.get(n);break}
+        path.push(n);
+        const css=view.getComputedStyle(n);
+        // Les corrections balisées et les styles en ligne ont leur propre
+        // lecteur. Après conversion le HUD barre lui-même les noms K.O.,
+        // mais une vitesse barrée reste impropre à la somme.
+        const crossed=css.textDecorationLine?.includes('line-through')&&
+          !is(n,strike)&&!/line-through/i.test(n.getAttribute('style')||'')&&
+          (source||n.closest('.vitesse')&&!n.closest('[data-retired]'));
+        // display:contents ne crée pas de boîte, mais conserve un texte lisible.
+        if(crossed||css.display==='none'||css.visibility==='hidden'||css.visibility==='collapse'||
+           css.contentVisibility==='hidden'||css.opacity==='0'||css.fontSize==='0px'){
+          hidden=true;
+          break;
+        }
+      }
+      for(const n of path)cache.set(n,hidden);
+      return hidden;
+    };
+  }
+  const themeFields=['strong[class]','font[color]',header,...stats.map(t=>'span.'+t),
+    '.titre','.titre2','.titrerace','.vitesse-equipe','.combat-séparation','.bestiaire-séparation','hr'].join(',');
+  // Identifier aussi les repères sans classe et la partie textuelle des anciens bandeaux.
+  function themeCandidate(el){
+    if(el.matches(themeFields)||is(step(el),vital))return true;
+    if(is(el,'img'))return boundary(el);
+    const text=el.textContent.trim();
+    return text.length<=160&&(/^(?:vitesse\b|[-–—]{2,}\s*(?:contre|versus|vs\.?))/i.test(text)||versus(text));
+  }
+  function outsideReading(el){
+    const zone=el.closest(excluded);
+    if(!zone)return false;
+    // Une ancienne puce non fermée peut contenir le début d’un combat.
+    // readTrapped en extrait les statistiques avant le rendu ordinaire.
+    return !is(zone,liSelector)||zone.closest('ul,ol,'+untouched)||!zone.querySelector(vital);
+  }
+  function beforeReading(root,options,read){
+    const masked=themeMask(root,true);
+    if(!masked||root.closest(excluded)||Array.from(root.querySelectorAll('[data-fdc]')).some(el=>originals.has(el)))
+      return read(root,options);
+    if(masked(root))return 0;
+    const details=[];
+    // Les zones réservées et les attributs natifs ont leurs propres règles.
+    // Ne jamais lancer une réparation d’archive sur un champ caché par le thème.
+    for(const n of root.querySelectorAll(themeFields+',span,em,i,b,strong,img,center,div[align]')){
+      if(!themeCandidate(n)||outsideReading(n)||displayHidden(n))continue;
+      if(masked(n))return 0;
+      for(const child of n.querySelectorAll('*')){
+        if(!child.textContent.trim()||displayHidden(child)||outsideReading(child)||!masked(child))continue;
+        // La fiche du juge propose un détail au survol. Il doit rester
+        // masqué dans sa nouvelle position et ne jamais fournir un total.
+        if(child.closest('.Yeux-Juge .texte-cache'))details.push(child);
+        else return 0;
+      }
+    }
+    const count=read(root,options);
+    if(details.length){
+      const after=themeMask(root);
+      if(details.some(node=>!root.contains(node)||!after(node)))return reject(root);
+    }
+    return count;
+  }
+  function maskedField(el,masked){
+    if(!masked||!el)return false;
+    if(masked(el))return true;
+    for(const child of el.querySelectorAll('*')){
+      if(child.textContent.trim()&&masked(child))return true;
+    }
+    return false;
+  }
   // Une seule lecture du fil d'Ariane par message, même sur les longs tours.
   // Une prévisualisation ultérieure peut appartenir à un autre forum.
   let currentForums;
@@ -7344,7 +7483,10 @@
     abilityClasses,setAbilityClasses,
     abilityClassesFor:item=>powerClasses.get(ornaments.has(item)&&item.dataset.fdcState||abilityState(item))||''
   }:{};
-  global.DuralasHUD=Object.freeze({...previewAPI,enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+  global.DuralasHUD=Object.freeze({...previewAPI,
+    enhance:(root,options)=>beforeReading(root,options,enhance),
+    enhancePost:(root,options)=>beforeReading(root,options,enhancePost),
+    hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
 })(window);
 
     return window.DuralasHUD;
