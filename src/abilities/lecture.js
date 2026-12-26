@@ -8,18 +8,18 @@
     return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
       !label.children.length&&label.attributes.length===1;
   }
-  // Un même libellé peut introduire plusieurs UL. Seules les listes natives
-  // consécutives rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
-  function adjacentAbilities(label,list){
-    const following=[],first=step(list);
+  // Un même libellé peut introduire plusieurs listes ou puces natives. Seules les suites
+  // contiguës rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
+  function adjacentAbilities(label,last,formatted=false){
+    const following=[],first=step(last);
     if(!is(first,'ul,ol,dl.codebox.spoiler,'+liSelector)||!combatDetail(label))return {};
-    const native=n=>is(n,liSelector)&&!displayHidden(n)&&n.textContent.trim()&&
+    const native=n=>is(n,liSelector)&&!displayHidden(n)&&!n.matches(reservedZones)&&!unsafe([n])&&n.textContent.trim()&&
       !n.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,'+reservedZones);
     const plain=n=>is(n,'ul')&&!n.attributes.length&&n.children.length&&
       Array.from(n.childNodes).every(v=>is(v,'br')||v.nodeType===3&&!v.data.trim()||native(v))&&!unsafe([n]);
     let cursor=first;
-    if(plain(list)){
-      while(following.length<60&&plain(cursor)){
+    if(formatted||plain(last)||native(last)){
+      while(following.length<60&&(plain(cursor)||native(cursor))){
         following.push(cursor);
         cursor=step(cursor);
       }
@@ -129,7 +129,11 @@
     const written=archiveTextRows(label,first,title);
     if(written)return written;
     const old=oldList(label,first,title);
-    if(old)return old;
+    if(old){
+      if(combat&&title!=='bonus'&&old.rows&&!old.list&&!old.rows.some(r=>r.source))
+        return {...old,...adjacentAbilities(label,old.last,true)};
+      return old;
+    }
     const mixed=archiveMixedRows(label,first,title);
     if(mixed)return mixed;
     const explicitArchive=archiveExplicitRows(label,first,title);
@@ -201,7 +205,8 @@
          !end.querySelector('.bestiaire-champ,.combat-séparation,.bestiaire-séparation,.titre2,.titrerace')){
         loose.push(...range(last.nextSibling,end));last=end;
       }
-      return {label,last,loose,none:false,preface};
+      const continuation=combat&&!direct&&title!=='bonus'?adjacentAbilities(label,last):{};
+      return {label,last,loose,none:false,preface,...continuation};
     }
     // Une ancienne liste de texte ou de balises invalides reste à sa place, titre compris.
     // On ne redessine alors que les trois valeurs vérifiées.

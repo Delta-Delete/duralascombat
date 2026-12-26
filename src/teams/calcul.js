@@ -42,6 +42,16 @@
     }
     return true;
   }
+  // Un « Contre » caché ou cité ne doit pas valider une somme tronquée.
+  // Les marqueurs ajoutés par le HUD exigent la trace de leur création.
+  function ambiguousBoundary(n,root){
+    if(n?.nodeType!==1||is(n,'.signature,.post-signature,.signature_div'))return false;
+    if(is(n,'[data-fdc-team]')&&!originals.has(n))return true;
+    if(is(n,'[data-fdc-camp],[data-fdc-versus]')&&!ornaments.has(n))return true;
+    if(concealed(n,root,true)||n.closest('[data-fdc-ignore],s,strike,del'))return true;
+    return Array.from(n.querySelectorAll('*')).some(child=>
+      concealed(child,n,true)||is(child,'[data-fdc-ignore],s,strike,del'));
+  }
   function internalPlayerDivider(n,team,scope){
     // Une ligne vide entre deux joueurs n'est pas le « Versus » suivant.
     // L'exception demande un bandeau de joueurs, des cartes complètes entre les deux
@@ -81,12 +91,18 @@
         // Un butin non reconnu ne doit jamais valider une somme partielle.
         for(const after of following(n,teamScope(team,state.root))){
           if(is(after,'[data-fdc]')){uncertain='limite';break}
-          if(boundary(after)&&!is(after,'u,b'))break;
+          if(boundary(after)&&!is(after,'u,b')){
+            if(ambiguousBoundary(after,state.root))uncertain='limite';
+            break;
+          }
         }
         break;
       }
-      if(internalPlayerDivider(n,team,scope))continue;
-      if(boundary(n))break;
+      if(boundary(n)){
+        if(ambiguousBoundary(n,state.root)){uncertain='limite';break}
+        if(internalPlayerDivider(n,team,scope))continue;
+        break;
+      }
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&
          n.children.length===1&&is(n.firstElementChild,'img'))continue;
       if(skip(n))continue;

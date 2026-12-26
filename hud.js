@@ -10,10 +10,23 @@
     '[contenteditable]:not([contenteditable="false"])','.signature','.sig','.postprofile',
     '.quote','.quotecontent','.spoiler','.post-signature','.signature_div','.postprofile-info','.bestiaire-fiche','.fiche-personnage','.profil','.codebox','.code','.spoiler_content','.FdCCode',
   ].join(',');
-  const excluded = [reservedZones,
-    '.FdCBase','.FdCVahresh','.CV56','.dr56','[data-fdc]','[data-fdc-team]',
-    '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale','[data-fdc-ignore]'
+  const untouched = [reservedZones,
+    '.FdCBase','.FdCVahresh','.CV56','.dr56','[data-fdc]','[data-fdc-team]','[data-fdc-ignore]'
   ].join(',');
+  const excluded = [untouched,
+    '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale'
+  ].join(',');
+  function displayHidden(el){
+    for(let n=el;n;n=n.parentElement){
+      if(n.hasAttribute('hidden')||n.hasAttribute('inert')||/^true$/i.test(n.getAttribute('aria-hidden')||'')||
+         /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i.test(n.getAttribute('style')||''))return true;
+    }
+    return false;
+  }
+  // Un lien d’annuaire cité ou copié par un membre ne qualifie pas le sujet.
+  const navigationLink=n=>!n.closest('.postbody,'+excluded)&&!displayHidden(n);
+  // Même sélection avant les téléchargements et après le retour du réseau.
+  const eligiblePost=n=>!n.parentElement.closest('.postbody')&&!n.closest(excluded)&&!displayHidden(n);
   // Un lien de navigation, de sujet ou de pagination ne fait foi que sur ce forum.
   function cheminInterne(lien){
     try{
@@ -24,7 +37,8 @@
   function filsAriane(doc){
     const fils=[];
     for(const nav of doc.querySelectorAll('span.nav')){
-      if(nav.closest('.postbody,'+reservedZones))continue;
+      // Un thème mobile peut masquer le fil sans changer de section.
+      if(nav.closest('.postbody,'+excluded))continue;
       const forums=[];
       for(const lien of nav.querySelectorAll('a[href]')){
         const id=/^\/f(\d+)(?:p\d+)?(?:[-/]|$)/.exec(cheminInterne(lien))?.[1];
@@ -35,7 +49,8 @@
     return fils;
   }
   function typePage(){
-    if(window.DuralasHUD||document.querySelector('[data-duralas-pilote]')||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
+    if(window.DuralasHUD||document.head.querySelector('[data-duralas-pilote]')||
+       new URLSearchParams(location.search).get('hud')==='off'||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
     const fils=filsAriane(document);
     if(fils.some(fil=>fil.some(id=>['2','67','46','342'].includes(id))))return;
     // Un désaccord sur f332 ne doit pas convertir une annonce comme un combat.
@@ -65,13 +80,14 @@
       const r=await fetch(chemin,{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
       if(!r.ok)return false;
       const page=new DOMParser().parseFromString(await r.text(),'text/html');
-      const liens=Array.from(page.querySelectorAll('a.topictitle[href]'));
+      const liens=Array.from(page.querySelectorAll('a.topictitle[href]')).filter(navigationLink);
       if(!liens.length||signal.aborted)return false;
       const trouves=liens.filter(lien=>idSujet(cheminInterne(lien))===sujet);
       if(trouves.length)return trouves.length===1&&entreeOrdinaire(trouves[0]);
       for(const lien of page.querySelectorAll('a[href]')){
         const suite=cheminInterne(lien);
         if(!/^\/f332p[1-9]\d*-fiche-de-statistiques$/.test(suite)||pages.has(suite))continue;
+        if(!navigationLink(lien))continue;
         if(pages.size===maximum){incomplet=true;break}
         pages.add(suite);
       }
@@ -88,18 +104,17 @@
   }
   function captureCandidate(post){
     if(!post.querySelector('div.vitalité'))return false;
-    const allowed=n=>!n.closest(excluded+',[hidden],[inert],[aria-hidden="true"]');
+    const allowed=n=>!n.closest(excluded)&&!displayHidden(n);
     return captureMarkers(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
       Array.from(post.querySelectorAll('div.'+stat)).filter(n=>allowed(n)&&!n.closest('li,ul,ol')).length===2);
   }
   // Préfiltre avant les requêtes. Le lecteur garde la décision finale,
   // notamment pour les anciens combattants imbriqués dans une capacité.
   function candidat(fiche){
-    const interdit=reservedZones+',[hidden],[inert],[aria-hidden="true"],[data-fdc-ignore]';
     for(const post of document.querySelectorAll('.postbody')){
-      if(post.closest(interdit)||post.parentElement.closest('.postbody'))continue;
+      if(!eligiblePost(post))continue;
       const contient=(selecteur,test)=>Array.from(post.querySelectorAll(selecteur))
-        .some(n=>!n.closest(interdit)&&(!test||test(n)));
+        .some(n=>!n.closest(untouched)&&!displayHidden(n)&&(!test||test(n)));
       if(fiche&&post.matches('div.postbody')&&contient('.titre'))return true;
       const vitalite=contient('strong.vitalité,span.vitalité');
       if(vitalite&&contient('.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe'))return true;
@@ -375,15 +390,18 @@
     if(concealed(hp,hp.parentElement,true))return {text:'',uncertain:true};
     if(!hp.children.length)return {text:hp.textContent.trim(),uncertain:false};
     const parts=[''],pending=[hp];
-    let revised=false;
+    let revised=false,hidden=false;
     while(pending.length){
       const n=pending.pop();
       if(n.nodeType===3)parts[parts.length-1]+=n.data;
       else if(n.nodeType===1){
         if(n!==hp&&concealed(n,n.parentElement,true)){
-          if(n.textContent.trim())parts.push('');
+          if(n.textContent.trim()){hidden=true;parts.push('')}
         }else if(is(n,strike)){
           if(!parts[0].trim()&&integer(n.textContent)!==null)revised=true;
+          if(n.textContent.trim())parts.push('');
+        }else if(is(n,'br,img,hr')){
+          parts.push('');
         }else{
           for(let c=n.lastChild;c;c=c.previousSibling)pending.push(c);
         }
@@ -392,7 +410,9 @@
     const visible=parts.map(s=>s.trim()).filter(Boolean);
     let text=visible.length===1?visible[0]:'';
     if(revised)text=text.replace(/^→\s*/,'');
-    const uncertain=parts.length>1&&!ko(text);
+    // Une ancienne valeur barrée seule n'indique ni un vivant ni un K.O.
+    // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
+    const uncertain=visible.length!==1||hidden&&!ko(text);
     return {text:uncertain?'':text,uncertain};
   }
   const separator=n=>n?.nodeType===3 && /^\s*\[(?:\s*=){2,}\s*\]\s*$/.test(n.data);
@@ -731,6 +751,14 @@
     }
     return parts;
   }
+  // Un intitulé en italique ne doit pas masquer un état écrit en fin de ligne.
+  // Garder les nœuds du forum et le comportement initial sans mention explicite.
+  function oldFormattedRow(parts,unknown=false){
+    const value=legacyTextEntry(parts.map(n=>n.textContent).join(''));
+    if(!value||value.unknown||value.note)return {parts,unknown};
+    const {text,...flags}=value;
+    return {parts,...flags};
+  }
   // Ne rattacher que des lignes complètes. Un spoiler, une autre fiche ou
   // une annotation libre reste en dehors de la liste et de son calcul.
   function oldList(label,first,title){
@@ -753,24 +781,24 @@
         if((!plain&&!struck)||(struck&&desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
         const parts=plain||[head,desc];
         last=parts.at(-1);
-        rows.push({parts,used:struck});
+        rows.push(struck?{parts,used:true}:oldFormattedRow(parts));
       }
       const next=step(last);
-      if(next?.nodeType===3&&/^\s*\*Livre magique\s*$/i.test(next.data)&&oldBonusSpoiler(step(next)))return;
+      if(next?.nodeType===3&&/^\s*\*\s*Livre magique\s*$/i.test(next.data)&&oldBonusSpoiler(step(next)))return;
       return {label,last,rows};
     }
     if(oldDescription(first,first?.nextSibling)){
       let tag=first;
       while(oldDescription(tag,tag?.nextSibling)&&rows.length<60){
         const parts=oldRow(tag);if(!parts)break;
-        rows.push({parts});last=parts.at(-1);tag=step(last);
+        rows.push(oldFormattedRow(parts));last=parts.at(-1);tag=step(last);
       }
       // Capture avec des libellés en italique jusqu'au séparateur textuel.
       // L'état de ces compétences n'est pas renseigné.
       if(rows.length&&tag?.nodeType===3&&/^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(tag.data)&&
          line(tag.previousSibling)&&line(tag.nextSibling)&&captureProof(label.closest('.postbody'))&&
          rows.every(r=>r.parts.length===2&&r.parts[1]?.nodeType===3&&/^\s*:\s*\S/.test(r.parts[1].data))){
-        return {label,last,rows:rows.map(r=>({...r,unknown:true}))};
+        return {label,last,rows:rows.map(r=>oldFormattedRow(r.parts,true))};
       }
       const nextActor=bareName(tag)&&stat(step(tag))==='vitalité';
       if(rows.length&&(!tag||nextActor||boundary(tag)||is(tag,header)&&lootHeading.test(tag.textContent)||is(tag,'.clear,.signature_div')))
@@ -781,7 +809,7 @@
       let n=first;
       while(is(n,'i,em')&&!n.attributes.length&&!n.children.length&&/^[^:]{1,90}:\s*\S/.test(n.textContent)&&
             (!n.nextSibling||line(n.nextSibling))&&rows.length<60){
-        rows.push({parts:[n]});last=n;n=step(n);
+        rows.push(oldFormattedRow([n]));last=n;n=step(n);
       }
       if(rows.length&&(!n||bareName(n)||boundary(n)||is(n,header)&&lootHeading.test(n.textContent)||is(n,'.clear,.signature_div')))
         return {label,last,rows};
@@ -977,7 +1005,7 @@
         if(rows.length&&terminal(step(at)))break;
         return;
       }
-      if(safeNative(at)){rows.push({li:at.cloneNode(true)});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
+      if(safeNative(at)){rows.push({native:at});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
       const ns=[];let n=at;
       while(n&&!line(n)){
         if(ns.length>40)return;
@@ -1008,6 +1036,10 @@
     }
     if(!proof||!rows.length||rows.length>60||!last||rows.some(r=>r.none)&&rows.length!==1)return;
     if(rows[0].none)return {label,last,none:true};
+    // Une suite de puces natives est lue plus bas, sans la limite de 60
+    // lignes des archives. Ne pas cloner leurs liens et événements en cas de mélange.
+    if(rows.every(r=>r.native))return;
+    if(rows.some(r=>r.native))return {label,last,rows:rows.map(r=>({native:r.native||r.li})),none:false};
     ul.append(...rows.map(r=>r.li));
     return {label,last,list:ul,none:false};
   }
@@ -1083,18 +1115,18 @@
     return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
       !label.children.length&&label.attributes.length===1;
   }
-  // Un même libellé peut introduire plusieurs UL. Seules les listes natives
-  // consécutives rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
-  function adjacentAbilities(label,list){
-    const following=[],first=step(list);
+  // Un même libellé peut introduire plusieurs listes ou puces natives. Seules les suites
+  // contiguës rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
+  function adjacentAbilities(label,last,formatted=false){
+    const following=[],first=step(last);
     if(!is(first,'ul,ol,dl.codebox.spoiler,'+liSelector)||!combatDetail(label))return {};
-    const native=n=>is(n,liSelector)&&!displayHidden(n)&&n.textContent.trim()&&
+    const native=n=>is(n,liSelector)&&!displayHidden(n)&&!n.matches(reservedZones)&&!unsafe([n])&&n.textContent.trim()&&
       !n.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,'+reservedZones);
     const plain=n=>is(n,'ul')&&!n.attributes.length&&n.children.length&&
       Array.from(n.childNodes).every(v=>is(v,'br')||v.nodeType===3&&!v.data.trim()||native(v))&&!unsafe([n]);
     let cursor=first;
-    if(plain(list)){
-      while(following.length<60&&plain(cursor)){
+    if(formatted||plain(last)||native(last)){
+      while(following.length<60&&(plain(cursor)||native(cursor))){
         following.push(cursor);
         cursor=step(cursor);
       }
@@ -1204,7 +1236,11 @@
     const written=archiveTextRows(label,first,title);
     if(written)return written;
     const old=oldList(label,first,title);
-    if(old)return old;
+    if(old){
+      if(combat&&title!=='bonus'&&old.rows&&!old.list&&!old.rows.some(r=>r.source))
+        return {...old,...adjacentAbilities(label,old.last,true)};
+      return old;
+    }
     const mixed=archiveMixedRows(label,first,title);
     if(mixed)return mixed;
     const explicitArchive=archiveExplicitRows(label,first,title);
@@ -1276,7 +1312,8 @@
          !end.querySelector('.bestiaire-champ,.combat-séparation,.bestiaire-séparation,.titre2,.titrerace')){
         loose.push(...range(last.nextSibling,end));last=end;
       }
-      return {label,last,loose,none:false,preface};
+      const continuation=combat&&!direct&&title!=='bonus'?adjacentAbilities(label,last):{};
+      return {label,last,loose,none:false,preface,...continuation};
     }
     // Une ancienne liste de texte ou de balises invalides reste à sa place, titre compris.
     // On ne redessine alors que les trois valeurs vérifiées.
@@ -1673,6 +1710,7 @@
           const saved=originals.get(wrap).saved;
           saved.push([ul,Array.from(ul.childNodes)]);
           for(const extra of card.following){
+            if(is(extra,liSelector)){ul.append(extra);continue}
             const children=Array.from(extra.childNodes);
             saved.push([extra,children]);
             ul.append(...children);
@@ -1807,23 +1845,21 @@
   const combatTitle=/\b(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)\b/i;
   // « Contre » existe aussi dans les titres de récit. Exiger les deux noms
   // publiés de part et d'autre lorsqu'il s'agit du seul indice.
-  function versusNames(title,root){
-    const sides=key(title.textContent).split(/\s+contre\s+/i);
+  function versusNames(title,root,cards){
+    const sides=key(title.textContent).split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
     if(sides.length!==2||sides.some(s=>!s||s.length>96))return false;
     const names=new Set();
-    for(const hp of root.querySelectorAll(vital)){
+    if(cards){
+      for(const card of cards){
+        const name=card.querySelector('.fdc-head > strong');
+        if(name)names.add(key(name.textContent));
+      }
+    }else for(const hp of root.querySelectorAll(vital)){
       const n=hp.previousElementSibling;
       if(!active(hp)||concealed(hp,root)||!bareName(n)||!active(n)||step(n)!==hp)continue;
       names.add(key(n.textContent));
     }
-    return names.size>=2&&sides.every(s=>names.has(s.replace(/^@/,'')))&&sides[0]!==sides[1];
-  }
-  function displayHidden(el){
-    for(let n=el;n;n=n.parentElement){
-      if(n.hasAttribute('hidden')||n.hasAttribute('inert')||n.getAttribute('aria-hidden')==='true'||
-         /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i.test(n.getAttribute('style')||''))return true;
-    }
-    return false;
+    return names.size>=2&&sides.every(s=>names.has(s))&&sides[0]!==sides[1];
   }
   const active=n=>!n.closest(excluded)&&!displayHidden(n);
   const legacyRule='.bestiaire-séparation';
@@ -1932,7 +1968,7 @@
   }
   function decorateTitle(el,cards){
     if(!active(el)||
-       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&/\scontre\s/i.test(el.textContent))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());
@@ -2233,6 +2269,16 @@
     }
     return true;
   }
+  // Un « Contre » caché ou cité ne doit pas valider une somme tronquée.
+  // Les marqueurs ajoutés par le HUD exigent la trace de leur création.
+  function ambiguousBoundary(n,root){
+    if(n?.nodeType!==1||is(n,'.signature,.post-signature,.signature_div'))return false;
+    if(is(n,'[data-fdc-team]')&&!originals.has(n))return true;
+    if(is(n,'[data-fdc-camp],[data-fdc-versus]')&&!ornaments.has(n))return true;
+    if(concealed(n,root,true)||n.closest('[data-fdc-ignore],s,strike,del'))return true;
+    return Array.from(n.querySelectorAll('*')).some(child=>
+      concealed(child,n,true)||is(child,'[data-fdc-ignore],s,strike,del'));
+  }
   function internalPlayerDivider(n,team,scope){
     // Une ligne vide entre deux joueurs n'est pas le « Versus » suivant.
     // L'exception demande un bandeau de joueurs, des cartes complètes entre les deux
@@ -2272,12 +2318,18 @@
         // Un butin non reconnu ne doit jamais valider une somme partielle.
         for(const after of following(n,teamScope(team,state.root))){
           if(is(after,'[data-fdc]')){uncertain='limite';break}
-          if(boundary(after)&&!is(after,'u,b'))break;
+          if(boundary(after)&&!is(after,'u,b')){
+            if(ambiguousBoundary(after,state.root))uncertain='limite';
+            break;
+          }
         }
         break;
       }
-      if(internalPlayerDivider(n,team,scope))continue;
-      if(boundary(n))break;
+      if(boundary(n)){
+        if(ambiguousBoundary(n,state.root)){uncertain='limite';break}
+        if(internalPlayerDivider(n,team,scope))continue;
+        break;
+      }
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&
          n.children.length===1&&is(n.firstElementChild,'img'))continue;
       if(skip(n))continue;
@@ -4932,7 +4984,7 @@
       verifier(style.sheet?.cssRules?.length);
       let total=0;
       for(const post of document.querySelectorAll('.postbody')){
-        if(post.parentElement.closest('.postbody'))continue;
+        if(!eligiblePost(post))continue;
         visites.push(post);
         total+=hud.enhancePost(post,{fiche});
       }

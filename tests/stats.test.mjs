@@ -339,3 +339,54 @@ test('Abigaël • l’arme intouchable à 0/0/0 reste en jeu', () => {
   checkStatus(weapon, {out: false, total: '34'});
   checkStatus(weapon.replace(stat('Dégâts', '0'), stat('Absorption', '0')), {out: false, total: '34'});
 });
+
+for (const hp of ['<s>145</s>', '<span><del>0</del></span>', '<strike>KO</strike>',
+  'K<s>123</s>O', 'K<br>O', 'K<img alt="valeur">O', 'K<span hidden>33</span>O']) {
+  test('Vitalité sans valeur courante ou fragmentée • ' + hp, () => {
+    checkStatus(fighter({hp}), {out: false, total: 'auto'});
+    checkStatus(fighter({hp}), {out: false, total: 'auto', value: '888'});
+  });
+}
+for (const [hp, out] of [
+  ['<s>0</s> 120', false], ['<del>120</del> → 0', true], ['<strike>120</strike><br>KO', true],
+  ['<s>120</s><br>140', false], ['<b>K.</b><i>O.</i>', true], ['<s>120</s> → KO si échec', false]
+]) {
+  test('Vitalité corrigée sans ambiguïté • ' + hp, () => {
+    checkStatus(fighter({hp}), {out, total: out ? '34' : '57'});
+  });
+}
+
+for (const marker of [
+  '<hr hidden>', '<div hidden class="combat-séparation">Contre</div>',
+  '<span style="display:none">Versus</span>', '<i style="opacity:0">Contre</i>',
+  '<div class="bestiaire-séparation" style="visibility:hidden">Contre</div>',
+  '<span class="spoiler">Contre</span>', '<span class="quote">Contre</span>',
+  '<b class="ny-carte-tcg">VS</b>', '<span data-fdc-ignore>Contre</span>',
+  '<span class="blur">Contre</span>', '<img alt="VS" hidden>', '<em><i hidden>Contre</i></em>',
+  '<i aria-hidden="true">VS</i>', '<span><em><span class="spoiler">Contre</span></em></span>',
+  '<span data-fdc-camp="1">Faux</span>', '<span data-fdc-versus="1">Faux</span>'
+]) {
+  test('Limite cachée ou non attestée • ' + marker, () => {
+    for (const value of ['auto','999']) {
+      const first = banner(value) + alpha + '<br>' + marker + beta;
+      check({source: title + duel(first), cards: 3, totals: [value, '100'], inspect(post, result) {
+        assert.equal(result.total, null);
+        assert.equal(result.reason, 'limite');
+      }});
+    }
+  });
+}
+
+test('Un attribut de bandeau isolé ne délimite pas le camp', () => {
+  const marker = '<span data-fdc-team="1">Faux</span>';
+  const post = document.createElement('div');
+  post.className = 'postbody';
+  post.innerHTML = title + duel(banner() + alpha + '<br>' + marker + beta);
+  document.body.replaceChildren(post);
+  const original = post.innerHTML;
+  assert.equal(hud.enhancePost(post), 3);
+  assert.equal(hud.compare(post.querySelector('[data-fdc-team]')).total, null);
+  assert.equal(post.querySelector('[data-fdc-team] .vitesse').textContent, 'auto');
+  hud.restore(post);
+  assert.equal(post.innerHTML, original);
+});

@@ -10,7 +10,8 @@
     "build": "node scripts/build.mjs",
     "source": "node scripts/build.mjs --line",
     "test": "node --test --test-reporter=spec tests/*.test.mjs",
-    "check": "node scripts/build.mjs --check && npm test",
+    "check": "node scripts/build.mjs --check && npm test && node scripts/test-chrome.mjs",
+    "test:chrome": "node scripts/test-chrome.mjs --required",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs"
   }

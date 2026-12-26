@@ -58,7 +58,7 @@
       verifier(style.sheet?.cssRules?.length);
       let total=0;
       for(const post of document.querySelectorAll('.postbody')){
-        if(post.parentElement.closest('.postbody'))continue;
+        if(!eligiblePost(post))continue;
         visites.push(post);
         total+=hud.enhancePost(post,{fiche});
       }

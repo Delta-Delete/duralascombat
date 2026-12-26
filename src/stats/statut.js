@@ -17,15 +17,18 @@
     if(concealed(hp,hp.parentElement,true))return {text:'',uncertain:true};
     if(!hp.children.length)return {text:hp.textContent.trim(),uncertain:false};
     const parts=[''],pending=[hp];
-    let revised=false;
+    let revised=false,hidden=false;
     while(pending.length){
       const n=pending.pop();
       if(n.nodeType===3)parts[parts.length-1]+=n.data;
       else if(n.nodeType===1){
         if(n!==hp&&concealed(n,n.parentElement,true)){
-          if(n.textContent.trim())parts.push('');
+          if(n.textContent.trim()){hidden=true;parts.push('')}
         }else if(is(n,strike)){
           if(!parts[0].trim()&&integer(n.textContent)!==null)revised=true;
+          if(n.textContent.trim())parts.push('');
+        }else if(is(n,'br,img,hr')){
+          parts.push('');
         }else{
           for(let c=n.lastChild;c;c=c.previousSibling)pending.push(c);
         }
@@ -34,6 +37,8 @@
     const visible=parts.map(s=>s.trim()).filter(Boolean);
     let text=visible.length===1?visible[0]:'';
     if(revised)text=text.replace(/^→\s*/,'');
-    const uncertain=parts.length>1&&!ko(text);
+    // Une ancienne valeur barrée seule n'indique ni un vivant ni un K.O.
+    // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
+    const uncertain=visible.length!==1||hidden&&!ko(text);
     return {text:uncertain?'':text,uncertain};
   }

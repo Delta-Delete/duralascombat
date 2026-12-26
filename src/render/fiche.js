@@ -134,6 +134,7 @@
           const saved=originals.get(wrap).saved;
           saved.push([ul,Array.from(ul.childNodes)]);
           for(const extra of card.following){
+            if(is(extra,liSelector)){ul.append(extra);continue}
             const children=Array.from(extra.childNodes);
             saved.push([extra,children]);
             ul.append(...children);

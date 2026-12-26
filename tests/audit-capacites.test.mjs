@@ -224,3 +224,61 @@ for (const [label, extra] of [
     }, {expected: 2});
   });
 }
+
+for (const [label, html, state] of [
+  ['Bloquée', '<br>' + guard, 'blocked'],
+  ['Volée', '<br><i>Riposte</i> : Une fois. [Volée]', 'stolen'],
+  ['Imblocable utilisée', '<br><em>Riposte : Une fois. [Imblocable] [Utilisée]</em>', 'shield-used'],
+  ['Inactif', '<br>* <em>Voix</em> : Silence. [Inactif]', 'inactive'],
+  ['État initial sans mention', '<br>* <em>Voix</em> : Silence.', 'normal']
+]) {
+  test('Ancienne mise en italique • ' + label, () => {
+    checkDuel(duel(html), items => {
+      assert.equal(items.length, 1);
+      assert.equal(items[0].dataset.fdcState, state);
+    });
+  });
+}
+
+const armor = '<li class="capacité_spéciale bloquée">Armure</li>';
+const list = text => '<ul>' + text + '</ul>';
+for (const [label, html, states] of [
+  ['deux puces nues', armor + native, ['blocked', 'stolen']],
+  ['liste puis puce', list(armor) + '<br>' + native, ['blocked', 'stolen']],
+  ['puce puis liste', armor + '<br>' + list(native), ['blocked', 'stolen']],
+  ['listes séparées par une puce', list(armor) + native + list(armor), ['blocked', 'stolen', 'blocked']],
+  ['puce après une étoile', '<br>' + guard + '<br>' + native, ['blocked', 'stolen']],
+  ['liste après une étoile', '<br>' + guard + '<br>' + list(native), ['blocked', 'stolen']],
+  ['61 puces du forum', armor.repeat(60) + native, [...Array(60).fill('blocked'), 'stolen']]
+]) {
+  test('Capacités successives • ' + label, () => {
+    let source;
+    replayArchive(9777, 55555, (document, id) => {
+      const post = message(document, duel(html), id);
+      source = [...post.querySelectorAll('li')];
+      return post;
+    }, (post, [a, b]) => {
+      const rendered = [...a.querySelectorAll('li')];
+      assert.deepEqual(rendered.map(n => n.dataset.fdcState), states);
+      assert.ok(!post.querySelector('[data-fdc-anomalies]'));
+      assert.ok(!b.querySelector('li'));
+      source.forEach((node, i) => assert.ok(rendered[rendered.length - source.length + i] === node));
+      assert.equal(post.querySelector('[data-fdc-team] .vitesse')?.textContent, '31');
+    }, {expected: 2});
+  });
+}
+
+for (const [label, gap] of [
+  ['texte', 'Le groupe reprend la route.'],
+  ['malus', '<span class="bestiaire-champ">Malus</span> :'],
+  ['spoiler', spoiler('Apparence', 'Description du lieu.')]
+]) {
+  test('Capacités successives • le rattachement s’arrête devant ' + label, () => {
+    replayArchive(9777, 55555, duel(armor + '<br>' + gap + '<br>' + list(native)), (post, [a]) => {
+      assert.equal(a.querySelectorAll('li').length, 1);
+      assert.ok(post.innerHTML.includes(list(native)));
+      assert.ok(post.innerHTML.includes(gap));
+      assert.equal(a.dataset.partial === '1', label === 'spoiler');
+    }, {expected: 2});
+  });
+}

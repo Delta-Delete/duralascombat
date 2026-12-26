@@ -8,7 +8,8 @@
   function filsAriane(doc){
     const fils=[];
     for(const nav of doc.querySelectorAll('span.nav')){
-      if(nav.closest('.postbody,'+reservedZones))continue;
+      // Un thème mobile peut masquer le fil sans changer de section.
+      if(nav.closest('.postbody,'+excluded))continue;
       const forums=[];
       for(const lien of nav.querySelectorAll('a[href]')){
         const id=/^\/f(\d+)(?:p\d+)?(?:[-/]|$)/.exec(cheminInterne(lien))?.[1];
@@ -19,7 +20,8 @@
     return fils;
   }
   function typePage(){
-    if(window.DuralasHUD||document.querySelector('[data-duralas-pilote]')||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
+    if(window.DuralasHUD||document.head.querySelector('[data-duralas-pilote]')||
+       new URLSearchParams(location.search).get('hud')==='off'||/^\/t556(?:p\d+)?(?:[-/]|$)/.test(location.pathname))return;
     const fils=filsAriane(document);
     if(fils.some(fil=>fil.some(id=>['2','67','46','342'].includes(id))))return;
     // Un désaccord sur f332 ne doit pas convertir une annonce comme un combat.

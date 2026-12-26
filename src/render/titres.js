@@ -4,23 +4,21 @@
   const combatTitle=/\b(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)\b/i;
   // « Contre » existe aussi dans les titres de récit. Exiger les deux noms
   // publiés de part et d'autre lorsqu'il s'agit du seul indice.
-  function versusNames(title,root){
-    const sides=key(title.textContent).split(/\s+contre\s+/i);
+  function versusNames(title,root,cards){
+    const sides=key(title.textContent).split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
     if(sides.length!==2||sides.some(s=>!s||s.length>96))return false;
     const names=new Set();
-    for(const hp of root.querySelectorAll(vital)){
+    if(cards){
+      for(const card of cards){
+        const name=card.querySelector('.fdc-head > strong');
+        if(name)names.add(key(name.textContent));
+      }
+    }else for(const hp of root.querySelectorAll(vital)){
       const n=hp.previousElementSibling;
       if(!active(hp)||concealed(hp,root)||!bareName(n)||!active(n)||step(n)!==hp)continue;
       names.add(key(n.textContent));
     }
-    return names.size>=2&&sides.every(s=>names.has(s.replace(/^@/,'')))&&sides[0]!==sides[1];
-  }
-  function displayHidden(el){
-    for(let n=el;n;n=n.parentElement){
-      if(n.hasAttribute('hidden')||n.hasAttribute('inert')||n.getAttribute('aria-hidden')==='true'||
-         /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i.test(n.getAttribute('style')||''))return true;
-    }
-    return false;
+    return names.size>=2&&sides.every(s=>names.has(s))&&sides[0]!==sides[1];
   }
   const active=n=>!n.closest(excluded)&&!displayHidden(n);
   const legacyRule='.bestiaire-séparation';
@@ -129,7 +127,7 @@
   }
   function decorateTitle(el,cards){
     if(!active(el)||
-       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&/\scontre\s/i.test(el.textContent))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());

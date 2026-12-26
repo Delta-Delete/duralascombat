@@ -97,14 +97,14 @@ function checkStates(card, archived) {
   const rows = [...card.querySelectorAll('li')];
   assert.deepEqual(rows.map(row => row.querySelector('em').textContent), ['Vigilance', 'Visée']);
   assert.deepEqual(rows.map(row => row.getAttribute('data-fdc-state')),
-    archived ? [null, 'used'] : ['normal', 'normal']);
+    [archived ? null : 'normal', 'used']);
   assert.deepEqual(rows.map(row => row.getAttribute('data-fdc-legacy-state')),
     archived ? ['unknown', null] : [null, null]);
   assert.ok(rows[1].textContent.includes('[utilisée]'));
 }
 
 for (const [topic, id] of vynotyx) {
-  test('t' + topic + ' #' + id + ' • seul Vynotyx primaire distingue l’état absent de la mention utilisée', () => {
+  test('t' + topic + ' #' + id + ' • l’état absent reste propre à Vynotyx, la mention utilisée est commune', () => {
     const verify = archived => (post, cards) => {
       checkStates(cards[0], archived);
       assert.equal(!!post.querySelector('[data-fdc-anomalies]'), archived);

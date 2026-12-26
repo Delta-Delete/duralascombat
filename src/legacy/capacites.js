@@ -17,6 +17,14 @@
     }
     return parts;
   }
+  // Un intitulé en italique ne doit pas masquer un état écrit en fin de ligne.
+  // Garder les nœuds du forum et le comportement initial sans mention explicite.
+  function oldFormattedRow(parts,unknown=false){
+    const value=legacyTextEntry(parts.map(n=>n.textContent).join(''));
+    if(!value||value.unknown||value.note)return {parts,unknown};
+    const {text,...flags}=value;
+    return {parts,...flags};
+  }
   // Ne rattacher que des lignes complètes. Un spoiler, une autre fiche ou
   // une annotation libre reste en dehors de la liste et de son calcul.
   function oldList(label,first,title){
@@ -39,24 +47,24 @@
         if((!plain&&!struck)||(struck&&desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
         const parts=plain||[head,desc];
         last=parts.at(-1);
-        rows.push({parts,used:struck});
+        rows.push(struck?{parts,used:true}:oldFormattedRow(parts));
       }
       const next=step(last);
-      if(next?.nodeType===3&&/^\s*\*Livre magique\s*$/i.test(next.data)&&oldBonusSpoiler(step(next)))return;
+      if(next?.nodeType===3&&/^\s*\*\s*Livre magique\s*$/i.test(next.data)&&oldBonusSpoiler(step(next)))return;
       return {label,last,rows};
     }
     if(oldDescription(first,first?.nextSibling)){
       let tag=first;
       while(oldDescription(tag,tag?.nextSibling)&&rows.length<60){
         const parts=oldRow(tag);if(!parts)break;
-        rows.push({parts});last=parts.at(-1);tag=step(last);
+        rows.push(oldFormattedRow(parts));last=parts.at(-1);tag=step(last);
       }
       // Capture avec des libellés en italique jusqu'au séparateur textuel.
       // L'état de ces compétences n'est pas renseigné.
       if(rows.length&&tag?.nodeType===3&&/^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(tag.data)&&
          line(tag.previousSibling)&&line(tag.nextSibling)&&captureProof(label.closest('.postbody'))&&
          rows.every(r=>r.parts.length===2&&r.parts[1]?.nodeType===3&&/^\s*:\s*\S/.test(r.parts[1].data))){
-        return {label,last,rows:rows.map(r=>({...r,unknown:true}))};
+        return {label,last,rows:rows.map(r=>oldFormattedRow(r.parts,true))};
       }
       const nextActor=bareName(tag)&&stat(step(tag))==='vitalité';
       if(rows.length&&(!tag||nextActor||boundary(tag)||is(tag,header)&&lootHeading.test(tag.textContent)||is(tag,'.clear,.signature_div')))
@@ -67,7 +75,7 @@
       let n=first;
       while(is(n,'i,em')&&!n.attributes.length&&!n.children.length&&/^[^:]{1,90}:\s*\S/.test(n.textContent)&&
             (!n.nextSibling||line(n.nextSibling))&&rows.length<60){
-        rows.push({parts:[n]});last=n;n=step(n);
+        rows.push(oldFormattedRow([n]));last=n;n=step(n);
       }
       if(rows.length&&(!n||bareName(n)||boundary(n)||is(n,header)&&lootHeading.test(n.textContent)||is(n,'.clear,.signature_div')))
         return {label,last,rows};
@@ -263,7 +271,7 @@
         if(rows.length&&terminal(step(at)))break;
         return;
       }
-      if(safeNative(at)){rows.push({li:at.cloneNode(true)});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
+      if(safeNative(at)){rows.push({native:at});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
       const ns=[];let n=at;
       while(n&&!line(n)){
         if(ns.length>40)return;
@@ -294,6 +302,10 @@
     }
     if(!proof||!rows.length||rows.length>60||!last||rows.some(r=>r.none)&&rows.length!==1)return;
     if(rows[0].none)return {label,last,none:true};
+    // Une suite de puces natives est lue plus bas, sans la limite de 60
+    // lignes des archives. Ne pas cloner leurs liens et événements en cas de mélange.
+    if(rows.every(r=>r.native))return;
+    if(rows.some(r=>r.native))return {label,last,rows:rows.map(r=>({native:r.native||r.li})),none:false};
     ul.append(...rows.map(r=>r.li));
     return {label,last,list:ul,none:false};
   }

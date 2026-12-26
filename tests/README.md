@@ -9,6 +9,14 @@ npm run check
 
 Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler les anciennes mises en page et les exceptions, lancer `npm run test:archives`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
 
+## Contrôle dans Chrome
+
+Sur GitHub Actions, `npm run check` lance également Chrome en mode sans interface sur une page temporaire. Elle charge le moteur assemblé et sa feuille de style, avec un registre vide. Aucun accès au forum ni au profil du navigateur habituel. Le test échoue si Chrome manque sur le serveur de vérification.
+
+En local, la commande standard signale une absence de Chrome et se limite dans ce cas aux tests Node.js. Pour exiger le contrôle dans le navigateur, lancer `npm run test:chrome`. La variable `CHROME_BIN` permet d’indiquer un autre emplacement de Chrome ou de Chromium.
+
+Les [14 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplication et la restitution des éléments. Chrome vérifie aussi le focus du rappel, la conservation de la couleur du nom et la largeur de l’en-tête à 320, 375, 420, 421, 550, 595, 596, 730 et 810 px. Cette vérification utilise une feuille de thème minimale. Elle ne reproduit pas toutes les règles de Forumactif.
+
 ## Comment lire les résultats
 
 | Fichier | Ce qui doit rester vrai |

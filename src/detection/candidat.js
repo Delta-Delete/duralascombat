@@ -7,18 +7,17 @@
   }
   function captureCandidate(post){
     if(!post.querySelector('div.vitalité'))return false;
-    const allowed=n=>!n.closest(excluded+',[hidden],[inert],[aria-hidden="true"]');
+    const allowed=n=>!n.closest(excluded)&&!displayHidden(n);
     return captureMarkers(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
       Array.from(post.querySelectorAll('div.'+stat)).filter(n=>allowed(n)&&!n.closest('li,ul,ol')).length===2);
   }
   // Préfiltre avant les requêtes. Le lecteur garde la décision finale,
   // notamment pour les anciens combattants imbriqués dans une capacité.
   function candidat(fiche){
-    const interdit=reservedZones+',[hidden],[inert],[aria-hidden="true"],[data-fdc-ignore]';
     for(const post of document.querySelectorAll('.postbody')){
-      if(post.closest(interdit)||post.parentElement.closest('.postbody'))continue;
+      if(!eligiblePost(post))continue;
       const contient=(selecteur,test)=>Array.from(post.querySelectorAll(selecteur))
-        .some(n=>!n.closest(interdit)&&(!test||test(n)));
+        .some(n=>!n.closest(untouched)&&!displayHidden(n)&&(!test||test(n)));
       if(fiche&&post.matches('div.postbody')&&contient('.titre'))return true;
       const vitalite=contient('strong.vitalité,span.vitalité');
       if(vitalite&&contient('.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe'))return true;

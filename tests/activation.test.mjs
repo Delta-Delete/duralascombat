@@ -83,6 +83,7 @@ async function render(input) {
     if (file === 'config.json') return { ok: true, json: async () => cfg };
     if (file === 'hud.css') {
       if (input.navigate) location.pathname = input.navigate;
+      if (input.offDuringLoad) location.search = '?hud=off';
       return { ok: true, text: async () => input.emptyCSS ? '' : css };
     }
     if (file === 'data/portraits.json') {
@@ -360,3 +361,47 @@ check('Un lien isolé vers f309 ne bloque pas une note', {
   nav: '<a class="nav" href="/f309-archives">Consulter</a>', html: withNote,
 }, { ...duel, notes: [note] });
 check('Le forum f318 conserve la note', { nav: nav(318), html: withNote }, { ...duel, notes: [note] });
+
+// Un deuxième message ne doit ni offrir un faux repère, ni profiter du
+// déclenchement légitime du moteur sur le premier message.
+for (const attr of ['hidden', 'inert', 'aria-hidden="true"', 'style="display:none"', 'style="visibility:hidden"']) {
+  check('Message masqué seul • ' + attr, { raw: '<div ' + attr + '>' + post(combat) + '</div>' }, excluded);
+  check('Message masqué à côté du duel • ' + attr, {
+    raw: post(combat) + '<div ' + attr + '>' + post(combat, 2000) + '</div>',
+  });
+  check('Titre de fiche masqué • ' + attr, {
+    ...inDirectory, html: '<div ' + attr + '>' + sheet + '</div>',
+  }, excluded);
+}
+for (const css of ['FdCBase', 'FdCVahresh', 'CV56', 'dr56']) {
+  check('Ancienne carte seule • ' + css, { html: '<div class="' + css + '">' + combat + '</div>' }, excluded);
+}
+for (const tag of ['blockquote','div class="postbody"','div class="signature"','div data-fdc-ignore']) {
+  const box = html => '<' + tag + '>' + html + '</' + tag.split(' ')[0] + '>';
+  check('f332 • l’entrée protégée ne valide pas de fiche • ' + tag,
+    {...inDirectory, list: entry('', 7) + box(entry())}, marked);
+  check('f332 • pas de pagination depuis une zone protégée • ' + tag,
+    {...inDirectory, list: page => page === 1 ? entry('', 7) + box('<a href="/f332p25-fiche-de-statistiques">Suite</a>') : entry()}, marked);
+}
+check('Un attribut de pilote copié dans un message ne désactive pas le HUD', {
+  raw: post('<div data-duralas-pilote>Extrait</div>') + post(combat, 2000)
+});
+check('Un titre narratif avec « contre » dans un combat reste natif', {
+  html: '<div class="titre">Le vaccin contre le rhume</div>' + combat,
+});
+check('Un titre sans autre indice et deux noms mentionnés reste stylisé', {
+  html: '<div class="titre"><a>@Holith</a> contre <a>@Mammouth</a></div>' + actor() + '<br>' + actor('Mammouth'),
+});
+check('Une demande de désactivation pendant le chargement est respectée', { offDuringLoad: true }, native);
+check('Le fil masqué par un thème conserve sa section exclue', {
+  nav: '<div hidden>' + nav(2) + '</div>',
+}, excluded);
+check('f332 • le fil masqué par un thème conserve le contrôle des annonces', {
+  nav: '<div hidden>' + nav(332) + '</div>', list: entry('<strong>IMPORTANT</strong>'),
+}, marked);
+check('Une répétition du même nom avec et sans @ ne prouve pas un duel', {
+  html: '<div class="titre">@Holith contre Holith</div>' + actor() + '<br>' + actor('Mammouth'),
+}, native);
+check('Un titre en display none prioritaire reste sans effet', {
+  html: '<div style="display: none ! important">' + title + '</div>' + actor(),
+}, native);

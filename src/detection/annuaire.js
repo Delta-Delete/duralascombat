@@ -20,13 +20,14 @@
       const r=await fetch(chemin,{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
       if(!r.ok)return false;
       const page=new DOMParser().parseFromString(await r.text(),'text/html');
-      const liens=Array.from(page.querySelectorAll('a.topictitle[href]'));
+      const liens=Array.from(page.querySelectorAll('a.topictitle[href]')).filter(navigationLink);
       if(!liens.length||signal.aborted)return false;
       const trouves=liens.filter(lien=>idSujet(cheminInterne(lien))===sujet);
       if(trouves.length)return trouves.length===1&&entreeOrdinaire(trouves[0]);
       for(const lien of page.querySelectorAll('a[href]')){
         const suite=cheminInterne(lien);
         if(!/^\/f332p[1-9]\d*-fiche-de-statistiques$/.test(suite)||pages.has(suite))continue;
+        if(!navigationLink(lien))continue;
         if(pages.size===maximum){incomplet=true;break}
         pages.add(suite);
       }
