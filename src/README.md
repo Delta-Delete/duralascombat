@@ -20,7 +20,7 @@ npm run check
 
 ## Où intervenir
 
-La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `assets/`. Modifier les sources puis reconstruire, comme pour le JavaScript.
+La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `assets/`. Modifier les sources puis reconstruire, comme pour le JavaScript. Pour les deux outils du staff, consulter le [guide des gabarits et des données](../outils/README.md).
 
 | Dossier | Responsabilité |
 | --- | --- |

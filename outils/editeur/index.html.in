@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>Dùralas · Atelier des portraits</title>
+<link rel="stylesheet" href="../hud.css">
+<style>{{style.css}}</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="crest" viewBox="0 0 52 60"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 16V4m-5 5 5-5 5 5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1zm9-9 5 5M3 21l5-5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 7M4 3v6h6"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="9" r="1.5"/><path d="m3 18 5-5 3 3 5-6 5 6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 14 14 10m-3-3 2-2c5-5 11 1 6 6l-3 3m-3 3-2 2c-5 5-11-1-6-6l3-3"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4m-4 0h8"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="turnBack" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="compareIcon" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6"/><path d="m3 15 4-5 2 2m6 0 2-2 4 5"/></symbol>
+<symbol id="opacityIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+<symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></symbol>
+<symbol id="avatarIcon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0M3 7V3h4m10 0h4v4"/></symbol>
+<symbol id="moveIcon" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M5 9l-3 3 3 3m4 4 3 3 3-3m4-10 3 3-3 3"/></symbol>
+<symbol id="arrowIcon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</defs></svg>
+<div class="shell">
+<header class="mast">
+<div class="brand"><svg class="emblem"><use href="#crest"/></svg><div>
+<span class="kicker">Dùralas <b>✧</b> Combat <b>·</b> V5</span>
+<h1>Atelier des portraits</h1></div></div>
+<nav aria-label="Registre local">
+<a href="../simulateur/" target="_blank" rel="noopener">Simulateur ↗</a>
+<a href="../joueurs/" target="_blank" rel="noopener">Joueurs ↗</a>
+<a href="../bestiaire/" target="_blank" rel="noopener">Bestiaire ↗</a>
+<a href="../renforts/" target="_blank" rel="noopener">Renforts ↗</a>
+<a href="../maintenance/" class="maintenance" target="_blank" rel="noopener">Suivi du registre ↗</a>
+<button id="reloadSite">Recharger le site</button><button id="importer"><svg><use href="#upload"/></svg>Importer</button>
+<button id="exporter"><svg><use href="#download"/></svg>Exporter</button>
+<button id="publish" class="primary" disabled><svg><use href="#upload"/></svg>Publier</button>
+</nav>
+</header>
+<noscript>Active JavaScript pour ouvrir l’atelier.</noscript>
+<p id="alert" role="alert" hidden></p>
+<main id="workspace" inert>
+<details id="library" open>
+<summary><span>Registre</span><span id="tally"></span></summary>
+<div class="shelf">
+<label class="search"><svg><use href="#search"/></svg><input type="search" id="searchBox" aria-label="Rechercher un nom, une race ou un alias" placeholder="Nom, race, alias…"></label>
+<select id="filter" aria-label="Filtrer par catégorie"><option value="">Toutes les catégories</option></select>
+<label class="only"><input type="checkbox" id="missing"> Sans image <span id="missingCount"></span></label>
+<label class="only retouched"><input type="checkbox" id="onlyChanges" disabled> Retouches locales <span id="changesCount">…</span></label>
+<label class="only customOnly"><input type="checkbox" id="onlyCustom"> Opacité personnalisée <span id="customCount">…</span></label>
+<div id="list"></div>
+<button id="add"><svg><use href="#plus"/></svg>Nouvelle fiche</button>
+</div>
+</details>
+<section id="editor" aria-label="Portrait sélectionné">
+<div class="identity">
+<div class="title"><div class="typeLine"><div id="subtitle" class="kicker"></div><span id="versionState"></span></div><h2 id="current"></h2></div>
+<button class="subtle" id="rename"><svg><use href="#edit"/></svg>Identité</button>
+<div class="actions"><button id="undo" class="subtle">Tout annuler</button>
+<button id="save" class="primary"><svg><use href="#check"/></svg>Enregistrer ici</button>
+<div class="seg browse" role="group" aria-label="Parcourir la sélection"><button id="previousCard" aria-label="Fiche précédente"><svg><use href="#arrowIcon"/></svg></button><button id="nextCard" aria-label="Fiche suivante"><svg><use href="#arrowIcon"/></svg></button></div></div>
+</div>
+<div class="workbench">
+<section class="original">
+<div class="studio" id="drop">
+<div class="orb"></div>
+<div id="plane" hidden><img alt="Portrait original" id="source" draggable="false"><span id="point" aria-hidden="true"></span></div>
+<button id="emptyImage" class="subtle" hidden><svg><use href="#photo"/></svg>Choisir une image</button>
+<div class="measure" id="dimensions"></div>
+</div>
+<div class="tools">
+<button id="loadFile"><svg><use href="#photo"/></svg>Fichier</button>
+<button id="loadLink"><svg><use href="#link"/></svg>Lien HTTPS</button>
+<button id="loadAvatar" hidden><svg><use href="#avatarIcon"/></svg>Avatar du forum</button>
+<button class="subtle" id="clearImage">Retirer</button>
+</div>
+</section>
+<section class="settings">
+<div class="sectionHead"><h3><svg><use href="#focus"/></svg>Cadrage</h3>
+<div class="adjust"><button id="backStep" aria-label="Annuler le dernier réglage" disabled><svg><use href="#turnBack"/></svg></button><button id="forwardStep" aria-label="Rétablir le dernier réglage" disabled><svg><use href="#turnBack"/></svg></button>
+<button class="small subtle" id="reset"><svg><use href="#resetIcon"/></svg>Recentrer</button></div></div>
+<div class="cropHead"><p class="hint" id="cropHint">Place la cible sur le détail à garder visible.</p>
+<button class="small subtle" id="history"><svg><use href="#historyIcon"/></svg>Historique</button></div>
+<fieldset id="sliders">
+<label>Zoom <input id="zoom" type="range" min="45" max="230" step="1"><output id="zoomVal" for="zoom"></output></label>
+<label>Horizontal <input id="x" type="range" min="0" max="100" step="0.5"><output id="xVal" for="x"></output></label>
+<label>Vertical <input id="y" type="range" min="0" max="100" step="0.5"><output id="yVal" for="y"></output></label>
+<div class="switches">
+<label><input id="mirror" type="checkbox"> Miroir</label>
+<label><input id="paper" type="checkbox"> Inverser le fond blanc</label>
+<label><input id="overflow" type="checkbox"> Déborder de 18 px en haut</label>
+</div>
+</fieldset>
+</section>
+</div>
+<section class="preview">
+<div class="toolbar">
+<h3>Aperçu en combat</h3>
+<div class="seg compare"><button id="compareView" aria-pressed="false" disabled><svg><use href="#compareIcon"/></svg><span id="compareLabel">Voir le site</span></button></div>
+<div class="picker"><span>Capacités</span><div class="seg" id="abilityCount" role="group" aria-label="Nombre de capacités">
+<button data-count="-1" aria-pressed="true">Fiche</button><button data-count="0" aria-pressed="false">0</button><button data-count="4" aria-pressed="false">4</button><button data-count="12" aria-pressed="false">12</button></div></div>
+<div class="seg" id="viewport" role="group" aria-label="Largeur de l’aperçu">
+<button data-device="large" aria-pressed="true"><svg><use href="#screen"/></svg>Large</button><button data-device="mobile" aria-pressed="false"><svg><use href="#phone"/></svg>Mobile</button></div>
+</div>
+<div class="opacityBar">
+<div class="opacityText"><svg aria-hidden="true"><use href="#opacityIcon"/></svg><div>
+<label for="opacity">Opacité globale</label>
+<span id="opacityScope">Par défaut</span>
+</div></div>
+<div class="opacityControl"><input id="opacity" type="range" min="0" max="100" step="1" value="38" aria-describedby="opacityScope"><output for="opacity" id="opacityVal">38 %</output></div>
+<div class="opacityActions">
+<button id="opacitySite" class="small" hidden></button>
+<button id="opacityReset" class="small subtle" aria-label="Rétablir l’opacité par défaut à 38 %"><svg aria-hidden="true"><use href="#resetIcon"/></svg>Défaut · 38 %</button>
+</div>
+<div class="opacityChoice" id="opacityChoice">
+<label for="useGlobalOpacity"><input type="checkbox" id="useGlobalOpacity" aria-controls="portraitControl" aria-describedby="current" checked> Utiliser l’opacité globale</label>
+<div class="opacityControl" id="portraitControl" hidden>
+<input id="portraitOpacity" type="range" min="0" max="100" step="1" value="38" aria-label="Opacité du portrait" aria-describedby="current">
+<output for="portraitOpacity" id="portraitOpacityVal">38 %</output>
+</div>
+<span id="opacityMode"></span>
+</div>
+</div>
+<div id="scene"><div class="postbody" id="preview"></div></div>
+<div class="compareBar"><span id="previewState"></span><button class="small" id="place" aria-pressed="false"><svg><use href="#moveIcon"/></svg>Déplacer le portrait</button><button class="small subtle" id="restoreOne" hidden>Reprendre la fiche du site</button></div>
+<div class="sheetTools">
+<div class="sheetCredit"><a id="sheetLink" target="_blank" rel="noopener noreferrer" hidden>Fiche du forum ↗</a><span id="sheetOrigin"></span></div>
+<div class="sheetActions">
+<button class="small subtle" id="resetSheet" hidden>Revenir au relevé</button>
+<button class="small" id="refreshSheet" hidden><svg><use href="#resetIcon"/></svg>Actualiser</button>
+<button class="small" id="pasteSheet">Coller une fiche</button></div>
+</div>
+<p id="sheetStatus" role="status" aria-live="polite" hidden></p>
+<p class="caption" id="sheetNote" hidden></p>
+</section>
+</section>
+<section id="emptyRegistry" hidden><h2>Le registre est vide</h2><p>Ajoute une fiche ou importe une sauvegarde JSON.</p><button class="primary" id="first">Créer une fiche</button></section>
+</main>
+<footer><span id="status" role="status" aria-live="polite">Ouverture du registre…</span><span>Enregistrement local · Publication sur demande</span></footer>
+</div>
+<input type="file" id="pickBackup" accept=".json,application/json" hidden>
+<input type="file" id="pickImage" accept="image/png,image/webp,image/jpeg" hidden>
+<dialog id="historyDialog" class="portraitDialog" aria-labelledby="historyTitle">
+<div class="kicker" id="historyName"></div>
+<h2 id="historyTitle">Historique du cadrage</h2>
+<p>Essaie un cadrage publié sur l’image actuelle. L’opacité et les autres fiches restent intactes.</p>
+<div class="historyChoice">
+<select id="historySelect" aria-label="Cadrages publiés"></select>
+<button class="small" id="historyMore" hidden>Plus anciens</button>
+</div>
+<p id="historyStatus" class="sourceMessage" role="status"></p>
+<div id="historyPanel" hidden>
+<div class="seg" role="group" aria-label="Comparer les cadrages"><button id="showCurrent" aria-pressed="false">Actuel</button><button id="showHistory" aria-pressed="true">Cadrage choisi</button></div>
+<div class="sample"><div class="postbody" id="historyPreview"></div></div>
+<p id="historyDetail"></p>
+<a id="historyCommit" target="_blank" rel="noopener noreferrer">Publication sur GitHub ↗</a>
+</div>
+<div class="dialogActions"><button data-close>Annuler</button><button id="restoreCrop" class="primary" disabled>Reprendre ce cadrage</button></div>
+</dialog>
+<dialog id="avatarDialog" class="portraitDialog" aria-labelledby="avatarTitle">
+<div class="kicker" id="avatarName"></div>
+<h2 id="avatarTitle">Avatar du forum</h2>
+<div class="avatarPair">
+<figure><figcaption>Portrait actuel</figcaption><div><img id="avatarBefore" alt="Portrait actuel" referrerpolicy="no-referrer"><span id="avatarEmpty" hidden>Sans image</span></div></figure>
+<figure><figcaption>Avatar du profil</figcaption><div><img id="avatarAfter" alt="Nouvel avatar" referrerpolicy="no-referrer" hidden><span id="avatarWaiting">Recherche…</span></div></figure>
+</div>
+<p id="avatarStatus" class="sourceMessage" role="status"></p>
+<div class="avatarLinks"><a id="avatarProfile" target="_blank" rel="noopener noreferrer">Voir le profil ↗</a><a id="avatarImage" target="_blank" rel="noopener noreferrer" hidden>Ouvrir l’avatar ↗</a></div>
+<label id="keepCropLabel" hidden><input type="checkbox" id="keepCrop" checked> Conserver le cadrage actuel</label>
+<div class="sample" id="avatarSample" hidden><div class="postbody" id="avatarPreview"></div></div>
+<div class="dialogActions"><button id="avatarFile" class="subtle" hidden>Choisir un fichier</button><button data-close>Annuler</button><button id="useAvatar" class="primary" disabled>Utiliser cet avatar</button></div>
+<input type="file" id="pickAvatar" accept="image/png,image/webp,image/jpeg" hidden>
+</dialog>
+<dialog id="sheetDialog" aria-labelledby="sheetHeading">
+<form id="pasteForm">
+<h2 id="sheetHeading">Coller une fiche</h2>
+<p id="pasteTitle"></p>
+<label>Texte ou code HTML d’un seul combattant<textarea id="sheetInput" rows="8" required maxlength="250000" spellcheck="false" placeholder="Vitalité : 485&#10;Vitesse : 278&#10;Dégâts : 200&#10;Capacités spéciales : aucune"></textarea></label>
+<p class="hint">Les trois stats suffisent pour garder les capacités affichées. Écris « Capacités spéciales : aucune » pour les retirer.</p>
+<p class="hint">Ces valeurs restent dans cet onglet. Elles ne changent ni le forum ni l’export des portraits.</p>
+<p role="alert" class="error" id="pasteError"></p>
+<div class="dialogActions"><button type="button" data-close>Annuler</button><button class="primary" type="submit">Voir en combat</button></div>
+</form></dialog>
+<dialog id="identityDialog" aria-labelledby="identityHeader">
+<form id="identityForm">
+<h2 id="identityHeader">Identité</h2>
+<label>Nom dans les combats<input id="name" required maxlength="150" autocomplete="off"></label>
+<div class="pair"><label>Catégorie<select id="category"></select></label>
+<label>Race ou type<input id="race" maxlength="80" placeholder="Ex. Thérianthrope"></label></div>
+<label id="playerField" hidden>Profil du forum · facultatif<input id="playerId" maxlength="120" placeholder="Ex. 909 ou https://www.lemondededuralas.org/u909"></label>
+<p class="hint" id="sourceHint"></p>
+<label>Autres noms reconnus<textarea id="aliases" rows="3" placeholder="Un alias par ligne"></textarea></label>
+<p class="hint">Ajoute ici les variantes du nom que les arbitres utilisent dans les combats.</p>
+<p role="alert" class="error" id="identityError"></p>
+<div class="dialogActions"><button type="button" class="subtle danger" id="remove">Supprimer</button><button type="button" data-close>Annuler</button><button type="submit" class="primary">Appliquer</button></div>
+</form>
+</dialog>
+<dialog id="linkDialog" aria-labelledby="linkHeader">
+<form id="linkForm">
+<h2 id="linkHeader">Image distante</h2>
+<label>Lien direct<input type="url" required id="url" placeholder="https://…" maxlength="2048"></label>
+<p class="hint">La sauvegarde conservera le lien. Pour garder une copie complète, importe le fichier depuis ton appareil.</p>
+<p role="alert" class="error" id="linkError"></p>
+<div class="dialogActions"><button type="button" data-close>Annuler</button><button class="primary" type="submit" id="loadURL">Charger l’image</button></div>
+</form>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportHeader">
+<h2 id="exportHeader">Exporter le registre</h2>
+<p id="exportSummary"></p>
+<section class="review" aria-labelledby="reviewHeading"><h3 id="reviewHeading"></h3><ul id="reviewList"></ul></section>
+<button class="choice" id="backup"><svg><use href="#download"/></svg><span><b>Sauvegarde JSON</b><small>À réimporter dans l’atelier. Inclut les fichiers locaux et les liens distants.</small></span></button>
+<button class="choice" id="bundle"><svg><use href="#download"/></svg><span><b>Paquet pour le forum · ZIP</b><small>Contient le registre et les images importées. Ajoute-le au site en conservant les illustrations existantes des dossiers art/, webp/ et uploads/.</small></span></button>
+<div class="dialogActions"><button data-close>Fermer</button></div>
+</dialog>
+<dialog id="confirmation" aria-labelledby="question">
+<h2 id="question"></h2><p id="description"></p><div class="dialogActions"><button data-close>Annuler</button><button id="saveLeave" class="primary" hidden>Enregistrer et continuer</button><button class="primary" id="proceed">Continuer</button></div>
+</dialog>
+<dialog id="publishDialog" aria-labelledby="publishTitle">
+<div class="pubHead"><span class="kicker">Delta-Delete / duralascombat</span><span class="visibility">Dépôt public</span></div>
+<h2 id="publishTitle">Publier les portraits</h2>
+<div id="lockedFrame" hidden>Ouvre l’atelier dans son propre onglet pour utiliser GitHub. <a href="https://delta-delete.github.io/duralascombat/editeur/" target="_blank" rel="noopener noreferrer">Ouvrir l’atelier ↗</a></div>
+<div id="publishBody">
+<section id="pubChanges">
+<div class="pubTitle"><h3 id="publishSummary"></h3><button id="selectDefaults" class="small subtle">Sélection conseillée</button></div>
+<ul id="pubRows"></ul>
+<p class="hint" id="pubHelp"></p>
+</section>
+<fieldset id="githubAccess">
+<div class="pubTitle"><h3>Accès GitHub</h3><button class="small subtle" id="switchKey" hidden>Autre jeton</button></div>
+<div id="newKey">
+<label for="githubKey">Jeton personnel à permissions fines</label>
+<input type="password" id="githubKey" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="2100" placeholder="github_pat_…" aria-describedby="gitHint">
+<p class="hint" id="gitHint"><a href="https://github.com/settings/personal-access-tokens/new?name=Duralas+Combat&amp;target_name=Delta-Delete&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">Créer un jeton ↗</a> · Choisis uniquement <b>duralascombat</b> et règle <b>Contents</b> sur <b>Read and write</b>. Ne partage jamais ce jeton.</p>
+<label class="saveKey"><input type="checkbox" id="keepKey"> Mémoriser le jeton chiffré sur cet appareil</label>
+</div>
+<div id="unlockKey" hidden>
+<label for="keyPass" id="keyPassLabel">Mot de passe du coffre local</label>
+<input type="password" id="keyPass" autocomplete="off" maxlength="512" spellcheck="false" placeholder="12 caractères minimum">
+<div id="newPass" hidden>
+<label for="keyPassRepeat">Confirmer le mot de passe</label>
+<input type="password" id="keyPassRepeat" autocomplete="off" maxlength="512" spellcheck="false">
+<p class="hint">Choisis un mot de passe propre à ce coffre. Le navigateur conserve une copie chiffrée du jeton. Utilise cette option uniquement sur ton appareil personnel.</p>
+</div>
+</div>
+<div id="forgetBar" hidden><button id="forgetKey" class="small subtle danger">Oublier le jeton sur cet appareil</button></div>
+<p id="keyHint" class="hint">Par défaut, le jeton est oublié à la fermeture de cette fenêtre.</p>
+</fieldset>
+<section id="pubReview" hidden>
+<h3 id="reviewTitle"></h3>
+<p id="reviewText"></p>
+<a id="reviewCommit" hidden target="_blank" rel="noopener noreferrer">Vérifier le commit sur GitHub ↗</a>
+<button class="subtle small" id="changeSelection">Modifier la sélection</button>
+</section>
+<section id="pubSuccess" hidden>
+<h3 id="pubOutcome"></h3><p id="pubDetail"></p>
+<a id="pubCommit" target="_blank" rel="noopener noreferrer">Voir le commit sur GitHub ↗</a>
+</section>
+</div>
+<p id="pubStatus" role="status" aria-live="polite"></p>
+<p id="pubError" class="error" role="alert"></p>
+<div class="dialogActions"><button id="closePublication">Fermer</button>
+<button id="verifyGit" class="primary">Vérifier sur GitHub</button>
+<button id="sendGit" class="primary" hidden>Publier la sélection</button></div>
+</dialog>
+<script data-simulateur id="atelier-moteur" src="../hud.js"></script>
+<script src="../sources-fiches.js"></script>
+<script src="../simulateur/lecture.js"></script>
+<script src="./apercu.js"></script>
+<script src="../liens-atelier.js"></script>
+<script>window.AtelierExemples={{donnees/exemples.json}};
+window.AtelierEffets={{donnees/effets.json}};
+
+{{registre.js}}
+
+{{stockage.js}}
+
+window.HUDOriginaux={{donnees/originaux.json:espaces}};
+window.HUDJoueurs={{donnees/joueurs.json}};
+window.HUDRenforts={{donnees/renforts.json}};
+window.HUDAlias={{donnees/alias.json}};
+{{export-zip.js}}
+
+{{migration-webp.js}}
+
+{{lecture-site.js}}
+
+{{fusion.js}}
+
+{{retouches.js}}
+
+window.HUDCadrages={{donnees/cadrages.json:espaces}};
+{{historique.js}}
+
+{{profil-forum.js}}
+
+{{comparaison.js}}
+
+{{github.js}}
+
+{{coffre.js}}
+
+{{lot.js}}
+
+{{publication.js}}
+
+/* Atelier local. Le code du forum ne reçoit que les données exportées. */
+(function(global){
+'use strict';
+{{atelier/etat.js}}
+{{atelier/bibliotheque.js}}
+{{atelier/fiches.js}}
+{{atelier/cadrage.js}}
+{{atelier/portraits.js}}
+{{atelier/transferts.js}}
+{{atelier/demarrage.js}}
+})(window);
+</script>
+</body></html>

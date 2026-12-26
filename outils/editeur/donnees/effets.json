@@ -1,0 +1,57 @@
+[
+  [
+    "Ralliement",
+    "Un dernier jet peut éviter la mise hors combat."
+  ],
+  [
+    "Garde",
+    "Le prochain coup reçu est atténué.",
+    "imblocable"
+  ],
+  [
+    "Seconde chance",
+    "Un jet manqué peut être relancé une fois.",
+    "utilisée"
+  ],
+  [
+    "Riposte",
+    "Se déclenche à partir du troisième tour.",
+    "inactive"
+  ],
+  [
+    "Frappe précise",
+    "Le prochain coup ignore la garde adverse.",
+    "bloquée"
+  ],
+  [
+    "Élan",
+    "La vitesse augmente de 10 % à chaque tour."
+  ],
+  [
+    "Sursaut",
+    "Une partie de la vitalité est récupérée.",
+    "volée"
+  ],
+  [
+    "Célérité",
+    "Une action supplémentaire peut être jouée."
+  ],
+  [
+    "Contretemps",
+    "La cible perd son prochain bonus de vitesse."
+  ],
+  [
+    "Résistance",
+    "Les effets du poison sont réduits de moitié.",
+    "imblocable"
+  ],
+  [
+    "Dernier souffle",
+    "Ce pouvoir se déclenche une seule fois.",
+    "utilisée"
+  ],
+  [
+    "Aubaine",
+    "Une attaque critique rétablit la garde."
+  ]
+]

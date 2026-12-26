@@ -6,3 +6,5 @@
 .githooks/* text eol=lf
 *.css text eol=lf
 *.svg text eol=lf
+*.html.in text eol=lf
+*.html text eol=lf

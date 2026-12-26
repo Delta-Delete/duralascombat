@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.15](../../outils/README.md) | Sources de l’éditeur et de la maintenance, pages autonomes reconstruites |
 | [5.14](../README.md) | Guides par usage et [tests par domaine](../../tests/README.md#choisir-un-domaine) |
 | [5.13](../../styles/README.md) | Feuilles de style par composant et décor de Vahresh chargé à la demande |
 | [5.12](PHASE512.md) | Dix audits, corrections de lecture et essais privés du thème et des outils |

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Suivi du registre · Dùralas</title>
+<style>{{style.css}}
+</style></head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="crest" viewBox="0 0 52 60"><path d="M26 2 37 10 49 12 46 34Q44 46 26 57 8 46 6 34L3 12 15 10Z"/><path d="M26 7 36 14 44 15 42 32Q39 44 26 52 13 44 10 32L8 15 16 14Z" opacity=".58"/><path d="M12 27Q26 10 40 27 26 44 12 27ZM26 12 29 24 36 27 29 30 26 43 23 30 16 27 23 24Z"/><path fill="currentColor" d="M26 23 28 27 26 31 24 27Z"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg class="crest" aria-hidden="true"><use href="#crest"/></svg><div>
+<span class="cap">Dùralas ✧ Combat · V4.5</span>
+<h1>Suivi du registre</h1></div></div>
+<nav aria-label="Outils du HUD"><a href="../">Accueil</a><a href="../editeur/">Atelier des portraits</a><a href="../simulateur/">Simulateur</a><a href="./combats.html">Suivi des combats</a></nav>
+</header>
+<noscript>Active JavaScript pour comparer les fiches du forum.</noscript>
+<section class="overview" aria-label="Vérification du forum">
+<div class="intro"><div><h2 id="title">Comparaison avec le forum</h2>
+<p id="summary" role="status">Ouverture du registre publié…</p></div>
+<button id="run" class="primary" disabled><svg aria-hidden="true"><use href="#refresh"/></svg><span id="action">Vérifier le forum</span></button></div>
+<div class="sources">
+<section class="source" id="players" aria-labelledby="nameP">
+<div class="art" aria-hidden="true"></div>
+<span class="cap" id="stateP">En attente</span>
+<h3 id="nameP">Joueurs <span id="totalP"></span></h3>
+<p id="progressP">Identités et avatars</p>
+<a href="../suivi-joueurs/">Parcourir l’annuaire ↗</a>
+</section>
+<section class="source" id="beasts" aria-labelledby="nameB">
+<div class="art" aria-hidden="true"></div>
+<span class="cap" id="stateB">En attente</span>
+<h3 id="nameB">Bestiaire <span id="totalB"></span></h3>
+<p id="progressB">Créatures, capacités et images</p>
+<a href="../suivi/">Parcourir le bestiaire ↗</a>
+</section>
+</div>
+<p class="notice" role="alert" id="notice" hidden></p>
+</section>
+<section id="results" aria-label="Résultats de la vérification">
+<div class="view" role="group" aria-label="État des fiches">
+<button data-view="open" aria-pressed="true">À examiner <span id="nOpen">…</span></button>
+<button data-view="seen" aria-pressed="false">Vus <span id="nSeen">…</span></button>
+<button data-view="all" aria-pressed="false">Toutes les fiches <span id="nAll">…</span></button>
+</div>
+<div class="tools">
+<label class="search"><svg aria-hidden="true"><use href="#find"/></svg><input type="search" id="search" placeholder="Nom, alias ou n° de profil…" aria-label="Rechercher une fiche"></label>
+<select id="scope" aria-label="Source"><option value="">Toutes les sources</option><option value="P">Joueurs</option><option value="B">Bestiaire</option></select>
+<select id="kind" aria-label="Type d’écart"><option value="">Tous les écarts</option><option value="new">Hors registre</option><option value="avatar">Avatars différents</option><option value="identity">Identités à vérifier</option><option value="changed">Créatures modifiées</option><option value="missing">Introuvables</option><option value="review">Autres vérifications</option></select>
+</div>
+<div id="list" aria-busy="true"></div>
+<div class="pages" id="pages" hidden><span id="page"></span><button id="prev">Précédent</button><button id="next">Suivant</button></div>
+</section>
+<footer>
+<p id="storage">Les écarts marqués comme vus restent dans ce navigateur. Aucune modification du registre.</p>
+<details><summary>Que vérifie le suivi ?</summary>
+<p>Le suivi compare les profils publics au registre publié. Les nouveaux joueurs sont recherchés parmi les personnages classés par race vus depuis 2026. Pour les joueurs déjà intégrés, il vérifie aussi les comptes plus anciens. Un numéro qui change de titulaire demande une vérification manuelle. Une absence dans l’annuaire ne confirme jamais une suppression.</p>
+<p>Les adresses des avatars et des illustrations sont comparées au relevé du <span id="date"></span>. Le contenu d’une image remplacée à la même adresse ou d’un avatar rotatif peut varier sans alerte. Vahresh utilise un portrait indépendant de son avatar.</p>
+<p>Les statistiques et les capacités du bestiaire sont comparées au texte du même relevé, avant les résumés de l’atelier. Les capacités et les statistiques des joueurs sont consultables dans l’atelier. Les PNJ et renforts sont suivis séparément dans leur <a href="../renforts/">galerie</a>.</p>
+<p>Marquer un écart comme vu le retire de la liste à examiner. Un changement différent sur la même fiche réapparaît. Les brouillons locaux restent dans l’atelier.</p>
+</details>
+</footer>
+</main>
+<script src="../liens-atelier.js"></script>
+<script>
+window.ReleveHUD={{donnees/releve.json:espaces}};
+{{annuaire.js}}
+
+{{bestiaire.js}}
+
+{{suivi.js}}
+
+</script>
+</body></html>

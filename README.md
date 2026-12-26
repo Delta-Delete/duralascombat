@@ -26,6 +26,6 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-Après modification, lancer `npm run build` puis vérifier les [tests par domaine](tests/README.md#choisir-un-domaine), la suite complète et le [corpus privé](tests/README.md#corpus-privé). Les fichiers `hud.js` et `hud.css` sont générés depuis les [sources du moteur](src/README.md) et les [styles](styles/README.md). Les portraits et les aperçus ont des registres distincts dans [data/](data/).
+Après modification, lancer `npm run build` puis vérifier les [tests par domaine](tests/README.md#choisir-un-domaine), la suite complète et le [corpus privé](tests/README.md#corpus-privé). Les fichiers `hud.js` et `hud.css` sont générés depuis les [sources du moteur](src/README.md) et les [styles](styles/README.md). Les pages de [l’éditeur et de la maintenance](outils/README.md) sont également générées. Les portraits et les aperçus ont des registres distincts dans [data/](data/).
 
 [Historique et audits](docs/versions/README.md) · [Suivi avec I.D.A.](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) · [Procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md) · [Crédits](docs/portraits.md#crédits)
