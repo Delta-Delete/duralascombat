@@ -41,7 +41,7 @@
     const field=(n,text)=>is(n,'strong.fiche-champ,strong.personnage')&&
       n.attributes.length===1&&clean(n)&&trim(n.textContent)===text;
     for(const title of root.querySelectorAll('.titre')){
-      if(!active(title)||title.closest('li,ul,ol')||!combatTitle.test(title.textContent)||
+      if(!active(title)||title.closest('li,ul,ol')||!isCombatTitle(title.textContent)||
          /\bbestiaire\b/i.test(title.textContent))continue;
       const heads=[];
       for(let n=title.nextElementSibling;n&&!is(n,'.titre');n=n.nextElementSibling)

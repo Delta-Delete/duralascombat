@@ -51,15 +51,16 @@ describe('Installation Forumactif', () => {
     assert.match(get('loadStatus').textContent, /incompatible/);
   });
 
-  // Remplacer ce témoin par le contrôle de la révision active lors de la
-  // correction des réglages par défaut de l’outil d’installation.
-  test('[Écart connu 4.20] le démarrage et le bouton de réinitialisation proposent encore la 4.9.6', async () => {
+  test('Le démarrage et la réinitialisation reprennent la version du moteur, l’import conserve sa révision', async () => {
     const get = installer();
     const initial = JSON.parse(get('json').value);
-    assert.equal(initial.revision, '4.9.6');
+    assert.equal(initial.revision, config.revision.replace(/-p[a-f0-9]{16}$/, ''));
+    assert.equal(get('revision').value, initial.revision);
+    assert.equal(get('versionMoteur').textContent, initial.revision);
     assert.equal(get('downloadConfig').disabled, false);
-    await load(get, config);
-    assert.equal(get('revision').value, config.revision);
+    const custom = {schema:1, mode:'essai', revision:'autre-p0123456789abcdef', sujets:[321,765]};
+    await load(get, custom);
+    assert.deepEqual(JSON.parse(get('json').value), custom);
     get('reset').click();
     assert.deepEqual(JSON.parse(get('json').value), initial);
     assert.equal(get('downloadConfig').disabled, false);

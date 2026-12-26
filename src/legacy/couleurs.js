@@ -46,7 +46,7 @@
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
-      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(combatTitle.test(s)||jcjTitle(s))?n:null;
+      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(isCombatTitle(s)||jcjTitle(s))?n:null;
     }
     const labelKind=s=>/^vitesse\s*:\s*$/i.test(s)?'vitesse':/^dégâts?\s*:\s*$/i.test(s)?'dégâts':'';
     // Une variante orthographique ou un point-virgule ne vaut que si la

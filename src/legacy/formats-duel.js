@@ -70,7 +70,7 @@
     const first=rules[0];
     if(rules.length!==2||!is(first,'div.bestiaire-séparation')||first.childNodes.length||first.attributes.length!==1||
        !visibleMarker(first,root)||!newFormatAllowed(first)||!visibleMarker(rules[1],root)||!simpleRule(rules[1])||
-       !Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&(combatTitle.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root))&&
+       !Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&(isCombatTitle(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root))&&
           n.compareDocumentPosition(first)&4))return;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root,true)&&!n.closest('li,ol,ul')&&
       (visibleMarker(n,root)||n.childNodes.length===2&&n.firstChild.nodeType===3&&/^\d+$/.test(n.firstChild.data.trim())&&

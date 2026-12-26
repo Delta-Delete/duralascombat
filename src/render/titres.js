@@ -1,7 +1,6 @@
   const versus=s=>/^(contre|versus|vs\.?)\s*:?$/i.test((s||'').trim());
   // Ne modifier ni les liens de mention, ni les autres titres du message.
   const ornaments=new WeakMap();
-  const combatTitle=/\b(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)\b/i;
   function duelTitleNames(title){
     return key(title.textContent).replace(/^\[pnj\]\s*/i,'').split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
   }
@@ -135,8 +134,16 @@
     return name.length>=4&&key(el.textContent).startsWith(name+' et ');
   }
   function decorateTitle(el,cards){
-    if(!visibleMarker(el,el.closest('.postbody'))||
-       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&hasDivider(el.parentElement,legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    if(!visibleMarker(el,el.closest('.postbody'))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    if(!isCombatTitle(el.textContent)){
+      // Le séparateur peut confirmer les deux fiches sans faire du premier
+      // titre narratif l'en-tête du duel.
+      if(el.textContent.search(outsideCombat)!==-1)return;
+      const legacy=cards.length>=2&&el===el.parentElement.firstElementChild&&hasDivider(el.parentElement,legacyRule)&&
+        cards.every(c=>el.parentElement.contains(c))&&!/\bbestiaire\b/i.test(el.textContent);
+      if(!legacy&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&
+         !dashedEncounter(el)&&!questTitles.has(el))return;
+    }
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());

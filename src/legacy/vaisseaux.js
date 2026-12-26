@@ -2,7 +2,7 @@
   // Le lecteur refuse de mêler l'Esquive à l'Aura et ne franchit pas le spoiler.
   function scopedVessels(root){
     if(!exactTurn(root,'vaisseaux'))return 0;
-    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!combatTitle.test(title.textContent))return 0;
+    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!isCombatTitle(title.textContent))return 0;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root));
     if(heads.length!==2||heads[0].parentElement!==heads[1].parentElement)return 0;
     const doc=root.ownerDocument,parent=heads[0].parentElement;

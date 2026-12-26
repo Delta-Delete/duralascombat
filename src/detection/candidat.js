@@ -1,3 +1,9 @@
+  // Un état « hors combat » ne prouve rien à lui seul. Ne retirer que
+  // cette expression pour conserver un autre indice dans le même titre.
+  const outsideCombat=/(?:^|[^\p{L}\p{N}_])hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat(?![\p{L}\p{N}_])/giu;
+  function isCombatTitle(text){
+    return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(text.replace(outsideCombat,' '));
+  }
   // La découverte et la lecture doivent accepter la même palette.
   const archiveColors={
     'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
@@ -44,7 +50,7 @@
     // Les anciennes archives écrivaient parfois les PV en couleur.
     if(contient('font[color]',n=>archiveColors['vitalité'].has(n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
        (contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
-         /\b(?:combat|duel|capture|jcj|tour\s*\d+|t\.?\s*\d+|vs|versus|pnj|entraînement)\b/i.test(n.textContent))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
+         (isCombatTitle(n.textContent)||/\b(?:capture|jcj|pnj|entraînement)\b/i.test(n.textContent)))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
        /vitess?e\s*[:;]/i.test(post.textContent)&&/dég[aâ]ts?\s*[:;]/i.test(post.textContent))return true;
     return captureCandidate(post);
   }

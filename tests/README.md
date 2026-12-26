@@ -39,6 +39,14 @@ Lancer `node --test tests/phase510-*.test.mjs` après assemblage. Les quatre sé
 
 Le [bilan de la phase 5.10](../src/PHASE510.md) indique les limites de lecture. Dans le rejeu privé des deux compléments, la table `inserted` fixe les positions des nouvelles cartes par rapport aux références initiales. Le contrôle vérifie le nombre de cartes et chaque occurrence déjà présente en conservant son ordre. L’empreinte du rendu couvre toutes les positions. Aucun cas de test ne modifie les règles du forum.
 
+## Détection et outils de la phase 5.11
+
+- [Activation](activation.test.mjs) et [simulateur](simulateur.test.mjs) vérifient les titres narratifs, les indices indépendants, les archives en couleur et la distinction entre activation et aperçu isolé.
+- Les [tests de tournoi](phase511-portraits.test.mjs) déclenchent les événements de chargement et d’erreur sur les images. Les contrôles incluent le lien sur le nom, les écouteurs, les erreurs tardives et le retour aux nœuds initiaux.
+- [Installation](phase511-installation.test.mjs) vérifie la reconstruction sur une copie temporaire. [Les essais des outils du staff](staff.test.mjs) contrôlent le modèle, le lanceur, l’import et la réinitialisation.
+
+Pour isoler ces vérifications après assemblage, lancer `node --test tests/activation.test.mjs tests/simulateur.test.mjs tests/phase511-*.test.mjs tests/staff.test.mjs`.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.
@@ -78,7 +86,7 @@ DURALAS_CORPUS="../Duralas-Corpus-Public-201-AUD008" npm run test:corpus
 | staff | Lanceur, configuration, indisponibilité du registre et écriture GitHub simulée |
 | site | Syntaxe du code distribué et conservation du moteur sous la révision 4.20 |
 
-La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../src/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. Un témoin « écart connu 4.20 » reproduit encore la valeur de réinitialisation 4.9.6 de l’outil de configuration. Ces quatre tests peuvent réussir sans trancher ces deux questions. Aucun test ignoré ou marqué TODO dans la base.
+La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../src/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. La [phase 5.11](../src/PHASE511.md) remplace le témoin du décalage de version de l’installateur par une vérification de la révision du moteur.
 
 Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../src/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
 

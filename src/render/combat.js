@@ -14,7 +14,7 @@
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readPlainCamp(card);
     const attested=Array.from(root.querySelectorAll('[data-fdc],.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe')).some(n=>
-      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||combatTitle.test(n.textContent)));
+      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||isCombatTitle(n.textContent)));
     if(attested)for(const hp of Array.from(root.querySelectorAll(vital))){
       const card=readHealthOnly(root,hp,fiche)||fallenInvocation(root,hp,fiche);
       if(card)build(card);

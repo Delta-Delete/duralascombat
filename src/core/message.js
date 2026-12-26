@@ -39,7 +39,7 @@
       if(!visibleMarker(n,root))return false;
       if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
       if(opposition(n))return heads.length>=2&&simpleRule(n)&&versus(n.textContent);
-      if(n.matches('.titre'))return combatTitle.test(n.textContent)||(heads.length>=2&&(dashedEncounter(n)||versusNames(n,root)));
+      if(n.matches('.titre'))return isCombatTitle(n.textContent)||(heads.length>=2&&(dashedEncounter(n)||versusNames(n,root)));
       return n.textContent.length<128 && official.test(trim(n.textContent.split(':')[0]));
     })||heads.some(v=>{
       const name=v.previousElementSibling;

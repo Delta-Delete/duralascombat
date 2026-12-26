@@ -12,7 +12,7 @@
          !is(damage,header)||trim(damage.textContent)!=='dégâts'||stat(d)!=='dégâts'||
          ![hp,label,speed,v,damage,d].every(active)||unsafe(range(hp,d)))continue;
       if(!Array.from(hp.parentElement.children).some(n=>is(n,'div.titre')&&active(n)&&
-         combatTitle.test(n.textContent)&&range(n,hp).length))continue;
+         isCombatTitle(n.textContent)&&range(n,hp).length))continue;
       saveRepair(root,()=>{aura.className='vitesse'});
       aura.className='aura';
     }

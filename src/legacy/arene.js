@@ -3,7 +3,7 @@
     const visible=n=>n&&!n.closest('code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]')&&!concealed(n,root);
     const title=root.querySelector('.titre'),outer=title?.parentElement,main=outer?.parentElement;
     if(!is(title,'div.titre')||!is(outer,'li.capacité_spéciale')||!is(main,'div')||!visible(title)||
-       !combatTitle.test(title.textContent)||!is(outer.firstElementChild,'em')||
+       !isCombatTitle(title.textContent)||!is(outer.firstElementChild,'em')||
        Array.from(outer.children).filter(n=>is(n,'.titre')).length!==1)return;
     const children=Array.from(outer.childNodes),start=children.indexOf(title),tail=children.slice(start);
     if(start<1||!tail.length||!children.slice(0,start).some(n=>n.nodeType===3&&n.data.trim())||unsafe(tail))return;

@@ -214,7 +214,23 @@ describe('Simulateur public', () => {
   }
 });
 
-
+test('Simulateur • Hors combat reste un aperçu isolé, le même extrait avec un titre de duel est reconnu', async () => {
+  const { $, select } = await simulator();
+  const frame = select('solo');
+  const actor = $('source').value;
+  for (const title of ['Hors combat', 'Duel', 'Hors combat']) {
+    const source = '<div class="titre">' + title + '</div>' + actor;
+    $('source').value = source;
+    $('source').oninput();
+    $('draw').click();
+    assert.equal(frame.querySelectorAll('[data-fdc]').length, 1);
+    assert.equal(frame.querySelectorAll('[data-fdc-title]').length, Number(title === 'Duel'));
+    assert.equal($('feedback').textContent.includes('Aperçu isolé'), title === 'Hors combat');
+    $('native').click();
+    assert.equal(frame.querySelector('[data-fdc]'), null);
+    assert.equal($('source').value, source);
+  }
+});
 
 for (const path of ['config.json','hud.css','hud.js','simulateur/lecture.js','simulateur/simulateur.js','data/portraits.json']) {
   test('Simulateur • récupération après erreur sur ' + path, async () => {

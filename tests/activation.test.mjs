@@ -387,6 +387,59 @@ for (const tag of ['blockquote','div class="postbody"','div class="signature"','
 check('Un attribut de pilote copié dans un message ne désactive pas le HUD', {
   raw: post('<div data-duralas-pilote>Extrait</div>') + post(combat, 2000)
 });
+const outside = '<div class="titre">Hors combat</div>';
+for (const label of [
+  'Hors combat', '[HORS-COMBAT]', 'Stats hors&nbsp;combat', 'Hors&#8239;combat',
+  'Hors‑combat', 'Hors – combat', 'Hors de combat', 'Hors du combat', 'Hors <b>combat</b>',
+  'Précombat',
+  'Hors combat · hors combat', 'Combattants hors combat', 'Hors combat • combatif',
+]) {
+  check('Titre narratif sans preuve de combat • ' + label, {
+    html: '<div class="titre">' + label + '</div>' + actor(),
+  }, native);
+}
+check('Deux profils hors combat sans opposition restent natifs', {
+  html: outside + actor() + '<br>' + actor('Mammouth'),
+}, native);
+check('Une citation de combat ne valide pas le titre narratif', {
+  html: outside + actor() + '<blockquote>' + combat + '</blockquote>',
+}, native);
+check('Le pilote isole les réponses du même sujet', {
+  raw: post(outside + actor()) + post(combat, 2000),
+});
+check('Un titre hors combat et un titre de duel dans le même message', {
+  html: outside + combat,
+});
+check('Une opposition explicite suffit sans décorer le titre hors combat', {
+  html: combat.replace(title, outside),
+}, {...duel, titles: 0});
+check('Une ancienne séparation ne transforme pas le titre hors combat en titre de duel', {
+  html: combat.replace(title, outside).replace('combat-séparation', 'bestiaire-séparation'),
+}, {...duel, titles: 0});
+check('La fiche f332 reste indépendante des indices de combat', {
+  ...inDirectory, html: outside + actor(),
+}, ordinary);
+const coloredActor = name => name + ' : <font color="#009900">120</font><br>' +
+  'Vitesse : <font color="#ffcc00">40</font><br>Dégâts : <font color="#ff0000">55</font>';
+const coloredPair = '<br>' + coloredActor('Holith') + '<br>VERSUS<br>' + coloredActor('Mammouth');
+check('Anciennes couleurs • hors combat ne déclenche pas le chargement du registre', {
+  html: outside + coloredPair,
+}, excluded);
+check('Anciennes couleurs • un vrai titre active les deux fiches', { html: title + coloredPair });
+test('Anciennes couleurs • la lecture directe refuse aussi le titre hors combat', () => {
+  const {document, hud} = makePreview();
+  document.body.innerHTML = post(outside + coloredPair);
+  const root = document.querySelector('.postbody');
+  const original = root.outerHTML;
+  assert.equal(hud.enhancePost(root), 0);
+  assert.equal(root.outerHTML, original);
+});
+for (const label of ['Combat', 'Début du combat', 'Duel • un joueur hors combat', 'Tour 4', 'Combat • deux hors combat']) {
+  check('Conserver un indice de combat autonome • ' + label, {
+    html: '<div class="titre">' + label + '</div>' + actor(),
+  }, {names: ['Holith'], titles: 1, legends: 1});
+}
+
 check('Un titre narratif avec « contre » dans un combat reste natif', {
   html: '<div class="titre">Le vaccin contre le rhume</div>' + combat,
 });

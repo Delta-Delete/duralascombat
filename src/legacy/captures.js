@@ -4,7 +4,7 @@
     if(!name||!root||!/^atomisé(?:e)?$/i.test(hp.textContent.trim())||
        !hp.querySelector(strike)||name.textContent.trim().length>100)return false;
     const prefix=key(name.textContent)+' est ko';
-    if(!Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent)))return false;
+    if(!Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&isCombatTitle(n.textContent)))return false;
     return [root,...root.querySelectorAll('*')].some(n=>active(n)&&Array.from(n.childNodes).some(t=>
       t.nodeType===3&&!rawProtected?.has(t)&&key(t.data).includes(prefix)));
   }
@@ -63,7 +63,7 @@
   }
   function archiveProof(root){
     return Array.from(root.querySelectorAll('.titre,.titrerace,.combat-séparation,.convergence > h1')).some(n=>visibleMarker(n,root)&&
-      (is(n,'.titre,.titrerace')?(combatTitle.test(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
+      (is(n,'.titre,.titrerace')?(isCombatTitle(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
   function archivedTriplet(hp,root){
@@ -136,7 +136,7 @@
   }
   function repairArchiveExtras(root){
     if(!archiveProof(root)||!independentArchive(root))return;
-    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent));
+    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&isCombatTitle(n.textContent));
     for(const pv of root.querySelectorAll(vital)){
       if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;

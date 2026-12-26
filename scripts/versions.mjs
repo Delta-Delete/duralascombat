@@ -2,18 +2,28 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // Seules les références statiques sont concernées. Les requêtes à l’ouverture
 // des galeries et du simulateur lisent déjà la révision effective du manifeste.
-const pages = ['joueurs', 'bestiaire', 'renforts', 'editeur', 'maintenance', 'simulateur'];
+const pages = ['installation', 'joueurs', 'bestiaire', 'renforts', 'editeur', 'maintenance', 'simulateur'];
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const { revision } = JSON.parse(read('config.json'));
 if (typeof revision !== 'string' || !/^[\w.-]{1,80}$/.test(revision)) throw Error('Révision invalide');
 // Une publication de portraits seule ne change pas le code des aperçus.
 const version = revision.replace(/-p[a-f0-9]{16}$/, '');
+if (!version) throw Error('Version du moteur absente');
+
+// L’installateur doit aussi fonctionner depuis un fichier local. Seule la
+// révision du modèle change, sans modifier les sujets ni le lanceur intégré.
+function installation(page) {
+  const marker = /^const revisionInitiale="[\w.-]+";$/gm;
+  if (page.match(marker)?.length !== 1) throw Error('Révision initiale absente ou ambiguë dans installation/index.html');
+  return page.replace(marker, 'const revisionInitiale="' + version + '";');
+}
+
 const write = process.argv[2] === '--write';
 const outdated = [];
 for (const name of pages) {
   const path = name + '/index.html';
   const page = read(path);
-  const updated = page.replace(/((?:src|href)="\.\.?\/(?:simulateur\/)?[\w-]+\.(?:js|css))(?:\?v=[\w.-]+)?"/g,
+  const updated = name === 'installation' ? installation(page) : page.replace(/((?:src|href)="\.\.?\/(?:simulateur\/)?[\w-]+\.(?:js|css))(?:\?v=[\w.-]+)?"/g,
     (_, ref) => ref + '?v=' + version + '"');
   if (updated === page) continue;
   if (write) writeFileSync(new URL('../' + path, import.meta.url), updated);

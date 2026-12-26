@@ -2,7 +2,7 @@
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-**V5 en attente de relecture sur `develop`** · Le [bilan de la phase 5.10](src/PHASE510.md) porte sur la révision `5.0.0-dev.5.10` à partir de la [V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). La [configuration de diffusion](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) indique la version du forum. Aucun changement de lanceur à effectuer pour ces lots.
+**V5 en attente de relecture sur `develop`** · Le [bilan de la phase 5.11](src/PHASE511.md) porte sur la révision `5.0.0-dev.5.11` à partir de la [V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). La [configuration de diffusion](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) indique la version du forum. Aucun changement de lanceur à effectuer pour ces lots.
 
 [Guide de développement](src/README.md) · [Tests et reprise](tests/README.md) · [Suivi avec I.D.A.](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) · [Procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md)
 
@@ -16,6 +16,8 @@ La V4.20 distingue le [registre des identités](data/portraits.json) et les [rel
 | **Total de référence** | **958** | **727** | **378** |
 
 **Le mode général est configuré.** Dès que le lanceur V2.6 est installé dans Forumactif, les lecteurs autorisés voient automatiquement les combats reconnus dans tous les sujets, hors sections exclues. Les dix sujets restent en mémoire pour un éventuel retour au mode d’essai. L’administration peut désactiver le seul script « Dùralas · HUD de combat » pour revenir à la présentation d’origine au prochain rechargement.
+
+Sur la branche de développement, le titre « Hors combat » ne suffit plus à activer le HUD. Un duel ou un tour identifié dans le même message reste lisible. Le simulateur indique « Aperçu isolé » quand il montre une fiche sans repère de combat.
 
 ## Fiches de statistiques des membres
 
@@ -44,7 +46,7 @@ La version 4.9 reconnaît également des séparateurs décoratifs, des titres de
 
 ## Anciens combats
 
-La version 4.8 reconnaît aussi les mentions « 0 KO » et « Aucune capacité spéciale », certains titres à tiret et les séparateurs historiques. Les portraits de tournoi placés au-dessus du nom apparaissent en médaillon. Si l’image d’origine manque ou correspond à l’une des trois vignettes grises identifiées, le HUD reprend le portrait du registre quand il existe. Sinon le nom s’affiche seul. Les noms de camps en minuscules peuvent servir de libellés de vitesse quand le titre confirme le nom du groupe. Seule une demande explicite de calcul automatique remplace une vitesse saisie.
+La version 4.8 reconnaît aussi les mentions « 0 KO » et « Aucune capacité spéciale », certains titres à tiret et les séparateurs historiques. Les portraits de tournoi placés au-dessus du nom apparaissent en médaillon. Si l’image d’origine manque ou correspond à l’une des trois vignettes grises identifiées, le HUD reprend le portrait du registre quand il existe. Si aucune image ne fonctionne, la V5.11 conserve le lien du portrait sur le nom du combattant. Les noms de camps en minuscules peuvent servir de libellés de vitesse quand le titre confirme le nom du groupe. Seule une demande explicite de calcul automatique remplace une vitesse saisie.
 
 Les fiches adverses en texte brut sont reconnues dans un combat déjà identifié, après la séparation des camps et une vitesse de groupe. Gardez les balises habituelles pour les nouveaux combats. Les passages ambigus, les spoilers et les engins de siège restent en dehors de cette conversion. Une fiche barrée dont la vitalité reste positive est signalée comme retirée.
 
@@ -286,7 +288,7 @@ Les données actualisées ou collées restent temporaires, séparément pour cha
 ## Avant la première installation
 
 1. Le site est publié à la racine de `gh-pages`. Vérifier l’adresse et la configuration effectivement servies.
-2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit. **Charger la configuration publiée avant tout export** car le modèle intégré est plus ancien.
+2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit. Depuis la 5.11, le modèle propose la version du moteur à l’ouverture et après **Réglages initiaux**. **Charger la configuration publiée avant tout export** pour reprendre le mode, les sujets et la révision exacte des derniers portraits.
 3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier le rendu avec et sans portrait. Le [fichier de configuration publié](https://delta-delete.github.io/duralascombat/config.json) doit indiquer `"mode": "forum"` pour une diffusion générale.
 4. Vérifier qui peut modifier le dépôt. Le JavaScript hébergé sera exécuté dans les pages du forum. Réserver les droits d’écriture aux personnes de confiance et conserver une possibilité de couper le script depuis Forumactif. Les pages, les portraits et les données de ce dépôt public sont accessibles à tous. Ne jamais y déposer d’identifiants.
 

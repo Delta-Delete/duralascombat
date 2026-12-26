@@ -196,6 +196,7 @@ div[data-fdc] li:is(.utilisée,.utilisé,.capacité_spéciale_utilisée):is([dat
   font-size:15px;line-height:1.43;text-decoration:none;
 }
 div[data-fdc] li[data-fdc-state]:focus-visible,
+div[data-fdc] .fdc-head>strong>:is(.fdc-original,.fdc-name-link)>a:focus-visible,
 .postbody [data-fdc-loot] a:focus-visible{
   outline:2px solid #e8c378;outline-offset:2px;
 }
@@ -504,6 +505,9 @@ details.guide-fdc[data-fdc-legend]{
 }
 
 /* Tournois anciens. Le portrait choisi par le juge accompagne le nom. */
+div[data-fdc] .fdc-head>strong>.fdc-name-link>a{
+  color:inherit!important;font:inherit!important;text-decoration:underline;text-underline-offset:.14em;
+}
 div[data-fdc] .fdc-head>strong>.fdc-original{display:inline-block;vertical-align:middle;line-height:0;margin-inline-end:.42em}
 div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;width:40px!important;height:40px!important;width:clamp(34px,6cqw,46px)!important;height:clamp(34px,6cqw,46px)!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 20%;border:1px solid #aa874f!important;border-radius:50%;background:#151314;box-shadow:0 0 0 2px #151314;font-size:0}
 

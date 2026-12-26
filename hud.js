@@ -161,6 +161,12 @@
     if(incomplet)console.warn('Dùralas • répertoire incomplet après '+maximum+' pages. Affichage original conservé.');
     return false;
   }
+  // Un état « hors combat » ne prouve rien à lui seul. Ne retirer que
+  // cette expression pour conserver un autre indice dans le même titre.
+  const outsideCombat=/(?:^|[^\p{L}\p{N}_])hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat(?![\p{L}\p{N}_])/giu;
+  function isCombatTitle(text){
+    return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(text.replace(outsideCombat,' '));
+  }
   // La découverte et la lecture doivent accepter la même palette.
   const archiveColors={
     'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
@@ -207,7 +213,7 @@
     // Les anciennes archives écrivaient parfois les PV en couleur.
     if(contient('font[color]',n=>archiveColors['vitalité'].has(n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
        (contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
-         /\b(?:combat|duel|capture|jcj|tour\s*\d+|t\.?\s*\d+|vs|versus|pnj|entraînement)\b/i.test(n.textContent))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
+         (isCombatTitle(n.textContent)||/\b(?:capture|jcj|pnj|entraînement)\b/i.test(n.textContent)))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
        /vitess?e\s*[:;]/i.test(post.textContent)&&/dég[aâ]ts?\s*[:;]/i.test(post.textContent))return true;
     return captureCandidate(post);
   }
@@ -693,7 +699,7 @@
       name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
       (hunt?.contains(name)||Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe')).some(n=>visibleMarker(n,root))||
        Array.from(name.parentElement.querySelectorAll('div.titrerace')).filter(n=>visibleMarker(n,root)).length>=2&&
-       Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent)));
+       Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>visibleMarker(n,root)&&isCombatTitle(n.textContent)));
     const out=ko(effective(hp));
     const parents=[];
     const colored=is(name,'font[color]')&&name.attributes.length===1&&
@@ -2901,22 +2907,44 @@
   function medallion(wrap,name,media,profile){
     const doc=wrap.ownerDocument,original=doc.createElement('span');
     const image=is(media,'img')?media:media.firstElementChild,state=originals.get(wrap);
+    const linked=is(media,'a'),label=Array.from(name.childNodes);
+    let copy;
     original.className='fdc-original';
     original.append(media);name.prepend(original);
     function stop(){
       image.removeEventListener('load',inspect);
       image.removeEventListener('error',fallback);
+      copy?.removeEventListener('load',stop);
+      copy?.removeEventListener('error',withoutPortrait);
+    }
+    function withoutPortrait(){
+      stop();
+      copy?.remove();
+      // Garder le lien du juge, y compris ses écouteurs. Le nom seul
+      // devient cliquable, sans y inclure les insignes ajoutés par le HUD.
+      original.className=linked?'fdc-name-link':'';
+      original.removeAttribute('data-fdc-fallback');
+      if(linked)media.append(...label);
+      else original.hidden=true;
     }
     function fallback(){
       stop();
-      if(!profile?.src){original.remove();return}
-      const copy=doc.createElement('img');
-      copy.alt='';copy.draggable=false;
-      copy.style.objectPosition=limit(profile.x,0,100)+'% '+limit(profile.y,0,100)+'%';
-      copy.onerror=()=>original.remove();
+      // Ne pas modifier le src ou les attributs natifs, même temporairement.
+      // La restauration du centre ou du lien reprend exactement cette image.
       if(media!==image)state.saved.push([media,[image]]);
+      const hidden=doc.createElement('span');
+      hidden.hidden=true;
+      image.replaceWith(hidden);
+      hidden.append(image);
+      if(!profile?.src)return withoutPortrait();
+      copy=doc.createElement('img');
+      copy.alt=linked?image.getAttribute('alt')||name.textContent.trim():'';
+      copy.draggable=false;
+      copy.style.objectPosition=limit(profile.x,0,100)+'% '+limit(profile.y,0,100)+'%';
+      copy.addEventListener('load',stop);
+      copy.addEventListener('error',withoutPortrait);
       original.dataset.fdcFallback='1';
-      image.replaceWith(copy);
+      hidden.before(copy);
       copy.src=profile.src;
     }
     function inspect(){
@@ -3276,7 +3304,6 @@
   const versus=s=>/^(contre|versus|vs\.?)\s*:?$/i.test((s||'').trim());
   // Ne modifier ni les liens de mention, ni les autres titres du message.
   const ornaments=new WeakMap();
-  const combatTitle=/\b(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)\b/i;
   function duelTitleNames(title){
     return key(title.textContent).replace(/^\[pnj\]\s*/i,'').split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
   }
@@ -3410,8 +3437,16 @@
     return name.length>=4&&key(el.textContent).startsWith(name+' et ');
   }
   function decorateTitle(el,cards){
-    if(!visibleMarker(el,el.closest('.postbody'))||
-       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&hasDivider(el.parentElement,legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    if(!visibleMarker(el,el.closest('.postbody'))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    if(!isCombatTitle(el.textContent)){
+      // Le séparateur peut confirmer les deux fiches sans faire du premier
+      // titre narratif l'en-tête du duel.
+      if(el.textContent.search(outsideCombat)!==-1)return;
+      const legacy=cards.length>=2&&el===el.parentElement.firstElementChild&&hasDivider(el.parentElement,legacyRule)&&
+        cards.every(c=>el.parentElement.contains(c))&&!/\bbestiaire\b/i.test(el.textContent);
+      if(!legacy&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&
+         !dashedEncounter(el)&&!questTitles.has(el))return;
+    }
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());
@@ -4562,7 +4597,7 @@
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readPlainCamp(card);
     const attested=Array.from(root.querySelectorAll('[data-fdc],.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe')).some(n=>
-      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||combatTitle.test(n.textContent)));
+      originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||isCombatTitle(n.textContent)));
     if(attested)for(const hp of Array.from(root.querySelectorAll(vital))){
       const card=readHealthOnly(root,hp,fiche)||fallenInvocation(root,hp,fiche);
       if(card)build(card);
@@ -5001,7 +5036,7 @@
     if(!name||!root||!/^atomisé(?:e)?$/i.test(hp.textContent.trim())||
        !hp.querySelector(strike)||name.textContent.trim().length>100)return false;
     const prefix=key(name.textContent)+' est ko';
-    if(!Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent)))return false;
+    if(!Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&isCombatTitle(n.textContent)))return false;
     return [root,...root.querySelectorAll('*')].some(n=>active(n)&&Array.from(n.childNodes).some(t=>
       t.nodeType===3&&!rawProtected?.has(t)&&key(t.data).includes(prefix)));
   }
@@ -5060,7 +5095,7 @@
   }
   function archiveProof(root){
     return Array.from(root.querySelectorAll('.titre,.titrerace,.combat-séparation,.convergence > h1')).some(n=>visibleMarker(n,root)&&
-      (is(n,'.titre,.titrerace')?(combatTitle.test(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
+      (is(n,'.titre,.titrerace')?(isCombatTitle(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
   function archivedTriplet(hp,root){
@@ -5133,7 +5168,7 @@
   }
   function repairArchiveExtras(root){
     if(!archiveProof(root)||!independentArchive(root))return;
-    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent));
+    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&isCombatTitle(n.textContent));
     for(const pv of root.querySelectorAll(vital)){
       if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;
@@ -5352,7 +5387,7 @@
   function repairLegacyWrapped(root){
     const protectedBlock=tradingCards+',.codebox,.quote,blockquote,q,code,pre,.signature,[hidden],[inert]';
     if(!Array.from(root.querySelectorAll('.titre,.combat-séparation')).some(n=>active(n)&&!n.closest(protectedBlock)&&
-       (n.matches('.titre')?combatTitle.test(n.textContent):versus(n.textContent))))return;
+       (n.matches('.titre')?isCombatTitle(n.textContent):versus(n.textContent))))return;
     // Un ancien conteneur de liste n'est retiré que s'il ne contient qu'un
     // en-tête de capacités suivi d'une liste, et suit trois statistiques attestées.
     for(const box of Array.from(root.querySelectorAll('div.sans_br'))){
@@ -5400,7 +5435,7 @@
          !(is(item.firstElementChild,'em,i')||is(item.firstElementChild,strike)&&item.firstElementChild.querySelector('em,i'))||unsafe([item]))continue;
       const first=Array.from(item.children).filter(n=>is(n,vital)&&!(/^[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent.trim())&&stat(step(n,'previousSibling'))==='vitalité')).map(hp=>({hp,triplet:legacyTriplet(hp)}));
       const head=first.find(x=>x.triplet);if(!head)continue;
-      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&visibleMarker(n,root)&&(combatTitle.test(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
+      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&visibleMarker(n,root)&&(isCombatTitle(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
         (n.compareDocumentPosition(item)&4));
       if(!title&&!partitionBoundary(root,item,head.triplet))continue;
       const known=terrain.test(trim(item.firstElementChild.textContent))||/^(?:éther|télékinésie)$/.test(trim(item.firstElementChild.textContent))&&Array.from(parent.children).some(n=>is(n,liSelector)&&n.compareDocumentPosition(item)&4&&trim(n.firstElementChild?.textContent||'')==='totem exotique');
@@ -5631,7 +5666,7 @@
          !is(damage,header)||trim(damage.textContent)!=='dégâts'||stat(d)!=='dégâts'||
          ![hp,label,speed,v,damage,d].every(active)||unsafe(range(hp,d)))continue;
       if(!Array.from(hp.parentElement.children).some(n=>is(n,'div.titre')&&active(n)&&
-         combatTitle.test(n.textContent)&&range(n,hp).length))continue;
+         isCombatTitle(n.textContent)&&range(n,hp).length))continue;
       saveRepair(root,()=>{aura.className='vitesse'});
       aura.className='aura';
     }
@@ -5737,7 +5772,7 @@
     const field=(n,text)=>is(n,'strong.fiche-champ,strong.personnage')&&
       n.attributes.length===1&&clean(n)&&trim(n.textContent)===text;
     for(const title of root.querySelectorAll('.titre')){
-      if(!active(title)||title.closest('li,ul,ol')||!combatTitle.test(title.textContent)||
+      if(!active(title)||title.closest('li,ul,ol')||!isCombatTitle(title.textContent)||
          /\bbestiaire\b/i.test(title.textContent))continue;
       const heads=[];
       for(let n=title.nextElementSibling;n&&!is(n,'.titre');n=n.nextElementSibling)
@@ -6637,7 +6672,7 @@
     const visible=n=>n&&!n.closest('code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]')&&!concealed(n,root);
     const title=root.querySelector('.titre'),outer=title?.parentElement,main=outer?.parentElement;
     if(!is(title,'div.titre')||!is(outer,'li.capacité_spéciale')||!is(main,'div')||!visible(title)||
-       !combatTitle.test(title.textContent)||!is(outer.firstElementChild,'em')||
+       !isCombatTitle(title.textContent)||!is(outer.firstElementChild,'em')||
        Array.from(outer.children).filter(n=>is(n,'.titre')).length!==1)return;
     const children=Array.from(outer.childNodes),start=children.indexOf(title),tail=children.slice(start);
     if(start<1||!tail.length||!children.slice(0,start).some(n=>n.nodeType===3&&n.data.trim())||unsafe(tail))return;
@@ -6682,7 +6717,7 @@
   // Le lecteur refuse de mêler l'Esquive à l'Aura et ne franchit pas le spoiler.
   function scopedVessels(root){
     if(!exactTurn(root,'vaisseaux'))return 0;
-    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!combatTitle.test(title.textContent))return 0;
+    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!isCombatTitle(title.textContent))return 0;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root));
     if(heads.length!==2||heads[0].parentElement!==heads[1].parentElement)return 0;
     const doc=root.ownerDocument,parent=heads[0].parentElement;
@@ -6768,7 +6803,7 @@
       if(!visibleMarker(n,root))return false;
       if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
       if(opposition(n))return heads.length>=2&&simpleRule(n)&&versus(n.textContent);
-      if(n.matches('.titre'))return combatTitle.test(n.textContent)||(heads.length>=2&&(dashedEncounter(n)||versusNames(n,root)));
+      if(n.matches('.titre'))return isCombatTitle(n.textContent)||(heads.length>=2&&(dashedEncounter(n)||versusNames(n,root)));
       return n.textContent.length<128 && official.test(trim(n.textContent.split(':')[0]));
     })||heads.some(v=>{
       const name=v.previousElementSibling;
@@ -7028,7 +7063,7 @@
     const first=rules[0];
     if(rules.length!==2||!is(first,'div.bestiaire-séparation')||first.childNodes.length||first.attributes.length!==1||
        !visibleMarker(first,root)||!newFormatAllowed(first)||!visibleMarker(rules[1],root)||!simpleRule(rules[1])||
-       !Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&(combatTitle.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root))&&
+       !Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&(isCombatTitle(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root))&&
           n.compareDocumentPosition(first)&4))return;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root,true)&&!n.closest('li,ol,ul')&&
       (visibleMarker(n,root)||n.childNodes.length===2&&n.firstChild.nodeType===3&&/^\d+$/.test(n.firstChild.data.trim())&&
@@ -7195,7 +7230,7 @@
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
-      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(combatTitle.test(s)||jcjTitle(s))?n:null;
+      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(isCombatTitle(s)||jcjTitle(s))?n:null;
     }
     const labelKind=s=>/^vitesse\s*:\s*$/i.test(s)?'vitesse':/^dégâts?\s*:\s*$/i.test(s)?'dégâts':'';
     // Une variante orthographique ou un point-virgule ne vaut que si la

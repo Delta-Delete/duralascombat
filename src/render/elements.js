@@ -63,22 +63,44 @@
   function medallion(wrap,name,media,profile){
     const doc=wrap.ownerDocument,original=doc.createElement('span');
     const image=is(media,'img')?media:media.firstElementChild,state=originals.get(wrap);
+    const linked=is(media,'a'),label=Array.from(name.childNodes);
+    let copy;
     original.className='fdc-original';
     original.append(media);name.prepend(original);
     function stop(){
       image.removeEventListener('load',inspect);
       image.removeEventListener('error',fallback);
+      copy?.removeEventListener('load',stop);
+      copy?.removeEventListener('error',withoutPortrait);
+    }
+    function withoutPortrait(){
+      stop();
+      copy?.remove();
+      // Garder le lien du juge, y compris ses écouteurs. Le nom seul
+      // devient cliquable, sans y inclure les insignes ajoutés par le HUD.
+      original.className=linked?'fdc-name-link':'';
+      original.removeAttribute('data-fdc-fallback');
+      if(linked)media.append(...label);
+      else original.hidden=true;
     }
     function fallback(){
       stop();
-      if(!profile?.src){original.remove();return}
-      const copy=doc.createElement('img');
-      copy.alt='';copy.draggable=false;
-      copy.style.objectPosition=limit(profile.x,0,100)+'% '+limit(profile.y,0,100)+'%';
-      copy.onerror=()=>original.remove();
+      // Ne pas modifier le src ou les attributs natifs, même temporairement.
+      // La restauration du centre ou du lien reprend exactement cette image.
       if(media!==image)state.saved.push([media,[image]]);
+      const hidden=doc.createElement('span');
+      hidden.hidden=true;
+      image.replaceWith(hidden);
+      hidden.append(image);
+      if(!profile?.src)return withoutPortrait();
+      copy=doc.createElement('img');
+      copy.alt=linked?image.getAttribute('alt')||name.textContent.trim():'';
+      copy.draggable=false;
+      copy.style.objectPosition=limit(profile.x,0,100)+'% '+limit(profile.y,0,100)+'%';
+      copy.addEventListener('load',stop);
+      copy.addEventListener('error',withoutPortrait);
       original.dataset.fdcFallback='1';
-      image.replaceWith(copy);
+      hidden.before(copy);
       copy.src=profile.src;
     }
     function inspect(){

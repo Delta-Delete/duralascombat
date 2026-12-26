@@ -1,7 +1,7 @@
   function repairLegacyWrapped(root){
     const protectedBlock=tradingCards+',.codebox,.quote,blockquote,q,code,pre,.signature,[hidden],[inert]';
     if(!Array.from(root.querySelectorAll('.titre,.combat-séparation')).some(n=>active(n)&&!n.closest(protectedBlock)&&
-       (n.matches('.titre')?combatTitle.test(n.textContent):versus(n.textContent))))return;
+       (n.matches('.titre')?isCombatTitle(n.textContent):versus(n.textContent))))return;
     // Un ancien conteneur de liste n'est retiré que s'il ne contient qu'un
     // en-tête de capacités suivi d'une liste, et suit trois statistiques attestées.
     for(const box of Array.from(root.querySelectorAll('div.sans_br'))){
@@ -49,7 +49,7 @@
          !(is(item.firstElementChild,'em,i')||is(item.firstElementChild,strike)&&item.firstElementChild.querySelector('em,i'))||unsafe([item]))continue;
       const first=Array.from(item.children).filter(n=>is(n,vital)&&!(/^[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent.trim())&&stat(step(n,'previousSibling'))==='vitalité')).map(hp=>({hp,triplet:legacyTriplet(hp)}));
       const head=first.find(x=>x.triplet);if(!head)continue;
-      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&visibleMarker(n,root)&&(combatTitle.test(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
+      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&visibleMarker(n,root)&&(isCombatTitle(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
         (n.compareDocumentPosition(item)&4));
       if(!title&&!partitionBoundary(root,item,head.triplet))continue;
       const known=terrain.test(trim(item.firstElementChild.textContent))||/^(?:éther|télékinésie)$/.test(trim(item.firstElementChild.textContent))&&Array.from(parent.children).some(n=>is(n,liSelector)&&n.compareDocumentPosition(item)&4&&trim(n.firstElementChild?.textContent||'')==='totem exotique');
