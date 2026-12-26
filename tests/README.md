@@ -1,0 +1,41 @@
+# Vérifier le HUD
+
+Les tests s’exécutent sous Node.js 24. Utiliser un clone de travail du dépôt. Les versions des outils de test sont verrouillées dans le fichier package-lock.json. Elles ne sont jamais chargées par Forumactif.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+```
+
+Pour isoler une famille, par exemple les archives, lancer `node --test tests/archives.test.mjs`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
+
+## Comment lire les résultats
+
+| Fichier | Ce qui doit rester vrai |
+| --- | --- |
+| activation | Modes, annuaire, exclusions, double démarrage, échecs de ressources et restauration |
+| stats | Conservation des valeurs manuelles, limites d’équipe, K.O., cas ambigus et 50 groupes |
+| rendu | Capacités, butins, immunités, citations, mises en forme et zones réservées |
+| exceptions | Inventaire des couples sujet/message et témoins synthétiques de compatibilité |
+| archives | Activation réelle de règles locales sur des formes réduites, témoins voisins et deuxième lecture |
+| profils | Recherche de chaque nom et alias, registre, liens avec les relevés, réglages d’opacité |
+| simulateur | Les exemples du sélecteur public, les Lames et les bascules entre affichages |
+| staff | Lanceur, configuration, indisponibilité du registre et écriture GitHub simulée |
+| site | Syntaxe du code distribué et conservation du moteur sous la révision 4.20 |
+
+Un test portant **écart 4.20** ou **écart connu 4.20** mesure un comportement déjà observé et à revoir. Au premier lot, 85 cas de ce type sont distingués. Ils ne représentent ni 85 pannes indépendantes ni 85 corrections. Pour les corriger, modifier ensemble le cas ciblé et la règle, retirer la mention d’écart et vérifier les témoins négatifs. Aucun test ignoré ou marqué TODO dans la base.
+
+Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
+
+Les essais utilisent LinkeDOM et des requêtes simulées. Les images, le rendu des polices, les tailles physiques et les accès connectés sont à contrôler en navigateur. Ne pas mettre de jeton ou de message privé dans une donnée de test.
+
+## Référence et reprise
+
+La base publiée de départ est [6458d135](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9), également accessible dans la branche archive/hud-4.20. Le numéro complet du commit est le repère immuable. Le lanceur, le mode de diffusion et les données de l’éditeur ne sont pas modifiés par les tests.
+
+1. Lire [SUIVI.md](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) puis actualiser les références. Si main et gh-pages divergent, résoudre la publication en cours avant une nouvelle livraison.
+2. Préparer la reprise sur une branche de travail issue de l’état publié actuel. Annuler uniquement le changement fautif avec `git revert --no-commit <commit>` ou récupérer les seules sources concernées depuis le dernier état validé. Inclure les sources correspondantes au fichier distribué.
+3. Vérifier le diff. Garder les retouches de portraits et la configuration en vigueur. Si le code servi change, attribuer une nouvelle révision afin d’éviter la réutilisation d’une clé de cache.
+4. Rejouer les tests et les cas concernés en navigateur. Faire valider le lot. Suivre la [procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md), sans envoi forcé. Contrôler le commit des deux branches et les pages servies.
+
+Pour désactiver le HUD uniquement sur une page, utiliser `?hud=off` ou `&hud=off` selon son URL. L’outil d’installation contient un ancien modèle. Charger la configuration publiée avant tout export.

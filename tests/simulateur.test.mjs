@@ -1,0 +1,199 @@
+import { before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { setImmediate as flush } from 'node:timers/promises';
+import { parseHTML } from './dom.mjs';
+
+// La sortie DOM est contrôlée ici. Les largeurs, polices et images distantes
+// restent à vérifier en navigateur graphique sur le site effectivement servi.
+
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const config = JSON.parse(read('config.json'));
+const root = new URL('https://delta-delete.github.io/duralascombat/');
+const location = new URL('simulateur/', root);
+const loadHUD = new Function('window', 'document', 'location', 'fetch', read('hud.js'));
+
+async function simulator() {
+  const { document, window } = parseHTML(read('simulateur/index.html'));
+  Object.defineProperty(document, 'location', { value: location });
+  const $ = id => document.getElementById(id);
+  const choice = $('example');
+  // LinkeDOM expose un sélecteur en lecture seule. La sélection doit être unique.
+  Object.defineProperty(choice, 'value', {
+    get() { return this.querySelector('option[selected]')?.value ?? ''; },
+    set(value) {
+      for (const option of this.options) option.toggleAttribute('selected', option.value === value);
+    },
+  });
+  const calls = [];
+  async function fetch(url) {
+    calls.push(url.href);
+    const file = url.href.slice(root.href.length).split('?')[0];
+    if (file !== 'config.json' && file !== 'data/portraits.json') throw Error('Ressource inattendue');
+    return { ok: true, json: async () => JSON.parse(read(file)) };
+  }
+
+  const scope = { document, fetch, location };
+  const append = document.head.append.bind(document.head);
+  let scriptError;
+  document.head.append = node => {
+    append(node);
+    if (node.localName !== 'script') return;
+    calls.push(node.src);
+    queueMicrotask(() => {
+      try {
+        Object.defineProperty(document, 'currentScript', { value: node, writable: true });
+        loadHUD(scope, document, location, fetch);
+      } catch (error) {
+        scriptError = error;
+        node.onerror();
+        return;
+      } finally {
+        document.currentScript = null;
+      }
+      node.onload();
+    });
+  };
+
+  const path = new URL(document.querySelector('script[defer][src]').getAttribute('src'), location);
+  assert.equal(path.pathname, location.pathname + 'simulateur.js');
+  const run = new Function('window', 'document', 'location', 'fetch', read('simulateur/simulateur.js'));
+  run(scope, document, location, fetch);
+  await flush();
+  if (scriptError) throw scriptError;
+  assert.deepEqual(calls, ['config.json', 'hud.js?v=' + config.revision, 'data/portraits.json?v=' + config.revision]
+    .map(name => root.href + name));
+  const select = id => {
+    choice.value = id;
+    choice.dispatchEvent(new window.Event('change'));
+    return $('frame');
+  };
+  return { $, choice, select, calls };
+}
+
+// Comptages observés dans les 14 exemples publics en 4.20.
+// Les totaux saisis conservent leur valeur même si le calcul diffère.
+const cases = [
+  ['chasse', 3, 'Vladimir Caladan', [136]],
+  ['duel', 3, 'HOLITH', [191]],
+  ['camps', 6, 'Nymeris', [520, 630, 210]],
+  ['solo', 1, 'Elfe de passage'],
+  ['legende', 2, 'Nymeris'],
+  ['butin', 4, 'Dame Ara', [1050]],
+  ['carmina', 6, 'Kli-Cti', [545, 3671]],
+  ['constantin', 5, 'Constantïn', [1112]],
+  ['ara', 3, 'Dame Ara'],
+  ['nymeris', 2, 'Nymeris'],
+  ['oasis', 2, 'Dougal Keane'],
+  ['swen', 15, 'Nymeris', [1288, 3600]],
+  ['sslo', 5, 'Le Pèlerin', [3030]],
+  ['clairiere', 2, 'Eressëa Calenardhón'],
+];
+
+function checkExample(id, all, text, feedback) {
+  switch (id) {
+    case 'chasse':
+      assert.deepEqual(all('.fdc-ward').map(icon => icon.dataset.ward), ['open']);
+      break;
+    case 'duel':
+      assert.deepEqual(text('[data-fdc-title] .mentiontag'), ['@Holith', '@Vladimir Caladan', "@Kyrn'Vjaal"]);
+      assert.deepEqual(all('[data-fdc], img[data-fdc-lame]').map(el =>
+        el.tagName === 'IMG' ? el.getAttribute('src').split('/').at(-1) : el.querySelector('.fdc-head > strong').textContent
+      ), [
+        'HOLITH', '859530LameCarreaux.jpg',
+        'Vladimir Caladan', '859282LamesCoeurs.jpg',
+        "Kyrn'Vjaal", '854364LamePiques.jpg',
+      ]);
+      break;
+    case 'camps':
+      assert.equal(all('[data-ko]').length, 1);
+      assert.match(feedback, /630.*600/);
+      assert.deepEqual(all('.fdc-ward').map(icon => icon.dataset.ward), ['closed', 'upper']);
+      break;
+    case 'solo':
+      assert.match(feedback, /Aperçu isolé/);
+      assert.equal(all('.fdc-art img').length, 0);
+      break;
+    case 'legende':
+      assert.equal(all('[data-fdc-legend] .fdc-states > span').length, 8);
+      assert.deepEqual(text('summary .fdc-brief > span'), ['Actif', 'Imblocable', 'Utilisé', 'Bloqué']);
+      break;
+    case 'butin':
+      assert.equal(all('[data-fdc-loot]').length, 3);
+      assert.deepEqual(text('.fdc-loot-choice'), ['AU CHOIX']);
+      break;
+    case 'carmina':
+      assert.deepEqual(text('.fdc-head > strong.invocation'), ['Cop-01', 'Poupée sanguine', 'Chaton 1']);
+      break;
+    case 'constantin':
+      assert.equal(all('[data-ko]').length, 3);
+      assert.deepEqual(text('.fdc-stats .aura'), ['brisée']);
+      break;
+    case 'ara':
+      assert.equal(text('.fdc-stats .dégâts')[0], '1344');
+      assert.deepEqual(text('li .vitalité'), ['1000']);
+      break;
+    case 'nymeris':
+      assert.equal(text('.fdc-stats .vitesse')[0], '431{Immunité}');
+      break;
+    case 'oasis':
+      assert.deepEqual(text('.fdc-stats .dégâts'), ['2378 (+232/tour)', '3701 (+219/tour)']);
+      break;
+    case 'swen':
+      assert.equal(text('.fdc-head > strong').filter(name => name.includes('(Ralliement)')).length, 4);
+      break;
+    case 'sslo':
+      assert.deepEqual(text('.fdc-stats .aura'), ['200 Exaltée']);
+      break;
+    case 'clairiere':
+      assert.deepEqual(all('.fdc-head > strong i.icon').map(i => i.className),
+        ['icon commandant', 'icon boss', 'icon commandant']);
+      break;
+  }
+}
+
+describe('Simulateur public', () => {
+  let app;
+  before(async () => {
+    app = await simulator();
+    const ids = [...app.choice.options].map(option => option.value).filter(Boolean);
+    assert.deepEqual(ids, cases.map(([id]) => id), 'Chaque exemple public doit être couvert');
+  });
+
+  for (const [id, count, first, speeds = []] of cases) {
+    test(id, () => {
+      const { $, select, calls } = app;
+      const frame = select(id);
+      const all = selector => [...frame.querySelectorAll(selector)];
+      const text = selector => all(selector).map(el => el.textContent.trim());
+      const source = $('source').value;
+      const rendered = frame.innerHTML;
+      assert.ok(source.length > 0);
+      assert.equal(all('[data-fdc]').length, count, $('feedback').textContent);
+      assert.equal($('matches').children.length, count);
+      assert.equal(all('[data-fdc-legend]').length, 1);
+      assert.equal(text('.fdc-head > strong')[0], first);
+      assert.deepEqual(text('[data-fdc-team] .vitesse'), speeds.map(String));
+      if (id !== 'solo') {
+        const portrait = frame.querySelector('.fdc-art img');
+        assert.ok(portrait, 'Portrait attendu dans cet exemple');
+        const src = new URL(portrait.getAttribute('src'));
+        if (src.href.startsWith(root.href)) assert.equal(src.searchParams.get('v'), config.revision);
+      }
+      checkExample(id, all, text, $('feedback').textContent);
+
+      $('small').click();
+      assert.ok(frame.classList.contains('mobile'));
+      $('wide').click();
+      assert.ok(!frame.classList.contains('mobile'));
+      $('native').click();
+      assert.equal(all('[data-fdc], [data-fdc-legend], [data-fdc-team]').length, 0);
+      assert.ok(frame.textContent.includes(first));
+      $('draw').click();
+      assert.equal(frame.innerHTML, rendered, 'Même rendu après passage par la version originale');
+      assert.equal($('source').value, source, 'Le texte saisi reste intact');
+      assert.equal(calls.length, 3, 'Aucune nouvelle requête en changeant d’exemple');
+    });
+  }
+});
+

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Le suivi et les archives ne contiennent pas nécessairement les sources.
+test -f package.json && test -f tests/dom.mjs || exit 0
+exec npm run check

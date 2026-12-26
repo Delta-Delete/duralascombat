@@ -1,0 +1,14 @@
+{
+  "name": "duralascombat",
+  "private": true,
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "linkedom": "0.18.15"
+  },
+  "description": "Sources et contrôles du HUD de combat de Dùralas",
+  "scripts": {
+    "test": "node --test --test-reporter=spec tests/*.test.mjs",
+    "check": "npm test",
+    "hooks:install": "git config --local core.hooksPath .githooks"
+  }
+}
