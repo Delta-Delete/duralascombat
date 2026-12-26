@@ -21,6 +21,13 @@
     }
     return effective(value)==='0';
   }
+  // Les unités de vitalité et le maximum explicite font partie de la
+  // mesure. Un maximum nul, incomplet ou ambigu ne valide pas un zéro.
+  function zeroHealth(text){
+    if(/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.test(text))return true;
+    const ratio=/^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie))?\s*✟?$/i.exec(text);
+    return !!ratio&&integer(ratio[1])>0;
+  }
   function recognizeZeroKO(cards,fiche){
     if(fiche)return;
     for(const card of cards){
@@ -29,7 +36,7 @@
       if(!name||!hp)continue;
       const losses=crossedZeroLosses(name,hp);
       if(!losses&&hp.querySelector('.fdc-note')?.textContent.trim())continue;
-      if(!losses&&!/^0(?:\s*(?:pv|points? de vie|vies?))?\s*✟?$/i.test(effective(hp)))continue;
+      if(!losses&&!zeroHealth(effective(hp)))continue;
       const explicit=!!name.querySelector(strike)||card.dataset.retired==='1';
       const action=Array.from(card.querySelectorAll('.fdc-stats > :is(.vitesse,.dégâts,.absorption,.soin,.soins)'));
       const full=action.length>=2;

@@ -6,7 +6,7 @@
   function mirageAbility(li){
     const title=li.firstElementChild;
     return is(title,'em')&&!title.children.length&&trim(title.textContent)==='mirage'&&
-      !title.closest('[hidden],[inert],.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]');
+      !displayHidden(title)&&!title.closest('.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]');
   }
   function hasMirage(card){
     for(const li of card.querySelectorAll(liSelector)){
@@ -111,9 +111,9 @@
        !name.firstChild.attributes.length&&name.firstChild.childNodes.length===3&&hasMirage(card)){
       const bar=name.firstChild,actor=bar.firstChild,hp=bar.lastChild;
       const after=step(name);
-      if(bareName(actor)&&is(actor,'.bestiaire-nom,.invocation')&&actor.textContent.trim().match(/^(?:image rémanente|mirage)$/i)&&
+      if(bareName(actor)&&active(actor)&&readableChildren(actor)&&is(actor,'.bestiaire-nom,.invocation')&&actor.textContent.trim().match(/^(?:image rémanente|mirage)$/i)&&
          bar.childNodes[1].nodeType===3&&/^\s*:\s*$/.test(bar.childNodes[1].data)&&
-         is(hp,vital)&&!hp.children.length&&zeroEffect.test(hp.textContent.trim())&&
+         is(hp,vital)&&active(hp)&&!hp.children.length&&zeroEffect.test(hp.textContent.trim())&&
          (!after||boundary(after)||is(after,'[data-fdc]'))){
         build({auxiliary:true,name:actor,out:true,healthOnly:true,health:{kind:'vitalité',val:hp,after:[]},
           fields:[],parents:[name,bar],nodes:[name],none:true});return;

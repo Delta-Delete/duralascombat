@@ -3,7 +3,8 @@
   const downState=/^(?:k\s*\.?\s*o\.?|mort(?:e)?)(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$/i;
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
   function ko(text){
-    const s=text.trim().replace(/^0(?:\s*pv)?\s*(?:[-–—]\s*)?/i,'').replace(/\s*✟$/,'').trim();
+    const s=text.trim().replace(/^0(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*(?:[-–—]\s*)?/i,'')
+      .replace(/✟$/,'').trimEnd().replace(/!+$/,'').trim();
     if(downState.test(s))return true;
     const wrapped=/^(?:\(([^()]+)\)|\[([^\[\]]+)\])$/.exec(s);
     if(wrapped)return downState.test((wrapped[1]||wrapped[2]).trim());
@@ -12,7 +13,7 @@
 
   // Le lecteur et le rendu reconnaissent les mêmes flèches. Une flèche en
   // début de ligne ne suffit jamais à elle seule à annoncer une défaite.
-  const correctionArrow=/(?:[➽➤➜→⇒»⟶>]|->)/u;
+  const correctionArrow=/(?:[➽➤➜→⇒»⟶⟹➔➡>]\uFE0F?|[-=]>)/u;
   const correctionStart=new RegExp('^'+correctionArrow.source+'\\s*','u');
   function oldHealth(bar){
     // L’ancienne valeur peut encore porter une unité et des annotations.
@@ -25,12 +26,19 @@
       !is(n,'br,img,hr,sub,sup')&&!concealed(n,bar,true));
   }
 
+  function healthResult(text,hidden=false){
+    // Un « ? », des points de suspension ou une flèche sans valeur ne
+    // donnent aucune indication sur l'état actuel du combattant.
+    const uncertain=!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text)||hidden&&!ko(text)||
+      /^0(?:[.,]0+)?(?:\s*(?:pv|points?\s+de\s+vie))?\s*\//i.test(text)&&!zeroHealth(text);
+    return {text:uncertain?'':text,uncertain};
+  }
   // Ignorer les anciennes valeurs barrées. Si un fragment est masqué, seul
   // un K.O. visible d'un seul tenant tranche le statut. On ne recolle jamais
   // deux morceaux séparés par un texte invisible pour former un nouvel état.
   function healthReading(hp){
     if(concealed(hp,hp.parentElement,true))return {text:'',uncertain:true};
-    if(!hp.children.length)return {text:hp.textContent.trim(),uncertain:false};
+    if(!hp.children.length)return healthResult(hp.textContent.trim());
     const parts=[''],pending=[hp];
     let crossed=null,started=false,hidden=false;
     while(pending.length){
@@ -60,6 +68,5 @@
       text=oldHealth(crossed)?text.replace(correctionStart,''):'';
     // Une valeur barrée suivie d’une flèche vide ne permet pas de trancher.
     // Ne jamais fabriquer « KO » en joignant deux fragments de lignes.
-    const uncertain=!text||hidden&&!ko(text);
-    return {text:uncertain?'':text,uncertain};
+    return healthResult(text,hidden);
   }

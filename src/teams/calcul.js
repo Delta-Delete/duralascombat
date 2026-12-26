@@ -14,6 +14,42 @@
     }
     return root;
   }
+  // Une fermeture prématurée du bloc portant le titre de tout le combat
+  // peut laisser des alliés à sa suite. Un simple bloc de camp garde sa
+  // limite. Les séparateurs doivent être contrôlés comme dans le bloc.
+  function calculationScope(team,scope,root){
+    if(scope===root||!is(scope,'div'))return scope;
+    const title=scope.querySelector(':scope > [data-fdc-title]')||
+      (is(scope,'.convergence')&&scope.querySelector(':scope > h1'));
+    if(!title||!(title.compareDocumentPosition(team)&4)||
+       !(ornaments.get(title)?.attr==='data-fdc-title'||is(title,'h1')&&visibleMarker(title,root)))return scope;
+    for(const n of following(scope,root)){
+      if(boundary(n))return is(n,'u,b')||ambiguousBoundary(n,root)?root:scope;
+      if(n.nodeType===1&&(is(n,'[data-fdc],'+vital)||n.querySelector('[data-fdc],'+vital)))return root;
+    }
+    return scope;
+  }
+  // Bloc de malus publié juste après la fiche à laquelle il s'applique.
+  // Accepter uniquement une liste d'effets sans autre champ ni séparateur.
+  function penaltyList(label,root){
+    if(!is(label,'span.bestiaire-champ')||boundary(label)||label.children.length||trim(label.textContent)!=='malus'||
+       !visibleMarker(label,root))return;
+    const colon=label.nextSibling,box=colon?.nextSibling;
+    if(colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(box,'div.sans_br')||
+       !visibleMarker(box,root)||box.className!=='sans_br'||box.attributes.length!==1||box.children.length!==1)return;
+    const list=box.firstElementChild;
+    if(!is(list,'ul')||list.attributes.length||!list.querySelector('li.malus')||
+       ![box,list].every(parent=>Array.from(parent.childNodes).every(n=>n.nodeType===1||blank(n))))return;
+    for(const n of list.querySelectorAll('*')){
+      if(line(n)&&!n.attributes.length)continue;
+      if(is(n,'li.malus')&&n.className==='malus'&&n.attributes.length===1&&n.parentElement===list&&
+         n.textContent.trim()&&!versus(n.textContent))continue;
+      if(is(n,'em')&&is(n.parentElement,'li.malus')&&(!n.attributes.length||
+         n.attributes.length===1&&n.className==='convergence-color')&&!versus(n.textContent))continue;
+      return;
+    }
+    return box;
+  }
   // Ne jamais additionner une valeur masquée, barrée ou construite avec
   // des nombres voisins (ancienne valeur + nouvelle valeur, exposant, etc.).
   function simpleSpeed(speed){
@@ -72,12 +108,18 @@
     if(partialArchives.has(state.root))return result(null,'lecture partielle');
     let uncertain='',sum=0;
     let trailingLoot=false;
-    const scope=teamScope(team,state.root);
+    const block=teamScope(team,state.root),scope=calculationScope(team,block,state.root);
+    let penaltyEnd;
     for(const n of following(team,scope)){
+      if(penaltyEnd){if(n===penaltyEnd)penaltyEnd=null;continue}
+      if(members.length&&is(n,'span.bestiaire-champ')){
+        penaltyEnd=penaltyList(n,state.root);
+        if(penaltyEnd)continue;
+      }
       if(teamLoot(n)){trailingLoot=true;continue}
       if(is(n,'u,b')&&/^butin\b/i.test(n.textContent.trim())){
         // Un butin non reconnu ne doit jamais valider une somme partielle.
-        for(const after of following(n,teamScope(team,state.root))){
+        for(const after of following(n,scope)){
           if(is(after,'[data-fdc]')){uncertain='limite';break}
           if(boundary(after)&&!is(after,'u,b')){
             if(ambiguousBoundary(after,state.root))uncertain='limite';
@@ -88,7 +130,7 @@
       }
       if(boundary(n)){
         if(ambiguousBoundary(n,state.root)){uncertain='limite';break}
-        if(internalPlayerDivider(n,team,scope))continue;
+        if(block.contains(n)&&internalPlayerDivider(n,team,block))continue;
         break;
       }
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&

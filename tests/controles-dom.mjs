@@ -131,5 +131,33 @@ export function controlesDOM(document, hud, mesure = false) {
     }
     document.body.removeAttribute('style');
   });
+  // Sur les deux formats, une statistique masquée doit rester native et
+  // invisible même quand un second acteur apporte un triplet complet.
+  for (const attr of ['hidden', 'style="opacity:0"', 'style="font-size:0px"', 'style="display:none"']) {
+    const old = name => name + ' : <font color="green">390</font><br>Vitesse : <font color="orange">90</font><br>Dégâts : <font color="red">33</font>';
+    for (const [left, right, token] of [[first, second, 'class="vitesse"'], [old('Aube'), old('Nuit'), 'color="orange"']]) {
+      const altered = left.replace(token, token + ' id="masked" ' + attr);
+      verify(title + altered + '<br>' + right, 0, post => {
+        const node = post.querySelector('#masked');
+        check(node && !node.closest('[data-fdc]'), 'Valeur masquée déplacée');
+        if (mesure) {
+          const css = getComputedStyle(node);
+          check(css.display === 'none' || css.opacity === '0' || css.fontSize === '0px', 'Valeur redevenue visible');
+        }
+      });
+    }
+  }
+  const note = '<span class="texte-cache" style="position:absolute;width:230px;padding:10px;visibility:hidden;transform:translateX(-50%)"> | Détail du calcul</span>';
+  const judge = first.replace('class="dégâts">1344', 'class="dégâts Yeux-Juge">1344 ' + note);
+  verify(title + judge + vs + second, 2, (post, [a]) => {
+    const box = a.querySelector('.texte-cache');
+    check(!!box, 'Annotation du juge perdue');
+    if (!mesure) return;
+    document.body.style.width = '320px';
+    const bounds = a.getBoundingClientRect(), rect = box.getBoundingClientRect();
+    check(getComputedStyle(box).visibility === 'hidden', 'Annotation du juge dévoilée');
+    check(rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1, 'Annotation du juge hors carte');
+    document.body.removeAttribute('style');
+  });
   return { scenarios:total, widths:mesure ? sizes.length : 0 };
 }

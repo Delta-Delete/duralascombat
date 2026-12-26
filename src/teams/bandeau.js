@@ -54,7 +54,7 @@
     return true;
   }
   function teamLine(value,root,combat){
-    if(!active(value)||stat(value)!=='vitesse'||value.closest(strike)||concealed(value,root))return;
+    if(stat(value)!=='vitesse'||value.closest(strike)||!visibleMarker(value,root))return;
     const el=value.parentElement;
     if(!el)return;
     const explicit=el.matches('.vitesse-equipe')||value.matches('.vitesse-equipe');
@@ -82,6 +82,10 @@
       split=true;
     }
     if(!nodes.length||unsafe(nodes)||value.textContent.length>48)return;
+    // Le nombre peut être visible alors que son intitulé est barré, masqué
+    // ou cité. Vérifier les deux moitiés avant de déplacer le moindre nœud.
+    const caption=split?nodes.slice(0,-1):prefix;
+    if(caption.some(n=>n.nodeType===1&&(!visibleMarker(n,root)||is(n,strike)||n.querySelector(strike))))return;
     const note=split&&trim(nodes[0].textContent)==='vitesse du groupe'&&value.nextSibling;
     const suffix=note?.nodeType===3&&/^\s*\([+−-]\d+%?(?:\/t(?:our)?)?\)\s*$/i.test(note.data)&&
       line(note.nextSibling)&&integer(value.textContent)!==null?note:null;

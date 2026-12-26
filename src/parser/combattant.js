@@ -2,7 +2,8 @@
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
     const head=heading(hp,root,hunt);
-    if(!head||concealed(head.name,root)||siegeEngine(head.name.textContent))return;
+    if(!head||!visibleMarker(head.name,root)||siegeEngine(head.name.textContent))return;
+    if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
     // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière
@@ -92,6 +93,9 @@
       fields.push(f);prior=f.end;label=step(prior);
     }
     if(!fields.some(f=>f.kind==='aura'))crossedAura();
+    // Les libellés sont remplacés par des pictogrammes. Une valeur masquée
+    // ou un libellé illisible doit conserver sa présentation d'origine.
+    if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return;
     const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts'||f.kind==='absorption'&&!fields.some(x=>x.kind==='dégâts')||f.kind==='soin'&&!fields.some(x=>['dégâts','absorption'].includes(x.kind)));
     if(core.length!==2||core[0].kind!=='vitesse')return;
     let note=null;
@@ -104,7 +108,7 @@
     // une fiche de statistiques valide. Ne jamais absorber la liste de force.
     if(!tail&&is(label,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(label.textContent))&&(fiche||legacyAbilityStart(step(label))))
       tail={last:prior,none:true,partial:true};
-    if(!tail)return;
+    if(!tail||tail.label?.nodeType===1&&!visibleMarker(tail.label,root))return;
     if([...fields.map(f=>f.label),tail.label].some(n=>n?.querySelector?.('a,img,svg,i.icon,button')))return;
     if(tail.implicit){
       if(![health,...fields].some(f=>f.after.some(n=>is(n,'span.récompense'))))return;

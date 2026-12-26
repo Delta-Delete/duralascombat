@@ -5,7 +5,7 @@
     if(displayHidden(root))return 0;
     const previous=currentForums;
     currentForums={document:root.ownerDocument,paths:filsAriane(root.ownerDocument)};
-    try{return readPost(root,options)}
+    try{return withRawProtection(root,()=>readPost(root,options))}
     finally{currentForums=previous}
   }
   function readPost(root,{fiche=false}={}){

@@ -47,10 +47,10 @@ try {
     '--headless', '--disable-background-networking', '--no-first-run',
     '--user-data-dir=' + join(folder, 'profil'), '--dump-dom', pathToFileURL(page).href
   ], { encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe'] });
-  if (!dom.includes('>HUD_OK/17/9</body>')) {
+  if (!dom.includes('>HUD_OK/26/9</body>')) {
     throw Error('Contrôle Chrome incomplet • ' + dom.slice(-950));
   }
-  console.log(version + ' • 17 scénarios réversibles, 9 largeurs de 320 à 810 px');
+  console.log(version + ' • 26 scénarios réversibles, 9 largeurs de 320 à 810 px');
 } finally {
   rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
 }

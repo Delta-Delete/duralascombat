@@ -106,4 +106,4 @@ const checksum = sha(fingerprints.join('\n'));
 console.log(total, 'Empreinte des rendus', checksum);
 for (const issue of issues) console.error(issue);
 if (issues.size) throw Error('Écarts à analyser avant validation');
-if (checksum !== '52b4cc511afdd1e4e50bad024803f8062285af2117b0fca57c477f84c2ef6b5d') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');
+if (checksum !== '5fa6942c613809691951c8aa93cce681b61f0c529fccfde3f88d9f6d164141b1') throw Error('Rendus différents de la référence vérifiée. Examiner les variations.');

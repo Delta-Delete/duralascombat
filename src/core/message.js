@@ -44,11 +44,17 @@
       const match=prior?.nodeType===3&&prior.textContent.trim().match(plainTeam);
       return match && official.test(trim(match[1])) && (line(prior.previousSibling)||!prior.previousSibling);
     });
-    const completeHeads=heads.filter(v=>!v.closest('li,ul,ol')&&
-      (legacyTriplet(v)||bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v&&
-      is(step(v),header)&&trim(step(v).textContent)==='vitesse'&&stat(step(step(v)))==='vitesse'&&
-      is(step(step(step(v))),header)&&['dégâts','dégât','absorption','soin','soins'].includes(trim(step(step(step(v))).textContent))&&
-      ['dégâts','absorption','soin'].includes(stat(step(step(step(step(v))))))));
+    const completeHeads=heads.filter(v=>{
+      const name=v.previousElementSibling;
+      if(v.closest('li,ul,ol')||!bareName(name)||!visibleMarker(name,root)||step(name)!==v)return false;
+      const row=legacyTriplet(v);
+      if(row)return range(name,row.last).every(n=>n.nodeType!==1||is(n,'dl.codebox.spoiler')||visibleMarker(n,root));
+      const sl=step(v),speed=step(sl),dl=step(speed),damage=step(dl);
+      return is(sl,header)&&trim(sl.textContent)==='vitesse'&&stat(speed)==='vitesse'&&
+        is(dl,header)&&['dégâts','dégât','absorption','soin','soins'].includes(trim(dl.textContent))&&
+        ['dégâts','absorption','soin'].includes(stat(damage))&&
+        [sl,speed,dl,damage].every(n=>visibleMarker(n,root));
+    });
     const legacyEncounter=completeHeads.length>=2&&Array.from(root.querySelectorAll(legacyRule)).some(n=>
       visibleMarker(n,root)&&is(n,'div')&&simpleRule(n)&&(!n.textContent.trim()||versus(n.textContent))&&
       completeHeads.some(v=>v.compareDocumentPosition(n)&4)&&completeHeads.some(v=>v.compareDocumentPosition(n)&2));

@@ -15,20 +15,23 @@
   // notamment pour les anciens combattants imbriqués dans une capacité.
   function candidat(fiche){
     for(const post of document.querySelectorAll('.postbody')){
-      if(!eligiblePost(post))continue;
-      const contient=(selecteur,test)=>Array.from(post.querySelectorAll(selecteur))
-        .some(n=>!n.closest(untouched)&&!displayHidden(n)&&(!test||test(n)));
-      if(fiche&&post.matches('div.postbody')&&contient('.titre'))return true;
-      const vitalite=contient('strong.vitalité,span.vitalité');
-      if(vitalite&&contient('.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe'))return true;
-      if((vitalite||contient('strong[class]',n=>n.nextSibling?.nodeType===3&&/^\s*:\s*(?:mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.test(n.nextSibling.data)))&&
-         contient('strong.vitesse,span.vitesse')&&
-         contient('strong.dégâts,span.dégâts,strong.absorption,span.absorption,strong.soin,span.soin,strong.soins,span.soins'))return true;
-      // Les anciennes archives écrivaient parfois les PV en couleur.
-      if(contient('font[color]',n=>/^(?:green|#009900|#00cc00|#006600|#336600)$/i.test(n.getAttribute('color'))&&/^\s*\d/.test(n.textContent))&&
-         /\b(?:combat|duel|capture|tour\s*\d+)\b/i.test(post.textContent)&&
-         /vitesse\s*:/i.test(post.textContent)&&/dégâts?\s*:/i.test(post.textContent))return true;
-      if(captureCandidate(post))return true;
+      if(eligiblePost(post)&&withRawProtection(post,()=>candidatePost(post,fiche)))return true;
     }
     return false;
+  }
+  function candidatePost(post,fiche){
+    const contient=(selecteur,test)=>Array.from(post.querySelectorAll(selecteur))
+      .some(n=>!n.closest(untouched)&&!displayHidden(n)&&(!test||test(n)));
+    if(fiche&&post.matches('div.postbody')&&contient('.titre'))return true;
+    const vitalite=contient('strong.vitalité,span.vitalité');
+    if(vitalite&&contient('.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe'))return true;
+    if((vitalite||contient('strong[class]',n=>n.nextSibling?.nodeType===3&&/^\s*:\s*(?:mort(?:e)?|k\s*\.?\s*o\.?)\s*$/i.test(n.nextSibling.data)))&&
+       contient('strong.vitesse,span.vitesse')&&
+       contient('strong.dégâts,span.dégâts,strong.absorption,span.absorption,strong.soin,span.soin,strong.soins,span.soins'))return true;
+    // Les anciennes archives écrivaient parfois les PV en couleur.
+    if(contient('font[color]',n=>/^(?:green|#009900|#00cc00|#006600|#336600)$/i.test(n.getAttribute('color'))&&/^\s*\d/.test(n.textContent))&&
+       contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
+         /\b(?:combat|duel|capture|tour\s*\d+|t\.?\s*\d+|vs|versus|pnj|entraînement)\b/i.test(n.textContent))&&
+       /vitesse\s*:/i.test(post.textContent)&&/dégâts?\s*:/i.test(post.textContent))return true;
+    return captureCandidate(post);
   }

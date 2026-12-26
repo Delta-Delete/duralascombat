@@ -42,6 +42,7 @@
     const rest=text.slice(match[0].length);
     if((!/^[\s({\[]/u.test(rest)&&!correctionStart.test(rest))||!/[\p{L}]{2}/u.test(rest)||
        /^\s*(?:vies?|pv|points?|tours?|\([+−-]?[\d\s.,%]+\/\s*tour\))\s*$/i.test(rest))return;
+    if(is(v,vital)&&zeroHealth(effective(v)))return;
     let offset=match[0].length;
     const value=[],note=[];
     for(const node of children){

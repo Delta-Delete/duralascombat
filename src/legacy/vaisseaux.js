@@ -2,12 +2,12 @@
   // Le lecteur refuse de mêler l'Esquive à l'Aura et ne franchit pas le spoiler.
   function scopedVessels(root){
     if(!exactTurn(root,'vaisseaux'))return 0;
-    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!active(title)||!combatTitle.test(title.textContent))return 0;
+    const title=root.querySelector('.titre');if(!is(title,'div.titre')||!visibleMarker(title,root)||!combatTitle.test(title.textContent))return 0;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root));
     if(heads.length!==2||heads[0].parentElement!==heads[1].parentElement)return 0;
     const doc=root.ownerDocument,parent=heads[0].parentElement;
     if(!is(parent,'em,i')||parent.attributes.length)return 0;
-    const separators=Array.from(parent.children).filter(n=>is(n,'.combat-séparation')&&simpleRule(n)&&versus(n.textContent));
+    const separators=Array.from(parent.children).filter(n=>is(n,'.combat-séparation')&&visibleMarker(n,root)&&simpleRule(n)&&versus(n.textContent));
     if(separators.length!==1)return 0;
     const make=(tag,cls,txt)=>{const n=doc.createElement(tag);if(cls)n.className=cls;n.textContent=txt;return n};
     const read=(n,cls,label)=>{
@@ -21,7 +21,7 @@
       // Les deux retours délimitent « Nom : », « Type : ... », puis les quatre valeurs.
       const typeMatch=typeText?.nodeType===3&&/^\s*Type\s*:\s*([\p{L} -]{1,40})\s*$/iu.exec(typeText.data);
       const n=prior?.previousElementSibling;
-      if(!line(previous)||!line(prior)||!typeMatch||!bareName(n)||!active(n)||n.children.length||
+      if(!line(previous)||!line(prior)||!typeMatch||!bareName(n)||!visibleMarker(n,root)||n.children.length||
          !/\{[^{}]{1,75}\}\s*$/.test(n.textContent)||n.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(n.nextSibling.data)||n.nextSibling.nextSibling!==prior)return 0;
       const speed=hp.nextElementSibling,damage=speed?.nextElementSibling,dodge=damage?.nextElementSibling;
       const h=read(hp,'vitalité','Vitalité'),sp=read(speed,'vitesse','Vitesse'),dm=read(damage,'dégâts','Dégâts'),es=read(dodge,'aura','Esquive');
@@ -31,7 +31,7 @@
       let label=step(dodge),last=dodge,list=null;
       if(is(label,header)&&/^capacités?(?: spéciales?)?$/.test(trim(label.textContent))){
         list=step(label);
-        if(!is(list,'ul,ol')||list.attributes.length||!list.querySelector(':scope > li.capacité_spéciale')||
+        if(!visibleMarker(label,root)||displayHidden(list)||!is(list,'ul,ol')||list.attributes.length||!list.querySelector(':scope > li.capacité_spéciale')||
            Array.from(list.childNodes).some(n=>!is(n,liSelector)&&!line(n)&&!blank(n))||list.querySelector(vital+','+fast+',.dégâts,.titre,.combat-séparation')||unsafe([list]))return 0;
         last=list;
       }else label=null;

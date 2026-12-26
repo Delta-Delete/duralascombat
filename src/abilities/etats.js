@@ -1,6 +1,7 @@
   // La classe de la capacité reste celle du forum. Le picto et le rappel
   // sont déduits ensemble pour que les états combinés restent cohérents.
   const legends=new WeakSet();
+  const nestedAbilities=new WeakMap();
   const stateNames=[
     ['normal','Actif'],['shield','Imblocable'],['inactive','Inactif'],['shield-inactive','Imblocable inactif'],
     ['used','Utilisé'],['shield-used','Imblocable utilisé'],['blocked','Bloqué'],['stolen','Volé']
@@ -15,7 +16,7 @@
       node.checkVisibility({visibilityProperty:true}));
   }
   function visibleAbility(item,card){
-    return item.closest('ul,ol')?.parentElement===card&&
+    return (item.closest('ul,ol')?.parentElement===card||nestedAbilities.get(item)===card)&&
       !item.closest(reservedZones+',[data-fdc-ignore]')&&visibleForHUD(item);
   }
   function hasTabStop(item){
@@ -27,13 +28,31 @@
       return Number.isInteger(index)?index>=0:el.matches(controls);
     });
   }
+  function ownFlags(item){
+    if(!item.textContent.includes('['))return {};
+    // Un extrait placé sur la ligne suivante et les sous-listes ont leur
+    // propre contexte. Ne pas emprunter leur dernier marqueur à la puce.
+    let text='',previous;
+    for(const n of item.childNodes){
+      if(n.nodeType===8)continue;
+      if(is(n,'ul,ol')||is(n,'dl.codebox')&&line(previous)){
+        if(step(n))return {};
+        break;
+      }
+      if(n.nodeType===1&&(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n)))return {};
+      if(line(n))text+=' ';
+      else text+=n.textContent;
+      if(n.nodeType!==3||n.textContent.trim())previous=n;
+    }
+    return legacyStateFlags(text);
+  }
   function abilityState(item){
     // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
     // Les listes sans classe peuvent annoncer un état en fin de ligne.
     // Ne jamais emprunter ce marqueur à un spoiler ou à une mention masquée.
-    if(!item.attributes.length&&readableChildren(item)){
-      const flags=legacyStateFlags(item.textContent);
+    const flags=ownFlags(item);
+    if(!item.attributes.length){
       if(flags.stolen)return 'stolen';
       if(flags.blocked)return 'blocked';
       if(flags.used)return flags.imblocable?'shield-used':'used';
@@ -47,8 +66,11 @@
       newFormatAllowed(item,true)&&
       [...item.querySelectorAll('*')].every(n=>is(n,'i,em,span,s,strike,del')&&(!n.attributes.length||
         n.attributes.length===1&&/^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')));
-    const shield=c.contains('imblocable')||rall;
-    if(c.contains('utilisée')||rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
+    // La protection complète l'état du juge. Un marqueur cité en milieu
+    // de phrase ou dans un contenu masqué ne peut pas conférer un bouclier.
+    const shield=c.contains('imblocable')||c.contains('capacité_spéciale_imblocable')||rall||
+      is(item,liSelector)&&flags.imblocable;
+    if(c.contains('utilisée')||c.contains('capacité_spéciale_utilisée')||rall&&[...item.querySelectorAll('*')].some(n=>is(n,strike)||
        /^text-decoration(?:-line)?\s*:\s*line-through;?$/i.test(n.getAttribute('style')||'')))return shield?'shield-used':'used';
     if(c.contains('inactive'))return shield?'shield-inactive':'inactive';
     return shield?'shield':'normal';
@@ -70,7 +92,7 @@
         if(!state)continue;
         // Un lien de la capacité déclenche déjà :focus-within. Ne pas ajouter
         // un deuxième arrêt de tabulation, ni modifier un choix du juge.
-        const focus=(state==='used'||state==='shield-used')&&item.matches('.utilisée:not(.inactive)')&&
+        const focus=(state==='used'||state==='shield-used')&&item.matches(':is(.utilisée,.capacité_spéciale_utilisée):not(.inactive)')&&
           !item.hasAttribute('tabindex')&&!hasTabStop(item);
         pending.push({item,state,focus});
       }

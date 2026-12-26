@@ -44,7 +44,7 @@
     const safeTail=n=>n.nodeType===3||n.nodeType===8||is(n,'br,strong,span,em,i,b,u,font,s,strike,del,ul,ol,li,hr,img,a,dl.codebox.spoiler,div.combat-séparation,div.bestiaire-séparation,div.titre2,div.titrerace,div[align="center"]');
     for(const item of Array.from(root.querySelectorAll(liSelector+',li:not([class])'))){
       const parent=item.parentElement;
-      if(!parent||!is(parent,'div')||!active(parent)||concealed(parent,root)||item.closest('ul,ol')||
+      if(!parent||!is(parent,'div')||!active(parent)||concealed(item,root,true)||item.closest('ul,ol')||
          item.closest('[hidden],[inert],.codebox,.spoiler,.quote,blockquote,q,[data-fdc-ignore]')||
          !(is(item.firstElementChild,'em,i')||is(item.firstElementChild,strike)&&item.firstElementChild.querySelector('em,i'))||unsafe([item]))continue;
       const first=Array.from(item.children).filter(n=>is(n,vital)&&!(/^[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent.trim())&&stat(step(n,'previousSibling'))==='vitalité')).map(hp=>({hp,triplet:legacyTriplet(hp)}));
@@ -71,7 +71,8 @@
       if(!separatorBefore){
         const speed=step(begin,'previousSibling'),caption=step(speed,'previousSibling');
         if(is(speed,fast)&&is(caption,'em,i,span.bestiaire-champ')&&official.test(trim(caption.textContent))&&
-           integer(speed.textContent)!==null&&speed.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(speed.previousSibling.data)&&line(caption.previousSibling))begin=caption;
+           !speed.children.length&&!caption.children.length&&!displayHidden(speed)&&!displayHidden(caption)&&
+           (integer(speed.textContent)!==null||key(speed.textContent)==='auto')&&speed.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(speed.previousSibling.data)&&line(caption.previousSibling))begin=caption;
         else if(speed?.nodeType===3&&plainTeam.test(speed.data.trim())&&line(speed.previousSibling))begin=speed;
         const intro=step(begin,'previousSibling');
         if(is(intro,'em,i')&&!intro.attributes.length&&!intro.children.length&&/\bcommenc(?:e|ent)\s+le\s+combat[.!]?\s*$/i.test(intro.textContent)&&line(intro.previousSibling))begin=intro;

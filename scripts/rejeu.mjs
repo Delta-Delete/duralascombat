@@ -58,6 +58,7 @@ async function replay(data, row, navigation) {
       document.body.prepend(nav);
     }
     const restore = snapshot(post, row.postid);
+    const links = Array.from(post.querySelectorAll('a[href]'), node => [node,node.getAttribute('href')]);
     const opts = { fiche: row.fiche };
     // Le répertoire n'est pas archivé. Le statut ordinaire vient du manifeste.
     const fetch = async url => {
@@ -81,6 +82,10 @@ async function replay(data, row, navigation) {
     } else {
       hud = script.duralasPreview(data.registry, base, config.revision);
       hud.enhancePost(post, opts);
+    }
+    // Une copie visuellement identique perd les événements du forum.
+    for (const [node,href] of links) {
+      if (!post.contains(node) || node.getAttribute('href') !== href) throw Error('lien remplacé ou modifié pendant le rendu');
     }
     const once = post.outerHTML;
     const sample = collect(post, hud);

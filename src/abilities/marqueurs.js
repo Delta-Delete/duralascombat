@@ -2,7 +2,7 @@
   // annotation, une image ou un lien qui suivrait le texte.
   const noSkills=/^\s*:?\s*(?:aucun(?:e|es)?(?:\s+(?:capacit[ée]s?(?:\s+spéciales?)?|bonus))?|néant)\s*\.?\s*$/iu;
   const marker=t=>noSkills.test(t)||/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
-  const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale';
+  const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale,li.capacité_spéciale_utilisée,li.capacité_spéciale_imblocable';
   const duplicateLabels=new WeakMap();
   const legacyTag=n=>is(n,'span.fdc-legacy-line')||/^li=(["'])capacité-spéciale\1$/iu.test(n?.localName||'');
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);

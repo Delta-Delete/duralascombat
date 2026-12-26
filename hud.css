@@ -188,11 +188,11 @@ div[data-fdc]>.fdc-extras{
 }
 /* La ligne utilisée retrouve sa taille de lecture à la souris ou au clavier.
    Les états d'inactivité, de blocage et de vol gardent leur propre présentation. */
-div[data-fdc] li.utilisée:is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
+div[data-fdc] li:is(.utilisée,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
   font-size:12.5px;line-height:18px;text-decoration:line-through;
   transition:font-size .18s ease;
 }
-div[data-fdc] li.utilisée:is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive):is(:hover,:focus-within){
+div[data-fdc] li:is(.utilisée,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive):is(:hover,:focus-within){
   font-size:15px;line-height:1.43;text-decoration:none;
 }
 div[data-fdc] li[data-fdc-state]:focus-visible,
@@ -200,12 +200,12 @@ div[data-fdc] li[data-fdc-state]:focus-visible,
   outline:2px solid #e8c378;outline-offset:2px;
 }
 @media (hover:none){
-  div[data-fdc] li.utilisée:is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
+  div[data-fdc] li:is(.utilisée,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
     font-size:15px;line-height:1.43;
   }
 }
 @media (prefers-reduced-motion:reduce){
-  div[data-fdc] li.utilisée:is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
+  div[data-fdc] li:is(.utilisée,.capacité_spéciale_utilisée):is([data-fdc-state="used"],[data-fdc-state="shield-used"]):not(.inactive){
     transition:none;
   }
 }
@@ -589,4 +589,17 @@ div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;wi
 div[data-fdc] .fdc-stats>:is(strong,span):has(>.fdc-absorption-label)::before,
 .guide-fdc .fdc-values>:is(.fdc-soin,.fdc-absorption)::before{content:none!important;display:none!important}
 div[data-fdc] .fdc-absorption-label{display:inline!important;font-size:.80em;font-weight:600;white-space:nowrap}
+
+/* Le HUD ne doit jamais réafficher un champ masqué par son auteur. */
+div[data-fdc] .fdc-stats>[hidden],div[data-fdc-team] .vitesse[hidden]{display:none!important}
+/* L'encart du juge reste piloté par le survol prévu dans son message.
+   À largeur réduite, le centrer sous la ligne entière évite de le couper. */
+@container drpilote (max-width:550px){
+  div[data-fdc]>.fdc-head:has(.Yeux-Juge .texte-cache){position:relative}
+  div[data-fdc] .fdc-stats>.Yeux-Juge:has(.texte-cache){position:static}
+  div[data-fdc] .fdc-stats>.Yeux-Juge .texte-cache{
+    left:50%;top:100%;transform:translateX(-50%);box-sizing:border-box;max-width:100%;
+  }
+}
+div[data-fdc]:has(>.fdc-head .Yeux-Juge:hover .texte-cache){z-index:1}
 /* duralas-hud:2.6 */

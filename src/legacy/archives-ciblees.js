@@ -35,7 +35,7 @@
       }
       if(is(source,'a[href]')&&!source.children.length&&/^https:\/\/www\.lemondededuralas\.org\/t173-types-de-combats#[^\s]+$/i.test(source.getAttribute('href')||'')&&
          Array.from(source.attributes).every(a=>/^(?:href|class|rel|target|title)$/.test(a.name))){
-        const name=make('strong','pnj');name.append(source.cloneNode(true));return {source,name,note:null};
+        const name=make('strong','pnj');name.append(archiveCopy(source));return {source,name,note:null};
       }
     }
     function cleanCalc(field,extra,save){
@@ -96,7 +96,7 @@
           end=wrapper;next=step(end);
         }else{
           const f=scopedField(v,label,'aura');
-          if(is(v,'font')){f.val=make('strong','aura');f.val.append(...Array.from(v.childNodes).map(n=>n.cloneNode(true)));}
+          if(is(v,'font')){f.val=make('strong','aura');f.val.append(...Array.from(v.childNodes).map(archiveCopy));}
           fields.push(f);end=f.end;next=step(end);
         }
       }
@@ -247,7 +247,7 @@
         if(lines.length){
           const list=make('ul','');
           for(const parts of lines){
-            const li=make('li','');li.append(...parts.map(n=>n.cloneNode(true)));
+            const li=make('li','');li.append(...parts.map(archiveCopy));
             const stateClass=legacyStateClass(legacyStateFlags(li.textContent.replace(/\{([^{}]+)\}([.;]?\s*)$/,'[$1]$2')));
             if(stateClass)li.className=stateClass;
             else if(li.querySelector(strike))li.className='fdc-archive-unclassified';
@@ -275,7 +275,7 @@
             const items=list&&Array.from(list.querySelectorAll('li'));
             if(!cap(lab)||!items?.length||items.some(li=>!is(li,liSelector)||unsafe([li])||li.querySelector('li,ul,ol,form,script,style,template'))){unread.push(hp);continue;}
             const copy=make('ul','');
-            for(const li of items){const item=make('li',li.className),cross=make('s','');cross.append(...Array.from(li.childNodes).map(n=>n.cloneNode(true)));item.append(cross);copy.append(item);}
+            for(const li of items){const item=make('li',li.className),cross=make('s','');cross.append(...Array.from(li.childNodes).map(archiveCopy));item.append(cross);copy.append(item);}
             tail={...tail,label:lab.cloneNode(true),list:copy,none:false,partial:false};
           }else if(outer.childNodes.length!==1){unread.push(hp);continue;}
           crossed=true;nodes=[outer];parentsSaved.push(outer,bar);
@@ -302,7 +302,7 @@
         used.add(n);
       }
       if(unread.length||rows.some(r=>r.partial))partialArchives.add(root);
-      const cards=rows.map(build);
+      const cards=rows.map(buildArchive);
       recognizeZeroKO(cards,false);
       for(const el of root.querySelectorAll('.titre'))decorateTitle(el,cards);
       for(const el of root.querySelectorAll('.combat-séparation,.bestiaire-séparation,.titre2')){

@@ -4,12 +4,13 @@
     if(!name||!root||!/^atomisé(?:e)?$/i.test(hp.textContent.trim())||
        !hp.querySelector(strike)||name.textContent.trim().length>100)return false;
     const prefix=key(name.textContent)+' est ko';
-    return Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>active(n)&&combatTitle.test(n.textContent))&&
-      key(root.textContent).includes(prefix);
+    if(!Array.from(root.querySelectorAll('.titre,.titrerace')).some(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent)))return false;
+    return [root,...root.querySelectorAll('*')].some(n=>active(n)&&Array.from(n.childNodes).some(t=>
+      t.nodeType===3&&!rawProtected?.has(t)&&key(t.data).includes(prefix)));
   }
   function legacyTriplet(hp){
     const name=hp?.previousElementSibling;
-    if(!bareName(name)||name.textContent.trim().length>150||hp.previousSibling?.nodeType!==3||
+    if(!bareName(name)||displayHidden(name)||displayHidden(hp)||name.textContent.trim().length>150||hp.previousSibling?.nodeType!==3||
        !/^\s*:\s*$/.test(hp.previousSibling.data)||step(name)!==hp||!line(name.previousSibling)||
        !/\d/.test(hp.textContent)&&!ko(hp.textContent)&&!attestedDefeat(hp,name,hp.closest('.postbody')))return;
     let last=readField(hp,null,'vitalité').end,label=step(last),speed=false,damage=false;
@@ -17,7 +18,7 @@
        !unsafe([label])){last=label;label=step(last)}
     for(let i=0;i<5&&is(label,header);i++){
       const val=step(label),kind=stat(val),caption=trim(label.textContent);
-      if(!kind||!range(last,label).some(line)&&!is(last,'dl.codebox.spoiler')||
+      if(!kind||displayHidden(label)||displayHidden(val)||!range(last,label).some(line)&&!is(last,'dl.codebox.spoiler')||
          !/^\s*:\s*$/.test(range(label,val).slice(1,-1).map(n=>n.textContent).join(''))||
          !(/\d/.test(val.textContent)||kind==='aura'&&/^(?:brisée|épuisée|dissipée|bloquée)$/i.test(val.textContent.trim())))break;
       if(kind==='aura'&&labels.aura.test(caption)&&!speed&&!damage){}
@@ -54,8 +55,11 @@
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
   function archivedTriplet(hp,root){
+    // Un li de capacité non refermé peut envelopper une fiche complète.
+    // Ne jamais prendre pour témoin un triplet masqué ou cité.
+    if(hp.closest(untouched)||concealed(hp,root,true))return false;
     if(legacyTriplet(hp))return true;
-    if(!active(hp)||concealed(hp,root))return false;
+    if(!active(hp))return false;
     const c=parse(hp,root);
     return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
   }
@@ -71,7 +75,7 @@
       const name=hp.previousElementSibling,colon=hp.previousSibling,sl=step(hp),speed=step(sl),dl=step(speed),damage=step(dl);
       const numeric=n=>is(n,'div')&&n.attributes.length===1&&!n.children.length&&integer(n.textContent)!==null;
       const label=(n,re)=>n?.nodeType===3&&re.test(n.data);
-      if(!is(name,'strong')||name.children.length||name.textContent.length>100||
+      if(!is(name,'strong')||!visibleMarker(name,root)||name.children.length||name.textContent.length>100||
          (!bareName(name)&&name.attributes.length)||!label(colon,/^\s*:\s*$/)||
          hp.attributes.length!==1||hp.children.length||!/^\s*\d+(?:\s+vies?)?\s*$/i.test(hp.textContent)||
          !label(sl,/^\s*Vitesse\s*:\s*$/i)||!is(speed,'div.vitesse')||!numeric(speed)||
@@ -120,7 +124,7 @@
   }
   function repairArchiveExtras(root){
     if(!archiveProof(root)||root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return;
-    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>active(n)&&!concealed(n,root)&&combatTitle.test(n.textContent));
+    const titles=Array.from(root.querySelectorAll('.titre,.titrerace')).filter(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent));
     for(const pv of root.querySelectorAll(vital)){
       if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike,.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.blur'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;

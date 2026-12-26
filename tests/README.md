@@ -15,9 +15,11 @@ Sur GitHub Actions, `npm run check` lance également Chrome en mode sans interfa
 
 En local, la commande standard signale une absence de Chrome et se limite dans ce cas aux tests Node.js. Pour exiger le contrôle dans le navigateur, lancer `npm run test:chrome`. La variable `CHROME_BIN` permet d’indiquer un autre emplacement de Chrome ou de Chromium.
 
-Les [17 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplication et la restitution des éléments. Chrome vérifie aussi l’accès aux lignes utilisées, la légende ouverte et fermée, les liens de butin longs, la conservation de la couleur du nom et la largeur de l’en-tête à 320, 375, 420, 421, 550, 595, 596, 730 et 810 px. Cette vérification utilise une feuille de thème minimale. Elle ne reproduit pas toutes les règles de Forumactif.
+Les [26 scénarios communs](controles-dom.mjs) vérifient le rendu, la réapplication et la restitution des éléments. Chrome vérifie aussi l’accès aux lignes utilisées, la légende ouverte et fermée, les liens de butin longs, la conservation de la couleur du nom et la largeur de l’en-tête à 320, 375, 420, 421, 550, 595, 596, 730 et 810 px. Cette vérification utilise une feuille de thème minimale. Elle ne reproduit pas toutes les règles de Forumactif.
 
 Les [mesures de la phase 5.1](phase51-mesures.test.mjs) ajoutent 47 scénarios, dont 224 mesures de largeur et 224 vérifications de la couleur héritée du thème. Un écart fait échouer le contrôle Chrome.
+
+Les [tests de la phase 5.2](../src/PHASE52.md) ajoutent les témoins de masquage, de calcul, de rattachement et de conservation des liens. Les scénarios communs mesurent aussi la visibilité des valeurs et les encarts du juge en colonne étroite.
 
 ## Corpus privé
 
@@ -30,7 +32,7 @@ npm run validate
 
 - `npm run check` vérifie l’assemblage, les exemples synthétiques et les contrôles du navigateur. Sur GitHub Actions, Chrome est obligatoire. Le ZIP privé reste hors de la CI publique.
 - `npm run test:corpus` vérifie le moteur assemblé puis rejoue les 1 465 messages. `npm run validate` enchaîne les deux suites. Sans corpus, avec un fichier altéré ou une restitution incorrecte, la validation échoue.
-- [Le rejeu](../scripts/rejeu.mjs) utilise le lecteur du simulateur puis le pilote avec les fils d’Ariane archivés. Les ressources et la réponse de l’annuaire sont locales. Aucun script des messages n’est exécuté. Chaque passage contrôle aussi la stabilité et la restauration des nœuds. Une page ignorée par le pilote doit rester intacte.
+- [Le rejeu](../scripts/rejeu.mjs) utilise le lecteur du simulateur puis le pilote avec les fils d’Ariane archivés. Les ressources et la réponse de l’annuaire sont locales. Chaque lien doit garder son nœud d’origine et sa destination pendant le rendu. Aucun script des messages n’est exécuté. Chaque passage contrôle aussi la stabilité et la restauration des nœuds. Une page ignorée par le pilote doit rester intacte.
 - [Le bilan](../scripts/corpus.mjs) compare les combattants, leurs occurrences, leurs lignes, statistiques, portraits et totaux publiés aux références 4.20 et 5.0.0-dev.5. Les deux écarts volontaires avec la 4.20 concernent l’intrusion sur la carte de Kli-Cti et le KO de Sournoiserie A. L’empreinte des rendus couvre également les états, alertes et calculs. Elle ne contient aucun HTML.
 - Si l’empreinte change, analyser les résultats par message et ajouter les témoins nécessaires avant de mettre à jour la référence. Vérifier les gains et les pertes séparément. Ne jamais déposer les fragments, les résultats nominatifs ou le ZIP dans Git.
 

@@ -9,21 +9,52 @@
     '.FdCBase','.FdCVahresh','.CV56','.dr56','[data-fdc]','[data-fdc-team]','[data-fdc-ignore]'
   ].join(',');
   const excluded = [untouched,
-    '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale'
+    '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale',
+    '.capacité_spéciale_utilisée','.capacité_spéciale_imblocable'
   ].join(',');
+  // Forumactif laisse parfois une balise de citation brute à côté d'un
+  // combat valide. Repérer la seule plage citée, sans toucher au message.
+  const rawOpening=/\[\s*(?:quote|spoiler|code)\s*(?:=[^\]]*)?\]/i;
+  let rawProtected;
+  function withRawProtection(post,read){
+    const previous=rawProtected;
+    rawProtected=undefined;
+    try{
+      if(rawOpening.test(post.textContent)){
+        rawProtected=new WeakSet();
+        const opened=[],pending=[post];
+        while(pending.length){
+          const n=pending.pop();
+          if(n.nodeType===1&&n!==post&&n.matches(untouched))continue;
+          if(opened.length)rawProtected.add(n);
+          if(n.nodeType===3){
+            for(const tag of n.data.matchAll(/\[\s*(\/?)\s*(quote|spoiler|code)\s*(?:=[^\]]*)?\]/gi)){
+              const name=tag[2].toLowerCase();
+              if(!tag[1]){opened.push(name);rawProtected.add(n)}
+              else if(opened.at(-1)===name)opened.pop();
+            }
+          }else if(n.nodeType===1){
+            for(let child=n.lastChild;child;child=child.previousSibling)pending.push(child);
+          }
+        }
+      }
+      return read();
+    }finally{rawProtected=previous}
+  }
+  const archiveTitleSelector='.titre,.titrerace,div[align="center"],center,font[color]';
   // Partager le même test entre le préfiltre, les indices et les calculs.
   // Une ancienne valeur barrée peut rester lisible mais ne fait pas foi.
   const hiddenStyle=/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;
   const invisibleStat=/(?:^|;)\s*(?:opacity\s*:\s*[+-]?(?:0+(?:\.0*)?|\.0+)%?|font-size\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?)\s*(?:!\s*important\s*)?(?:;|$)/i;
   function hiddenElement(el,style){
-    return el.hasAttribute('hidden')||el.hasAttribute('inert')||
-      /^\s*true\s*$/i.test(el.getAttribute('aria-hidden')||'')||hiddenStyle.test(style);
+    return rawProtected?.has(el)||el.hasAttribute('hidden')||el.hasAttribute('inert')||
+      /^\s*true\s*$/i.test(el.getAttribute('aria-hidden')||'')||hiddenStyle.test(style)||invisibleStat.test(style);
   }
   function displayHidden(el){
     for(let n=el;n;n=n.parentElement){
       if(n.nodeType!==1)continue;
       const style=n.getAttribute('style')||'';
-      if(hiddenElement(n,style)||invisibleStat.test(style))return true;
+      if(hiddenElement(n,style))return true;
     }
     return false;
   }
@@ -32,7 +63,7 @@
       if(p.nodeType!==1)continue;
       const style=p.getAttribute('style')||'';
       if(hiddenElement(p,style)||/line-through/i.test(style))return true;
-      if(statValue&&(p.matches(reservedZones)||invisibleStat.test(style)))return true;
+      if(statValue&&p.matches(reservedZones))return true;
     }
     return false;
   }
@@ -41,7 +72,7 @@
   // décoratif vide ne retire pas sa valeur à un libellé par ailleurs lisible.
   function visibleMarker(n,root){
     if(n?.nodeType!==1||n.closest(excluded)||displayHidden(root)||concealed(n,root,true))return false;
-    return readableChildren(n);
+    return !(rawProtected&&rawOpening.test(n.textContent))&&readableChildren(n);
   }
   function readableChildren(n){
     if(n.children.length)for(const child of n.querySelectorAll('*')){

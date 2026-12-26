@@ -1,8 +1,7 @@
   // Archive reader. This is a last resort, after the ordinary parser has refused
   // a post. It consumes only three consecutive, independently attested stat lines.
   function readColoredArchives(root){
-    if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||
-       /\[quote(?:=|\])|\[spoiler(?:=|\])/i.test(root.textContent))return 0;
+    if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]'))return 0;
     const doc=root.ownerDocument;
     const colors={
       'vitalité':new Set(['green','#009900','#00cc00','#006600','#336600']),
@@ -15,9 +14,9 @@
       return /^[-−+]?\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?%?(?:\s*\(\s*[-−+]?\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?\s*\))?$/.test(s);
     };
     const text=nodes=>nodes.map(n=>n.textContent).join('');
-    const clean=(n,skill=false)=>n.nodeType===3||n.nodeType===1&&
+    const clean=(n,skill=false)=>n.nodeType===3?!rawProtected?.has(n):n.nodeType===1&&
       is(n,'strong,b,span,font,em,i,u,small,s,strike,del,a,br')&&
-      (!concealed(n,root)||skill&&/^text-decoration\s*:\s*line-through;?$/i.test(n.getAttribute("style")||"")&&!n.closest('[hidden],[inert],[aria-hidden="true"]'))&&!n.matches(excluded)&&
+      (!concealed(n,root,true)||skill&&!displayHidden(n)&&/^text-decoration\s*:\s*line-through;?$/i.test(n.getAttribute("style")||"")&&!n.closest('[hidden],[inert],[aria-hidden="true"]'))&&!n.matches(excluded)&&
       Array.from(n.attributes).every(a=>(/^(?:class|color|style|href|rel|target|title|data-id)$/.test(a.name)&&
         !/url\s*\(|expression\s*\(|javascript:|vbscript:/i.test(a.value))||
         is(n,'a.mentiontag')&&/^\/u\d+(?:rpg)?$/.test(n.getAttribute('href')||'')&&a.value===''&&/^[\p{L}'-]{1,30}$/u.test(a.name)&&!/^on/i.test(a.name))&&
@@ -43,7 +42,7 @@
     function title(row){
       if(!row||row.nodes.length!==1)return null;
       const n=row.nodes[0],s=row.text;
-      if(!is(n,'.titre,.titrerace,div[align="center"],center,font[color]')||!visible(n)||
+      if(!is(n,archiveTitleSelector)||!visible(n)||!visibleMarker(n,root)||
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
@@ -83,7 +82,7 @@
           if(!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
              !(kind==='vitalité'&&/^(?:empoisonné\s*[-–—]\s*perd\s+\d+\s*\/\s*t(?:our)?|perdra\s+\d+\s+de vie [aà] la fin du tour)$/iu.test(t)))return null;
           if(suffix.some(v=>v.nodeType===1&&v.querySelector?.('br,div,ul,li,dl,script,form')))return null;
-          after=suffix.map(n=>n.cloneNode(true));
+          after=suffix.map(archiveCopy);
         }
       }else if(!matches.length&&!known.length){
         // An explicitly written death or one uncoloured numeric line can be
@@ -106,10 +105,12 @@
       const name=doc.createElement('strong');
       const original=h.lead.find(n=>is(n,'strong[class]')&&trim(n.textContent)===trim(display));
       name.className=original&&bareName(original)?original.className:'personnage';
-      const link=h.lead.find(n=>is(n,'a.mentiontag')&&n.textContent.trim()===display&&/^\/u\d+(?:rpg)?(?:[?#]|$)/.test(n.getAttribute('href')||''));
-      // Preserve the published mention link, but do not derive an identity from
-      // unknown historical user IDs or a description of a character.
-      if(link){const a=doc.createElement('a');for(const attr of ['href','class','title','rel','data-id'])if(link.hasAttribute(attr))a.setAttribute(attr,link.getAttribute(attr));a.textContent=link.textContent;name.append(a);}
+      // Le profil peut être entouré d'une balise de race ou d'une emphase.
+      // L'identité repose toujours sur le texte, jamais sur le numéro de profil.
+      const mentions=h.lead.flatMap(n=>is(n,'a.mentiontag')?[n]:Array.from(n.querySelectorAll?.('a.mentiontag')||[]))
+        .filter(n=>n.textContent.trim()===display&&/^(?:https:\/\/www\.lemondededuralas\.org)?\/u\d+(?:rpg)?(?:[?#]|$)/i.test(n.getAttribute('href')||''));
+      const link=mentions.length===1&&mentions[0];
+      if(link)name.append(archiveCopy(link));
       else name.textContent=display;
       const archiveKey=link&&/^@[^@]+$/.test(display)?key(display.slice(1)):undefined;
       return {name,archiveKey};
@@ -143,7 +144,7 @@
         if(title(row)||field(row,'vitalité')||/^(?:vitesse\s+d|vitesse\s+du|vitesse\s+des|équipe|equipe|joueurs?|ennemis?|butins?)\b/i.test(row.text)||
            /^[-–—]*\s*(?:vs\.?|versus|contre)\s*[-–—]*$/i.test(row.text))break;
         if(!row.nodes.every(safeSkill)||row.text.length>1800||j-index>=24){partial=true;break;}
-        const contents=row.nodes.map(n=>n.cloneNode(true));
+        const contents=row.nodes.map(archiveCopy);
         if(j===index&&!implicit)contents[0].data=contents[0].data.replace(capPrefix,'');
         const t=text(contents).trim();
         if(!t){if(j===index){last=row.nodes.at(-1);continue}break;}
@@ -189,7 +190,7 @@
         }
         if(limit(row))break;
         if(!row.nodes.every(safeSkill)||row.text.length>1800)return old;
-        const contents=row.nodes.map(n=>n.cloneNode(true));if(j===index||j===index+1&&interstitial.length&&isCap(row)){
+        const contents=row.nodes.map(archiveCopy);if(j===index||j===index+1&&interstitial.length&&isCap(row)){
           if(explicit&&contents[0].nodeType===3)contents[0].data=contents[0].data.replace(capPrefix,'');
         }
         const t=text(contents).trim();last=row.nodes.at(-1);
@@ -231,7 +232,7 @@
           crossed=shell;
           if(crossTail.list){
             // Preserve a whole-list strike in the HUD; the source stays intact.
-            const copy=crossTail.list.cloneNode(true);
+            const copy=archiveCopy(crossTail.list);
             for(const li of copy.querySelectorAll(':scope > li')){
               const bar=doc.createElement('s');bar.append(...Array.from(li.childNodes));li.append(bar);
             }
@@ -265,13 +266,13 @@
         if(used.has(n)||!root.contains(n)||Array.from(used).some(x=>x.contains(n)||n.contains(x))){restore(root);return 0}
         used.add(n);
       }
-      const cards=rows.map(build);
+      const cards=rows.map(buildArchive);
       recognizeZeroKO(cards,false);
       for(const h of headings){
         if(is(h,'.titre,div[align="center"]'))decorateTitle(h,cards);
       }
       for(const block of blocks)for(const sep of block.children){
-        if((opposition(sep)||is(sep,'div[align="center"]'))&&simpleRule(sep)&&
+        if((opposition(sep)||is(sep,'div[align="center"]'))&&visibleMarker(sep,root)&&simpleRule(sep)&&
            /^[-–—]*\s*(?:vs\.?|versus|contre)\s*[-–—]*$/i.test(sep.textContent.trim())&&
            cards.some(c=>c.parentElement===block&&(c.compareDocumentPosition(sep)&4))&&
            cards.some(c=>c.parentElement===block&&(c.compareDocumentPosition(sep)&2))){

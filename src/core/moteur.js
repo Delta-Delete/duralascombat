@@ -15,9 +15,11 @@
   // @include abilities/marqueurs.js
   // @include legacy/capacites.js
   // @include abilities/lecture.js
+  // @include abilities/suites.js
   // @include parser/combattant.js
   // @include render/elements.js
   // @include render/fiche.js
+  // @include render/liens.js
   // @include teams/bandeau.js
   // @include render/titres.js
   // @include fighters/protections.js

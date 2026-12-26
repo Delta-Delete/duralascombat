@@ -15,6 +15,7 @@
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
+    detachedAbilities(root,cards,fiche);
     recognizeZeroKO(cards,fiche);
     if(hunt&&cards.length){
       const {block,title,sep}=hunt;

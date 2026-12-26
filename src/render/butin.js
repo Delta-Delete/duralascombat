@@ -29,7 +29,10 @@
     // les unités de temps ou de combat les plus courantes.
     function quantified(text){
       if(text.length>240)return false;
-      return text.trim().split(/\s+(?:OU|\+)\s+/i).every(part=>{
+      // L'équivalence du lot peut proposer plusieurs choix. Examiner le
+      // produit hors de la parenthèse et afficher la formulation entière.
+      const lot=text.trim().replace(/\s+\([^()]{1,180}\)[.;]?(?=\s+(?:OU|\+)\s+|$)/giu,'');
+      return lot.split(/\s+(?:OU|\+)\s+/i).every(part=>{
         const m=/^(?:[x×]\s*\d{1,5}|\d{1,5}\s*[x×]?)\s+(\p{L}[\p{L}’'-]*(?:\s+[\p{L}’'-]+){0,5})$/iu.exec(part);
         return m&&!/^(?:jours?|heures?|minutes?|tours?|points?|pv|dégâts?|attaques?|soins?|vies?|vitesse|vitalité|aura|absorption|joueurs?|ennemis?|adversaires?|combattants?)(?:\s|$)/iu.test(m[1]);
       });
@@ -143,7 +146,7 @@
         // Dans une liste mal fermée, le butin peut être la dernière ligne
         // d'une vraie capacité. Conserver alors le picto de cette capacité.
         const first=Array.from(li.childNodes).find(n=>!blank(n)&&!line(n));
-        const marked=li.matches('.capacité_spéciale_active,.active,.imblocable,.utilisée,.inactive,.volée,.bloquée,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
+        const marked=li.matches('.capacité_spéciale_active,.capacité_spéciale_utilisée,.capacité_spéciale_imblocable,.active,.imblocable,.utilisée,.inactive,.volée,.bloquée,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
         if(!marked&&itemAt(first,true)){
           decorate(li,'data-fdc-loot-item');continue;
         }

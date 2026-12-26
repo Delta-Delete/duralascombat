@@ -80,9 +80,9 @@
     const plain=!role&&is(name,'strong')&&!name.attributes.length&&!name.children.length&&
       name.textContent.trim().length>0&&name.textContent.length<=100&&
       name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&name.nextSibling.nextSibling===hp&&
-      (hunt?.contains(name)||Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe')).some(active)||
-       name.parentElement.querySelectorAll('div.titrerace').length>=2&&
-       Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>active(n)&&combatTitle.test(n.textContent)));
+      (hunt?.contains(name)||Array.from(root.querySelectorAll('.combat-séparation,.vitesse-equipe')).some(n=>visibleMarker(n,root))||
+       Array.from(name.parentElement.querySelectorAll('div.titrerace')).filter(n=>visibleMarker(n,root)).length>=2&&
+       Array.from(name.parentElement.querySelectorAll('.titre')).some(n=>visibleMarker(n,root)&&combatTitle.test(n.textContent)));
     const out=ko(effective(hp));
     const parents=[];
     const colored=is(name,'font[color]')&&name.attributes.length===1&&

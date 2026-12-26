@@ -7,7 +7,7 @@
   function readDeaths(root){
     for(const name of root.querySelectorAll('strong[class]')){
       const match=deathText(name);
-      if(!match||!bareName(name)||name.closest(excluded)||name.closest(strike))continue;
+      if(!match||!bareName(name)||!visibleMarker(name,root)||name.closest(strike))continue;
       const text=name.nextSibling,label=step(text),parent=text.parentNode;
       if(!is(label,header)||trim(label.textContent)!=='vitesse')continue;
       const hp=root.ownerDocument.createElement('span');
@@ -27,12 +27,12 @@
   // que le triplet complet annoncé après l'initiative et suivi de vrais li.
   function readTrapped(root){
     for(const item of root.querySelectorAll(liSelector)){
-      if(!is(item.parentElement,'div')||item.parentElement.closest(excluded)||
+      if(displayHidden(item)||!is(item.parentElement,'div')||item.parentElement.closest(excluded)||
          item.closest('ul,ol')||!is(step(item),liSelector))continue;
       const hp=item.querySelector(vital),name=hp?.previousElementSibling;
       if(!hp||hp.parentElement!==item||!bareName(name)||item.querySelectorAll(vital).length!==1)continue;
       const intro=step(name,'previousSibling');
-      if(!is(intro,'em,i')||!/\bcommenc(?:e|ent)\s+le\s+combat[.!]?\s*$/i.test(intro.textContent))continue;
+      if(!is(intro,'em,i')||displayHidden(intro)||!readableChildren(intro)||!/\bcommenc(?:e|ent)\s+le\s+combat[.!]?\s*$/i.test(intro.textContent))continue;
       let last=item.lastElementChild;
       while(line(last))last=last.previousElementSibling;
       if(!is(last,header)||!/^capacités? spéciales?$/.test(trim(last.textContent))||step(last))continue;
