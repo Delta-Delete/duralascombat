@@ -6,63 +6,111 @@ import { message, preview, read } from './helpers.mjs';
 const reference = JSON.parse(read('tests/fixtures/exceptions-4.20.json'));
 const ref = reference.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
 
-// Inventaire indépendant de la ligne ou du nom du fichier source. Les formes
-// d'appel sont propres au lecteur historique. Une syntaxe inconnue doit être revue.
-function targets(source) {
-  const keys = new Set();
-  const add = (topic, posts) => {
-    for (const id of posts) {
-      assert.ok(Number.isSafeInteger(topic) && Number.isSafeInteger(id));
-      keys.add(topic + '/' + id);
-    }
-  };
+// La liste de départ est conservée, y compris les formes désormais reconnues
+// par leur structure. Une clé de contexte ne doit jamais devenir une règle globale.
+const byFormat = new Set([4451, 5861, 6891, 6972, 7374]);
+const retained = reference.filter(entry => !byFormat.has(entry.topic));
+const kept = retained.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
+const { archiveTargets, archiveHas } = new Function(
+  "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
+)();
 
-  function visit(node, parents = []) {
-    if (!node?.type) return;
-    if (node.type === 'CallExpression' && node.callee.name === 'exactTurn') {
-      const [, topic, post] = node.arguments;
-      if (topic.type === 'Literal') {
-        if (post.type === 'Literal') add(topic.value, [post.value]);
-        else {
-          const group = parents.find(p => p.type === 'CallExpression' &&
-            p.callee.property?.name === 'some' && p.callee.object.type === 'ArrayExpression');
-          assert.ok(group, 'Liste manquante pour t' + topic.value);
-          add(topic.value, group.callee.object.elements.map(p => p.value));
-        }
-      } else {
-        // Les groupes des Mirages et des invocations utilisent des tuples.
-        assert.equal(topic.name, 'topic');
-      }
-    }
-    if (node.type === 'ArrayExpression') {
-      const [topic, posts] = node.elements;
-      if (Number.isSafeInteger(topic?.value) && posts?.type === 'ArrayExpression' &&
-          posts.elements.every(p => Number.isSafeInteger(p?.value))) {
-        add(topic.value, posts.elements.map(p => p.value));
-      }
-    }
-    // Le préfiltre du Cerf royal intervient avant la création du lecteur.
-    if (node.type === 'IfStatement' && node.test.type === 'LogicalExpression') {
-      const fragment = source.slice(node.test.start, node.test.end);
-      const topic = fragment.match(/t(\d{4,})\(\?:p/);
-      const post = fragment.match(/['"]p(\d{5,})['"]/);
-      if (topic && post) add(Number(topic[1]), [Number(post[1])]);
-    }
-    const ancestors = [node, ...parents];
-    for (const child of Object.values(node)) {
-      if (Array.isArray(child)) child.forEach(c => visit(c, ancestors));
-      else if (child?.type) visit(child, ancestors);
-    }
-  }
-  visit(parse(source, { ecmaVersion: 'latest' }));
-  return keys;
-}
-
-test('Inventaire des exceptions historiques • 113 messages dans 43 sujets', () => {
+test('Inventaire • chaque couple 4.20 est conservé ou reconnu par son format', () => {
   assert.equal(new Set(reference.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
-  assert.deepEqual(targets(read('hud.js')), new Set(ref));
+  assert.equal(kept.length, 99);
+  assert.equal(new Set(retained.map(g => g.topic)).size, 38);
+  const seen = new Set();
+  for (const [topic, posts, ...rules] of archiveTargets) {
+    assert.ok(rules.length && posts.length && Number.isSafeInteger(topic));
+    assert.equal(new Set(rules).size, rules.length);
+    for (const post of posts) {
+      assert.ok(Number.isSafeInteger(post) && post > 0);
+      const key = topic + '/' + post;
+      assert.ok(!seen.has(key), 'Couple en double ' + key);
+      seen.add(key);
+    }
+  }
+  assert.deepEqual(seen, new Set(kept));
+});
+
+// La référence 4.20 regroupait certaines décisions différentes sous la même
+// description. Vérifier aussi les variantes et les cumuls, pas seulement les totaux.
+function expectedRules({topic, reason}) {
+  if (byFormat.has(topic)) return [];
+  const rules = [];
+  if (reason.includes('Lecteur final')) rules.push('lectureFinale');
+  if (topic === 5578) rules.push('invocationPartielle');
+  if (reason.includes('Atomisé')) rules.push('fosse', 'atomise');
+  if (reason.includes('colorées')) rules.push(topic === 1804 ? 'bonusBataille' : topic === 2039 ? 'bonusDartiques' : 'bonusKhali');
+  if (reason.includes('Vynotyx')) rules.push('vynotyx');
+  if (reason.includes('Mirage')) rules.push([4473,4883,4888].includes(topic) ? 'mirageAra' : 'mirageEhawee');
+  if (reason.includes('Groupes d’archives')) rules.push(({4212:'diablotins',4626:'rejetons',4771:'jeunesDiablotins'})[topic]);
+  if (reason.includes('Fin de liste')) rules.push('finAvantFiche');
+  if (reason.includes('rejetons imbriqué')) rules.push('rejetonsImbriques');
+  if (reason.includes('Fin de groupe')) rules.push(topic === 4626 ? 'finRejetons' : 'finGig');
+  if (reason.includes('liste ouverte')) rules.push(({
+    6454:'listeCrepuscule',6957:'listeAlyena',7024:'listeGuivres',7344:'listeDuel',7349:'listeClique'
+  })[topic]);
+  if (reason.includes('Arène')) rules.push('arene');
+  if (reason.includes('En-tête')) rules.push('titreBloque');
+  if (reason.includes('Vaisseaux')) rules.push('vaisseaux');
+  assert.ok(rules.length && rules.every(Boolean), reason);
+  return rules;
+}
+
+test('Ciblage • les 25 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+  const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
+  assert.equal(keys.size, 25);
+  for (const entry of reference) {
+    const expected = new Set(expectedRules(entry));
+    for (const post of entry.posts) {
+      const match = (path, id) => {
+        const root = {
+          ownerDocument: {location: {pathname:path}},
+          closest: selector => selector === '.post[id]' && id ? {id} : null
+        };
+        return new Set([...keys].filter(rule => archiveHas(root, rule)));
+      };
+      const path = '/t' + entry.topic;
+      const id = 'p' + post;
+      for (const suffix of ['', '-combat', 'p25-essai', 'p50/']) {
+        assert.deepEqual(match(path + suffix, id), expected, path + suffix + ' ' + id);
+      }
+      for (const wrong of [path+'0', path+'pabc', path+'autre', '/f'+entry.topic, '/x'+path]) {
+        assert.equal(match(wrong, id).size, 0, wrong);
+      }
+      for (const wrong of [null, String(post), 'p0'+post, id+'a', id+'0']) {
+        assert.equal(match(path, wrong).size, 0, path + ' ' + wrong);
+      }
+    }
+  }
+});
+
+test('Les adresses des tours restent dans le registre unique', () => {
+  const file = read('src/legacy/adresses.js');
+  const js = read('hud.js');
+  assert.equal(js.split(file).length, 2);
+  const rest = js.replace(file, '');
+  const ids = new Set(reference.flatMap(g => g.posts));
+  const names = new Set();
+  const inspect = node => {
+    if (!node?.type) return;
+    if (node.type === 'Literal') {
+      if (typeof node.value === 'number') assert.ok(!ids.has(node.value), 'Identifiant isolé ' + node.value);
+      if (typeof node.value === 'string') names.add(node.value);
+      if (node.regex) assert.doesNotMatch(node.regex.pattern, /\/t\d{4,}/);
+    }
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) child.forEach(inspect);
+      else if (child?.type) inspect(child);
+    }
+  };
+  inspect(parse(rest, {ecmaVersion:2023}));
+  for (const rule of new Set(archiveTargets.flatMap(g => g.slice(2)))) {
+    assert.ok(names.has(rule), 'Règle sans lecteur ' + rule);
+  }
 });
 
 const person = name => '<strong class="humain">' + name + '</strong> : ' +

@@ -1,7 +1,7 @@
   // Statistiques du véhicule, non celles de son conducteur après l'abordage.
   // Le lecteur refuse de mêler l'Esquive à l'Aura et ne franchit pas le spoiler.
   function scopedVessels(root){
-    if(!exactTurn(root,7377,167696))return 0;
+    if(!exactTurn(root,'vaisseaux'))return 0;
     const title=root.querySelector('.titre');if(!is(title,'div.titre')||!active(title)||!combatTitle.test(title.textContent))return 0;
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>active(n)&&!concealed(n,root));
     if(heads.length!==2||heads[0].parentElement!==heads[1].parentElement)return 0;

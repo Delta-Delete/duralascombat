@@ -11,6 +11,7 @@
     "source": "node scripts/build.mjs --line",
     "test": "node --test --test-reporter=spec tests/*.test.mjs",
     "check": "node scripts/build.mjs --check && npm test",
-    "hooks:install": "git config --local core.hooksPath .githooks"
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs"
   }
 }

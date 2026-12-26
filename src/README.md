@@ -1,6 +1,6 @@
 # Développer le HUD de combat
 
-La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
+La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
 
 ## Préparer une modification
 
@@ -44,5 +44,7 @@ L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `/
 Les vérifications refusent une inclusion absente, répétée, circulaire, un fichier oublié, une syntaxe invalide et des déclarations de fonctions homonymes dans le même bloc. La correspondance des lignes est calculée en mémoire. Pour annuler une modification, suivre la [procédure de reprise](../tests/README.md#référence-et-reprise).
 
 ### Règles d’archives
+
+La [revue des 113 exceptions](ARCHIVES.md) détaille les décisions et les vérifications restantes. Les couples encore nécessaires sont regroupés dans [le registre des adresses](legacy/adresses.js).
 
 L’[inventaire initial](../tests/fixtures/exceptions-4.20.json) identifie les couples sujet/message de référence. Il sert aux tests. Le moteur ne consulte pas ce fichier sur le forum. Une généralisation doit reposer sur la structure du message et laisser les zones exclues intactes. Préserver la possibilité de restaurer le message original. Ne retirer une exception qu’après avoir reproduit son cas et vérifié les messages voisins.

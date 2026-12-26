@@ -1,7 +1,7 @@
   // Un li de terrain non fermé englobe parfois le titre et les deux fiches.
   // Ne dégager que ce tour identifié et les enveloppes d'italique purement structurelles.
   function repairArchivePack(root){
-    if(!exactTurn(root,4626,119919))return;
+    if(!exactTurn(root,'rejetonsImbriques'))return;
     const expected=['rejeton rafistolé a','rejeton rafistolé b','rejeton rafistolé c','rejeton rafistolé d'];
     const items=new Map(),names=[];
     for(const hp of Array.from(root.querySelectorAll(vital))){
@@ -37,12 +37,12 @@
   }
   function repairArchiveGroups420(root){
     const group=[
-      [4626,[120045,120240,122970],['rejeton rafistolé a','rejeton rafistolé b','rejeton rafistolé c','rejeton rafistolé d'],['vitesse','nuée de bric à brac'],['dans la fosse !']],
-      [4212,[112522,113819,114988],['diablotin 1','diablotine a','diablotin 2','diablotine b'],['un pour tous','rapidité'],['dans la fosse']],
-      [4771,[123269,123357,123851],['jeune diablotin a','jeune diablotin b','jeune diablotin c','jeune diablotin d'],['rapidité','résistant comme la roche'],['encerclement']]
-    ].find(([topic,ids])=>ids.some(pid=>exactTurn(root,topic,pid)));
+      ['rejetons',['rejeton rafistolé a','rejeton rafistolé b','rejeton rafistolé c','rejeton rafistolé d'],['vitesse','nuée de bric à brac'],['dans la fosse !']],
+      ['diablotins',['diablotin 1','diablotine a','diablotin 2','diablotine b'],['un pour tous','rapidité'],['dans la fosse']],
+      ['jeunesDiablotins',['jeune diablotin a','jeune diablotin b','jeune diablotin c','jeune diablotin d'],['rapidité','résistant comme la roche'],['encerclement']]
+    ].find(([rule])=>exactTurn(root,rule));
     if(!group)return;
-    const expected=group[2],rows=[],doc=root.ownerDocument;
+    const [rule,expected,firstHeads,secondHeads]=group,rows=[],doc=root.ownerDocument;
     const protectedNode='[hidden],[inert],.quote,blockquote,q,.spoiler,.spoiler_content,.codebox,.signature_div,.signature,[data-fdc-ignore]';
     for(const hp of Array.from(root.querySelectorAll(vital))){
       const name=hp.previousElementSibling,id=key(name?.textContent||'');if(!expected.includes(id))continue;
@@ -51,7 +51,7 @@
       const li=hp.closest(liSelector),bar=hp.parentElement;
       if(!li||!is(li.parentElement,'div'))return;
       for(let n=bar;n!==li;n=n.parentElement)if(!is(n,'span,s,strike,del')||n.attributes.length)return;
-      let sl=step(hp);if(group[0]===4626&&id===expected[0]&&oldBonusSpoiler(sl)&&/^apparence/i.test(sl.firstElementChild.textContent.trim()))sl=step(sl);
+      let sl=step(hp);if(rule==='rejetons'&&id===expected[0]&&oldBonusSpoiler(sl)&&/^apparence/i.test(sl.firstElementChild.textContent.trim()))sl=step(sl);
       const sp=step(sl),dl=step(sp),dm=step(dl);
       if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(sp)!=='vitesse'||!is(dl,header)||trim(dl.textContent)!=='dégâts'||stat(dm)!=='dégâts'||
          !/^\d+$/.test(sp.textContent.trim())||!/^\d+$/.test(dm.textContent.trim()))return;
@@ -67,7 +67,7 @@
     if(rows.map(r=>r.id).join('|')!==expected.join('|'))return;
     const first=rows[0].li,second=rows[1].li;if(first===second||rows.slice(1).some(r=>r.li!==second)||first.parentElement!==second.parentElement)return;
     const head=li=>{let n=li.firstElementChild;while(is(n,'s,strike,del,span')&&!n.attributes.length)n=n.firstElementChild;return is(n,'em,i')?trim(n.textContent):'';};
-    if(!group[3].includes(head(first))||!group[4].includes(head(second)))return;
+    if(!firstHeads.includes(head(first))||!secondHeads.includes(head(second)))return;
     const sep=Array.from(first.children).filter(n=>is(n,'.combat-séparation')&&simpleRule(n)&&versus(n.textContent)).at(-1);
     if(!sep||!(sep.compareDocumentPosition(rows[0].name)&4))return;
     const saved=new Map(),remember=n=>{if(n&&!saved.has(n))saved.set(n,Array.from(n.childNodes));};
@@ -89,7 +89,7 @@
     for(const r of rows.slice(1))for(let n=r.bar;n&&n!==r.li;){const parent=n.parentElement;if(!n.textContent.trim()&&!n.querySelector('dl,img')&&is(n,'span,s,strike,del'))n.remove();n=parent;}
   }
   function repairScopedDirectTail(root){
-    const rej=exactTurn(root,4626,119919),gig=exactTurn(root,6154,151425);
+    const rej=exactTurn(root,'finRejetons'),gig=exactTurn(root,'finGig');
     if(!rej&&!gig)return;
     const names=rej?['rejeton rafistolé a','rejeton rafistolé b','rejeton rafistolé c','rejeton rafistolé d']:["gig'gal nam'kal"];
     const safe='code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]';

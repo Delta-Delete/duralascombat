@@ -1,5 +1,5 @@
   function repairScopedNestedArena(root){
-    if(!exactTurn(root,7260,166660))return;
+    if(!exactTurn(root,'arene'))return;
     const visible=n=>n&&!n.closest('code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]')&&!concealed(n,root);
     const title=root.querySelector('.titre'),outer=title?.parentElement,main=outer?.parentElement;
     if(!is(title,'div.titre')||!is(outer,'li.capacité_spéciale')||!is(main,'div')||!visible(title)||

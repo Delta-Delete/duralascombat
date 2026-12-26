@@ -1,4 +1,11 @@
-  function abilities(label,prior){
+  // Ces variantes sont lues après un triplet valide en combat uniquement.
+  // Un fragment de capacités ne constitue jamais une preuve de combat.
+  function combatDetail(label){
+    const root=label.closest('.postbody');
+    return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
+      !label.children.length&&label.attributes.length===1;
+  }
+  function abilities(label,prior,combat=false){
     // Des invocations de tournoi enchaînent directement dégâts et capacités.
     if(is(label,header)&&/^butins?\s*[?:]?$/i.test(label.textContent.trim()))return {last:prior,none:true};
     const direct=(is(label,liSelector)||legacyPlainItem(label))&&range(prior,label).some(line);
@@ -25,7 +32,7 @@
       label.className='bestiaire-champ';label.textContent='Capacités spéciales';
     }
     let title=trim(label.textContent),ambiguousHeading=false;
-    if(title==='capacités spéciales bloquée'&&exactTurn(label.closest('.postbody'),7364,167305,true)){
+    if(title==='capacités spéciales bloquée'&&exactTurn(label.closest('.postbody'),'titreBloque',true)){
       title='capacités spéciales';ambiguousHeading=true;
     }
     if(!/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(title))return;
@@ -43,21 +50,22 @@
     if(duplicates&&(!first||!is(first,'ul,ol,li')&&!marker(first.textContent)))return;
     if(duplicates)duplicateLabels.set(label,duplicates);
     if(!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
-       [112522,113819,114988].some(id=>exactTurn(label.closest('.postbody'),4212,id,true))&&
+       exactTurn(label.closest('.postbody'),'finAvantFiche',true)&&
        bareName(first)&&stat(step(first))==='vitalité'&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)))
       return {last:first.previousSibling,none:true};
-    if(!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&newFormatAllowed(label)&&(!first.nextSibling||line(first.nextSibling))){
+    if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&(!first.nextSibling||line(first.nextSibling))){
       const value=first.data.trim().replace(/^:\s*/,'');
-      const merc=([159085,159108,159094,159101,159105].some(id=>exactTurn(label.closest('.postbody'),6891,id,true))||
-        [160596,160593].some(id=>exactTurn(label.closest('.postbody'),6972,id,true)))&&/^\/?\s*\(?n['’]utilise pas de dé\)?[.]?$/i.test(value);
-      const ice=[141349,141312,141320,141345].some(id=>exactTurn(label.closest('.postbody'),5861,id,true))&&/^Disparaît si l['’]Abyssal est K\.?O\.?[.]?$/i.test(value);
-      if(merc||ice)return {label,last:first,rows:[{text:value,note:true}],none:false};
+      const merc=/^\/?\s*\(?n['’]utilise pas de dé\)?[.]?$/i.test(value);
+      const ice=/^Disparaît si l['’]Abyssal est K\.?O\.?[.]?$/i.test(value);
+      if((merc||ice)&&combatDetail(label))return {label,last:first,rows:[{text:value,note:true}],none:false};
     }
     if(!first)return {last:label.nextSibling&&blank(label.nextSibling)?label.nextSibling:label,none:true};
-    if(!direct&&is(first,'strong.entomothrope')&&first.attributes.length===1&&!first.children.length&&
-       /^entomothrope$/i.test(first.textContent.trim())&&[167692,167733].some(id=>exactTurn(label.closest('.postbody'),7374,id,true))&&
+    if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&is(first,'strong.entomothrope')&&first.attributes.length===1&&!first.children.length&&
+       /^entomothrope$/i.test(first.textContent.trim())&&combatDetail(label)&&active(first)&&!concealed(first,label.closest('.postbody'))&&
        line(first.nextSibling)&&is(step(first),liSelector)){
-      const a=abilities(step(first),first);
+      const item=step(first);
+      if(concealed(item,label.closest('.postbody'))||unsafe([item]))return;
+      const a=abilities(item,first);
       if(a&&!a.partial&&!a.none)return {...a,label,preface:first};
     }
     if(is(first,'div.combat-séparation,div.titre2,div.bestiaire-séparation')&&simpleRule(first)&&

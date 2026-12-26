@@ -40,13 +40,7 @@
     return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
   }
   function captureProof(root){
-    const title=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>active(n)&&!concealed(n,root)&&
-      n.firstChild?.nodeType===3&&/^\s*\[CAPTURE\]/i.test(n.firstChild.data)&&n.firstChild.data.length<=200);
-    if(!title)return false;
-    const dividers=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>active(n)&&
-      n.firstChild?.nodeType===3&&/^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(n.firstChild.data));
-    return dividers||Array.from(root.querySelectorAll('div')).some(n=>active(n)&&Array.from(n.childNodes).some(t=>t.nodeType===3&&
-      /^\s*[-–—]{3,}\s*VERSUS\s*[-–—]{3,}\s*$/i.test(t.data)));
+    return captureMarkers(root,n=>active(n)&&!concealed(n,root));
   }
   function repairCapture(root){
     if(!root.querySelector('div.vitalité')||!captureProof(root)||root.querySelector('.ny-carte-tcg,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur'))return;

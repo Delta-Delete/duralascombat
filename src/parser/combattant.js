@@ -98,7 +98,7 @@
        /^\s*\([^()]{1,150}\)\s*$/.test(label.textContent)&&is(step(label),header)){
       note=prior=label;label=step(prior);
     }
-    let tail=abilities(label,prior);
+    let tail=abilities(label,prior,!fiche);
     // Dans le répertoire, une liste trop mal structurée peut rester native sous
     // une fiche de statistiques valide. Ne jamais absorber la liste de force.
     if(!tail&&is(label,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(label.textContent))&&(fiche||legacyAbilityStart(step(label))))
@@ -111,7 +111,7 @@
       tail.label.className='bestiaire-champ';tail.label.textContent='Bonus';
     }
     if(!fiche&&key(head.name.textContent)==='vynotyx primaire'&&tail.rows&&
-       [114023,115023,115629,116192,116316].some(id=>exactTurn(root,4098,id,true))){
+       exactTurn(root,'vynotyx',true)){
       // A recovered historical line has no native state unless the text explicitly says so.
       tail.rows=tail.rows.map(row=>{
         if(row.note||row.unknown||row.used||row.inactive||row.blocked||row.stolen||row.active||row.imblocable)return row;
@@ -141,7 +141,7 @@
       const next=step(outer);
       if(tail.none&&!tail.partial&&untitledList(next)){
         nodes=range(outer,next);
-        tail=abilities(next,outer);
+        tail=abilities(next,outer,!fiche);
       }
     }
     return {...head,...tail,health,fields,nodes,note,interstitial,legacyMirage};

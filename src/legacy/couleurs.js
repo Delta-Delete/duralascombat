@@ -166,9 +166,8 @@
     function abilityTail(seq,index,rowEnd){
       const old=oldAbilityTail(seq,index,rowEnd);
       if(!old.partial)return old;
-      const battle=[53822,55430,56559,58827].some(id=>exactTurn(root,1804,id)),
-        dart=[62820,63078,65055,65401,65739,67167].some(id=>exactTurn(root,2039,id)),
-        khali=[71147,71366,71578].some(id=>exactTurn(root,2445,id))||[72488,72746].some(id=>exactTurn(root,2488,id));
+      const battle=exactTurn(root,'bonusBataille'),dart=exactTurn(root,'bonusDartiques'),
+        khali=exactTurn(root,'bonusKhali');
       if(!battle&&!dart&&!khali)return old;
       const rows=[],opaque=[],interstitial=[];let last=rowEnd,j=index,first=seq[j],explicit=false;
       const spoiler=r=>r?.nodes.length===1&&oldBonusSpoiler(r.nodes[0]);

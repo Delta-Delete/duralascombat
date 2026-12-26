@@ -1,11 +1,11 @@
   // Les listes ouvertes de ces archives précises contiennent des fiches complètes.
   // Extraire seulement des nœuds publiés et conserver un retour strict à leur DOM d'origine.
   function repairScopedPartialLists(root){
-    const clique=[167080,169316].some(id=>exactTurn(root,7349,id));
-    const duel=[167005,167199].some(id=>exactTurn(root,7344,id));
-    const alyena=[160279,161581,162909,163584].some(id=>exactTurn(root,6957,id));
-    const guivres=[162468,162783].some(id=>exactTurn(root,7024,id));
-    const crepuscule=[151658,153523,154468].some(id=>exactTurn(root,6454,id));
+    const clique=exactTurn(root,'listeClique');
+    const duel=exactTurn(root,'listeDuel');
+    const alyena=exactTurn(root,'listeAlyena');
+    const guivres=exactTurn(root,'listeGuivres');
+    const crepuscule=exactTurn(root,'listeCrepuscule');
     if(!clique&&!duel&&!alyena&&!guivres&&!crepuscule)return;
     const safe='code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]';
     const visible=n=>n?.nodeType===1&&!n.closest(safe)&&!concealed(n,root)&&newFormatAllowed(n);

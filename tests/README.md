@@ -7,7 +7,7 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler une famille, par exemple les archives, lancer `node --test tests/archives.test.mjs`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
+Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler les anciennes mises en page et les exceptions, lancer `npm run test:archives`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
 
 ## Comment lire les résultats
 
@@ -18,15 +18,15 @@ Après une modification des [sources](../src/README.md), reconstruire le moteur 
 | stats | Conservation des valeurs manuelles, limites d’équipe, K.O., cas ambigus et 50 groupes |
 | rendu | Capacités, butins, immunités, citations, mises en forme et zones réservées |
 | exceptions | Inventaire des couples sujet/message et témoins synthétiques de compatibilité |
-| archives | Activation réelle de règles locales sur des formes réduites, témoins voisins et deuxième lecture |
+| archives, archives-* et notes | Formes réduites des 113 tours, témoins voisins, deuxième lecture et restauration des nœuds |
 | profils | Recherche de chaque nom et alias, registre, liens avec les relevés, réglages d’opacité |
 | simulateur | Les exemples du sélecteur public, les Lames et les bascules entre affichages |
 | staff | Lanceur, configuration, indisponibilité du registre et écriture GitHub simulée |
 | site | Syntaxe du code distribué et conservation du moteur sous la révision 4.20 |
 
-Un test portant **écart 4.20** ou **écart connu 4.20** mesure un comportement déjà observé et à revoir. Au premier lot, 85 cas de ce type sont distingués. Ils ne représentent ni 85 pannes indépendantes ni 85 corrections. Pour les corriger, modifier ensemble le cas ciblé et la règle, retirer la mention d’écart et vérifier les témoins négatifs. Aucun test ignoré ou marqué TODO dans la base.
+Un test portant **écart 4.20** ou **écart connu 4.20** mesure un comportement déjà observé et à revoir. Le premier lot en distinguait 85. La phase 3 ajoute une vérification du lecteur final dans un annuaire fictif. Plusieurs tests peuvent décrire un seul problème. Pour les corriger, modifier ensemble le cas ciblé et la règle, retirer la mention d’écart et vérifier les témoins négatifs. Aucun test ignoré ou marqué TODO dans la base.
 
-Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
+Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../src/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
 
 Les essais utilisent LinkeDOM et des requêtes simulées. Les images, le rendu des polices, les tailles physiques et les accès connectés sont à contrôler en navigateur. Ne pas mettre de jeton ou de message privé dans une donnée de test.
 

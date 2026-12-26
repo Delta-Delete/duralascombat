@@ -4,7 +4,6 @@
 (function (global) {
   'use strict';
   if (global.DuralasHUD) return;
-  // @include detection/exclusions.js
   // @include portraits/identites.js
   // @include portraits/homonymes.js
   // @include portraits/illustration.js
@@ -43,6 +42,7 @@
   // @include core/conversion.js
   // @include render/titres-fiches.js
   // @include legacy/aura.js
+  // @include legacy/adresses.js
   // @include legacy/ciblage.js
   // @include legacy/listes-ciblees.js
   // @include legacy/renforts-cibles.js

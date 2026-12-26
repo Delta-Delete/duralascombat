@@ -63,12 +63,11 @@
   }
   function archiveMirage(card){
     const root=card.closest('.postbody');
-    const groups=[ [4883,[125614,126092,126898],'dame ara'],[4888,[125615],'dame ara'],[4473,[118101],'dame ara'],
-      [4410,[118039,119052,118207],'ehawee'],[4098,[114023],'ehawee'],[4840,[124496],'ehawee'] ];
-    const g=groups.find(([topic,ids,owner])=>card.dataset.personnage===owner&&ids.some(id=>exactTurn(root,topic,id,true)));
-    if(!g||!newFormatAllowed(card,true))return false;
+    const owner=card.dataset.personnage;
+    const rule=owner==='dame ara'?'mirageAra':owner==='ehawee'?'mirageEhawee':null;
+    if(!rule||!exactTurn(root,rule,true)||!newFormatAllowed(card,true))return false;
     let n=step(card);
-    if(g[2]==='ehawee'&&is(n,'dl.codebox.spoiler')){
+    if(owner==='ehawee'&&is(n,'dl.codebox.spoiler')){
       let q=step(n);for(const label of ['mirage','rapidité']){
         if(q?.nodeType!==3||!/^\s*\*\s*$/.test(q.data)||!is(q.nextSibling,'em')||trim(q.nextSibling.textContent)!==label||q.nextSibling.nextSibling?.nodeType!==3||!/^\s*:\s*\S/.test(q.nextSibling.nextSibling.data)||!line(q.nextSibling.nextSibling.nextSibling))return false;
         q=step(q.nextSibling.nextSibling);
@@ -80,9 +79,12 @@
        !/^(?:Mirage(?: d['’]Ehawee)?|Image rémanente)$/i.test(name.textContent.trim())||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
        !is(hp,vital)||hp.attributes.length!==1||hp.children.length||integer(hp.textContent)===null||
        crossed&&(bar.childNodes.length!==3||hp.textContent.trim()!=='0'))return false;
+    // Les deux libellés historiques peuvent citer Ehawee, y compris dans
+    // la ligne de description. L'adresse seule ne désigne pas le propriétaire.
+    if(owner!=='ehawee'&&/^Mirage d['’]Ehawee$/i.test(name.textContent.trim()))return false;
     let last=crossed?n:hp,rows=null,next=step(last);
     if(!crossed&&/^Image rémanente$/i.test(name.textContent.trim())){
-      if(next?.nodeType!==3||!/^\s*\*\s*$/.test(next.data)||!is(next.nextSibling,'em')||next.nextSibling.attributes.length||
+      if(owner!=='ehawee'||next?.nodeType!==3||!/^\s*\*\s*$/.test(next.data)||!is(next.nextSibling,'em')||next.nextSibling.attributes.length||
          trim(next.nextSibling.textContent)!=='mirage'||next.nextSibling.nextSibling?.nodeType!==3||
          !/^\s*:\s*Subit les dégâts à la place d['’]Ehawee\.\s*$/i.test(next.nextSibling.nextSibling.data))return false;
       last=next.nextSibling.nextSibling;rows=[{parts:range(next,last).map(v=>v.cloneNode(true)),unknown:true}];next=step(last);

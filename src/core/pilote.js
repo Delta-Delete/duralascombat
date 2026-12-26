@@ -3,6 +3,7 @@
   'use strict';
   if(!script)return;
   let enCours=false;
+  // @include detection/exclusions.js
   // @include detection/activation.js
   // @include detection/annuaire.js
   // @include detection/candidat.js

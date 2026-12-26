@@ -1,0 +1,56 @@
+  // Un sujet, la liste exacte des messages et les seules règles autorisées.
+  // Une adresse peut activer plusieurs règles. Aucune règle par défaut.
+  const archiveTargets=[
+    [1804,[53822,55430,56559,58827],'bonusBataille'],
+    [2039,[62820,63078,65055,65401,65739,67167],'bonusDartiques'],
+    [2445,[71147,71366,71578],'bonusKhali'],
+    [2488,[72488,72746],'bonusKhali'],
+    [3708,[102542,103269],'lectureFinale'],
+    [3765,[104094],'lectureFinale'],
+    [3772,[103740],'lectureFinale'],
+    [3796,[104262],'lectureFinale'],
+    [3912,[107206,107213,107270,107279],'lectureFinale'],
+    [4098,[114023],'vynotyx','mirageEhawee'],
+    [4098,[115023,115629,116192,116316],'vynotyx'],
+    [4212,[112522,113819,114988],'diablotins','finAvantFiche'],
+    [4212,[115550],'lectureFinale','fosse','atomise'],
+    [4410,[118039,118207,119052],'mirageEhawee'],
+    [4473,[118101],'mirageAra'],
+    [4622,[123274],'lectureFinale'],
+    [4626,[119919],'rejetonsImbriques','finRejetons'],
+    [4626,[120045,120240,122970],'rejetons'],
+    [4632,[119986],'lectureFinale'],
+    [4771,[123269,123357,123851],'jeunesDiablotins'],
+    [4840,[124496],'mirageEhawee'],
+    [4879,[125316,125439,126172,126916,127262],'lectureFinale'],
+    [4883,[125614,126092,126898],'mirageAra'],
+    [4888,[125615],'mirageAra'],
+    [4894,[125327,126965],'lectureFinale'],
+    [5181,[129198,129432,130976,133943,133947],'lectureFinale'],
+    [5445,[133373,133472,133693,134825],'lectureFinale'],
+    [5578,[135401],'lectureFinale','invocationPartielle'],
+    [5581,[135440],'lectureFinale'],
+    [6154,[151425],'finGig'],
+    [6158,[146878,146905,146962,146970,146981],'lectureFinale'],
+    [6221,[148050,148225],'lectureFinale'],
+    [6244,[148581,148935,149035,149990,149995,150005],'lectureFinale'],
+    [6454,[151658,153523,154468],'listeCrepuscule'],
+    [6957,[160279,161581,162909,163584],'listeAlyena'],
+    [7024,[162468,162783],'listeGuivres'],
+    [7260,[166660],'arene'],
+    [7344,[167005,167199],'listeDuel'],
+    [7349,[167080,169316],'listeClique'],
+    [7364,[167305],'titreBloque'],
+    [7377,[167696],'vaisseaux']
+  ];
+  const archiveIndex=new Map();
+  for(const [topic,posts,...rules] of archiveTargets){
+    for(const id of posts)archiveIndex.set(topic+'/p'+id,rules);
+  }
+  function archiveHas(root,rule){
+    if(!root)return false;
+    const topic=/^\/t([1-9]\d*)(?:p\d+)?(?:[-/#?]|$)/.exec(root.ownerDocument.location?.pathname||'')?.[1];
+    if(!topic)return false;
+    const post=root.closest('.post[id]')?.id;
+    return archiveIndex.get(topic+'/'+post)?.includes(rule)===true;
+  }

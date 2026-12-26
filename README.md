@@ -2,7 +2,7 @@
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-**Chantier V5 sur `develop`** · Les deux premiers lots conservent le moteur de la [V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). La [configuration de diffusion](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) indique la version du forum. Aucun changement de lanceur à effectuer pour ces lots.
+**Chantier V5 sur `develop`** · La [phase 3](src/ARCHIVES.md) prépare la révision `5.0.0-dev.3` à partir de la [V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). La [configuration de diffusion](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) indique la version du forum. Aucun changement de lanceur à effectuer pour ces lots.
 
 [Guide de développement](src/README.md) · [Tests et reprise](tests/README.md) · [Suivi avec I.D.A.](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) · [Procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md)
 

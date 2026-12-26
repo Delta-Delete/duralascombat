@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { preview, message } from './helpers.mjs';
+import { registry } from './helpers.mjs';
+import { replayArchive } from './archive.mjs';
 
 // Exemples inventés. Le même HTML est rejoué en changeant uniquement ses identifiants.
 const fighter = (name, hp = '14') =>
@@ -11,19 +12,7 @@ const duel = (first, second) => '<div class="titre">Combat</div><br>' + first +
   '<br><div class="combat-séparation">Contre</div><br>' + second;
 
 function replay(topic, id, html, inspect) {
-  const { document, hud } = preview(undefined, '/t' + topic + 'p25-essai');
-  const post = message(document, html, id);
-  const before = post.outerHTML;
-  const count = hud.enhancePost(post);
-  const rendered = post.outerHTML;
-  const cards = [...post.querySelectorAll('[data-fdc]')];
-  assert.equal(cards.length, count);
-  if (!count) assert.equal(rendered, before, 'Un message refusé doit rester intact');
-  inspect(post, cards);
-  assert.equal(hud.enhancePost(post), count);
-  assert.equal(post.outerHTML, rendered, 'Le second passage doit conserver le rendu');
-  hud.restore(post);
-  assert.equal(post.outerHTML, before, 'Le message doit retrouver son HTML original');
+  replayArchive(topic, id, html, inspect, {data: registry});
 }
 
 test('t5861 #141349 • la disparition de l’Abyssal reste une note sans état', () => {
@@ -33,19 +22,13 @@ test('t5861 #141349 • la disparition de l’Abyssal reste une note sans état'
       '<br><span class="bestiaire-champ">Capacités spéciales</span> : ' + note,
     fighter('<strong class="humain">Aube</strong>')
   );
-  replay(5861, 141349, html, (post, cards) => {
-    assert.equal(cards.length, 2);
-    const line = cards[0].querySelector('[data-fdc-legacy-note]');
-    assert.equal(line?.textContent, note);
-    assert.ok(!line.hasAttribute('data-fdc-state'));
-    assert.equal(post.querySelector('[data-fdc-anomalies]'), null);
-  });
-  for (const [topic, id] of [[5861, 141350], [5862, 141349]]) {
+  for (const [topic, id] of [[5861, 141349], [5861, 141350], [5862, 141349]]) {
     replay(topic, id, html, (post, cards) => {
       assert.equal(cards.length, 2);
-      assert.equal(cards[0].querySelector('[data-fdc-legacy-note]'), null);
-      assert.ok(post.textContent.includes(note));
-      assert.ok(post.querySelector('[data-fdc-anomalies]'));
+      const line = cards[0].querySelector('[data-fdc-legacy-note]');
+      assert.equal(line?.textContent, note);
+      assert.ok(!line.hasAttribute('data-fdc-state'));
+      assert.ok(!post.querySelector('[data-fdc-anomalies]'));
     });
   }
 });

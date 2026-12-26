@@ -1,21 +1,9 @@
-  // Exceptions d'archives : couple sujet/message, jamais les autres tours du sujet.
-  const scopedArchivePosts=new Map([
-    [4632,[119986]],[4622,[123274]],[4212,[115550]],
-    [6244,[148581,148935,149035,149990,149995,150005]],
-    [6158,[146878,146905,146962,146970,146981]],[6221,[148050,148225]],
-    [5581,[135440]],[5181,[129198,129432,130976,133943,133947]],
-    [5578,[135401]],[5445,[133373,133472,133693,134825]],
-    [4879,[125316,125439,126172,126916,127262]],[4894,[125327,126965]],
-    [3912,[107206,107213,107270,107279]],[3796,[104262]],
-    [3765,[104094]],[3772,[103740]],[3708,[102542,103269]]
-  ]);
+  // Ces archives admettent des formes trop ambiguës pour le lecteur courant.
   function scopedArchive(root){
-    const topic=Number(/^\/t(\d+)(?:p\d+)?(?:[-/#?]|$)/.exec(root.ownerDocument.location?.pathname||'')?.[1]);
-    const pid=Number(/^p(\d+)$/.exec(root.closest('.post[id]')?.id||'')?.[1]);
-    if(!scopedArchivePosts.get(topic)?.includes(pid))return 0;
+    if(!archiveHas(root,'lectureFinale'))return 0;
     if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||
        /\[quote(?:=|\])|\[spoiler(?:=|\])/i.test(root.textContent))return 0;
-    const doc=root.ownerDocument,guard='[hidden],[inert],[aria-hidden="true"],.quote,.quotecontent,blockquote,q,.spoiler,.spoiler_content,.codebox,code,pre,.signature,.signature_div,.post-signature,form,script,style,template';
+    const doc=root.ownerDocument,guard=reservedZones+',[hidden],[inert],[aria-hidden="true"]';
     const visible=n=>n?.nodeType===1&&!n.closest(guard)&&!concealed(n,root);
     const cap=n=>is(n,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(n.textContent));
     const gap=n=>line(n)||(n?.nodeType===3&&!n.data.trim())||n?.nodeType===8;
@@ -167,7 +155,7 @@
       // list; convert only the list, preserving original markup and state words.
       function scopedTail(c){
         const label=c.next,prior=c.end;
-        if(topic===5578&&is(c.source,'.invocation')&&cap(label))
+        if(archiveHas(root,'invocationPartielle')&&is(c.source,'.invocation')&&cap(label))
           return {last:prior,none:true,partial:true};
         if(is(label,'div.sans_br')&&label.attributes.length===1&&cap(label.firstElementChild)){
           const lab=label.firstElementChild,list=step(lab);
@@ -245,7 +233,7 @@
             tail={...tail,label:lab.cloneNode(true),list:copy,none:false,partial:false};
           }else if(outer.childNodes.length!==1){unread.push(hp);continue;}
           crossed=true;nodes=[outer];parentsSaved.push(outer,bar);
-          if(topic===4212&&cap(c.next)&&is(step(outer),liSelector)&&/^dans la fosse\b/i.test(step(outer).textContent.trim())&&
+          if(archiveHas(root,'fosse')&&cap(c.next)&&is(step(outer),liSelector)&&/^dans la fosse\b/i.test(step(outer).textContent.trim())&&
              !step(outer).querySelector(vital+','+fast+',.dégâts,.combat-séparation')&&!unsafe([step(outer)])){
             const item=step(outer);nodes=range(outer,item);tail={label:c.next,last:item,loose:[item],none:false};
           }
@@ -254,7 +242,7 @@
         const alien=nodes.flatMap(n=>n.nodeType===1?(is(n,vital)?[n]:[...n.querySelectorAll(vital)]):[]).filter(n=>n!==hp&&nameOf(n));
         if(alien.length){unread.push(hp);continue;}
         const out=ko(hp.textContent)||/^0(?:\s+vies?)?\s*$/.test(hp.textContent.trim())||attestedDefeat(hp,c.source,root)||
-          topic===4212&&pid===115550&&/^atomisé(?:e)?$/i.test(hp.textContent.trim())&&!!hp.querySelector(strike);
+          archiveHas(root,'atomise')&&/^atomisé(?:e)?$/i.test(hp.textContent.trim())&&!!hp.querySelector(strike);
         rows.push({name:c.name,health:c.health,fields:c.fields,nodes,parents:parentsSaved.concat(tail.parents||[]),
           out,retired:crossed&&!out,healthOnly:c.auxiliary,auxiliary:c.auxiliary,
           label:tail.label,none:tail.none,list:tail.list,loose:tail.loose,rows:tail.rows,preface:tail.preface,
