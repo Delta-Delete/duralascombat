@@ -1,0 +1,43 @@
+{
+  "audit": "AUD-002",
+  "base": "4.21 locale non publiée",
+  "base_sha256": "bd28503c265f12b671bbb3362ab43661160eebc24448161ddac59a1b130bb0a7",
+  "messages": 107,
+  "topics": 70,
+  "cards": 563,
+  "native_candidates": 117,
+  "warnings": {
+    "Lecture partielle": 46,
+    "État non renseigné": 73,
+    "Tour partiellement converti": 83,
+    "Fiche non convertie": 78
+  },
+  "dom_restored": 107,
+  "hidden_cards": 0,
+  "render_count_equal_previous": 107,
+  "groups": {
+    "nested": 29,
+    "strike": 11,
+    "aura": 2,
+    "stats": 5,
+    "empty": 6,
+    "legacy": 18,
+    "spoiler": 6,
+    "mixed": 7,
+    "humour": 5,
+    "legacy-count": 5,
+    "older-missing": 3,
+    "siege": 2,
+    "malformed": 2,
+    "mirage": 1,
+    "ko-split": 3,
+    "storage": 1,
+    "unknown": 1
+  },
+  "priority": {
+    "P1": 63,
+    "P2": 36,
+    "P3": 8
+  },
+  "production_changed": false
+}
