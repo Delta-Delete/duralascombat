@@ -15,7 +15,7 @@ const marker = /^const revisionInitiale="[^"]+";$/m;
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'duralas-installation-'));
   t.after(() => rmSync(root, {recursive:true, force:true}));
-  for (const dir of ['scripts','installation','joueurs','bestiaire','renforts','editeur','maintenance','simulateur']) {
+  for (const dir of ['scripts','installation','joueurs','bestiaire','renforts','editeur','maintenance','simulateur','suivi-joueurs']) {
     mkdirSync(join(root, dir));
     if (dir !== 'scripts') writeFileSync(join(root, dir, 'index.html'), '');
   }

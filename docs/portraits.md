@@ -32,6 +32,8 @@ Choisir **0 et 4** pour comparer la version compacte et la version avec capacit�
 
 Les avatars représentent la version visible lors du relevé, parfois en tenue de fête. Pour huit images animées, la première image fixe a été conservée dans `art/`. Le suivi consulte l’annuaire page par page. Il permet de repérer des changements et d’exporter les valeurs vérifiées. Il ne remplace jamais automatiquement un portrait ou un cadrage publié.
 
+Dans le [suivi des joueurs](https://delta-delete.github.io/duralascombat/suivi-joueurs/), **Vérifier les fiches** charge le même lecteur de capacités que la galerie. La consultation de l’annuaire seule ne charge pas le moteur. Si la vérification s’interrompt, relance-la pour reprendre les fiches manquantes. **Exporter le relevé** conserve les états combinés et les descriptions. Pour une fiche incomplète, vérifie les champs et le motif du refus dans le JSON avant de réutiliser les valeurs.
+
 ## Vérifier les cadrages du bestiaire
 
 Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. L’atelier charge les WebP à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.

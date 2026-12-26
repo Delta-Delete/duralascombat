@@ -298,20 +298,28 @@
     if(!fields)incomplete();
     return finish(fields.slice(1),traits,m,true);
   }
-  function fromHtml(doc,index,m) {
-    if(index.size)return creature(selectCreature(index,m),m);
-    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
-      die('Feuille de personnage non activée sur le forum.');
+  // L’atelier et le suivi partagent le même tableau, y compris les refus
+  // des fiches ambiguës. Garder les cellules dans le fragment inerte.
+  function playerRows(doc) {
     const rows=new Map();
+    let duplicate=false;
     for(const tr of doc.querySelectorAll('tr')){
       const cells=[...tr.children].filter(x=>x.matches('td,th'));
       if(cells.length<2||cells[0].querySelector('tr'))continue;
       const name=fold(words(cells[0])).replace(/\s*:$/,'');
-      if(name==='classe'){if(!rows.has(name))rows.set(name,cells[1]);continue}
+      if(name==='classe'||name==='race'){if(!rows.has(name))rows.set(name,cells[1]);continue}
       if(!['vitalite','vitesse','degats','capacites speciales'].includes(name))continue;
-      if(rows.has(name))die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
+      if(rows.has(name)){duplicate=true;continue}
       rows.set(name,cells[1]);
     }
+    return {rows,duplicate};
+  }
+  function fromHtml(doc,index,profile,m) {
+    if(index.size)return creature(selectCreature(index,m),m);
+    if(/ce membre n['’]a pas activé sa feuille de personnage/i.test(doc.textContent||''))
+      die('Feuille de personnage non activée sur le forum.');
+    const {rows,duplicate}=profile;
+    if(duplicate)die('Plusieurs fiches trouvées. Colle une seule fiche de personnage.');
     if(rows.has('vitalite')){
       checkName(words(doc),m);
       const caps=rows.get('capacites speciales');
@@ -325,7 +333,7 @@
       die('Colle une seule fiche de combat reconnue, ou une fiche de personnage.');
     return plain(words(doc),m);
   }
-  function parsePage(text) {
+  function prepare(text) {
     if(typeof text!=='string'||!text.trim()||text.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
     const doc=/<[a-z][\w:-]*(?:[\s/>])/i.test(text)?fragment(text):null;
     const index=new Map();
@@ -334,16 +342,40 @@
       if(!index.has(name))index.set(name,[]);
       index.get(name).push(card);
     }
-    return Object.freeze({parse(m){
+    const profile=doc&&!index.size?playerRows(doc):null;
+    function parse(m){
       if(!m||typeof m.name!=='string'||!compact(m.name))die('Sélectionne d’abord un portrait.');
-      return doc?fromHtml(doc,index,m):plain(text,m);
-    }});
+      return doc?fromHtml(doc,index,profile,m):plain(text,m);
+    }
+    return {parse,profile};
   }
-  const parse=(text,m)=>parsePage(text).parse(m);
-  async function readPage(source) {
+  const parsePage=text=>Object.freeze({parse:prepare(text).parse});
+  const parse=(text,m)=>prepare(text).parse(m);
+
+  // L’export du suivi conserve les champs lisibles d’une fiche incomplète
+  // pour vérification manuelle. Seul le lecteur commun peut produire sheet.
+  function playerReport(text,m) {
+    const {parse,profile}=prepare(text);
+    const value=field=>compact(words(profile?.rows.get(field))).slice(0,80);
+    const report={race:value('race'),classe:value('classe')};
+    try{
+      report.sheet=parse(m);
+    }catch(error){
+      report.error=error.message;
+      if(profile&&!profile.duplicate)for(const [field,cell] of profile.rows){
+        if(field!=='race'&&field!=='classe')
+          (report.fields??={})[field]=cell.textContent.trim().slice(0,18000);
+      }
+    }
+    return report;
+  }
+  async function readPage(source,{signal}={}) {
     if(typeof source!=='string'||!/^https:\/\/www\.lemondededuralas\.org\/(?:u[1-9]\d*rpgsheet|t556-bestiaire-de-duralas(?:#\d+)?)$/.test(source))
       die('Cette adresse ne correspond pas à une fiche publique de Dùralas.');
+    signal?.throwIfAborted();
     const controller=new AbortController();
+    const stop=()=>controller.abort();
+    signal?.addEventListener('abort',stop,{once:true});
     const timeout=setTimeout(()=>controller.abort(),9000);
     let body;
     try{
@@ -358,13 +390,17 @@
         body=new TextDecoder(encoding).decode(bytes);
       }else body=await response.text();
     }catch{
+      signal?.throwIfAborted();
       die('Lecture directe indisponible. Ouvre la fiche sur le forum puis colle son contenu ici.');
-    }finally{clearTimeout(timeout)}
+    }finally{
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort',stop);
+    }
     if(!body.trim()||body.length>maxBytes)die('La fiche est vide ou trop volumineuse.');
     return body;
   }
   async function refresh(model) {
     return parse(await readPage(model?.url),model);
   }
-  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage,useHUD,readTrait});
+  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage,useHUD,readTrait,playerReport});
 })(window);

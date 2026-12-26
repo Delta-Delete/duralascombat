@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // Seules les références statiques sont concernées. Les requêtes à l’ouverture
 // des galeries et du simulateur lisent déjà la révision effective du manifeste.
-const pages = ['installation', 'joueurs', 'bestiaire', 'renforts', 'editeur', 'maintenance', 'simulateur'];
+const pages = ['installation', 'joueurs', 'bestiaire', 'renforts', 'editeur', 'maintenance', 'simulateur', 'suivi-joueurs'];
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
 export function versionMoteur(revision) {

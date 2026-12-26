@@ -11,12 +11,12 @@ const domaines = new Map([
     'archives-renforts', 'archives-structures', 'audit-acteurs', 'audit-capacites', 'audit-limites',
     'exceptions', 'notes', 'dinos', 'acteurs', 'couleurs', 'duels', 'formats', 'natifs', 'suites-duel', 'tours']],
   ['capacites', ['capacites', 'audit-capacites', 'conteneurs', 'etats', 'marqueurs', 'puces',
-    'remplissage', 'reprises', 'retraits', 'tours', 'resistance']],
+    'suivi-joueurs', 'remplissage', 'reprises', 'retraits', 'tours', 'resistance']],
   ['stats', ['stats', 'bandeaux', 'statut', 'statuts', 'vitesses', 'resistance']],
   ['rendu', ['rendu', 'navigateur', 'mesures', 'visibilite', 'styles']],
-  ['portraits', ['profils', 'portraits', 'equipes', 'galeries', 'editeur']],
+  ['portraits', ['profils', 'portraits', 'equipes', 'galeries', 'suivi-joueurs', 'editeur']],
   ['simulateur', ['simulateur', 'collage', 'marqueurs']],
-  ['staff', ['staff', 'annuaire', 'editeur', 'installation', 'liens', 'lots', 'atelier-assemblage']]
+  ['staff', ['staff', 'suivi-joueurs', 'annuaire', 'editeur', 'installation', 'liens', 'lots', 'atelier-assemblage']]
 ]);
 
 export function selection(fichiers, choix) {
