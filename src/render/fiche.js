@@ -4,7 +4,11 @@
     const kind=card.ownership?'compagnon':card.role?.textContent.trim()||(['pnj','invocation'].find(c=>name.classList.contains(c)));
     const resolution=card.noPortrait||card.auxiliary&&!card.healthOnly?{profile:null}:scopedPortrait(card);
     const candidate=resolution.profile;
-    const profile=kind&&candidate?.category==='joueur'?null:candidate;
+    // Seul le lecteur des anciens duels établit les camps et vérifie les
+    // deux identités dans le titre. Écarter ici les alias et noms approchés.
+    const side=card.archiveSide;
+    const playerAllowed=!kind&&(!side||/^[ée]quipe [ab]$/i.test(side.textContent)&&presets.get(id)?.category==='joueur');
+    const profile=!playerAllowed&&candidate?.category==='joueur'?null:candidate;
     const icons=insignia(nodes[0]);
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
     if(card.emptyBefore)originals.get(wrap).emptyBefore=card.emptyBefore;
@@ -83,10 +87,10 @@
         group.append(...icons);
         name.prepend(group);
       }
-      if(card.role){
+      if(card.role||side){
         const role=doc.createElement('span');
         role.className='fdc-role';
-        role.append('{',card.role,'}');
+        role.append('{',card.role||side,'}');
         row.append(role);
       }
       if(card.ownership){

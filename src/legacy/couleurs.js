@@ -283,7 +283,7 @@
         const nodes=range(hp.start||row.nodes[0],tail.last);
         if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n.matches(protectedBlock)&&!tail.opaque?.includes(n)))continue;
         const name=makeName(hp);
-        rows.push({...name,role:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
+        rows.push({...name,archiveSide:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
           out:!!crossed||hp.death||ko(hp.val.textContent),
           none:tail.none,list:tail.list,label:tail.label,rows:tail.rows,interstitial:tail.interstitial,partial:tail.partial,archiveHeading:proof,legacyWitness:colored||underlined});
         headings.add(proof);i+=crossed?1:2;

@@ -170,8 +170,8 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
 <div class="paging" id="endPages" hidden></div>
 <footer><span>Les couleurs du forum sont simulées.</span><a href="#haut">Haut de page ↑</a></footer>
 </main>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.11"></script>
-<script src="../galeries.js?v=5.0.0-dev.5.11"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.12"></script>
+<script src="../galeries.js?v=5.0.0-dev.5.12"></script>
 <script>
 (async function(){
   'use strict';
@@ -198,6 +198,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
   }
   let matches=[],shown=[],focus=null,ready=false;
   let count='fiche',date='',autoTimer;
+  const searchKeys=(model,classe)=>[model.name,...model.aliases,classe].filter(Boolean).map(fold);
   function updateStatus(row){
     if(!row.box)return;
     const label=row.box.querySelector('.source');
@@ -258,6 +259,10 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
       const next=gallery.readSheet(data);
       if(!next||next.stats.includes('—'))throw Error();
       row.sheet=next;
+      // Rechercher la classe affichée dès la prochaine saisie, sans retirer la
+      // fiche consultée pendant que le joueur termine sa lecture.
+      if(next.classe)row.classe=next.classe;
+      row.keys=searchKeys(row.model,row.classe);
       row.time=new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
     }catch(err){
       // Une panne de lecture ne doit ni effacer le dernier résultat ni modifier les autres fiches.
@@ -349,7 +354,7 @@ footer{justify-content:space-between;margin-top:14px;color:#b8ae99;font-size:13p
         [p.name,...aliases].some(n=>key(n)===key(raw.name))&&(!url||!saved||saved===url);
       const sheet=linked?gallery.readSheet(raw):null;
       const model={name:p.name,aliases,url:url||(linked?saved:''),traits:linked&&Array.isArray(raw?.traits)?raw.traits:[]};
-      const keys=[p.name,...aliases,sheet?.classe].filter(Boolean).map(fold);
+      const keys=searchKeys(model,sheet?.classe);
       const label=typeof p.race==='string'&&p.race.trim()?p.race.trim():'Race non précisée';
       const familyName=family(label),group=key(familyName);
       races.set(group,familyName);

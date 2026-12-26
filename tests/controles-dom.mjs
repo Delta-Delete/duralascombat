@@ -103,12 +103,17 @@ export function controlesDOM(document, hud, mesure = false) {
   const loot = '<br><u>Butin ?</u> <a href="/butin">' + 'Fragment'.repeat(12) + wide + '</a>';
   const illustrated = title.replace('Combat', 'Combat ' + wide) + wide +
     perso('Orage'.repeat(15) + wide, '30000 ' + wide, '5000') + cap +
-    '<ul><li class="capacité_spéciale"><em>Élan ' + wide + '</em> : <a href="/elan">' + wide + '</a></li></ul>';
-  verify(illustrated + loot + vs + second, 2, (post, [a]) => {
+    '<ul><li class="capacité_spéciale"><em>Élan ' + wide + '</em> : <a href="/elan">' + wide + '</a></li>' +
+    '<li class="capacité_spéciale"><em>Écho</em> : Effet. <span class="efface"><b>[Volée]</b></span></li>' +
+    '<li class="capacité_spéciale"><em>Feu</em> : Effet. <span class="attenue">[Bloquée]</span></li></ul>';
+  const opacity = '<style>.efface{opacity:0}.attenue{opacity:.5}</style>';
+  verify(illustrated + loot + vs + second + opacity, 2, (post, [a]) => {
     check(post.querySelector('[data-fdc-loot] a')?.textContent === 'Fragment'.repeat(12), 'Nom du butin');
     const pictures = post.querySelectorAll('[data-fdc-title] img, .fdc-head img, [data-fdc-state] img, [data-fdc-loot] img');
     check(pictures.length === 6 && a.querySelector('a[href="/elan"] img'), 'Illustration ou lien perdu');
     if (!mesure) return;
+    const states = [...a.querySelectorAll('li')].map(n => n.dataset.fdcState).join('/');
+    check(states === 'normal/normal/blocked', 'Opacité des marqueurs de capacité');
     for (const width of sizes) {
       document.body.style.width = width + 'px';
       fits(a.querySelector('.fdc-head'), 'Nom sans espaces', width);

@@ -155,7 +155,11 @@
         if(retirer.has(tag)||src.namespaceURI!=='http://www.w3.org/1999/xhtml'||
            hud.isHidden(src)||hud.isReserved(src)){
           ignorees++;
-          const limite=ajouter(cible,document.createElement('span'));
+          // Un détail après un retour termine la capacité. Préserver cette
+          // limite pour le lecteur sans jamais importer le contenu du volet.
+          const detail=cible.localName==='li'&&src.matches('dl.codebox');
+          const limite=ajouter(cible,document.createElement(detail?'dl':'span'));
+          if(detail)limite.className='codebox';
           limite.hidden=true;
           limite.textContent='…';
           if(src.matches('.signature,.post-signature,.signature_div'))limite.className='signature';

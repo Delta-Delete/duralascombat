@@ -1,6 +1,9 @@
   // Un état complet peut préciser le tour ou une variation. Une condition ou
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
-  const downState=/^(?:k\s*\.?\s*o\.?|mort(?:e)?)(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$/i;
+  // Un même libellé est narratif dans un titre et décisif dans les PV.
+  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideWords.source+')';
+  const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
+  const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
   // Accepter une seule précision numérique après un état complet. Le signe
   // négatif signale une perte. Un nombre positif doit préciser la base.
@@ -18,7 +21,7 @@
     if(downState.test(s))return true;
     const wrapped=/^(?:\(([^()]+)\)|\[([^\[\]]+)\])$/.exec(s);
     if(wrapped)return downState.test((wrapped[1]||wrapped[2]).trim());
-    const annotated=/^(?:k\s*\.?\s*o\.?|morte?)\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.exec(s);
+    const annotated=downWithNote.exec(s);
     return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
   }
 
@@ -50,6 +53,8 @@
   // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
   // Un point d'interrogation dans une note après la mesure reste une note.
   function missingHealth(text){
+    // Un nombre négatif ne précise pas à lui seul si la cible est K.O.
+    if(/^[−–—-]\s*\d/.test(text))return true;
     if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
     if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
     return /^(?:[aà] calculer|inconnue?)(?:\s*(?:pv|vies?|points?\s+de\s+vie))?(?:\s*\/|$)/i.test(text);

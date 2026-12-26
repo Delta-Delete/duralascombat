@@ -40,7 +40,8 @@
   // Texte simple déjà isolé. Dans le DOM, ownFlags contrôle d’abord
   // l’appartenance et la visibilité du marqueur, y compris dans les détails.
   function legacyStateFlags(text){
-    const end=text.trimEnd().replace(/\s*[.;]$/,'').trimEnd();
+    // Normaliser seulement la copie de lecture. Le texte du juge reste intact.
+    const end=text.normalize('NFC').trimEnd().replace(/\s*[.;]$/,'').trimEnd();
     const guard=/(?:\[imblocable\]|\(imblocable\)|\{imblocable\})$/iu;
     const suffix=/\[(utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|annul[ée]e?|vol[ée]e?)\]$/iu;
     const without=match=>end.slice(0,match.index).trimEnd().replace(/\s*[.;]$/,'').trimEnd();

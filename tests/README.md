@@ -47,6 +47,14 @@ Le [bilan de la phase 5.10](../src/PHASE510.md) indique les limites de lecture. 
 
 Pour isoler ces vérifications après assemblage, lancer `node --test tests/activation.test.mjs tests/simulateur.test.mjs tests/phase511-*.test.mjs tests/staff.test.mjs`.
 
+## Régressions de la phase 5.12
+
+- [Équipes des anciens duels](phase512-equipes.test.mjs) et [états des capacités](phase512-marqueurs.test.mjs) couvrent les identités exactes, les liens, les fragments invisibles et le collage.
+- [Vitalité](phase58-statut.test.mjs) distingue le statut « Hors combat », une phrase conditionnelle et des PV négatifs. [Les mesures dans Chrome](controles-dom.mjs) comparent les marqueurs totalement transparents aux marqueurs encore visibles.
+- [Galeries](phase57-galeries.test.mjs), [simulateur](simulateur.test.mjs) et [annuaire](phase59-annuaire.test.mjs) vérifient la réindexation des classes, le secours du médaillon et les relevés interrompus.
+
+Après assemblage, lancer `node --test tests/phase512-*.test.mjs tests/phase5{7-galeries,8-statut,9-annuaire}.test.mjs tests/simulateur.test.mjs` sous Bash pour isoler ces fichiers. La suite `npm run check` inclut les mesures dans Chrome. Les [essais complémentaires](../src/PHASE512.md) sur le thème et les trois lots d’archives ont lieu hors de la CI publique.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.

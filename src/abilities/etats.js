@@ -11,9 +11,11 @@
   const wardNames=[['open','Anti-malus'],['upper','Anti-bonus'],['closed','Anti-malus et anti-bonus']];
   // Le simulateur prépare ses fiches hors du document. Sur le forum, tenir
   // également compte des lignes masquées par une règle CSS du thème.
-  function visibleForHUD(node){
+  // L’opacité nulle invalide un marqueur. Elle ne retire pas à elle seule
+  // une ligne ou un contrôle de l’ordre de tabulation du navigateur.
+  function visibleForHUD(node,marker=false){
     return !displayHidden(node)&&(!node.isConnected||!node.checkVisibility||
-      node.checkVisibility({visibilityProperty:true}));
+      node.checkVisibility({visibilityProperty:true,opacityProperty:marker}));
   }
   function visibleAbility(item,card){
     return (item.closest('ul,ol')?.parentElement===card||nestedAbilities.get(item)===card)&&
@@ -39,27 +41,22 @@
         if(step(n))return {};
         break;
       }
-      // Une coupure de ligne sans boîte CSS n’est pas un texte masqué.
-      // Les liens peuvent précéder le marqueur mais ne le fournissent pas.
-      if(line(n))text+=' ';
-      else if(n.nodeType===1){
-        if(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n))return {};
-        const value=n.textContent;
-        if(n.matches('a,button')||n.querySelector('a,button')){
-          // Une frontière empêche aussi de fabriquer un marqueur en
-          // concaténant les deux côtés d’un lien, même vide.
+      // Lire les balises imbriquées dans l’ordre du texte. Un lien ou un
+      // fragment masqué coupe la lecture, même au milieu d’un mot. Une
+      // annotation complète qui suit reste lisible dans le même encadré.
+      const pending=[n];
+      while(pending.length){
+        const part=pending.pop();
+        if(rawProtected?.has(part)){text='';continue}
+        if(part.nodeType===3){text+=part.data;continue}
+        if(part.nodeType!==1)continue;
+        if(line(part)){text+=' ';continue}
+        if(part.matches('a,button,ul,ol,li,'+excluded)||!visibleForHUD(part,true)){
           text='';
-          previous=n;
           continue;
         }
-        if(/[\[({]/.test(text+value)){
-          if(!visibleForHUD(n))return {};
-          for(const child of n.querySelectorAll('*')){
-            if(child.textContent.trim()&&!visibleForHUD(child))return {};
-          }
-        }
-        text+=value;
-      }else text+=n.textContent;
+        for(let child=part.lastChild;child;child=child.previousSibling)pending.push(child);
+      }
       if(n.nodeType!==3||n.textContent.trim())previous=n;
     }
     return legacyStateFlags(text);

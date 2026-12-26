@@ -114,6 +114,25 @@ test('Annuaire • une interruption et une première page illisible restent dist
   await assert.rejects(scan(['<html><title>Connexion</title></html>']),/indisponible/);
 });
 
+for(const slot of [0,1])for(const cause of ['expiration','erreur réseau','arrêt volontaire']){
+  test('Annuaire • '+cause+' en page '+(slot+1),async()=>{
+    const controller=new window.AbortController();
+    const result=scan([],players,{signal:controller.signal,get:async path=>{
+      if(path!==url(slot))return pages()[0].replace('Test 0','Nouveau nom');
+      if(cause==='erreur réseau')throw new TypeError('Hors ligne');
+      if(cause==='arrêt volontaire')controller.abort();
+      // Le délai propre à une requête produit aussi AbortError, sans arrêter la lecture entière.
+      throw new window.DOMException('Requête interrompue','AbortError');
+    }});
+    if(cause==='arrêt volontaire')return assert.rejects(result,{name:'AbortError'});
+    if(slot===0)return assert.rejects(result,/indisponible/);
+    const report=await result;
+    partial(report);
+    assert.equal(report.scanned,50);
+    assert.ok(report.rows.some(r=>r.kind==='identity'&&r.forumId==='2001'));
+  });
+}
+
 test('Maintenance • une relecture partielle retire le statut Vérifié et les anciennes absences',async()=>{
   const html=pages();
   html[2]=page(rows.slice(100,-1));

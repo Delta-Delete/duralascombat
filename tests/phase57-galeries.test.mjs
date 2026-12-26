@@ -11,11 +11,12 @@ const records=new Map(registry.portraits.map(p=>[p.id,p]));
 
 // Charger la page distribuée, ses scripts et sa feuille réels. Seuls les fichiers
 // du dépôt ci-dessus sont servis. Pas d'accès réseau, même pour les images.
-async function open(t,page,{fail='',query='',fiches,portraits}={}){
+async function open(t,page,{fail='',query='',fiches,portraits,forumPage}={}){
   const url=base+page+'/'+query;
   const calls=[],errors=[];
   function serve(input){
     const target=new URL(input,url);
+    if(forumPage&&target.href===forumPage.url)return new Response(forumPage.html);
     if(!target.href.startsWith(base))return new Response('',{status:404});
     const path=target.pathname.slice(new URL(base).pathname.length);
     calls.push(path+target.search);
@@ -154,3 +155,24 @@ for(const fail of ['galeries.js','config.json','data/portraits.json','hud.css','
     assert.match(get('notice').textContent,/Impossible/);
   });
 }
+
+test('Joueurs • une nouvelle classe remplace l’ancienne dans la recherche sans perdre les alias',async t=>{
+  const player=registry.portraits.find(p=>p.category==='joueur'&&p.forumId&&p.aliases?.length);
+  const url='https://www.lemondededuralas.org/u'+player.forumId+'rpgsheet';
+  const fiches={version:1,fiches:{[player.id]:{name:player.name,url,classe:'Arpenteur local',stats:[1,2,3],traits:[]}}};
+  const forumPage={url,html:'<table><tr><th>Classe</th><td>Arpenteur actualisé</td></tr>'+
+    '<tr><th>Vitalité</th><td>450</td></tr><tr><th>Vitesse</th><td>325</td></tr><tr><th>Dégâts</th><td>130</td></tr></table>'};
+  const {get,search}=await open(t,'joueurs',{fiches,forumPage});
+  search('Arpenteur local');
+  const current=get('cards').querySelector('article');
+  current.querySelector('button.refresh').click();
+  await tick();
+  assert.ok(current.isConnected);
+  assert.match(current.querySelector('.race').textContent,/Arpenteur actualisé/);
+  for(const term of ['Arpenteur actualise',player.name,player.aliases[0]]){
+    search(term);
+    assert.ok([...get('cards').querySelectorAll('article')].some(row=>row.getAttribute('aria-label')===player.name),term);
+  }
+  search('Arpenteur local');
+  assert.ok(get('cards').hidden);
+});

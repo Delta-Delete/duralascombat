@@ -96,3 +96,23 @@ test('Deux camps désignés par le titre peuvent demander ensemble le calcul aut
     }
   }
 });
+
+test('PV hors combat • exclure la vitesse sans effacer les chiffres du juge',()=>{
+  for (const hp of ['Hors combat','HORS COMBAT','Hors de combat','Hors du combat','Hors-combat','Hors‑combat',
+    'Hors combat','Hors combat','<b>Hors</b> combat','(Hors combat)','[Hors combat]','Hors combat !',
+    '0 PV (Hors combat)','Hors combat (T2)','Hors combat depuis le tour 2','<s>100 PV</s> → Hors combat'])
+    check(hp,305);
+  check('Hors combat',305,'',true);
+  check('Hors combat',305,'(T2)');
+});
+test('PV hors combat • une hypothèse, un retour ou une question ne prouvent pas le K.O.',()=>{
+  for(const hp of ['Hors combat si touché','Pas hors combat','Hors combat au prochain tour',
+    'Hors combat (si échec)','Revient hors combat','Hors combat ?','120 PV (hors combat si échec)'])
+    check(hp,495);
+  for(const note of ['(si échec)','(au prochain tour)','(20 % de chance)'])check('Hors combat',495,note);
+});
+test('PV négatifs ou fragments séparés • laisser auto en attente, sans décider du K.O.',()=>{
+  for(const hp of ['-5','−12 PV','– 5','100 → -50','<s>125</s> ➜ −10','Hors<span hidden>suppression</span> combat',
+    'Hors<br>combat','<span hidden>Hors combat</span>','<s>Hors combat</s>'])check(hp,null);
+  check('120 (-5/tour)',495);
+});

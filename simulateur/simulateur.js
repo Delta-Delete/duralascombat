@@ -354,7 +354,10 @@ script.demarrer=function(hud,data,lecture){
   if(window.ResizeObserver)new window.ResizeObserver(sync).observe(input);
   const messages=$('feedback');
   function note(text){messages.hidden=false;add(messages,'p',text)}
+  let portraitObserver;
   function reset(){
+    portraitObserver?.disconnect();
+    portraitObserver=null;
     messages.replaceChildren();messages.hidden=detail.hidden=true;
     for(const id of ['teams','matches','counts'])$(id).replaceChildren();
     detail.classList.remove('warn');
@@ -374,7 +377,7 @@ script.demarrer=function(hud,data,lecture){
     const teams=Array.from(post.querySelectorAll('[data-fdc-team]'));
     if(!cards.length)return;
     detail.hidden=false;
-    const missing=new Set();
+    const missing=new Set(),portraits=new Map();
     let found=0,ko=0;
     for(const c of cards){
       const name=c.querySelector('.fdc-head > strong').textContent.trim();
@@ -397,6 +400,7 @@ script.demarrer=function(hud,data,lecture){
         missing.add(name);
         add(row,'span',ambiguous?'Identité ambiguë · Sans portrait':id?'Fiche reconnue · Sans portrait':'Sans portrait','alert');
       }
+      if(draw&&(original||p?.src))portraits.set(c,{name,label:row.querySelector('span')});
       if(id){
         const link=add(row,'a',p.src?'Ajuster ↗':'Ajouter un portrait ↗');
         link.href='../editeur/?portrait='+encodeURIComponent(id);
@@ -427,15 +431,40 @@ script.demarrer=function(hud,data,lecture){
     }
     const orphan=[...post.querySelectorAll('strong.vitalité,span.vitalité')].filter(n=>!n.closest('[data-fdc],[data-fdc-effect],code,blockquote,.code,pre,li'));
     if(orphan.length)note(plural(orphan.length,'valeur')+' de vitalité hors fiche. Vérifie le nom, les classes et l’ordre des statistiques.');
-    if(missing.size){
-      const list=[...missing].slice(0,4).join(', ')+(missing.size>4?'…':'');
-      note('Sans portrait · '+list+'. Le nom et les statistiques sont conservés.');
+    let warning;
+    function summary(){
+      if(missing.size){
+        const list=[...missing].slice(0,4).join(', ')+(missing.size>4?'…':'');
+        messages.hidden=false;
+        warning??=add(messages,'p','');
+        warning.textContent='Sans portrait · '+list+'. Le nom et les statistiques sont conservés.';
+      }
+      const parts=[plural(cards.length,'fiche'),plural(found,'portrait')];
+      if(teams.length)parts.push(format(teams.length)+(teams.length>1?' bandeaux':' bandeau')+' de vitesse');
+      if(ko)parts.push(ko+' K.O.');
+      $('counts').textContent=parts.join('  ·  ');
+      detail.classList.toggle('warn',!messages.hidden);
     }
-    const parts=[plural(cards.length,'fiche'),plural(found,'portrait')];
-    if(teams.length)parts.push(format(teams.length)+(teams.length>1?' bandeaux':' bandeau')+' de vitesse');
-    if(ko)parts.push(ko+' K.O.');
-    $('counts').textContent=parts.join('  ·  ');
-    detail.classList.toggle('warn',!messages.hidden);
+    summary();
+    // Laisser le moteur essayer le remplacement avant de signaler la perte
+    // d’une image. Les éventuels événements de l'aperçu précédent sont ignorés.
+    if(portraits.size){
+      portraitObserver=new document.defaultView.MutationObserver(()=>{
+        if(!frame.contains(post))return;
+        let changed=false;
+        for(const [card,{name,label}] of portraits){
+          if(card.querySelector('.fdc-original img,.fdc-art img'))continue;
+          portraits.delete(card);
+          label.className='alert';
+          label.textContent='Sans portrait';
+          missing.add(name);
+          found--;
+          changed=true;
+        }
+        if(changed)summary();
+      });
+      for(const card of portraits.keys())portraitObserver.observe(card,{subtree:true,childList:true});
+    }
   }
   function render(){
     clearTimeout(timer);
@@ -448,7 +477,8 @@ script.demarrer=function(hud,data,lecture){
     if(ignorees)note('Aperçu simplifié. Les liens sont inactifs et les attributs ou contenus non pris en charge sont ignorés.');
     for(const image of post.querySelectorAll('img.image-combat')){
       image.onerror=()=>{
-        if(!frame.contains(image))return;
+        // Le médaillon garde le nœud du juge et pilote sa propre image de secours.
+        if(!frame.contains(image)||image.closest('.fdc-head'))return;
         const label=document.createElement('span');
         label.className='image-indisponible';
         label.textContent='Image indisponible'+(image.alt?' · '+image.alt:'');

@@ -18,7 +18,7 @@ const batches = [
   { name: 'AUD003', size: 1465, fiches: 82,
     manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
     navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: '8aa597ed87c804e4e1f1c73c8f1ad8815031266bf042b06a84268e7df6af5c68' },
+    expected: '4adfa504581c1cf89a8bdd03568fefa7044f7bb3564ec38dad0cc28128ef4a11' },
   { name: 'AUD006', size: 221, fiches: 0,
     manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
     navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
@@ -26,7 +26,7 @@ const batches = [
   { name: 'AUD008', size: 201, fiches: 0,
     manifest: '62db590eaa4c58ff2cdeaaa4c4f23c591b15b2c412d3a651297032da47b8ecf2',
     navigation: 'fd40646291dd74786aba475ce3311097b11bb1e26d528ab28a6f250d2ffd72fe',
-    expected: '99258762c11b647e638be4e99a52c4a4b57759ce850934e665b72eb6c9c54509' }
+    expected: '8ca9c304ec00f09676b63581d649f0ed1185337cabfd1cfd2c45f985ed0b5f25' }
 ];
 const manifest = readFileSync(join(folder, 'manifest.json'));
 const digest = sha(manifest);
@@ -137,7 +137,10 @@ const additions = new Map([
 ]);
 // Les références de départ précèdent la lecture des K.O. annotés.
 // Contrôler chaque occurrence, y compris celle absente des anciens relevés.
+const fallenTeams = new Set(['p164811','p165101']);
+const duelPortraits = new Set(['p84705','p86828','p86897','p87285']);
 const defeats = new Map([
+  ...[...fallenTeams].map(id => [id, ['fungulvérisateur', 'Hors combat']]),
   ...['p149134','p149139','p149146'].map(id => [id, ["ptchit'zap (tourelle curative)", 'K.O (-1104)']]),
   ['p165052', ['jahiel rougelame', 'K.O (5104 de base)']]
 ]);
@@ -169,6 +172,18 @@ for (const row of rows) {
     const card = actual.get(defeatKey(id));
     if (card?.ko !== '1' || card.retired || !card.stats.startsWith(defeats.get(id)[1]))
       fail('K.O. annoté non reconnu ou texte altéré');
+  }
+  if (fallenTeams.has(id)) {
+    const team = teams[1];
+    if (team?.total !== 0 || team.published !== '1' || team.automatic !== false ||
+        team.members.length !== 1 || !team.members[0].out)
+      fail('K.O. hors combat mal décompté ou vitesse manuelle écrasée');
+  }
+  if (duelPortraits.has(id)) {
+    const base = 'https://delta-delete.github.io/duralascombat/webp/';
+    const second = id === 'p87285' ? base + 'zayn-awarth.webp' : '';
+    if (cards[0]?.art !== base + 'songe-syrzyal.webp' || cards[1]?.art !== second)
+      fail('portrait des équipes du duel incorrect');
   }
   if (forum.skipped ? cards.length || teams.length || warnings.length : JSON.stringify(forum) !== JSON.stringify(isolated))
     fail('écart entre le lecteur et le pilote avec navigation');

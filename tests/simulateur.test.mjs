@@ -246,3 +246,45 @@ for (const path of ['config.json','hud.css','hud.js','simulateur/lecture.js','si
     assert.equal([...app.choice.options].length, cases.length+1);
   });
 }
+
+test('Tournoi • le secours du HUD remplace une image cassée, le bilan suit un double échec', async () => {
+  const { $ } = await simulator();
+  const stats = '<strong class="vitalité">120</strong><br><span class="bestiaire-champ">Vitesse</span> : ' +
+    '<strong class="vitesse">81</strong><br><span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">59</strong>';
+  const html = '<div class="titre">[Duel] Holith CONTRE Sud</div><br><center><strong class="humain">Holith</strong><br>' +
+    '<a href="https://forum.invalid/u123"><img src="https://i.imgur.com/nord.jpg" alt="Holith"></a></center><br>' +
+    '<span class="bestiaire-champ">Vitalité</span> : ' + stats + '<br><div class="combat-séparation">Contre</div>' +
+    '<br><strong class="humain">Sud</strong> : ' + stats;
+  const frame = $('frame');
+  function fail(image) {
+    image.dispatchEvent(new image.ownerDocument.defaultView.Event('error'));
+  }
+  $('source').value = html;
+  $('draw').click();
+  fail(frame.querySelector('.image-combat'));
+  await flush();
+  assert.ok(!frame.querySelector('.image-indisponible'));
+  const backup = frame.querySelector('.fdc-original img:not(.image-combat)');
+  assert.ok(backup?.src.includes('holith.webp'));
+  assert.match($('counts').textContent, /1 portrait/);
+  fail(backup);
+  await flush();
+  assert.ok(!frame.querySelector('.fdc-original'));
+  assert.match($('counts').textContent, /0 portrait/);
+  assert.match($('matches').firstElementChild.textContent, /Sans portrait/);
+  assert.equal(frame.querySelector('.fdc-head strong').textContent, 'Holith');
+  assert.equal(frame.querySelectorAll('[data-fdc]').length, 2);
+  $('native').click();
+  assert.equal(frame.querySelectorAll('[data-fdc]').length, 0);
+  fail(frame.querySelector('.image-combat'));
+  assert.match(frame.textContent, /Image indisponible/);
+  $('draw').click();
+  const late = frame.querySelector('.image-combat');
+  fail(late);
+  const stale = frame.querySelector('.fdc-original img:not(.image-combat)');
+  $('draw').click();
+  fail(stale);
+  await flush();
+  assert.match($('counts').textContent, /1 portrait/);
+  assert.equal($('source').value, html);
+});

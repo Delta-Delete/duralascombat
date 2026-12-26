@@ -163,7 +163,8 @@
   }
   // Un état « hors combat » ne prouve rien à lui seul. Ne retirer que
   // cette expression pour conserver un autre indice dans le même titre.
-  const outsideCombat=/(?:^|[^\p{L}\p{N}_])hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat(?![\p{L}\p{N}_])/giu;
+  const outsideWords=/hors(?:[\s\p{Pd}]+d[eu])?[\s\p{Pd}]+combat/u;
+  const outsideCombat=new RegExp(String.raw`(?:^|[^\p{L}\p{N}_])`+outsideWords.source+String.raw`(?![\p{L}\p{N}_])`,'giu');
   function isCombatTitle(text){
     return /(?:^|[^\p{L}\p{N}_])(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)(?![\p{L}\p{N}_])/iu.test(text.replace(outsideCombat,' '));
   }
@@ -475,7 +476,10 @@
   const trim=s=>key(s).replace(/\s*:\s*$/,'');
   // Un état complet peut préciser le tour ou une variation. Une condition ou
   // une annonce (« KO au prochain tour ») ne prouve pas une défaite.
-  const downState=/^(?:k\s*\.?\s*o\.?|mort(?:e)?)(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$/i;
+  // Un même libellé est narratif dans un titre et décisif dans les PV.
+  const downLabel=String.raw`^(?:k\s*\.?\s*o\.?|morte?|`+outsideWords.source+')';
+  const downState=new RegExp(downLabel+String.raw`(?:\s+(?:(?:depuis(?:\s+le)?|le|au)\s+)?t(?:our)?\s*\d+)?$`,'iu');
+  const downWithNote=new RegExp(downLabel+String.raw`\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$`,'iu');
   const zeroEffect=/^0(?:\s*pv)?(?:\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\))?\s*✟?$/i;
   // Accepter une seule précision numérique après un état complet. Le signe
   // négatif signale une perte. Un nombre positif doit préciser la base.
@@ -493,7 +497,7 @@
     if(downState.test(s))return true;
     const wrapped=/^(?:\(([^()]+)\)|\[([^\[\]]+)\])$/.exec(s);
     if(wrapped)return downState.test((wrapped[1]||wrapped[2]).trim());
-    const annotated=/^(?:k\s*\.?\s*o\.?|morte?)\s*(?:\(([^()]{1,62})\)|[+−-]\s*\d+\s*\/\s*t(?:our)?)$/i.exec(s);
+    const annotated=downWithNote.exec(s);
     return !!annotated&&(!annotated[1]||downNote(annotated[1].trim()));
   }
 
@@ -525,6 +529,8 @@
   // L'unité et le plafond éventuels ne rendent pas la mesure certaine.
   // Un point d'interrogation dans une note après la mesure reste une note.
   function missingHealth(text){
+    // Un nombre négatif ne précise pas à lui seul si la cible est K.O.
+    if(/^[−–—-]\s*\d/.test(text))return true;
     if(!text||/^[\s\p{P}\p{S}\uFE0F]+$/u.test(text))return true;
     if(/^(?:[([]\s*)?(?:[?？…⋯]|\.{2}|[-−–—]+(?=\s*(?:pv|vies?|points?|\/)))/iu.test(text))return true;
     return /^(?:[aà] calculer|inconnue?)(?:\s*(?:pv|vies?|points?\s+de\s+vie))?(?:\s*\/|$)/i.test(text);
@@ -982,7 +988,8 @@
   // Texte simple déjà isolé. Dans le DOM, ownFlags contrôle d’abord
   // l’appartenance et la visibilité du marqueur, y compris dans les détails.
   function legacyStateFlags(text){
-    const end=text.trimEnd().replace(/\s*[.;]$/,'').trimEnd();
+    // Normaliser seulement la copie de lecture. Le texte du juge reste intact.
+    const end=text.normalize('NFC').trimEnd().replace(/\s*[.;]$/,'').trimEnd();
     const guard=/(?:\[imblocable\]|\(imblocable\)|\{imblocable\})$/iu;
     const suffix=/\[(utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|annul[ée]e?|vol[ée]e?)\]$/iu;
     const without=match=>end.slice(0,match.index).trimEnd().replace(/\s*[.;]$/,'').trimEnd();
@@ -2966,7 +2973,11 @@
     const kind=card.ownership?'compagnon':card.role?.textContent.trim()||(['pnj','invocation'].find(c=>name.classList.contains(c)));
     const resolution=card.noPortrait||card.auxiliary&&!card.healthOnly?{profile:null}:scopedPortrait(card);
     const candidate=resolution.profile;
-    const profile=kind&&candidate?.category==='joueur'?null:candidate;
+    // Seul le lecteur des anciens duels établit les camps et vérifie les
+    // deux identités dans le titre. Écarter ici les alias et noms approchés.
+    const side=card.archiveSide;
+    const playerAllowed=!kind&&(!side||/^[ée]quipe [ab]$/i.test(side.textContent)&&presets.get(id)?.category==='joueur');
+    const profile=!playerAllowed&&candidate?.category==='joueur'?null:candidate;
     const icons=insignia(nodes[0]);
     const wrap=replaceGroup(icons.concat(nodes),'data-fdc',icons.length?[...parents,name]:parents);
     if(card.emptyBefore)originals.get(wrap).emptyBefore=card.emptyBefore;
@@ -3045,10 +3056,10 @@
         group.append(...icons);
         name.prepend(group);
       }
-      if(card.role){
+      if(card.role||side){
         const role=doc.createElement('span');
         role.className='fdc-role';
-        role.append('{',card.role,'}');
+        role.append('{',card.role||side,'}');
         row.append(role);
       }
       if(card.ownership){
@@ -4698,9 +4709,11 @@
   const wardNames=[['open','Anti-malus'],['upper','Anti-bonus'],['closed','Anti-malus et anti-bonus']];
   // Le simulateur prépare ses fiches hors du document. Sur le forum, tenir
   // également compte des lignes masquées par une règle CSS du thème.
-  function visibleForHUD(node){
+  // L’opacité nulle invalide un marqueur. Elle ne retire pas à elle seule
+  // une ligne ou un contrôle de l’ordre de tabulation du navigateur.
+  function visibleForHUD(node,marker=false){
     return !displayHidden(node)&&(!node.isConnected||!node.checkVisibility||
-      node.checkVisibility({visibilityProperty:true}));
+      node.checkVisibility({visibilityProperty:true,opacityProperty:marker}));
   }
   function visibleAbility(item,card){
     return (item.closest('ul,ol')?.parentElement===card||nestedAbilities.get(item)===card)&&
@@ -4726,27 +4739,22 @@
         if(step(n))return {};
         break;
       }
-      // Une coupure de ligne sans boîte CSS n’est pas un texte masqué.
-      // Les liens peuvent précéder le marqueur mais ne le fournissent pas.
-      if(line(n))text+=' ';
-      else if(n.nodeType===1){
-        if(n.matches(excluded)||displayHidden(n)||n.querySelector('ul,ol,li')||!readableChildren(n))return {};
-        const value=n.textContent;
-        if(n.matches('a,button')||n.querySelector('a,button')){
-          // Une frontière empêche aussi de fabriquer un marqueur en
-          // concaténant les deux côtés d’un lien, même vide.
+      // Lire les balises imbriquées dans l’ordre du texte. Un lien ou un
+      // fragment masqué coupe la lecture, même au milieu d’un mot. Une
+      // annotation complète qui suit reste lisible dans le même encadré.
+      const pending=[n];
+      while(pending.length){
+        const part=pending.pop();
+        if(rawProtected?.has(part)){text='';continue}
+        if(part.nodeType===3){text+=part.data;continue}
+        if(part.nodeType!==1)continue;
+        if(line(part)){text+=' ';continue}
+        if(part.matches('a,button,ul,ol,li,'+excluded)||!visibleForHUD(part,true)){
           text='';
-          previous=n;
           continue;
         }
-        if(/[\[({]/.test(text+value)){
-          if(!visibleForHUD(n))return {};
-          for(const child of n.querySelectorAll('*')){
-            if(child.textContent.trim()&&!visibleForHUD(child))return {};
-          }
-        }
-        text+=value;
-      }else text+=n.textContent;
+        for(let child=part.lastChild;child;child=child.previousSibling)pending.push(child);
+      }
       if(n.nodeType!==3||n.textContent.trim())previous=n;
     }
     return legacyStateFlags(text);
@@ -7743,7 +7751,7 @@
         const nodes=range(hp.start||row.nodes[0],tail.last);
         if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n.matches(protectedBlock)&&!tail.opaque?.includes(n)))continue;
         const name=makeName(hp);
-        rows.push({...name,role:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
+        rows.push({...name,archiveSide:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
           out:!!crossed||hp.death||ko(hp.val.textContent),
           none:tail.none,list:tail.list,label:tail.label,rows:tail.rows,interstitial:tail.interstitial,partial:tail.partial,archiveHeading:proof,legacyWitness:colored||underlined});
         headings.add(proof);i+=crossed?1:2;
