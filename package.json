@@ -3,6 +3,7 @@
   "private": true,
   "devDependencies": {
     "acorn": "8.15.0",
+    "jsdom": "31.3.0",
     "linkedom": "0.18.15"
   },
   "description": "Sources et contrôles du HUD de combat de Dùralas",
@@ -11,8 +12,10 @@
     "source": "node scripts/build.mjs --line",
     "test": "node --test --test-reporter=spec tests/*.test.mjs",
     "check": "node scripts/build.mjs --check && npm test && node scripts/test-chrome.mjs",
-    "test:chrome": "node scripts/test-chrome.mjs --required",
+    "test:chrome": "node scripts/test-chrome.mjs --required && node --test tests/phase51-mesures.test.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs"
+    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs tests/phase51-archives.test.mjs tests/phase51-dinos.test.mjs",
+    "test:corpus": "node scripts/build.mjs --check && node scripts/corpus.mjs",
+    "validate": "npm run check && npm run test:corpus"
   }
 }

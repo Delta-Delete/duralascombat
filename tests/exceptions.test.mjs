@@ -41,6 +41,9 @@ function expectedRules({topic, reason}) {
   if (byFormat.has(topic)) return [];
   const rules = [];
   if (reason.includes('Lecteur final')) rules.push('lectureFinale');
+  if (topic === 3708) rules.push('captureFilet');
+  if (topic === 6244) rules.push('ficheCentree');
+  if (topic === 4840) rules.push('guerreFaction');
   if (topic === 5578) rules.push('invocationPartielle');
   if (reason.includes('Atomisé')) rules.push('fosse', 'atomise');
   if (reason.includes('colorées')) rules.push(topic === 1804 ? 'bonusBataille' : topic === 2039 ? 'bonusDartiques' : 'bonusKhali');
@@ -60,9 +63,9 @@ function expectedRules({topic, reason}) {
   return rules;
 }
 
-test('Ciblage • les 25 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 28 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 25);
+  assert.equal(keys.size, 28);
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));
     for (const post of entry.posts) {

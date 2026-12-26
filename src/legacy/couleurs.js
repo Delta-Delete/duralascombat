@@ -53,7 +53,7 @@
     const archiveName=s=>s.replace(/^\[b\s*([^\[\]]{1,100})\[\/b\]$/i,'$1').trim();
     const nameOK=s=>{const check=s.replace(/\(corps? réceptacle\s*:\s*[^()]{1,75}\)/gi,'(réceptacle)');return s.length>0&&s.length<=120&&/[\p{L}]/u.test(s)&&
       !/^(?:vitalité|vitesse|dégâts?|aura|absorption|soins?|bonus|capacités?|butins?|effets?|spécialisation|joueurs?|ennemis?|équipe|equipe)\b/i.test(s)&&
-      !/\b(?:engin de siège|trébuchet|catapulte|baliste)\b/i.test(s)&&!/[<>:\[\]\n]/.test(check);};
+      !siegeEngine(s)&&!/[<>:\[\]\n]/.test(check);};
     function field(row,kind){
       if(!row||!row.nodes.length||!row.nodes.every(n=>clean(n))||row.text.length>260)return null;
       const numericLayer=n=>{

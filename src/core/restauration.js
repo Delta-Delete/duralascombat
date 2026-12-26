@@ -4,7 +4,7 @@
     root.querySelectorAll('[data-fdc-legend]').forEach(el=>{
       if(legends.has(el)){legends.delete(el);el.remove()}
     });
-    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule],[data-fdc-state],[data-fdc-effect],[data-fdc-loot-item],[data-fdc-rewards]').forEach(el=>{
+    root.querySelectorAll('[data-fdc-title],[data-fdc-lame],[data-fdc-gap],[data-fdc-versus],[data-fdc-camp],[data-fdc-rule],[data-fdc-state],[data-fdc-legacy-state],[data-fdc-effect],[data-fdc-loot-item],[data-fdc-rewards]').forEach(el=>{
       const state=ornaments.get(el);
       if(!state)return;
       for(const [piece,node] of state.replacements)piece.replaceWith(node);

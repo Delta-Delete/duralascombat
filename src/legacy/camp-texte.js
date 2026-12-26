@@ -36,7 +36,7 @@
       const head=/^([\p{L}][\p{L}\p{M}\d ’'–-]{0,89})\s*:\s*(.+)$/u.exec(values[0]);
       const fast=/^vitesse\s*:\s*(.+)$/i.exec(values[1]);
       const hit=/^dégâts?\s*:\s*(.+)$/i.exec(values[2]);
-      if(!head||!fast||!hit||/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(head[1])||
+      if(!head||!fast||!hit||siegeEngine(head[1])||
          (!ko(head[2])&&integer(head[2])===null)||integer(fast[1])===null||integer(hit[1])===null||
          !/^capacités? spéciales?\s*:\s*(?:\/|\.{2,}|…|[-–—]|aucune(?: capacité spéciale)?\.?)$/i.test(values[3]))return;
       const out=ko(head[2])||(crossed&&integer(head[2])===0);

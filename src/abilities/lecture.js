@@ -12,25 +12,98 @@
   // contiguës rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
   function adjacentAbilities(label,last,formatted=false){
     const following=[],first=step(last);
-    if(!is(first,'ul,ol,dl.codebox.spoiler,'+liSelector)||!combatDetail(label))return {};
+    const same=n=>is(n,header)&&trim(n.textContent)===trim(label.textContent);
+    if((!is(first,'ul,ol,dl.codebox.spoiler,'+liSelector)&&!same(first))||!combatDetail(label))return {};
     const native=n=>is(n,liSelector)&&!displayHidden(n)&&!n.matches(reservedZones)&&!unsafe([n])&&n.textContent.trim()&&
       !n.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,'+reservedZones);
     const plain=n=>is(n,'ul')&&!n.attributes.length&&n.children.length&&
       Array.from(n.childNodes).every(v=>is(v,'br')||v.nodeType===3&&!v.data.trim()||native(v))&&!unsafe([n]);
-    let cursor=first;
+    let cursor=first,repeated=false;
     if(formatted||plain(last)||native(last)){
-      while(following.length<60&&(plain(cursor)||native(cursor))){
-        following.push(cursor);
-        cursor=step(cursor);
+      while(following.length<60){
+        // Un doublon n'est absorbé qu'avec la puce native qui le suit.
+        const duplicate=same(cursor)&&combatDetail(cursor);
+        const next=duplicate?step(cursor):cursor;
+        if(!plain(next)&&!native(next))break;
+        if(duplicate)repeated=true;
+        following.push(next);
+        cursor=step(next);
       }
     }
     // Une ligne laissée à part reste visible et son statut n'est jamais modifié.
+    if(same(cursor)&&!displayHidden(cursor))cursor=step(cursor);
     for(let i=0;i<8&&is(cursor,'dl.codebox.spoiler');i++)cursor=step(cursor);
     const partial=cursor?.nodeType===1&&!displayHidden(cursor)&&(is(cursor,liSelector)||
       is(cursor,'ul,ol')&&Array.from(cursor.children).some(n=>is(n,liSelector)&&!displayHidden(n)));
-    return following.length?{following,last:following.at(-1),partial}:{partial};
+    return following.length?{following,last:following.at(-1),partial,repeated}:{partial};
+  }
+  // Un effet peut citer trois montants « (PV | vitesse | dégâts) ». Les
+  // accepter uniquement dans la même puce, sans autre statistique libre.
+  function wrappedAmounts(list){
+    const amounts=exposedContent(list,'.vitalité,.vitesse,.dégâts');
+    if(amounts.length%3)return false;
+    const pipe=n=>n?.nodeType===3&&/^\s*\|\s*$/.test(n.data);
+    for(let i=0;i<amounts.length;i+=3){
+      const [hp,speed,damage]=amounts.slice(i,i+3);
+      if(!is(hp.parentElement,liSelector)||displayHidden(hp.parentElement)||
+         ![hp,speed,damage].every((n,j)=>is(n,'span')&&n.className===['vitalité','vitesse','dégâts'][j]&&
+           n.attributes.length===1&&!n.children.length&&/^\s*\d{1,8}\s*$/.test(n.textContent))||
+         hp.previousSibling?.nodeType!==3||!/\(\s*$/.test(hp.previousSibling.data)||
+         !pipe(hp.nextSibling)||hp.nextSibling.nextSibling!==speed||
+         !pipe(speed.nextSibling)||speed.nextSibling.nextSibling!==damage||
+         damage.nextSibling?.nodeType!==3||!/^\s*\)/.test(damage.nextSibling.data))return false;
+    }
+    return true;
+  }
+  function readAbilityList(label,first,title,{combat,ambiguousHeading,wrapped}){
+    // Une mise en forme BBCode peut envelopper les éléments de liste.
+    // Les sous-listes et les citations n'établissent jamais une capacité.
+    const items=Array.from(first.querySelectorAll('li')).filter(el=>{
+      let parent=el.parentElement;
+      while(parent!==first){
+        if(!is(parent,'span,em,i,b,s,strike,del')||parent.attributes.length)return false;
+        parent=parent.parentElement;
+      }
+      return true;
+    });
+    const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
+    const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
+    if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus'&&!items.every(el=>!el.attributes.length&&el.textContent.trim()&&!el.querySelector('ul,ol,li,blockquote,q,code,pre,.spoiler,.bestiaire-champ,.vitalité,.vitesse,.dégâts')))))return;
+    if(exposedContent(first,'.combat-séparation,.bestiaire-séparation,.titre2,.titrerace').length||
+       exposedContent(first,vital).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v))return;
+    if(wrapped){
+      if(exposedContent(first,'.bestiaire-champ,.titre').length||!wrappedAmounts(first))return;
+    }else if([vital,fast,'strong.dégâts,span.dégâts'].every(q=>exposedContent(first,q).some(v=>/\d/.test(v.textContent))))return;
+    const continuation=combat&&!none&&title!=='bonus'?adjacentAbilities(label,first):{};
+    return {label,last:first,none,list:first,ambiguousHeading,...continuation};
+  }
+  // Dans certaines archives, la même boîte contient le titre et sa liste.
+  // Une rubrique « Capture » finale peut suivre, sans devenir une capacité.
+  function wrappedAbilities(box,prior){
+    const heading=box.firstElementChild,root=box.closest('.postbody');
+    if(!is(heading,header)||!/^capacités? spéciales?$/.test(trim(heading.textContent))||
+       !combatDetail(heading)||!visibleMarker(heading,root))return {last:prior,none:true};
+    const partial={last:prior,none:true,partial:true};
+    const list=step(heading);
+    if(!is(list,'ul,ol')||list.attributes.length||unsafe([box])||
+       !range(box.firstChild,heading).every(n=>n===heading||line(n)||blank(n)))return partial;
+    const field=step(list);
+    let capture;
+    if(field){
+      const value=step(field);
+      if(!is(field,header)||field.className!=='bestiaire-champ'||trim(field.textContent)!=='capture'||
+         field.children.length||field.attributes.length!==1||!is(value,'span')||value.className!=='capture'||
+         value.attributes.length!==1||value.children.length||!value.textContent.trim()||
+         !visibleMarker(field,root)||!visibleMarker(value,root)||step(value)||
+         !range(list,field).some(line)||!/^\s*:\s*$/.test(range(field,value).slice(1,-1).map(n=>n.textContent).join('')))return partial;
+      capture=range(field,value);
+    }
+    const tail=readAbilityList(heading,list,trim(heading.textContent),{wrapped:true});
+    if(!tail||tail.none&&capture)return partial;
+    return {...tail,last:box,listWrapper:box,capture};
   }
   function abilities(label,prior,combat=false){
+    if(combat&&is(label,'div.sans_br')&&label.attributes.length===1)return wrappedAbilities(label,prior);
     // Des invocations de tournoi enchaînent directement dégâts et capacités.
     if(is(label,header)&&/^butins?\s*[?:]?$/i.test(label.textContent.trim()))return {last:prior,none:true};
     const direct=(is(label,liSelector)||legacyPlainItem(label))&&range(prior,label).some(line);
@@ -162,31 +235,10 @@
          !list[0].attributes.length&&Array.from(list[0].childNodes).every(n=>is(n,'li')||line(n)||blank(n))&&
          list[0].children.length&&Array.from(list[0].querySelectorAll('li')).every(n=>!n.querySelector('li,ul,ol,dl,div,blockquote,q,code,pre,.titre,.bestiaire-champ,.vitalité,.vitesse,.dégâts,.spoiler,.blur,[hidden],[inert]')&&
            !unsafe([n])&&(is(n,liSelector)||!n.attributes.length))){
-        const copy=list[0].cloneNode(true);
-        for(const n of copy.querySelectorAll('li'))if(!is(n,liSelector))n.dataset.fdcLegacyState='unknown';
-        return {label,last:first,list:copy,none:false};
+        return {label,last:first,list:list[0],listWrapper:first,unclassifiedItems:true,none:false};
       }
     }
-    if(is(first,'ul,ol')){
-      // Une mise en forme BBCode peut envelopper les éléments de liste.
-      // Les sous-listes et les citations n'établissent jamais une capacité.
-      const items=Array.from(first.querySelectorAll('li')).filter(el=>{
-        let parent=el.parentElement;
-        while(parent!==first){
-          if(!is(parent,'span,em,i,b,s,strike,del')||parent.attributes.length)return false;
-          parent=parent.parentElement;
-        }
-        return true;
-      });
-      const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
-      const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
-      if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus'&&!items.every(el=>!el.attributes.length&&el.textContent.trim()&&!el.querySelector('ul,ol,li,blockquote,q,code,pre,.spoiler,.bestiaire-champ,.vitalité,.vitesse,.dégâts')))))return;
-      if(exposedContent(first,'.combat-séparation,.bestiaire-séparation,.titre2,.titrerace').length||
-        exposedContent(first,vital).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v)||
-        [vital,fast,'strong.dégâts,span.dégâts'].every(q=>exposedContent(first,q).some(v=>/\d/.test(v.textContent))))return;
-      const continuation=combat&&!none&&title!=='bonus'?adjacentAbilities(label,first):{};
-      return {label,last:first,none,list:first,ambiguousHeading,...continuation};
-    }
+    if(is(first,'ul,ol'))return readAbilityList(label,first,title,{combat,ambiguousHeading});
     if(is(first,liSelector)||legacyPlainItem(first)){
       const simple=n=>is(n,liSelector)||legacyPlainItem(n);
       let last=first;

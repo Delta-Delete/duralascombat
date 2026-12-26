@@ -1,6 +1,6 @@
 # Développer le HUD de combat
 
-La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. La [phase 4](PHASE4.md) traite les exclusions, les fiches, les capacités et les vitesses. La [phase 5](PHASE5.md) améliore la présentation et la lecture au clavier. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
+La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. La [phase 4](PHASE4.md) traite les exclusions, les fiches, les capacités et les vitesses. La [phase 5](PHASE5.md) améliore la présentation et la lecture au clavier. La [phase 5.1](PHASE51.md) corrige les reprises d’archives et ajoute le rejeu privé des messages originaux. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
 
 ## Préparer une modification
 
@@ -15,7 +15,8 @@ npm run check
 2. Modifier les sources dans `src/`. Pour retrouver la ligne 4040 du script assemblé, utiliser `npm run source -- 4040` sur la révision exacte concernée.
 3. Exécuter `npm run build` et examiner `git diff -- hud.js`. Cette commande ne touche qu’au fichier distribué. Tout changement du moteur doit avoir une nouvelle révision de cache dans `config.json` avant livraison. Garder les retouches de portraits et le mode de diffusion.
 4. Lancer `npm run check`. Le contrôle compare les octets sans réécrire le fichier puis lance les [tests](../tests/README.md). Inclure dans le même commit les sources, le fichier reconstruit, les tests et la configuration éventuelle.
-5. Pour vérifier visuellement la branche, servir le dépôt en local et ouvrir son simulateur. Le simulateur public utilise la version publiée. Consigner ce qui a été réellement vérifié et le commit dans le suivi.
+5. Avant de valider la révision, exécuter `npm run validate` avec le [corpus privé](../tests/README.md#corpus-privé). Conserver le résultat associé à la révision exacte.
+6. Pour vérifier visuellement la branche, servir le dépôt en local et ouvrir son simulateur. Le simulateur public utilise la version publiée. Consigner ce qui a été réellement vérifié et le commit dans le suivi.
 
 ## Où intervenir
 

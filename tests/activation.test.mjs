@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setImmediate as flush } from 'node:timers/promises';
 import { parseHTML, DOMParser } from './dom.mjs';
+import { preview as makePreview } from './helpers.mjs';
 
 // Exécuter les deux scripts livrés au navigateur, sans réseau ni réécriture du moteur.
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -405,3 +406,55 @@ check('Une répétition du même nom avec et sans @ ne prouve pas un duel', {
 check('Un titre en display none prioritaire reste sans effet', {
   html: '<div style="display: none ! important">' + title + '</div>' + actor(),
 }, native);
+
+// SOC-006. L'indice et les éléments qui lui donnent son sens doivent être
+// visibles dans le même message, y compris au retour des requêtes réseau.
+for (const attr of [
+  'hidden', 'aria-hidden="true"', 'inert', 'style="display:none!important"', 'style="visibility:hidden"',
+  'class="quotecontent"', 'class="spoiler_content"', 'class="signature_div"', 'class="postprofile-info"',
+  'class="ny-carte-tcg"', 'data-fdc-ignore', 'class="codebox"',
+]) {
+  const box = html => '<div ' + attr + '>' + html + '</div>';
+  const inline = html => '<span ' + attr + '>' + html + '</span>';
+  check('Titre contenant un mot protégé • ' + attr, {
+    html: '<div class="titre">Fiche RP ' + inline('Combat') + '</div>' + actor(),
+  }, native);
+  check('Vitesse d’équipe protégée dans une emphase • ' + attr, {
+    html: '<em>' + inline('Vitesse d’équipe : 90') + '</em>' + actor(),
+  }, native);
+  check('Séparateur protégé sous un titre avec tiret • ' + attr, {
+    html: '<div class="titre">Holith - Mammouth</div>' + actor() +
+      box('<div class="combat-séparation">Contre</div>') + actor('Mammouth'),
+  }, native);
+  check('Libellé de vitesse et deuxième fiche protégés • ' + attr, {
+    html: box('Vitesse d’équipe : 90<br>' + actor('Mammouth')) + actor(),
+  }, native);
+  check('Seconde fiche protégée sous un titre2 • ' + attr, {
+    html: '<div class="titre2">Contre</div>' + box(actor('Mammouth')) + actor(),
+  }, native);
+  check('Seconde vitalité protégée dans une balise visible • ' + attr, {
+    html: '<div class="titre2">Contre</div>' + actor('Mammouth').replace('390', inline('390')) + actor(),
+  }, native);
+}
+for (const attr of ['aria-hidden="TRUE"', 'aria-hidden="True"', 'aria-hidden="tRuE"']) {
+  const hidden = '<div ' + attr + '>' + combat + '</div>';
+  check('Message masqué seul • ' + attr, { html: hidden }, excluded);
+  check('Message masqué en présence d’un duel • ' + attr, { raw: post(combat) + post(hidden, 2000) });
+}
+check('Un titre avec texte en ligne et pictogramme décoratif reste lisible', {
+  html: '<div class="titre"><i aria-hidden="true"></i><span>Combat</span></div>' + actor(),
+}, { names: ['Holith'], titles: 1, legends: 1 });
+
+const gallery = '<div class="postbody" aria-label="Holith · 0 capacité">' +
+  '<span class="titre" hidden>Combat</span>' + actor() + '</div>';
+check('Un repère de galerie copié sur le forum ne prouve rien', { raw: gallery }, native);
+test('Un aperçu de galerie garde sa carte sans légende', () => {
+  const { document, hud } = makePreview();
+  document.body.innerHTML = gallery;
+  const root = document.querySelector('.postbody');
+  const original = root.outerHTML;
+  assert.equal(hud.enhancePost(root), 1);
+  assert.equal(root.querySelector('[data-fdc-legend]'), null);
+  hud.restore(root);
+  assert.equal(root.outerHTML, original);
+});

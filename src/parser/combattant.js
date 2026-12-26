@@ -2,7 +2,7 @@
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
     const head=heading(hp,root,hunt);
-    if(!head||concealed(head.name,root))return;
+    if(!head||concealed(head.name,root)||siegeEngine(head.name.textContent))return;
     const health=readField(hp,null,'vitalité',fiche);
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
     // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière

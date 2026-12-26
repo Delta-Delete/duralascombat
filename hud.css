@@ -29,7 +29,8 @@ div[data-fdc]>:is(span,strong).bestiaire-champ:has(+ :is(li:is(.capacité_spéci
 div[data-fdc]>:is(ul,ol){padding:0!important;margin:0!important;list-style:none}
 div[data-fdc] li:is(.capacité_spéciale,[data-fdc-state]){
   --pic:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNjZmFjNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxwYXRoIGQ9Ik0xNiA0TDI1IDE1TDE2IDI4TDcgMTVaIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0iI2YzY2Q4NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE2IDRMMTYgMTVMNyAxNVoiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSIjZmZmN2RiIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTYgMTVIMjVMMTYgMjhaIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0iI2JjNzIzOSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+");
-  position:relative;display:flow-root!important;list-style:none!important;
+  /* Isoler le titre flottant en laissant au forum le contrôle de display. */
+  position:relative;contain:layout;list-style:none!important;
   margin:0!important;padding:4px 0 4px 23px!important;
   line-height:1.43;text-align:left;white-space:normal
 }

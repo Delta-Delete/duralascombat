@@ -1,3 +1,14 @@
 node_modules/
 coverage/
 *.log
+# Archives locales de rejeu
+/corpus/
+/Duralas-Corpus-*/
+/Duralas-Corpus-*.zip
+/messages/
+/baselines/
+/manifest.json
+/navigation.json
+/registre-portraits.json
+/rejouer.cjs
+/resultat-rejeu.json

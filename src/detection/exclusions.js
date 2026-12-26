@@ -11,12 +11,43 @@
   const excluded = [untouched,
     '.capacité_spéciale','.capacité_spéciale_active','.capacité-spéciale'
   ].join(',');
+  // Partager le même test entre le préfiltre, les indices et les calculs.
+  // Une ancienne valeur barrée peut rester lisible mais ne fait pas foi.
+  const hiddenStyle=/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i;
+  const invisibleStat=/(?:^|;)\s*(?:opacity\s*:\s*[+-]?(?:0+(?:\.0*)?|\.0+)%?|font-size\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?)\s*(?:!\s*important\s*)?(?:;|$)/i;
+  function hiddenElement(el,style){
+    return el.hasAttribute('hidden')||el.hasAttribute('inert')||
+      /^\s*true\s*$/i.test(el.getAttribute('aria-hidden')||'')||hiddenStyle.test(style);
+  }
   function displayHidden(el){
     for(let n=el;n;n=n.parentElement){
-      if(n.hasAttribute('hidden')||n.hasAttribute('inert')||/^true$/i.test(n.getAttribute('aria-hidden')||'')||
-         /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!\s*important\s*)?(?:;|$)/i.test(n.getAttribute('style')||''))return true;
+      if(n.nodeType!==1)continue;
+      const style=n.getAttribute('style')||'';
+      if(hiddenElement(n,style)||invisibleStat.test(style))return true;
     }
     return false;
+  }
+  function concealed(n,root,statValue=false){
+    for(let p=n;p&&p!==root;p=p.parentElement){
+      if(p.nodeType!==1)continue;
+      const style=p.getAttribute('style')||'';
+      if(hiddenElement(p,style)||/line-through/i.test(style))return true;
+      if(statValue&&(p.matches(reservedZones)||invisibleStat.test(style)))return true;
+    }
+    return false;
+  }
+  // textContent contient également le texte des spoilers et des descendants
+  // masqués. Un libellé ambigu n'est pas une preuve de combat. Un pictogramme
+  // décoratif vide ne retire pas sa valeur à un libellé par ailleurs lisible.
+  function visibleMarker(n,root){
+    if(n?.nodeType!==1||n.closest(excluded)||displayHidden(root)||concealed(n,root,true))return false;
+    return readableChildren(n);
+  }
+  function readableChildren(n){
+    if(n.children.length)for(const child of n.querySelectorAll('*')){
+      if((child.matches(excluded)||concealed(child,child.parentElement,true))&&child.textContent.trim())return false;
+    }
+    return true;
   }
   // Un lien d’annuaire cité ou copié par un membre ne qualifie pas le sujet.
   const navigationLink=n=>!n.closest('.postbody,'+excluded)&&!displayHidden(n);

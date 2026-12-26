@@ -22,6 +22,37 @@
     return Array.from(combat.querySelectorAll('[data-fdc-title]')).some(el=>
       ornaments.has(el)&&(' '+key(el.textContent).replace(/[\[\]():,;!?]+/g,' ')+' ').includes(label));
   }
+  // Dans les titres collectifs « Les X contre les Y », X et Y ne sont
+  // pas forcément des noms de combattants. Exiger les deux totaux publiés,
+  // dans le bon ordre et chacun immédiatement suivi d'une fiche reconnue.
+  function pairedTotals(value,combat){
+    const block=value.parentElement,title=block.firstElementChild;
+    if(!combat||!is(title,'div.titre:not([data-fdc-title])')||title.children.length||title.textContent.length>180||
+       !visibleMarker(title,combat)||block.closest('li,ul,ol,s,del,strike'))return false;
+    const sides=key(title.textContent).split(' contre ').map(s=>
+      /^les ([\p{L}'-]{2,36})(?: (?:de |des |du |d')[\p{L} '’-]+)?$/u.exec(s)?.[1]);
+    if(sides.length!==2||!sides[0]||!sides[1]||sides[0]===sides[1])return false;
+    const children=Array.from(block.children);
+    const rows=children.filter(n=>is(n,fast+',[data-fdc-team]'));
+    const dividers=children.filter(n=>is(n,'.combat-séparation,.bestiaire-séparation,.titre2,hr,[data-fdc-versus]'));
+    if(children.some(n=>n!==title&&is(n,'.titre'))||rows.length!==2||!rows.includes(value)||dividers.length!==1||
+       ornaments.get(dividers[0])?.attr!=='data-fdc-versus'||
+       step(rows[0])!==children.find(n=>is(n,'[data-fdc]'))||
+       children.indexOf(rows[0])>children.indexOf(dividers[0]))return false;
+    for(const [i,row] of rows.entries()){
+      // À la seconde lecture, le premier bandeau peut déjà envelopper ses nœuds.
+      const state=originals.get(row);
+      const speed=state?.value||row,label=state?.nodes[0]||row.previousSibling;
+      const start=state?row:label,next=step(row);
+      if(!is(speed,fast)||stat(speed)!=='vitesse'||speed.children.length||speed.textContent.length>48||
+         integer(speed.textContent)===null||(state?state.root!==combat:!visibleMarker(speed,combat))||
+         label?.nodeType!==3||trim(label.data)!=='vitesse des '+sides[i]||!/:\s*$/.test(label.data)||
+         !line(start.previousSibling)||i===1&&step(start,'previousSibling')!==dividers[0]||
+         !line(row.nextSibling)||!is(next,'[data-fdc]')||!originals.has(next)||
+         !next.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+    }
+    return true;
+  }
   function teamLine(value,root,combat){
     if(!active(value)||stat(value)!=='vitesse'||value.closest(strike)||concealed(value,root))return;
     const el=value.parentElement;
@@ -40,8 +71,12 @@
         (groupLabel(label.textContent,false,combat)||
          /^[Vv]itesse (?:du|des) [\p{L}’' -]{2,45} de (?:la |l['’])?[A-ZÀ-ÖØ-ÞŒ][\p{L}’' -]{1,35}$/u.test(label.textContent.trim())||
          /^vitesse des [\p{L}’'-]{2,36}$/iu.test(trim(label.textContent)));
-      if(!heading&&(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3)||
-          !groupLabel(label.textContent,is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe'),combat)))return;
+      if(!heading){
+        if(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3))return;
+        const marked=is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe');
+        if(!groupLabel(label.textContent,marked,combat)&&
+           !(label.nodeType===3&&key(label.data).startsWith('vitesse des ')&&pairedTotals(value,combat)))return;
+      }
       nodes=range(label,value);
       if(nodes.some(line))return;
       split=true;

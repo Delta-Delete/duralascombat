@@ -43,7 +43,7 @@
         const plain=oldRow(head);
         const struck=is(head,'span')&&head.childNodes.length===1&&is(head.firstChild,strike)&&
           head.firstChild.childNodes.length===2&&simpleTitle(head.firstChild.firstChild)&&
-          description(head.firstChild.lastChild)&&desc?.nodeType===3&&/^\s*\[utilisé(?:e)?\]\s*$/i.test(desc.data);
+          description(head.firstChild.lastChild)&&desc?.nodeType===3&&/^\s*\[utilisé(?:e)?\]\s*[.;]?\s*$/i.test(desc.data);
         if((!plain&&!struck)||(struck&&desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
         const parts=plain||[head,desc];
         last=parts.at(-1);
@@ -119,10 +119,24 @@
     const text=value.trim().replace(/^:\s*/,''),placeholder=/^compétences?\s*:\s*(\/|\.{2,}|…|[-–—])\s*$/i.exec(text);
     if(placeholder)return {text,unknown:placeholder[1]!=='/',note:true,empty:placeholder[1]==='/'};
     if(!/^[\p{Lu}][\p{L}\p{N} ’'._,;()\[\]–—-]{0,88}\s*:\s*\S.{1,1500}$/u.test(text)||text.includes('\n')||/^[^:]*\b(?:vitalité|vitesse|dégâts?)\s*:/iu.test(text))return;
+    return {text,...legacyStateFlags(text)};
+  }
+  function legacyStateClass(entry){
+    if(entry.blocked)return 'capacité_spéciale bloquée';
+    if(entry.stolen)return 'capacité_spéciale volée';
+    if(entry.imblocable)return 'capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
+    if(entry.used)return 'capacité_spéciale utilisée';
+    if(entry.inactive)return 'capacité_spéciale inactive';
+    if(entry.active)return 'capacité_spéciale active';
+    return '';
+  }
+  function legacyStateFlags(text){
+    // Ignorer la ponctuation finale pour la lecture seule, sans modifier la ligne.
+    const end=text.trimEnd().replace(/\s*[.;]$/,'');
     const shield=/\[imblocable\]\s*[.;]?\s*(?:(?:\([^()]{1,120}\)|\[(?:utilis[ée]e?|inacti(?:f|ve)|acti(?:f|ve)|bloqu[ée]e?|vol[ée]e?)\])\s*[.;]?\s*){0,2}$/i.test(text);
-    const blocked=/\[(?:bloqu[ée]e?|annul[ée]e?)\]\s*$/i.test(text),stolen=/\[vol[ée]e?\]\s*$/i.test(text),used=/\[utilis[ée]e?\]\s*$/i.test(text),inactive=/\[inacti(?:f|ve)\]\s*$/i.test(text),on=/\[acti(?:f|ve)\]\s*$/i.test(text);
-    if([blocked,stolen,used,inactive,on].filter(Boolean).length>1)return;
-    return {text,imblocable:shield,blocked,stolen,used,inactive,active:on,unknown:!(shield||blocked||stolen||used||inactive||on)};
+    const blocked=/\[(?:bloqu[ée]e?|annul[ée]e?)\]$/i.test(end),stolen=/\[vol[ée]e?\]$/i.test(end);
+    const used=/\[utilis[ée]e?\]$/i.test(end),inactive=/\[inacti(?:f|ve)\]$/i.test(end),on=/\[acti(?:f|ve)\]$/i.test(end);
+    return {imblocable:shield,blocked,stolen,used,inactive,active:on,unknown:!(shield||blocked||stolen||used||inactive||on)};
   }
   function archiveTextRows(label,first,title){
     if(!/^capacités?(?: spéciales?)?$/.test(title)||!is(label,header)||!newFormatAllowed(label)||!line(label.previousSibling)||

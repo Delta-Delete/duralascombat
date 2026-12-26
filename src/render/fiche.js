@@ -62,7 +62,7 @@
       if(card.retired)wrap.dataset.retired='1';
       if(card.partial)wrap.dataset.partial='1';
       if(card.ambiguousHeading)wrap.dataset.fdcAmbiguousHeading='1';
-      if(label&&duplicateLabels.has(label))wrap.dataset.fdcWarning='capacites-double';
+      if(label&&(card.repeated||duplicateLabels.has(label)))wrap.dataset.fdcWarning='capacites-double';
       if(resolution.scoped&&!card.media)wrap.dataset.fdcPortrait=profile&&resolution.selected?resolution.selected:'';
       if(card.media)medallion(wrap,name,card.media,profile);
       else if(profile?.src)illustration(wrap,profile);
@@ -129,6 +129,12 @@
       if(none)wrap.dataset.empty='1';
       else{
         const ul=list||doc.createElement('ul');
+        if(card.listWrapper){
+          // Déplacer la liste d'origine pour garder les écouteurs Forumactif.
+          const state=originals.get(wrap);
+          state.unclassifiedItems=card.unclassifiedItems;
+          state.saved.push([card.listWrapper,Array.from(card.listWrapper.childNodes)]);
+        }
         if(loose)ul.append(...loose);
         if(card.following){
           const saved=originals.get(wrap).saved;
@@ -153,12 +159,8 @@
             }
             if(entry.unknown)li.dataset.fdcLegacyState='unknown';
             if(entry.note)li.dataset.fdcLegacyNote='1';
-            if(entry.blocked)li.className='capacité_spéciale bloquée';
-            else if(entry.stolen)li.className='capacité_spéciale volée';
-            else if(entry.imblocable)li.className='capacité_spéciale imblocable'+(entry.used?' utilisée':entry.inactive?' inactive':'');
-            else if(entry.used)li.className='capacité_spéciale utilisée';
-            else if(entry.inactive)li.className='capacité_spéciale inactive';
-            else if(entry.active)li.className='capacité_spéciale active';
+            const stateClass=legacyStateClass(entry);
+            if(stateClass)li.className=stateClass;
             if(entry.text)li.textContent=entry.text;
             else li.append(...entry.parts);
             return li;
@@ -169,6 +171,7 @@
         if(card.preface)wrap.append(card.preface);
         wrap.append(ul);
       }
+      if(card.capture)wrap.append(...card.capture);
       if(card.trailingSpoilers)wrap.append(...card.trailingSpoilers);
       return wrap;
     }catch(e){undo(wrap);throw e}

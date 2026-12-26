@@ -121,7 +121,7 @@
     }
     while(is(name,'strong')&&line(name.previousSibling)){
       const label=key(name.textContent),colon=name.nextSibling,hp=colon?.nextSibling;
-      if(!active(name)||!label||label.length>100||name.children.length||
+      if(!active(name)||!label||siegeEngine(label)||label.length>100||name.children.length||
          (name.attributes.length&&!bareName(name))||name.hasAttribute('data-fdc-effect')||
          !/^\s*:\s*$/.test(colon?.data||'')||colon.nodeType!==3||
          !is(hp,vital)||!active(hp)||hp.children.length||stat(hp)!=='vitalité'||

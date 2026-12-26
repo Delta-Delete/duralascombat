@@ -15,6 +15,30 @@
       box.before(anchor,...nodes);box.remove();
     }
   }
+  // Dans les tours sans numéro, le titre « A CONTRE B » ne suffit pas.
+  // Une puce de partitions peut se fermer à la première capacité de la
+  // fiche suivante. Le spoiler entier reste chez le premier propriétaire.
+  function partitionBoundary(root,item,actor){
+    const block=item.parentElement,lead=item.firstChild,box=step(lead),next=step(item);
+    const previous=n=>step(n,'previousSibling');
+    const caption=n=>is(n,header)&&trim(n.textContent)==='capacités spéciales';
+    if(!is(item,liSelector)||!newFormatAllowed(item)||concealed(item,root,true)||
+       !is(lead,'em')||lead.children.length||lead.attributes.length||trim(lead.textContent)!=='utilise les partitions magiques.'||
+       !is(box,'dl.codebox.spoiler')||step(box)!==actor.name||box.children.length!==2||
+       !/^liste des partitions magiques\s*:?$/i.test(box.querySelector(':scope > dt')?.textContent.trim()||'')||
+       !box.querySelector(':scope > dd .spoiler_content')||
+       !is(next,liSelector)||concealed(next,root,true)||!is(next.firstElementChild,'em,i')||unsafe([next]))return false;
+    // Le second musicien peut avoir une capacité personnelle avant son jeu.
+    let before=previous(item);
+    if(is(before,liSelector)&&!before.querySelector('.bestiaire-champ,.vitalité')&&!concealed(before,root,true))before=previous(before);
+    const last=step(actor.last);
+    if(!caption(before)||!visibleMarker(before,root)||stat(previous(before))!=='dégâts'||!visibleMarker(previous(before),root)||
+       !caption(last)||step(last)||last.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(last.nextSibling.data))return false;
+    const tail=range(box.nextSibling,item.lastChild);
+    if(!tail.length||tail.some(n=>n.nodeType===1?(!is(n,'br,strong,span')||n.children.length||
+       n.matches(excluded)||concealed(n,root,true)||n.attributes.length>(line(n)?0:1)):!blank(n)))return false;
+    return Array.from(block.children).some(n=>is(n,'.combat-séparation')&&visibleMarker(n,root)&&versus(n.textContent)&&simpleRule(n));
+  }
   function repairLegacyTerrain(root){
     const terrain=/^(?:jeu d'adresse|levez les grilles!?|combat primé|expériences? alchimiques?|terrain truqué|audience courroucée|totem exotique|enchantement|esprit joueur|nuée démoniaque|invocations à gogo!?|nuée de bric à brac|duo surprise!?|effet du dépotoir|attirail abondant|mort subite|piège à glue|lâchez le crocodile)\s*[!:]?$/i;
     const safeTail=n=>n.nodeType===3||n.nodeType===8||is(n,'br,strong,span,em,i,b,u,font,s,strike,del,ul,ol,li,hr,img,a,dl.codebox.spoiler,div.combat-séparation,div.bestiaire-séparation,div.titre2,div.titrerace,div[align="center"]');
@@ -25,9 +49,9 @@
          !(is(item.firstElementChild,'em,i')||is(item.firstElementChild,strike)&&item.firstElementChild.querySelector('em,i'))||unsafe([item]))continue;
       const first=Array.from(item.children).filter(n=>is(n,vital)&&!(/^[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent.trim())&&stat(step(n,'previousSibling'))==='vitalité')).map(hp=>({hp,triplet:legacyTriplet(hp)}));
       const head=first.find(x=>x.triplet);if(!head)continue;
-      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&active(n)&&(combatTitle.test(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
+      const title=Array.from(parent.children).find(n=>is(n,'.titre')&&visibleMarker(n,root)&&(combatTitle.test(n.textContent)||/^\[traque\]\s*\S/i.test(n.textContent))&&
         (n.compareDocumentPosition(item)&4));
-      if(!title)continue;
+      if(!title&&!partitionBoundary(root,item,head.triplet))continue;
       const known=terrain.test(trim(item.firstElementChild.textContent))||/^(?:éther|télékinésie)$/.test(trim(item.firstElementChild.textContent))&&Array.from(parent.children).some(n=>is(n,liSelector)&&n.compareDocumentPosition(item)&4&&trim(n.firstElementChild?.textContent||'')==='totem exotique');
       const previous=Array.from(parent.querySelectorAll(vital)).some(h=>active(h)&&h.parentElement===parent&&
         (h.compareDocumentPosition(item)&4)&&legacyTriplet(h));

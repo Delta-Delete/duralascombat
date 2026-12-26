@@ -2,7 +2,7 @@
 
 La [référence 4.20](../tests/fixtures/exceptions-4.20.json) contient **113 messages dans 43 sujets**. La révision de travail `5.0.0-dev.3` reconnaît désormais **14 de ces messages dans 5 sujets** par leur forme. Les **99 autres messages dans 38 sujets** restent dans le [registre des adresses](legacy/adresses.js).
 
-Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. Les 99 couples donnent 107 associations avec 25 règles. Le [contrôle de l’inventaire](../tests/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
+Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusieurs traitements. Depuis la phase 5.1, les 99 couples donnent 116 associations avec 28 règles. Les neuf tours de Zev, du Sphinx et de la guerre de faction ont chacun un contrôle de forme supplémentaire. Le [contrôle de l’inventaire](../tests/exceptions.test.mjs) vérifie les associations individuellement, y compris les cumuls, les adresses paginées et les variantes invalides.
 
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
@@ -37,7 +37,7 @@ Le dernier lecteur partage les [zones réservées](detection/exclusions.js) avec
 - La suite automatisée emploie des exemples inventés pour les 113 couples. Le [contrôle commun](../tests/archive.mjs) vérifie le nombre de fiches, la légende, la stabilité au deuxième passage et la restauration des nœuds d’origine. Les captures exercent aussi le pilote du forum avec des ressources simulées.
 - Six messages conservés avant conversion dans le rapport 4.14 ont été rejoués localement sur la 4.20 et la candidate, sur URL simple puis paginée. Les 20 fiches donnent le même HTML entre moteurs. La désactivation restaure les six messages. Les sources de ces messages ne sont pas publiées dans le dépôt.
 - Les six couples contrôlés sur ces extraits sont **4632/119986**, **6158/146970**, **4212/115550**, **4894/126965**, **5581/135440** et **4451/117850**. Le cinquième conserve les alertes sur les titres répétés. Le dernier conserve une lecture partielle des capacités de Lashgob.
-- Les 107 autres messages d’origine restent à vérifier sur leur HTML réel. Ces essais ne mesurent ni la disposition graphique dans le navigateur, ni les permissions du forum.
+- Depuis la [phase 5.1](PHASE51.md), le corpus public permet de rejouer le HTML de 98 des 113 couples. Les 15 autres couples restent couverts par les seuls exemples synthétiques dans cette campagne. Ces essais ne mesurent ni la disposition graphique dans le navigateur, ni les permissions du forum.
 
 ### Relais avec I.D.A.
 

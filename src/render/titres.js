@@ -5,6 +5,7 @@
   // « Contre » existe aussi dans les titres de récit. Exiger les deux noms
   // publiés de part et d'autre lorsqu'il s'agit du seul indice.
   function versusNames(title,root,cards){
+    if(!visibleMarker(title,root))return false;
     const sides=key(title.textContent).split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
     if(sides.length!==2||sides.some(s=>!s||s.length>96))return false;
     const names=new Set();
@@ -15,7 +16,7 @@
       }
     }else for(const hp of root.querySelectorAll(vital)){
       const n=hp.previousElementSibling;
-      if(!active(hp)||concealed(hp,root)||!bareName(n)||!active(n)||step(n)!==hp)continue;
+      if(!visibleMarker(hp,root)||!bareName(n)||!visibleMarker(n,root)||step(n)!==hp)continue;
       names.add(key(n.textContent));
     }
     return names.size>=2&&sides.every(s=>names.has(s))&&sides[0]!==sides[1];
@@ -33,15 +34,15 @@
   // Un « versus » dans le récit ne doit jamais suffire à activer le HUD.
   function centeredHunt(root){
     for(const sep of root.querySelectorAll('div[align="center"]')){
-      if(!active(sep)||sep.childNodes.length!==1||sep.firstChild.nodeType!==3||
+      if(!visibleMarker(sep,root)||sep.childNodes.length!==1||sep.firstChild.nodeType!==3||
          !/^[-–—]{2,}\s*versus\s*[-–—]{2,}$/i.test(sep.textContent.trim()))continue;
       const block=sep.parentElement;
       const title=Array.from(block.children).find(n=>is(n,'div[align="center"]')&&!n.children.length&&
-        active(n)&&/^(début|tour\s+\d+)\s+du combat\b/i.test(n.textContent.trim())&&n.textContent.length<=180);
+        visibleMarker(n,root)&&/^(début|tour\s+\d+)\s+du combat\b/i.test(n.textContent.trim())&&n.textContent.length<=180);
       if(!title)continue;
       const sides=range(title,sep);
       if(!sides.length)continue;
-      const speeds=Array.from(block.children).filter(n=>is(n,fast)&&active(n)&&n.previousSibling?.nodeType===3);
+      const speeds=Array.from(block.children).filter(n=>is(n,fast)&&visibleMarker(n,root)&&n.previousSibling?.nodeType===3);
       if(speeds.some(n=>sides.includes(n)&&trim(n.previousSibling.data)==='vitesse du joueur')&&
          speeds.some(n=>trim(n.previousSibling.data)==='vitesse des ennemis'&&range(sep,n).length))
         return {block,title,sep};
@@ -83,7 +84,7 @@
     let seen=0;
     for(const n of root.querySelectorAll('[data-fdc],'+camps+','+historical)){
       if(is(n,'[data-fdc]')&&originals.has(n)){seen++;continue}
-      if(seen>=cards.length||!active(n)||n.closest('.titre,li,ul,ol')||n.querySelector('[data-fdc],[data-fdc-team]'))continue;
+      if(seen>=cards.length||n.closest('.titre,li,ul,ol')||n.querySelector('[data-fdc],[data-fdc-team]')||!visibleMarker(n,root))continue;
       if(is(n,camps)){
         const label=n.textContent.trim();
         if(!label||label.length>180||n.querySelector('img,ul,ol,hr,br,div,.vitalité,.dégâts,.vitesse')||
@@ -97,13 +98,16 @@
       compactEdges(n);
     }
   }
+  function hasDivider(block,selector){
+    return !!block&&Array.from(block.querySelectorAll(selector)).some(n=>visibleMarker(n,block));
+  }
   // Un tiret seul ne prouve rien. On exige une séparation de camps et,
   // soit les deux noms des fiches, soit une indication de tour ou de finale.
   // La validation du message exige ensuite des fiches de part et d'autre.
   function dashedEncounter(el){
     const block=el.parentElement;
-    if(!is(el,'.titre')||!active(el)||el.textContent.length>180||el.closest('li,ul,ol')||
-       !block?.querySelector('.bestiaire-séparation,.combat-séparation'))return false;
+    if(!is(el,'.titre')||!visibleMarker(el,block)||el.textContent.length>180||el.closest('li,ul,ol')||
+       !hasDivider(block,'.bestiaire-séparation,.combat-séparation'))return false;
     const title=key(el.textContent);
     const sides=title.replace(/\s+[-–—]\s+(?:tour|t\.?)\s*\d{1,3}\]?$/iu,'').split(/\s+[-–—]\s+/u);
     if(sides.length!==2||sides.some(s=>!/[\p{L}]/u.test(s))||/\bbestiaire\b/.test(title))return false;
@@ -112,7 +116,9 @@
     const names=new Set();
     for(const n of block.querySelectorAll('strong[class]')){
       if(!bareName(n))continue;
-      if(active(n)&&stat(step(n))==='vitalité'||is(n.parentElement,'.fdc-head')&&originals.has(n.parentElement.parentElement))
+      const hp=step(n);
+      if((stat(hp)==='vitalité'&&visibleMarker(n,block)&&visibleMarker(hp,block))||
+         (is(n.parentElement,'.fdc-head')&&originals.has(n.parentElement.parentElement)))
         names.add(key(n.textContent));
     }
     return sides.every(s=>names.has(s.replace(/^@/,'')));
@@ -121,13 +127,13 @@
     // Certaines traques sont simplement intitulées « Nom et les créatures ».
     const parent=el.parentElement;
     if(cards.length<2||parent?.firstElementChild!==el||!parent.contains(cards[0])||
-       !parent.querySelector('.combat-séparation')||el.textContent.length>180)return false;
+       !hasDivider(parent,'.combat-séparation')||el.textContent.length>180)return false;
     const name=key(cards[0].querySelector('.fdc-head > strong')?.textContent||'');
     return name.length>=4&&key(el.textContent).startsWith(name+' et ');
   }
   function decorateTitle(el,cards){
-    if(!active(el)||
-       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&el.parentElement.querySelector(legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
+    if(!visibleMarker(el,el.closest('.postbody'))||
+       (!combatTitle.test(el.textContent)&&!(cards.length>=2&&versusNames(el,null,cards))&&!namedEncounter(el,cards)&&!dashedEncounter(el)&&!questTitles.has(el)&&!(cards.length>=2&&hasDivider(el.parentElement,legacyRule)&&cards.every(c=>el.parentElement.contains(c))&&el===el.parentElement.firstElementChild&&!/\bbestiaire\b/i.test(el.textContent)))||el.querySelector('[data-fdc],[data-fdc-team],.titre'))return;
     const saved=decorate(el,'data-fdc-title');
     if(!saved)return;
     const first=Array.from(el.childNodes).find(n=>n.textContent.trim());

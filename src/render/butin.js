@@ -138,7 +138,7 @@
           compactEdges(end);
       }
       for(const li of card.querySelectorAll('li')){
-        if(li.closest('ul,ol')?.parentElement!==card||li.closest('blockquote,code,.spoiler,.quote,[hidden],[inert]')||
+        if(!/butin/i.test(li.textContent)||!visibleAbility(li,card)||
            li.querySelector('li,blockquote,code,.spoiler,.quote,[data-fdc-loot]'))continue;
         // Dans une liste mal fermée, le butin peut être la dernière ligne
         // d'une vraie capacité. Conserver alors le picto de cette capacité.

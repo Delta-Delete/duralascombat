@@ -32,13 +32,15 @@
   // Isoler le commentaire du nombre sans interpréter le récit d'un joueur.
   // Une ancienne valeur barrée peut précéder la valeur courante. Un bonus
   // court (+20 %, -3/t) reste à sa place. Ne jamais couper une balise.
+  const statPrefix=new RegExp('^\\s*(?:[+−-]?\\d[\\d\\s.,]*'+correctionArrow.source+
+    '\\s*)?[+−-]?\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?%?','u');
   function statComment(v,children){
     const text=v.textContent;
     if(!/\p{L}/u.test(text)||text.length>2048)return;
-    const match=/^\s*(?:[+−-]?\d[\d\s.,]*(?:[➽➤➜→⇒»⟶>]|->)\s*)?[+−-]?\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?%?/u.exec(text);
+    const match=statPrefix.exec(text);
     if(!match)return;
     const rest=text.slice(match[0].length);
-    if(!/^(?:\s|[({\[➽➤➜→⇒»⟶])/u.test(rest)||!/[\p{L}]{2}/u.test(rest)||
+    if((!/^[\s({\[]/u.test(rest)&&!correctionStart.test(rest))||!/[\p{L}]{2}/u.test(rest)||
        /^\s*(?:vies?|pv|points?|tours?|\([+−-]?[\d\s.,%]+\/\s*tour\))\s*$/i.test(rest))return;
     let offset=match[0].length;
     const value=[],note=[];

@@ -16,18 +16,6 @@
   }
   // Ne jamais additionner une valeur masquée, barrée ou construite avec
   // des nombres voisins (ancienne valeur + nouvelle valeur, exposant, etc.).
-  // À la lecture des statistiques uniquement, les fragments de citation,
-  // les spoilers et les valeurs rendues invisibles ne sont pas des nombres.
-  const invisibleStat=/(?:^|;)\s*(?:opacity\s*:\s*[+-]?(?:0+(?:\.0*)?|\.0+)%?|font-size\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?)\s*(?:!\s*important\s*)?(?:;|$)/i;
-  function concealed(n,root,statValue=false){
-    for(let p=n;p&&p!==root;p=p.parentElement){
-      const style=p.getAttribute?.('style')||'';
-      if(statValue&&(is(p,reservedZones)||invisibleStat.test(style)))return true;
-      if(is(p,'[hidden],[inert],[aria-hidden="true"]')||
-         /(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|line-through)/i.test(style))return true;
-    }
-    return false;
-  }
   function simpleSpeed(speed){
     if(speed.matches('.stat-bonus,.stat-malus,.récompense')||
        speed.querySelector('s,del,strike,.fdc-note,.stat-bonus,.stat-malus,.récompense,br,img,.image-absente,sub,sup'))return false;

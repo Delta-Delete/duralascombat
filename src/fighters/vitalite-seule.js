@@ -1,3 +1,4 @@
+  const siegeEngine=name=>/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(name);
   function healthOnlyValue(text){
     const t=text.trim();
     if(ko(t))return true;
@@ -27,7 +28,7 @@
     const owner=step(name,'previousSibling');
     const protection=fiche&&is(owner,'[data-fdc]')&&originals.has(owner)&&hasMirage(owner)&&
       (id==='image rémanente'||mirror&&mirror[1]===owner.dataset.personnage);
-    if(/\b(?:engins?|si[eè]ge|tr[ée]buchets?|catapultes?|balistes?)\b/i.test(id)||
+    if(siegeEngine(id)||
        (!protection&&/^(?:mirage|image)(?:$| d(?:e |'))/.test(id))||profile?.category==='joueur')return;
     if(!protection&&!is(name,'.bestiaire-nom,.créature,.creature,.monstre,.boss,.dragon,.invocation,.familier,.compagnon,.pnj,.animal')&&
        !['bestiaire','invocation','familier','compagnon','pnj'].includes(profile?.category))return;

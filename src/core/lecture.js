@@ -2,6 +2,7 @@
   // Une prévisualisation ultérieure peut appartenir à un autre forum.
   let currentForums;
   function enhancePost(root,options){
+    if(displayHidden(root))return 0;
     const previous=currentForums;
     currentForums={document:root.ownerDocument,paths:filsAriane(root.ownerDocument)};
     try{return readPost(root,options)}
