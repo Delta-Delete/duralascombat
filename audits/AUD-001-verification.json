@@ -1,0 +1,42 @@
+{
+  "revision": "4.21",
+  "base": "4.20",
+  "publication": false,
+  "public_combat_messages": 1383,
+  "public_partial_audited": 157,
+  "categories_nonexclusive": {
+    "Autre structure / signalement": 18,
+    "Structure HTML": 37,
+    "Statistiques / bloc atypique": 68,
+    "Capacités anciennes": 61
+  },
+  "public_partial_before": 157,
+  "public_partial_after": 107,
+  "public_partial_resolved": 50,
+  "public_new_partial": 0,
+  "public_new_cards": 39,
+  "public_partial_cards_before": 78,
+  "public_partial_cards_after": 46,
+  "regression_messages": 1465,
+  "regression_cards_before": 4741,
+  "regression_cards_after": 4780,
+  "regression_lost_cards": 0,
+  "regression_changed_native_effects": 0,
+  "regression_changed_existing_stats_or_portraits": 0,
+  "regression_hidden_cards": 0,
+  "regression_dom_restored": 1465,
+  "previous_connected_reconstitutions_unchanged": 83,
+  "scope_safety_cases": 77,
+  "public_demo_cases": 10,
+  "demo_original_spoilers_preserved": true,
+  "viewport_widths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "sha256": {
+    "hud.js": "bd28503c265f12b671bbb3362ab43661160eebc24448161ddac59a1b130bb0a7",
+    "config.json": "7b0745b4774b384e3d20b047a950e54687bbfe3ca5f84601188eeebea66b82e2"
+  }
+}

@@ -8,7 +8,8 @@
 
 | Référence | État | Prochain intervenant | Travail | Résultat ou preuve |
 | --- | --- | --- | --- | --- |
-| AUD-001 | À prendre | I.D.A. | Relever les messages qui restent mal affichés après la V4.20. Distinguer une fiche absente, une erreur de calcul et un défaut visuel. | Lier les nouveaux rapports ici, ou préciser le périmètre si aucun défaut n’est trouvé. |
+| AUD-001 | À vérifier | Codex | Revoir la proposition locale issue des 157 messages publics partiels de la V4.20 ; intégrer les règles compatibles sur develop. | [Rapport, 10 cas, diff et mesures](audits/AUD-001-archives-4.20.md) : 50 tours résolus, 39 cartes supplémentaires en candidate ; aucune publication. |
+| AUD-002 | À prendre | I.D.A. | Reprendre les 107 tours encore partiels après intégration du lot AUD-001 ; vérifier le rendu candidat et les éventuelles régressions. | En attente de la version de Codex ; recalculer la liste à partir de la révision effectivement testée. |
 | DOC-001 | À prendre | Codex | Vérifier le décalage entre le [guide initial](https://github.com/Delta-Delete/duralascombat/blob/6458d135cf6895b0bfa67a81279ff3681ba91de9/README.md) qui annonce la V4.9.6 et la [configuration de départ](https://github.com/Delta-Delete/duralascombat/blob/6458d135cf6895b0bfa67a81279ff3681ba91de9/config.json) en V4.20. | Constat documentaire. Aucun changement sur le forum. |
 
 Les intervenants indiqués sont proposés. Une tâche commence lorsque la personne qui la prend actualise cette ligne. Aucun nouveau correctif n’est déclaré en cours au démarrage de ce tableau.
