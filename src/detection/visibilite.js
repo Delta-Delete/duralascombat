@@ -37,6 +37,7 @@
   function themeCandidate(el){
     if(el.matches(themeFields)||is(step(el),vital))return true;
     if(is(el,'img'))return boundary(el);
+    if(is(el,'u'))return /^(?:vitesse|dégâts?|aura(?: exaltée)?)$/i.test(trim(el.textContent));
     const text=el.textContent.trim();
     return text.length<=160&&(/^(?:vitesse\b|[-–—]{2,}\s*(?:contre|versus|vs\.?))/i.test(text)||versus(text));
   }
@@ -55,7 +56,7 @@
     const details=[];
     // Les zones réservées et les attributs natifs ont leurs propres règles.
     // Ne jamais lancer une réparation d’archive sur un champ caché par le thème.
-    for(const n of root.querySelectorAll(themeFields+',span,em,i,b,strong,img,center,div[align]')){
+    for(const n of root.querySelectorAll(themeFields+',span,em,i,b,strong,img,u,center,div[align],div[style]')){
       if(!themeCandidate(n)||outsideReading(n)||displayHidden(n))continue;
       if(masked(n))return 0;
       for(const child of n.querySelectorAll('*')){

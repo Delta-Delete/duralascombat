@@ -1,9 +1,9 @@
   // @include parser/aura.js
   // @include parser/fiches.js
-  function parse(hp,root,hunt,fiche=false){
+  function parse(hp,root,hunt,fiche=false,round=false){
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
-    const head=heading(hp,root,hunt);
+    const head=heading(hp,root,hunt)||(round&&roundHead(hp,root));
     if(!head||!visibleMarker(head.name,root)||siegeEngine(head.name.textContent))return;
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
@@ -41,6 +41,7 @@
         health.end=notice;health.after=range(a,health.end);head.out=true;head.retired=false;
       }
     }
+    if(round)roundHealth(root,head,health);
     let prior=head.end===hp?health.end:head.end;
     const fields=[];
     let label=step(prior);
@@ -71,8 +72,14 @@
       const field=readField(val,label,kind);
       fields.push(field);prior=field.end;label=step(prior);
     }
+    let adjacent=false;
     while(label){
-      const aura=crossedAura(label,root,fiche);
+      // Les en-têtes bestiaire-champ peuvent aussi porter le nom du suivant.
+      if(round&&is(label,'strong.bestiaire-champ')&&bareName(label)&&legacyTriplet(step(label))&&
+         visibleMarker(label,root)&&visibleMarker(step(label),root)){
+        adjacent=true;break;
+      }
+      const aura=crossedAura(label,root,fiche)||(round&&roundAura(label,root));
       if(aura){
         if(fields.some(f=>f.kind==='aura'))return;
         fields.push(aura);prior=aura.end;label=step(prior);continue;
@@ -112,7 +119,7 @@
        /^\s*\([^()]{1,150}\)\s*$/.test(label.textContent)&&is(step(label),header)){
       note=prior=label;label=step(prior);
     }
-    let tail=abilities(label,prior,!fiche);
+    let tail=adjacent?{none:true,last:prior}:abilities(label,prior,!fiche);
     if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&
@@ -124,6 +131,7 @@
       tail={label:heading,last:label,rows:[{unknown:true,parts:Array.from(label.childNodes)}]};
     }
     if(!tail&&!fiche)tail=actorDetails(root,label,prior,interstitial);
+    if(round&&(!tail||tail.none&&is(label,'u')))tail=roundDetails(root,head,label,prior,interstitial)||tail;
     // Dans le répertoire, une liste trop mal structurée peut rester native sous
     // une fiche de statistiques valide. Ne jamais absorber la liste de force.
     if(!tail&&is(label,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(label.textContent))&&(fiche||legacyAbilityStart(step(label))))

@@ -17,6 +17,17 @@
       const raw=lines(block),result=[];
       for(let i=0;i<raw.length;i++){
         const row=raw[i],n=row.nodes.length===1&&row.nodes[0];
+        // Le récit du tour peut finir contre le titre en couleur, sans
+        // retour. Exiger une annonce d’initiative distincte juste après.
+        const [prose,banner]=row.nodes;
+        if(row.nodes.length===2&&prose.nodeType===3&&/[.!?]\s*$/.test(prose.data)&&clean(prose)&&
+           is(banner,'font[color]')&&!banner.children.length&&banner.attributes.length===1&&
+           /^combat\s*:\s*[^/:]{1,80}\s*\/\s*[^/:]{1,80}$/i.test(banner.textContent.trim())&&
+           raw[i+1]?.nodes.length===1&&is(raw[i+1].nodes[0],'div[align="center"]')&&
+           visibleMarker(raw[i+1].nodes[0],root)&&/^l['’]équipe [a-z] commence le combat\.?$/i.test(raw[i+1].text)){
+          result.push({block,nodes:[prose],text:prose.data.trim()},{block,nodes:[banner],text:banner.textContent.trim()});
+          continue;
+        }
         // Un combattant tombé peut être grisé en entier. Garder l'enveloppe
         // d'origine et ne jamais raccorder son contenu à une ligne extérieure.
         if(is(n,'font[color]')&&n.attributes.length===1&&/^(?:grey|gray)$/i.test(n.getAttribute('color'))&&
@@ -40,9 +51,43 @@
       }
       return result;
     }
+    // Dans le format « Équipe A : Nom », les PV seuls suivent le nom.
+    // Les deux noms doivent correspondre au titre, dans le même ordre.
+    function duelSides(seq){
+      const first=seq[0],heading=title(first);
+      if(!is(heading,'div[align="center"]')||!/^début du combat\s/i.test(first.text)||!newFormatAllowed(root))return seq;
+      const role=/^([ée]quipe [AB]|ennemi)\s*:\s*(.+)$/i;
+      if(seq.filter(row=>role.test(row.text)).length!==2)return seq;
+      const sides=seq.map((row,i)=>{
+        const n=row.nodes[0],label=role.exec(row.text);
+        if(!label||!is(n,'u')||n.attributes.length||n.children.length||!visibleMarker(n,root)||
+           !row.nodes.slice(1).every(t=>t.nodeType===3&&!t.data.trim())||!nameOK(label[2]))return;
+        const gap=seq[i+1],health=seq[i+2],amount=health?.nodes[0];
+        if(!gap||gap.nodes.length||health?.nodes.length!==1||!is(amount,'font[color]')||
+           !colors['vitalité'].has(amount.getAttribute('color').toLowerCase())||!clean(amount)||
+           integer(health.text)===null||!field(seq[i+3],'vitesse')?.typed||!field(seq[i+4],'dégâts')?.typed)return;
+        return {i,n,label,health,amount};
+      }).filter(Boolean);
+      if(sides.length!==2||!/[aA]$/.test(sides[0].label[1])||/[aA]$/.test(sides[1].label[1]))return seq;
+      const [a,b]=sides.map(s=>key(s.label[2]));
+      const children=Array.from(heading.childNodes),end=children.findIndex(line);
+      const names=key(text(end<0?children:children.slice(0,end)));
+      if(a===b||names!=='début du combat '+a+' vs '+b)return seq;
+      const amended=seq.slice();
+      for(const {i,n,label,health,amount} of sides.reverse()){
+        const prefix=doc.createTextNode(label[2]+' : ');
+        const row={...health,nodes:[prefix,amount],text:prefix.data+health.text,start:n,side:doc.createTextNode(label[1])};
+        const tail=amended[i+5];
+        if(tail&&isCap(tail)&&is(tail.nodes[0],'u')&&trim(tail.nodes[0].textContent)==='capacités spéciales'&&
+           !tail.nodes[0].attributes.length&&!tail.nodes[0].children.length&&tail.nodes.every(safeSkill))
+          amended[i+5]={...tail,sideLabel:true};
+        amended.splice(i,3,row);
+      }
+      return amended;
+    }
     function archiveHealth(row){
       const ordinary=field(row,'vitalité');
-      if(ordinary)return ordinary;
+      if(ordinary)return row.start?{...ordinary,start:row.start}:ordinary;
       const [first,sep,n]=row.nodes;
       // Si l'ouverture de couleur est restée en texte brut juste devant
       // le nom, l'écarter de l'identité sans la retirer du message.

@@ -2,6 +2,7 @@
   // a post. It consumes only three consecutive, independently attested stat lines.
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
+    const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
     const doc=root.ownerDocument;
     const colors=archiveColors;
     const exactValue=(s,kind)=>{
@@ -35,16 +36,23 @@
       if(nodes.length)end();
       return out;
     }
+    // Quelques duels écrivent seulement les deux noms et le tour dans le titre.
+    const shortDuel=/^([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})\s+[-–—]\s+tour\s*\d{1,3}$/i;
     function title(row){
       if(!row||row.nodes.length!==1)return null;
       const n=row.nodes[0],s=row.text;
+      if(textDuelStart(n)&&newFormatAllowed(root))return n;
       if(!is(n,archiveTitleSelector)||!visible(n)||!visibleMarker(n,root)||
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
-      return prefix.test(s)||is(n,'.titre,.titrerace')&&(combatTitle.test(s)||jcjTitle(s))?n:null;
+      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(combatTitle.test(s)||jcjTitle(s))?n:null;
     }
     const labelKind=s=>/^vitesse\s*:\s*$/i.test(s)?'vitesse':/^dégâts?\s*:\s*$/i.test(s)?'dégâts':'';
+    // Une variante orthographique ou un point-virgule ne vaut que si la
+    // classe ou la couleur de la valeur confirme la mesure, sans ambiguïté.
+    const variantLabel=(s,kind)=>kind==='vitesse'?/^(?:vitese\s*[:;]|vitesse\s*;)$/i.test(s):
+      kind==='dégâts'&&/^(?:dégats?\s*[:;]|dégâts?\s*;)$/i.test(s);
     const archiveName=s=>s.replace(/^\[b\s*([^\[\]]{1,100})\[\/b\]$/i,'$1').trim();
     const nameOK=s=>{const check=s.replace(/\(corps? réceptacle\s*:\s*[^()]{1,75}\)/gi,'(réceptacle)');return s.length>0&&s.length<=120&&/[\p{L}]/u.test(s)&&
       !/^(?:vitalité|vitesse|dégâts?|aura|absorption|soins?|bonus|capacités?|butins?|effets?|spécialisation|joueurs?|ennemis?|équipe|equipe)\b/i.test(s)&&
@@ -54,7 +62,9 @@
       const numericLayer=n=>{
         const parts=Array.from(n.childNodes).filter(c=>c.nodeType!==3||c.data.trim());
         return parts.every(c=>c.nodeType===3||line(c)&&!c.attributes.length&&c===n.lastChild)||
-          parts.length===1&&is(parts[0],'strong,b,span')&&!parts[0].attributes.length&&
+          parts.length===1&&is(parts[0],'strong,b,span')&&(!parts[0].attributes.length||
+            is(parts[0],'span[style]')&&parts[0].attributes.length===1&&
+            /^font-size:\s*(?:1[0-9]|2[0-4])px;\s*line-height:\s*normal;?$/i.test(parts[0].getAttribute('style')))&&
           Array.from(parts[0].childNodes).every(c=>c.nodeType===3);
       };
       const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&Object.values(colors).some(c=>c.has(v.color)));
@@ -76,7 +86,7 @@
         if(suffix.length&&text(suffix).trim()){
           const t=text(suffix).trim();
           if(!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
-             !(kind==='vitalité'&&/^(?:empoisonné\s*[-–—:]\s*perd\s+\d+\s*(?:de vitalité\s*)?\/\s*t(?:our)?|ressuscitée? par (?:la |le |l['’])?[\p{L}’' -]{1,55}|perdra\s+\d+\s+de vie [aà] la fin du tour)$/iu.test(t)))return null;
+             !(kind==='vitalité'&&/^(?:miasme\s*:\s*[-−]\s*\d{1,8}\s*\/\s*t(?:our)?\.?|empoisonné\s*[-–—:]\s*perd\s+\d+\s*(?:de vitalité\s*)?\/\s*t(?:our)?|ressuscitée? par (?:la |le |l['’])?[\p{L}’' -]{1,55}|perdra\s+\d+\s+de vie [aà] la fin du tour)$/iu.test(t)))return null;
           if(suffix.some(v=>v.nodeType===1&&v.querySelector?.('br,div,ul,li,dl,script,form')))return null;
           after=suffix.map(archiveCopy);
         }
@@ -89,7 +99,9 @@
       }else return null;
       if(kind==='vitalité'){
         if(!/:\s*$/.test(prefix)||!nameOK(archiveName(prefix.replace(/\s*:\s*$/,'').trim())))return null;
-      }else if(labelKind(prefix)!==kind)return null;
+      }else if(labelKind(prefix)!==kind){
+        if(hasExample||!typed||known.length!==1||!variantLabel(prefix,kind))return null;
+      }
       const val=doc.createElement('strong');
       val.className=source&&stat(source)===kind?source.className:kind;
       val.textContent=value;
@@ -122,6 +134,7 @@
           Array.from(t.childNodes).every(safeSkill))&&
         !n.querySelector('.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.titrerace,.combat-séparation,.bestiaire-séparation');
     }
+    // @include legacy/pouvoirs.js
     // @include legacy/bonus-colores.js
     function oldAbilityTail(seq,index,rowEnd){
       let last=rowEnd,partial=false;
@@ -134,11 +147,14 @@
       // Un exemple cité ou masqué qui suit la fiche n'est pas son bonus.
       if(first?.nodes.length===1&&(is(list,'blockquote,q,pre,code,.quote,.quotecontent')||displayHidden(list)))
         return {last,none:true};
-      const implicit=!!first&&is(first.nodes[0],'i,em')&&/^[^:]{1,100}:\s*\S/u.test(first.text)&&first.nodes.every(safeSkill);
+      // L’ancien éditeur indente parfois les italiques avec des espaces insécables.
+      const firstContent=first?.nodes.find(n=>n.nodeType!==3||n.data.trim());
+      const implicit=!!first&&is(firstContent,'i,em')&&/^[^:]{1,100}:\s*\S/u.test(first.text)&&first.nodes.every(safeSkill);
       if(!isCap(first)&&!implicit)return {last,none:true,partial:!!(first?.text&&
         !title(first)&&!archiveHealth(first)&&/^[^:]{1,90}:\s*\S/.test(first.text)&&
         !/^(?:vitesse\s+d|vitesse\s+du|vitesse\s+des|équipe|equipe|joueurs?|ennemis?|butins?)/i.test(first.text))};
-      if(!implicit&&(!first.nodes.length||first.nodes[0].nodeType!==3||!capPrefix.test(first.nodes[0].data)))return {last,none:true,partial:true};
+      const underline=first.sideLabel;
+      if(!implicit&&!underline&&(!first.nodes.length||first.nodes[0].nodeType!==3||!capPrefix.test(first.nodes[0].data)))return {last,none:true,partial:true};
       const residual=first.text.replace(capPrefix,'').trim();
       if(marker(residual)&&residual)return {last:first.nodes.at(-1),none:true};
       const rows=[];let j=index;
@@ -148,7 +164,10 @@
            /^[-–—]*\s*(?:vs\.?|versus|contre)\s*[-–—]*$/i.test(row.text))break;
         if(!row.nodes.every(safeSkill)||row.text.length>1800||j-index>=24){partial=true;break;}
         const contents=row.nodes.map(archiveCopy);
-        if(j===index&&!implicit)contents[0].data=contents[0].data.replace(capPrefix,'');
+        if(j===index&&underline){
+          contents.shift();
+          if(contents[0]?.nodeType===3)contents[0].data=contents[0].data.replace(/^\s*:\s*/,'');
+        }else if(j===index&&!implicit)contents[0].data=contents[0].data.replace(capPrefix,'');
         const t=text(contents).trim();
         if(!t){if(j===index){last=row.nodes.at(-1);continue}break;}
         // Continuations must look like an explicit ability, never a free RP line.
@@ -168,7 +187,7 @@
       return {last,list:ul,label:capLabel(),none:false};
     }
     function abilityTail(seq,index,rowEnd){
-      const legacy=extraBonus(seq,index);
+      const legacy=writtenPowers(seq,index,rowEnd)||extraBonus(seq,index);
       if(legacy)return legacy;
       const old=oldAbilityTail(seq,index,rowEnd);
       if(!old.partial)return old;
@@ -217,15 +236,15 @@
     // @include legacy/lignes-colorees.js
     const rows=[],headings=new Set(),counts={speed:0,damage:0};
     for(const block of blocks){
-      const seq=archiveLines(block);let proof=null;
+      const seq=duelSides(archiveLines(block));let proof=null;
       const firstProof=seq.findIndex(r=>title(r));
       if(firstProof>=0)for(const r of seq.slice(firstProof+1)){
         // Le textContent d'un ensemble barré commence aussi par « Vitesse ».
         // Compter ses vraies lignes une seule fois, même si le groupe est refusé.
         const bar=crossedGroup(r);
         for(const row of bar?lines(bar):[r]){
-          if(speedLine(row.text))counts.speed++;
-          if(/^dégâts?\s*:/i.test(row.text))counts.damage++;
+          if(speedLine(row.text)||/^(?:vitese\s*[:;]|vitesse\s*;)\s*[-+−\d]/i.test(row.text))counts.speed++;
+          if(/^dégâts?\s*:/i.test(row.text)||/^(?:dégats?\s*[:;]|dégâts?\s*;)\s*[-+−\d]/i.test(row.text))counts.damage++;
         }
       }
       for(let i=0;i<seq.length;i++){
@@ -264,7 +283,7 @@
         const nodes=range(hp.start||row.nodes[0],tail.last);
         if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n.matches(protectedBlock)&&!tail.opaque?.includes(n)))continue;
         const name=makeName(hp);
-        rows.push({...name,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
+        rows.push({...name,role:row.side,health:hp,fields:[speed,damage],nodes,parents:crossed&&tail.interstitial?.length?[bar]:[],
           out:!!crossed||hp.death||ko(hp.val.textContent),
           none:tail.none,list:tail.list,label:tail.label,rows:tail.rows,interstitial:tail.interstitial,partial:tail.partial,archiveHeading:proof,legacyWitness:colored||underlined});
         headings.add(proof);i+=crossed?1:2;
@@ -274,6 +293,18 @@
     for(const h of headings){
       const duel=jcjTitle(h.textContent.trim());
       if(duel&&!confirmedDuel(h,duel,rows))return 0;
+      const names=h.nodeType===3?textDuelTitle.exec(h.textContent.trim()):
+        is(h,'div[align="center"]')&&shortDuel.exec(h.textContent.trim());
+      if(names){
+        const pair=rows.filter(r=>r.archiveHeading===h);
+        if(pair.length!==2||key(names[1])===key(names[2])||pair.some(r=>r.nodes[0].parentNode!==h.parentNode)||
+           pair.some((r,i)=>{
+             const full=key(r.name.textContent),given=key(names[i+1]);
+             return full!==given&&!(i===0&&h.nodeType===1&&full.startsWith(given+' '));
+           })||!range(pair[0].nodes.at(-1),pair[1].nodes[0]).some(n=>
+              (n.nodeType===3?!rawProtected?.has(n):is(n,'span')&&!n.children.length&&visibleMarker(n,root))&&
+              /^[-–—]*\s*versus\s*[-–—]*$/i.test(n.textContent.trim())))return 0;
+      }
     }
     // Some historical turns have several snapshots. Never combine or recalculate
     // teams, and never move the original speed summaries or separators.

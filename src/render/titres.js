@@ -2,11 +2,14 @@
   // Ne modifier ni les liens de mention, ni les autres titres du message.
   const ornaments=new WeakMap();
   const combatTitle=/\b(?:combat|duel|vs|versus|tour\s*\d+|t\.?\s*\d+)\b/i;
+  function duelTitleNames(title){
+    return key(title.textContent).replace(/^\[pnj\]\s*/i,'').split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
+  }
   // « Contre » existe aussi dans les titres de récit. Exiger les deux noms
   // publiés de part et d'autre lorsqu'il s'agit du seul indice.
   function versusNames(title,root,cards){
     if(!visibleMarker(title,root))return false;
-    const sides=key(title.textContent).split(/\s+contre\s+/i).map(s=>s.replace(/^@/,''));
+    const sides=duelTitleNames(title);
     if(sides.length!==2||sides.some(s=>!s||s.length>96))return false;
     const names=new Set();
     if(cards){

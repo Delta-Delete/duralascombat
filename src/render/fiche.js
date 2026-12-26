@@ -172,7 +172,7 @@
         if(card.preface)wrap.append(card.preface);
         wrap.append(ul);
       }
-      if(card.capture)wrap.append(...card.capture);
+      if(card.appendix)wrap.append(...card.appendix);
       if(card.trailingSpoilers)wrap.append(...card.trailingSpoilers);
       return wrap;
     }catch(e){undo(wrap);throw e}

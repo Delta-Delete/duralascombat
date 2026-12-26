@@ -1,11 +1,15 @@
   // @include abilities/tours.js
+  // @include legacy/tours.js
   function render(root,hunt,fiche=false,legacyPartial=false){
     if(!root || root.closest?.(excluded))return 0;
+    // Réserver les formes d’archives au deuxième passage sur un combat déjà établi.
+    const round=legacyPartial&&!fiche&&archiveContext(root)&&newFormatAllowed(root)&&!rawOpening.test(root.textContent);
+    if(round)repairRoundLists(root);
     if(fiche)repairProfileInvocation(root);
     if(root.querySelector('li.capacité_spéciale .vitalité'))readTrapped(root);
     if(Array.from(root.querySelectorAll('strong[class]')).some(n=>deathText(n)))readDeaths(root);
     for(const hp of Array.from(root.querySelectorAll(vital))){
-      const card=parse(hp,root,hunt?.block,fiche);
+      const card=parse(hp,root,hunt?.block,fiche,round);
       if(card)build(card);
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readPlainCamp(card);
@@ -17,6 +21,7 @@
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
     if(!fiche)isolatedMirages(root);
+    if(round)roundProtections(root);
     const cards=Array.from(root.querySelectorAll('[data-fdc]')).filter(n=>originals.has(n));
     detachedAbilities(root,cards,fiche);
     if(!fiche)turnDetails(root,cards);

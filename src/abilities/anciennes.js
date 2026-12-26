@@ -1,0 +1,149 @@
+  // Un ancien effet peut précéder une fiche déjà barrée, ou une image
+  // rémanente à une seule mesure. Ne jamais absorber cette seconde fiche.
+  function endOfOldPowers(n){
+    if(archivedAbilityEnd(n)||is(n,'[data-fdc]')&&originals.has(n))return true;
+    if(is(n,'div.combat-vaincu')&&n.attributes.length===1)n=firstAfterBreaks(n);
+    else if(is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike)&&
+            !n.firstChild.attributes.length)n=firstAfterBreaks(n.firstChild);
+    return is(n,'strong[class],span.bestiaire-nom')&&!stat(n)&&!n.children.length&&
+      !!n.textContent.trim()&&!displayHidden(n)&&stat(step(n))==='vitalité';
+  }
+  // Ces indications n'existent que juste après un intitulé de capacités.
+  // Une mention de vitesse dans un effet ne fournit jamais une statistique.
+  function oldPowerNote(label,first){
+    if(first.nodeType!==3||rawProtected?.has(first)||first.previousSibling!==label||first.nextSibling&&!line(first.nextSibling))return;
+    const value=first.data.trim().replace(/^:\s*/,'');
+    const next=step(first);
+    if(/^(?:non\.?|\/\/)$/i.test(value)){
+      const initiative=abilityText(next,/^[^:\n]{1,125}\b(?:démarre le combat|encha[iî]ne),? étant (?:le|la) plus rapide\.$/i)&&
+        !step(next)&&range(first,next).filter(line).length>1;
+      if(initiative||archivedAbilityEnd(next))return {last:first,none:true};
+    }
+    if(/^vitesse\s*:\s*attaque deux fois sur [\p{L} ,’'-]{1,80}\.?$/iu.test(value)&&archivedAbilityEnd(next))
+      return {label,last:first,rows:[{text:value,unknown:true}]};
+    if(/^utilise les partitions magiques\.?$/i.test(value)){
+      const heading=detailBlock(next);
+      if(heading&&/^(?:liste des )?partitions magiques$/i.test(trim(heading.textContent))&&archivedAbilityEnd(step(next)))
+        return {label,last:next,rows:[{parts:[value,next],note:true}]};
+    }
+    if(/^le corrompu gagne \d{1,3}% de vitalité par tour\. en contrepartie, il perd \d{1,3}% de vitesse\/tour\.$/i.test(value)&&
+       abilityText(next,/^vitesse macabre\s*:\s*\S[^\n]{1,400}$/i)&&(!next.nextSibling||line(next.nextSibling))&&archivedAbilityEnd(step(next)))
+      return {label,last:next,rows:[{text:value,note:true},{parts:[next],unknown:true}]};
+  }
+  // Les anciennes puces utilisent une étoile ou une croix, puis un titre en
+  // italique et une description. Toute la série doit être reconnue. Conserver
+  // les nœuds du forum, notamment les images de lames et les volets repliables.
+  const oldEquipment=/^(?:\([\p{L}0-9 ’'-]{1,72}\)|\[panoplie\])\s*:/iu;
+  function markedOldPowers(label,first){
+    const bullet=n=>(abilityText(n,/^:?\s*[×*]$/u)||abilityText(n,/^:?\s*x$/u)&&
+      plainEmphasis(n.nextSibling)&&abilityText(n.nextSibling.nextSibling,oldEquipment))&&!rawProtected?.has(n);
+    const text=nodes=>nodes.map(n=>n.textContent).join('').trim();
+    const crossed=n=>is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&
+      is(n.firstChild,strike)&&!n.firstChild.attributes.length;
+    const suit=n=>is(n,'img.emojione')&&n.classList.length===1&&/^[♠♥♦♣]$/u.test(n.alt)&&
+      Array.from(n.attributes).every(a=>/^(?:class|title|width|height|src|alt|loading)$/.test(a.name))&&
+      /^https:\/\//i.test(n.getAttribute('src')||'');
+    function simple(n){
+      if(n.nodeType===3)return !n.data.includes('\n')&&!rawProtected?.has(n);
+      if(rawProtected?.has(n))return false;
+      if(suit(n))return true;
+      if(is(n,'span.poison')&&n.attributes.length===1&&!n.children.length&&/^\d{1,8}$/.test(n.textContent))return true;
+      if(is(n,'font[color]')&&n.attributes.length===1&&/^\d{1,8}$/.test(n.textContent)&&!n.children.length&&
+         /^(?:red|green|#[0-9a-f]{6})$/i.test(n.getAttribute('color')))return true;
+      return is(n,'strong,b,span,i,em,s,strike,del')&&!n.attributes.length&&n.textContent.trim()&&
+        Array.from(n.querySelectorAll('*')).every(e=>is(e,'strong,b,span,i,em,s,strike,del')&&!e.attributes.length);
+    }
+    function run(start){
+      const parts=[];
+      for(let n=start;n&&!line(n)&&!is(n,'dl');n=n.nextSibling){
+        if(!simple(n)||parts.length>=32)return;
+        parts.push(n);
+      }
+      if(parts.length&&text(parts).length<=1800)return parts;
+    }
+    // Une série de tours ou des pertes parallèles appartiennent à la ligne
+    // annoncée. Aucune autre phrase ne rejoint l’effet par simple proximité.
+    function continuation(parts,patterns){
+      for(const pattern of patterns){
+        const br=parts.at(-1).nextSibling;
+        if(!line(br)||br.attributes.length)return false;
+        const lineParts=run(br.nextSibling);
+        if(!lineParts||!pattern.test(text(lineParts)))return false;
+        parts.push(br,...lineParts);
+      }
+      return true;
+    }
+    const rows=[],marked=!plainEmphasis(first);
+    let cursor=first,last,source=false;
+    while(rows.length<60){
+      if(marked&&crossed(cursor)){
+        const bar=cursor.firstChild;
+        const tag=cursor.nextSibling;
+        const used=abilityText(tag,/^\[utilisée?\]$/iu)&&!rawProtected?.has(tag)&&line(tag.nextSibling);
+        if(!bullet(bar.firstChild)||bar.childNodes.length!==3||bar.children.length!==1||!oldDescription(bar.children[0],bar.lastChild)||
+           bar.children[0].children.length||!used&&!line(tag)||!simple(cursor))return;
+        rows.push(used?{parts:[cursor,tag],used:true}:{parts:[cursor],unknown:true});
+        last=used?tag:cursor;cursor=step(last);continue;
+      }
+      if(marked?!bullet(cursor):!plainEmphasis(cursor))break;
+      const head=marked?cursor.nextSibling:cursor;
+      // Une puce HTML peut avoir conservé son étoile de liste.
+      if(legacyPlainItem(head)&&head.childNodes.length===2&&oldDescription(head.firstChild,head.lastChild)&&
+         !head.firstChild.children.length&&(!head.nextSibling||line(head.nextSibling))){
+        rows.push({native:head});last=head;cursor=step(last);continue;
+      }
+      const full=crossed(head),title=full?head.firstChild.firstChild:head;
+      if(!is(title,'em,i')||title.attributes.length||!title.textContent.trim()||title.textContent.length>180)return;
+      const parts=run(head);
+      if(!parts)return;
+      const content=text(parts),rest=content.slice(title.textContent.trim().length).trim();
+      const whole=title.childNodes.length===1&&crossed(title.firstChild)&&/^(?:\[appliquée?\]|\{(?:appliquée?|dissipée?)\})$/iu.test(rest);
+      const colon=/:\s*$/.test(title.textContent),origin=oldEquipment.test(rest);
+      if(!whole&&(title.children.length||!colon&&!rest.startsWith(':')&&!origin))return;
+      if(origin)source=true;
+      const body=rest.replace(oldEquipment,'').replace(/^:\s*/,'').trim();
+      if(!body&&!whole){
+        const next=step(parts.at(-1)),heading=detailBlock(next);
+        if(heading&&/^(?:spoiler|effet)$/i.test(trim(heading.textContent))){
+          parts.push(...range(parts.at(-1).nextSibling,next));
+        }else if(!continuation(parts,[/^-?\s*:\s*\S.+$/u])||!parts.some(suit))return;
+        if(abilityText(step(parts.at(-1)),/^\[dispara[iî]t si l['’]arlequin est k\.?o\.?\]$/i)&&
+           !continuation(parts,[/^\[dispara[iî]t si l['’]arlequin est k\.?o\.?\]$/i]))return;
+      }else if(/^tour 1\s*:\s*invoque\b/i.test(body)&&/deck d['’]invocation/i.test(title.textContent)){
+        if(!continuation(parts,[2,3,4].map(i=>new RegExp('^Tour '+i+' *: *invoque .+$','i')).concat(
+          /^\d{1,2} [\p{L} -]{1,36} maximum en même temps\.(?: Les invocations disparaissent si l['’]Arlequin est K\.O\.\)?)?$/iu)))return;
+      }else if(/enlèvent\s*:\s*$/i.test(body)){
+        if(!continuation(parts,['vitalité','vitesse','dégâts'].map(k=>new RegExp('^- *[0-9]{1,8}/tour en '+k+' [(]max [0-9]{1,8}[)][.]$','i'))
+          .concat(/^De plus les effets des potions .{1,140}\.$/i)))return;
+      }
+      // Garder le volet de partitions entier avec la ligne qui l'annonce.
+      // Les balises [break] littérales restent visibles et ne donnent aucun état.
+      const following=step(parts.at(-1)),heading=detailBlock(following);
+      if(marked&&/\bpartitions?\b/i.test(body)&&heading&&/^partitions?\s*:?$/i.test(heading.textContent.trim())){
+        parts.push(...range(parts.at(-1).nextSibling,following));
+      }
+      // Une valeur corrigée dans une partie de la phrase ne consomme pas
+      // toute la capacité. N’appliquer « utilisé » qu’à l’effet barré entier.
+      const suffix=/^\.?\s*(?:\[appliquée?\]|\{(?:appliquée?|utilisée?|bloquée?)\})$/i;
+      const prefix=head.nextSibling;
+      const struck=whole||full&&suffix.test(text(parts.slice(1)))||
+        (abilityText(prefix,colon?/^$/:/^:$/)||origin&&abilityText(prefix,oldEquipment)&&/:\s*$/.test(prefix.data))&&
+        crossed(prefix.nextSibling)&&suffix.test(text(parts.slice(3)));
+      const flags=legacyStateFlags(content);
+      if(struck&&/\{bloquée?\}$/i.test(content))rows.push({parts,blocked:true});
+      else if(struck&&/(?:\[appliquée?\]|\{(?:appliquée?|utilisée?)\})$/i.test(content))rows.push({parts,used:true});
+      else rows.push({parts,...flags});
+      last=parts.at(-1);cursor=step(last);
+      if(last===following&&heading&&abilityText(cursor,/^\[break\]\s*\*$/i)){
+        const name=cursor.nextSibling,desc=name?.nextSibling;
+        if(!plainEmphasis(name)||!oldDescription(name,desc)||!abilityText(desc,/^:\s*[^\[\]\n]{1,600}\[\/break\]$/iu)||
+           !line(desc.nextSibling)||![cursor,name,desc].every(simple)||rows.length>=60)return;
+        rows.push({parts:[cursor,name,desc],unknown:true});
+        last=desc;cursor=step(last);
+      }
+    }
+    // Sans puce, exiger la borne d’une fiche barrée ou le nom d’un
+    // équipement et une seconde capacité. Une phrase isolée reste intacte.
+    if(!marked&&!is(cursor,'span,div.combat-vaincu')&&!(source&&rows.length>=2))return;
+    if(rows.length&&endOfOldPowers(cursor))return {label,last,rows};
+  }

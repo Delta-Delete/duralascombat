@@ -1,7 +1,35 @@
+  // Un ancien duel peut n'avoir ni classe de séparation ni titre « Combat ».
+  // Pour ce seul format, recouper les deux identités du titre, l'ordre des
+  // camps et la fiche déjà lisible en face avant de normaliser le nom libre.
+  function underlinedDuel(root){
+    if(!root.querySelector('u')||!archiveContext(root))return;
+    const visible=n=>visibleMarker(n,root)&&!n.closest('li,ul,ol');
+    const dividers=Array.from(root.querySelectorAll('div[style],center[style]'))
+      .filter(n=>inlineRule(n)&&simpleRule(n)&&visible(n));
+    if(dividers.length!==1)return;
+    const sep=dividers[0],block=sep.parentElement;
+    const heads=Array.from(block.children).filter(n=>is(n,vital)&&visible(n));
+    if(heads.length!==2)return;
+    const [left,right]=heads;
+    const names=heads.map(n=>n.previousElementSibling);
+    if(!names.every(visible)||!(left.compareDocumentPosition(sep)&4)||!(sep.compareDocumentPosition(names[1])&4))return;
+    const titles=Array.from(block.children).filter(n=>is(n,'.titre')&&visible(n));
+    if(titles.length!==1||!(titles[0].compareDocumentPosition(names[0])&4))return;
+    const sides=duelTitleNames(titles[0]);
+    if(sides.length!==2||sides[0]===sides[1]||sides.some((s,i)=>s!==key(names[i].textContent)))return;
+    const index=names.findIndex(n=>is(n,'strong')&&!n.attributes.length);
+    if(index<0)return;
+    const other=legacyTriplet(heads[1-index]);
+    if(!other||!range(other.name,other.last).every(n=>n.nodeType!==1||visible(n)))return;
+    return heads[index];
+  }
+
   // Réparer les anciens libellés seulement si un triplet complet dans le
   // même parent établit les limites. Aucun nombre n'est lu dans la prose.
   function normalizeArchiveFields(root){
-    if(!root.querySelector('span.bestiaire-nom,u')||!archiveProof(root))return;
+    if(!root.querySelector('span.bestiaire-nom,u'))return;
+    const known=archiveProof(root),isolated=!known&&underlinedDuel(root);
+    if(!known&&!isolated)return;
     const label=(n,re)=>n&&is(n,'u,'+header)&&!n.children.length&&re.test(trim(n.textContent))&&
       (!is(n,'u')||!n.attributes.length)&&active(n)&&!concealed(n,root);
     const colon=n=>n.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(n.nextSibling.data);
@@ -10,7 +38,7 @@
       copy.className=cls;copy.textContent=n.textContent;
       saveRepair(root,()=>copy.replaceWith(n));n.replaceWith(copy);
     }
-    for(const hp of Array.from(root.querySelectorAll(vital))){
+    for(const hp of isolated?[isolated]:Array.from(root.querySelectorAll(vital))){
       const name=hp.previousElementSibling;
       if(!active(hp)||!newFormatAllowed(hp)||concealed(hp,root)||hp.closest('li,ul,ol')||
          !name||!active(name)||!colon(name)||name.nextSibling.nextSibling!==hp||!name.textContent.trim()||
@@ -33,6 +61,8 @@
          stat(damage)!=='dégâts'||[speed,damage].some(n=>!active(n)||concealed(n,root)||!/\d/.test(n.textContent)))continue;
       const old=is(sl,'u')&&is(dl,'u');
       if(!old&&(is(sl,'u')||is(dl,'u')||!aura&&!span))continue;
+      if(isolated&&(!old||aura||!line(name.previousSibling)||
+        [hp,speed,damage].some(n=>n.children.length||integer(n.textContent)===null&&!(n===hp&&ko(n.textContent)))))continue;
       if(span||unnamed&&old)replace(name,'strong',span?'bestiaire-nom':'personnage');
       if(aura)replace(aura,'span','bestiaire-champ');
       if(old){replace(sl,'span','bestiaire-champ');replace(dl,'span','bestiaire-champ');}

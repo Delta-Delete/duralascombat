@@ -1,9 +1,16 @@
   // La découverte et la lecture doivent accepter la même palette.
   const archiveColors={
-    'vitalité':new Set(['green','#009900','#00cc00','#006600','#336600','#008000']),
-    'vitesse':new Set(['orange','#ffcc00','#ff9933','#cc6600','#ffd700']),
+    'vitalité':new Set(['green','#003300','#009900','#00cc00','#006600','#336600','#008000']),
+    'vitesse':new Set(['orange','#ff9900','#ffcc00','#ff9933','#cc6600','#ffd700']),
     'dégâts':new Set(['red','#ff0000','#ff3300','#cc0000'])
   };
+  // Un ancien modèle n’utilisait aucune balise pour le titre.
+  const textDuelTitle=/^début du combat\s+([^<>:\[\]\n]{1,70})\s+vs\s+([^<>:\[\]\n]{1,70})$/i;
+  function textDuelStart(n){
+    return n?.nodeType===3&&n.parentElement?.localName==='div'&&n===n.parentNode.firstChild&&
+      !rawProtected?.has(n)&&!n.parentNode.closest(excluded)&&!displayHidden(n.parentNode)&&
+      n.nextSibling?.localName==='br'&&textDuelTitle.test(n.data.trim());
+  }
   function captureMarkers(root,allowed){
     const title=Array.from(root.querySelectorAll('div[align="center"]')).some(n=>allowed(n)&&
       n.firstChild?.nodeType===3&&/^\s*\[CAPTURE\]/i.test(n.firstChild.data)&&n.firstChild.data.length<=200);
@@ -36,8 +43,8 @@
        contient('strong.dégâts,span.dégâts,strong.absorption,span.absorption,strong.soin,span.soin,strong.soins,span.soins'))return true;
     // Les anciennes archives écrivaient parfois les PV en couleur.
     if(contient('font[color]',n=>archiveColors['vitalité'].has(n.getAttribute('color').toLowerCase())&&/^\s*\d/.test(n.textContent))&&
-       contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
-         /\b(?:combat|duel|capture|jcj|tour\s*\d+|t\.?\s*\d+|vs|versus|pnj|entraînement)\b/i.test(n.textContent))&&
-       /vitesse\s*:/i.test(post.textContent)&&/dégâts?\s*:/i.test(post.textContent))return true;
+       (contient(archiveTitleSelector,n=>visibleMarker(n,post)&&
+         /\b(?:combat|duel|capture|jcj|tour\s*\d+|t\.?\s*\d+|vs|versus|pnj|entraînement)\b/i.test(n.textContent))||textDuelStart(post.firstChild)||textDuelStart(post.firstChild?.firstChild))&&
+       /vitess?e\s*[:;]/i.test(post.textContent)&&/dég[aâ]ts?\s*[:;]/i.test(post.textContent))return true;
     return captureCandidate(post);
   }

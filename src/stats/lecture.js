@@ -32,6 +32,16 @@
   }
   function readField(val,label,kind,fiche=false){
     const after=notes(val);
+    // Certaines archives utilisent le nom inversé de la classe du bonus.
+    // Ne rattacher qu'une variation chiffrée, fermée avant la ligne de vitesse.
+    if(!after.length&&kind==='vitalité'&&!fiche){
+      const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
+      if(open?.nodeType===3&&/^\s*\(\s*\+\s*$/.test(open.data)&&is(amount,'span.bonus-stat')&&
+         amount.attributes.length===1&&!amount.children.length&&/^\d{1,8}$/.test(amount.textContent)&&
+         end?.nodeType===3&&/^\s*\/\s*t(?:our)?\)\s*$/i.test(end.data)&&line(end.nextSibling)&&
+         is(step(end),header)&&trim(step(end).textContent)==='vitesse'&&stat(step(step(end)))==='vitesse'&&
+         visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+    }
     // Un ancien bonus par tour peut se terminer par une deuxième parenthèse.
     // Conserver les trois nœuds, seulement devant le libellé de dégâts.
     if(!after.length&&kind==='vitesse'&&!fiche){

@@ -1,4 +1,5 @@
   // @include abilities/archives.js
+  // @include abilities/anciennes.js
   // Ces variantes sont lues après un triplet valide en combat uniquement.
   // Un fragment de capacités ne constitue jamais une preuve de combat.
   function exposedContent(container,selector){
@@ -80,7 +81,7 @@
     return {label,last:first,none,list:first,ambiguousHeading,...continuation};
   }
   // Dans certaines archives, la même boîte contient le titre et sa liste.
-  // Une rubrique « Capture » finale peut suivre, sans devenir une capacité.
+  // Une rubrique « Capture » ou « Malus » finale peut suivre, sans devenir une capacité.
   function wrappedAbilities(box,prior){
     const heading=box.firstElementChild,root=box.closest('.postbody');
     if(!is(heading,header)||!/^capacités? spéciales?$/.test(trim(heading.textContent))||
@@ -90,19 +91,27 @@
     if(!is(list,'ul,ol')||list.attributes.length||unsafe([box])||
        !range(box.firstChild,heading).every(n=>n===heading||line(n)||blank(n)))return partial;
     const field=step(list);
-    let capture;
-    if(field){
+    let appendix;
+    if(field&&is(field,header)&&trim(field.textContent)==='malus'){
+      const value=step(field);
+      if(field.className!=='bestiaire-champ'||!combatDetail(field)||!is(value,'ul')||value.attributes.length||step(value)||
+         !abilityText(field.nextSibling,/^:$/)||field.nextSibling.nextSibling!==value||unsafe([value])||
+         !value.querySelector(liSelector)||!Array.from(value.childNodes).every(n=>neutralBreak(n)||
+          is(n,liSelector)&&n.attributes.length===1&&!displayHidden(n)&&n.textContent.trim()&&
+          !n.querySelector('ul,ol,li,.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,'+reservedZones)))return partial;
+      appendix=range(field,value);
+    }else if(field){
       const value=step(field);
       if(!is(field,header)||field.className!=='bestiaire-champ'||trim(field.textContent)!=='capture'||
          field.children.length||field.attributes.length!==1||!is(value,'span')||value.className!=='capture'||
          value.attributes.length!==1||value.children.length||!value.textContent.trim()||
          !visibleMarker(field,root)||!visibleMarker(value,root)||step(value)||
          !range(list,field).some(line)||!/^\s*:\s*$/.test(range(field,value).slice(1,-1).map(n=>n.textContent).join('')))return partial;
-      capture=range(field,value);
+      appendix=range(field,value);
     }
     const tail=readAbilityList(heading,list,trim(heading.textContent),{wrapped:true});
-    if(!tail||tail.none&&capture)return partial;
-    return {...tail,last:box,listWrapper:box,capture};
+    if(!tail||tail.none&&appendix)return partial;
+    return {...tail,last:box,listWrapper:box,appendix};
   }
   function abilities(label,prior,combat=false){
     if(combat&&is(label,'div.sans_br')&&label.attributes.length===1)return wrappedAbilities(label,prior);
@@ -211,6 +220,13 @@
         return {...old,...adjacentAbilities(label,old.last,true)};
       return old;
     }
+    // Les croix et les équipements peuvent porter un état explicite entre
+    // accolades. Lire la portée du texte barré avant d’aplatir ces lignes.
+    if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
+       (abilityText(first,/^:?\s*×$/u)||plainEmphasis(first)&&abilityText(first.nextSibling,oldEquipment))&&combatDetail(label)){
+      const equipped=markedOldPowers(label,first);
+      if(equipped)return equipped;
+    }
     const mixed=archiveMixedRows(label,first,title);
     if(mixed)return mixed;
     const explicitArchive=archiveExplicitRows(label,first,title);
@@ -219,11 +235,15 @@
     if(extendedArchive)return extendedArchive;
     const spoilerArchive=archiveSpoilerRows(label,first,title);
     if(spoilerArchive)return spoilerArchive;
-    // Ces deux variantes commencent par un nœud texte. Une liste ordinaire
-    // n'a pas besoin d'une nouvelle recherche dans le message entier.
-    if(combat&&!direct&&first?.nodeType===3&&abilityHeading(label)&&combatDetail(label)){
-      const grouped=repeatedArchiveRows(label,first)||starredArchiveRows(label,first);
-      if(grouped)return grouped;
+    if(combat&&!direct&&(first?.nodeType===3||plainEmphasis(first)||is(first,'span')&&is(first.firstChild,strike))&&combatDetail(label)){
+      if(first.nodeType===3&&abilityHeading(label)){
+        const grouped=repeatedArchiveRows(label,first)||starredArchiveRows(label,first);
+        if(grouped)return grouped;
+      }
+      if(/^capacités?(?: spéciales?)?$/.test(title)){
+        const legacy=oldPowerNote(label,first)||markedOldPowers(label,first);
+        if(legacy)return legacy;
+      }
     }
     if(legacyTag(first))
       return {last:prior,none:true,partial:true};

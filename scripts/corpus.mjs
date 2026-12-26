@@ -18,15 +18,15 @@ const batches = [
   { name: 'AUD003', size: 1465, fiches: 82,
     manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
     navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: '1ee7f195ebd319a45902bdd1b618bfa88cef9f8185173677bf9de2da5af58e34' },
+    expected: '8aa597ed87c804e4e1f1c73c8f1ad8815031266bf042b06a84268e7df6af5c68' },
   { name: 'AUD006', size: 221, fiches: 0,
     manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
     navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
-    expected: '6bf4ff2b3166d9b429767b403dde15426006b27caedaf5520b665846b3f5459a' },
+    expected: '69d87ca581c2a62a0912b7a7ba0b13b0091e96ef3711843c9a56c202e6eb2502' },
   { name: 'AUD008', size: 201, fiches: 0,
     manifest: '62db590eaa4c58ff2cdeaaa4c4f23c591b15b2c412d3a651297032da47b8ecf2',
     navigation: 'fd40646291dd74786aba475ce3311097b11bb1e26d528ab28a6f250d2ffd72fe',
-    expected: '52344167691fd63dfc9b5a76b8f4b283558ea4eea9c98fb353f800ac5628c05c' }
+    expected: '99258762c11b647e638be4e99a52c4a4b57759ce850934e665b72eb6c9c54509' }
 ];
 const manifest = readFileSync(join(folder, 'manifest.json'));
 const digest = sha(manifest);
@@ -91,6 +91,43 @@ const supplements = {
 const extra = supplements[batch.name];
 const snapshots = extra && new Map(verified('baselines/' + extra[0] + '.json', extra[1])
   .map(row => [row.postid, row.cards]));
+// Positions des seules nouvelles cartes validées sur les deux compléments.
+// Les indices commencent à zéro. Cette table de tests ne participe jamais
+// à la détection. L'empreinte complète couvre les nouvelles cartes aussi.
+const inserted = new Map([
+  // AUD-006
+  ...['p57988', 'p96950', 'p114199', 'p114722', 'p114745', 'p142230', 'p142421', 'p142557'].map(id => [id, [0]]),
+  ['p147911', [0]],
+  ...['p113449', 'p113760', 'p113780', 'p114152', 'p114279', 'p114744', 'p130918', 'p146886'].map(id => [id, [1]]),
+  ...['p146973', 'p147681'].map(id => [id, [1]]),
+  ['p110278', [1, 2]],
+  ...['p110058', 'p114470', 'p114471', 'p114511', 'p114727', 'p115881', 'p116042', 'p147575'].map(id => [id, [2]]),
+  ...['p147591', 'p147599'].map(id => [id, [2]]),
+  ['p96116', [2, 3, 5]],
+  ['p110055', [2, 5]],
+  ['p115559', [2, 7]],
+  ['p53793', [3, 9, 11]],
+  ['p114035', [5]],
+  ['p110277', [9]],
+  ...['p110373', 'p110685'].map(id => [id, [13]]),
+  // AUD-008
+  ...['p102017', 'p102095', 'p102114', 'p117251', 'p142108', 'p142153', 'p142443', 'p142580'].map(id => [id, [0]]),
+  ...['p142737', 'p142948'].map(id => [id, [0]]),
+  ...['p65072', 'p65398', 'p65483', 'p66364', 'p66556', 'p67482', 'p80673', 'p84705'].map(id => [id, [0, 1]]),
+  ...['p86809', 'p86828', 'p86896', 'p86897', 'p87285', 'p87840', 'p90244', 'p90347'].map(id => [id, [0, 1]]),
+  ...['p92044', 'p92112', 'p97897', 'p101434', 'p101513', 'p101631', 'p101684', 'p131027'].map(id => [id, [0, 1]]),
+  ...['p131700', 'p142619'].map(id => [id, [0, 1]]),
+  ...['p65668', 'p86256', 'p86555', 'p116751', 'p117179'].map(id => [id, [0, 1, 2]]),
+  ['p67723', [0, 1, 2, 3, 4]],
+  ...['p95150', 'p118103', 'p142926', 'p143896', 'p144127'].map(id => [id, [1]]),
+  ['p89484', [1, 4]],
+  ['p116545', [2]],
+  ...['p67251', 'p67253'].map(id => [id, [3, 4]])
+]);
+const duels = new Map([
+  ['p76915', ['100Vitesse120Dégâts19', '109Vitesse121Dégâts38']],
+  ['p77979', ['33Vitesse120Dégâts19', '90Vitesse121Dégâts38']]
+]);
 const text = item => item.text.replace(/^:\s*/, '');
 // Compléments contrôlés sur les originaux. Vérifier également l'ancienne
 // valeur pour qu'une autre occurrence ne puisse bénéficier de cette règle.
@@ -135,11 +172,20 @@ for (const row of rows) {
   }
   if (forum.skipped ? cards.length || teams.length || warnings.length : JSON.stringify(forum) !== JSON.stringify(isolated))
     fail('écart entre le lecteur et le pilote avec navigation');
+  if (duels.has(id)) {
+    const pair = duels.get(id);
+    if (cards.length !== 2 || cards[0].canonical !== 'mercenaire rabclaw' ||
+        cards[1].canonical !== 'lonann alhazred' || cards.some((c, i) => c.stats !== pair[i] || c.ko || c.retired))
+      fail('duel incomplet ou valeur différente');
+  }
   if (snapshots) {
     const prev = snapshots.get(id);
-    if (cards.length !== prev.length) fail('nombre de combattants modifié');
+    const slots = inserted.get(id) || [];
+    const retained = cards.filter((_, i) => !slots.includes(i));
+    if (cards.length !== prev.length + slots.length || retained.length !== prev.length)
+      fail('nombre de combattants ou position des ajouts modifiés');
     for (const [i, old] of prev.entries()) {
-      const now = cards[i];
+      const now = retained[i];
       if (!now || now.name !== old.name || now.ko !== old.ko ||
           now.stats !== old.stats || now.art !== (old.portrait || ''))
         fail('variation du combattant ' + (i + 1));
@@ -163,6 +209,7 @@ for (const row of rows) {
   }
   if (id === 'p155802' && cards.length) fail('intrusion dans la carte personnalisée');
   const partial = warnings.some(w => /partiel|non convertie/i.test(w));
+  if (partial !== (id === 'p89743')) fail('statut de lecture partielle inattendu');
   if (row.fiche) {
     total.fiches++;
     if (partial) total.partielsFiche++;

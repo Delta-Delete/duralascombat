@@ -4,8 +4,14 @@
     const snapshots=parents.map(p=>[p,Array.from(p.childNodes)]);
     saveRepair(root,()=>{for(const [p,nodes] of snapshots)p.replaceChildren(...nodes)});
   }
+  // @include legacy/duels-alternatifs.js
   function repairDuelForms(root){
-    if(!archiveContext(root)||!archiveProof(root)||!newFormatAllowed(root))return;
+    if(!archiveContext(root)||!newFormatAllowed(root))return;
+    if(!archiveProof(root)){
+      repairProfileDuel(root);
+      if(!archiveProof(root))return;
+    }
+    repairDuelPair(root);
     const valid=n=>visibleMarker(n,root)&&!n.closest('li,ul,ol')&&!unsafe([n]);
     const colon=n=>n?.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(n.nextSibling.data);
     const wrap=(n,cls)=>{
@@ -47,7 +53,7 @@
       // Le juge a repris la classe de la race pour les deux intitulés,
       // ou simplement utilisé du gras. Jamais de conversion d'un mot isolé.
       const legacy=n=>is(n,'span,strong')&&!n.children.length&&(
-        !n.attributes.length&&is(n,'strong')||n.attributes.length===1&&n.className===name.className&&name.classList.length===1);
+        !n.attributes.length&&is(n,'strong')||n.attributes.length===1&&n.className.toLowerCase()===name.className.toLowerCase()&&name.classList.length===1);
       if(!bareName(name)||!legacy(label)||!legacy(damageLabel))continue;
       const cap=step(damage);
       for(const n of [label,damageLabel,...(legacy(cap)&&/^capacités? spéciales?$/.test(trim(cap.textContent))&&valid(cap)?[cap]:[])]){

@@ -33,6 +33,12 @@ La [phase 5.8](../src/PHASE58.md) vérifie les [statuts et totaux](phase58-statu
 
 La [phase 5.9](../src/PHASE59.md) vérifie les [lots de l’atelier](phase59-lots.test.mjs), les [pages de l’annuaire](phase59-annuaire.test.mjs) et les [liens vers l’atelier](phase59-liens.test.mjs). Le [chargement local des deux outils](outils-staff.mjs) utilise des réponses simulées. Pour isoler cette phase, lancer `node --test tests/phase59-*.test.mjs`.
 
+## Anciens combats de la phase 5.10
+
+Lancer `node --test tests/phase510-*.test.mjs` après assemblage. Les quatre séries vérifient les [duels et libellés](phase510-duels.test.mjs), les [anciennes capacités](phase510-capacites.test.mjs), les [présentations natives](phase510-natifs.test.mjs) et les [tours avec listes ou effets imbriqués](phase510-tours.test.mjs). Elles sont aussi exécutées par `npm run check`.
+
+Le [bilan de la phase 5.10](../src/PHASE510.md) indique les limites de lecture. Dans le rejeu privé des deux compléments, la table `inserted` fixe les positions des nouvelles cartes par rapport aux références initiales. Le contrôle vérifie le nombre de cartes et chaque occurrence déjà présente en conservant son ordre. L’empreinte du rendu couvre toutes les positions. Aucun cas de test ne modifie les règles du forum.
+
 ## Corpus privé
 
 Codex conserve le ZIP de référence hors du dépôt public. Décompresser le dossier de référence AUD-003 à côté du clone, sans en exécuter les scripts. Avec Node.js 24 et les dépendances installées par `npm ci --ignore-scripts`, lancer ces commandes depuis la racine du clone.
