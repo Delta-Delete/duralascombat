@@ -30,7 +30,7 @@
         if(item.closest('ul,ol')?.parentElement!==card)continue;
         if(!is(item,liSelector)&&!legacyPlainItem(item))continue;
         const guard=item.closest('blockquote,q,code,pre,.quote,.quotecontent,.code,.codebox,.spoiler,.spoiler_content,.signature,.signature_div,[hidden],[inert],[data-fdc-ignore]');
-        if(guard&&card.contains(guard))continue;
+        if(displayHidden(item)||guard&&card.contains(guard))continue;
         if(item.hasAttribute('data-fdc-loot-item')||item.hasAttribute('data-fdc-legacy-state')||item.hasAttribute('data-fdc-legacy-note'))continue;
         const state=abilityState(item);
         if(!state||!decorate(item,'data-fdc-state',state))continue;

@@ -46,6 +46,8 @@
   // @include legacy/ciblage.js
   // @include legacy/listes-ciblees.js
   // @include legacy/renforts-cibles.js
+  // @include legacy/limites.js
+  // @include legacy/acteurs.js
   // @include legacy/arene.js
   // @include legacy/vaisseaux.js
   // @include core/message.js

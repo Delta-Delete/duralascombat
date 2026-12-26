@@ -12,6 +12,6 @@
     "test": "node --test --test-reporter=spec tests/*.test.mjs",
     "check": "node scripts/build.mjs --check && npm test",
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs"
+    "test:archives": "node --test --test-reporter=spec tests/archives*.test.mjs tests/audit-*.test.mjs tests/exceptions.test.mjs tests/notes.test.mjs"
   }
 }

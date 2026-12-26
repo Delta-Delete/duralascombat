@@ -8,6 +8,9 @@
       repairScopedDirectTail(root);
       repairArchivePack(root);
       repairArchiveGroups420(root);
+      normalizeArchiveFields(root);
+      repairWrappedAbilities(root);
+      repairArchiveActors(root);
       repairScopedPartialLists(root);
       repairCapture(root);
       repairArchiveExtras(root);
@@ -25,7 +28,7 @@
       if(n.closest(excluded)||concealed(n,root)&&!(root.hasAttribute('aria-label')&&n.matches('span.titre[hidden]')))return false;
       if(n.matches('.combat-séparation,.vitesse-equipe'))return true;
       if(opposition(n))return heads.length>=2&&simpleRule(n)&&versus(n.textContent);
-      if(n.matches('.titre'))return combatTitle.test(n.textContent)||(heads.length>=2&&dashedEncounter(n));
+      if(n.matches('.titre'))return combatTitle.test(n.textContent)||(heads.length>=2&&(dashedEncounter(n)||versusNames(n,root)));
       return n.textContent.length<128 && official.test(trim(n.textContent.split(':')[0]));
     })||heads.some(v=>{
       const name=v.previousElementSibling;
@@ -38,7 +41,7 @@
       (legacyTriplet(v)||bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v&&
       is(step(v),header)&&trim(step(v).textContent)==='vitesse'&&stat(step(step(v)))==='vitesse'&&
       is(step(step(step(v))),header)&&['dégâts','dégât','absorption','soin','soins'].includes(trim(step(step(step(v))).textContent))&&
-      ['dégâts','absorption'].includes(stat(step(step(step(step(v))))))));
+      ['dégâts','absorption','soin'].includes(stat(step(step(step(step(v))))))));
     const legacyEncounter=completeHeads.length>=2&&Array.from(root.querySelectorAll(legacyRule)).some(n=>
       active(n)&&is(n,'div')&&simpleRule(n)&&(!n.textContent.trim()||versus(n.textContent))&&
       completeHeads.some(v=>v.compareDocumentPosition(n)&4)&&completeHeads.some(v=>v.compareDocumentPosition(n)&2));

@@ -106,6 +106,7 @@
           health.val.after(value);
         }else if(field.kind==='vitesse'||field.kind==='dégâts')stats.append(field.label,reading(field));
         else if((field.kind==='absorption'&&!fields.some(f=>f.kind==='dégâts'))||(field.kind==='soin'&&!fields.some(f=>['dégâts','absorption'].includes(f.kind)))){
+          stats.dataset.fdcAction=field.kind;
           const value=reading(field),caption=doc.createElement('span');
           caption.className=field.kind==='soin'?'fdc-absorption-label fdc-soin-label':'fdc-absorption-label';caption.textContent=field.label.textContent.trim()+' ';
           const state=originals.get(wrap);
@@ -129,11 +130,21 @@
       else{
         const ul=list||doc.createElement('ul');
         if(loose)ul.append(...loose);
+        if(card.following){
+          const saved=originals.get(wrap).saved;
+          saved.push([ul,Array.from(ul.childNodes)]);
+          for(const extra of card.following){
+            const children=Array.from(extra.childNodes);
+            saved.push([extra,children]);
+            ul.append(...children);
+          }
+        }
         if(card.rows){
           const state=originals.get(wrap);
           state.extracted=[];
           if(list)state.saved.push([list,Array.from(list.childNodes)]);
           const items=card.rows.map(entry=>{
+            if(entry.native)return entry.native;
             const li=doc.createElement('li');
             if(entry.source){
               state.extracted.push(entry);

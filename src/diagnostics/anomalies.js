@@ -1,5 +1,5 @@
   function unconvertedFighters(root){
-    const guard='code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,.post-signature,.bestiaire-fiche,.fiche-personnage,.FdCBase,.FdCVahresh,.CV56,.dr56,.ny-carte-tcg,.ny-carte-front,.ny-carte-back,[hidden],[inert],[data-fdc],[data-fdc-ignore]';
+    const guard=reservedZones+',.FdCBase,.FdCVahresh,.CV56,.dr56,[hidden],[inert],[data-fdc],[data-fdc-ignore]';
     const found=[];
     function afterValue(value,kind){
       let end=readField(value,null,kind).end,n=step(end);
@@ -21,7 +21,7 @@
         if(!kind||!range(field,val).length||!/^\s*:\s*$/.test(range(field,val).slice(1,-1).map(n=>n.textContent).join('')))break;
         if(kind==='aura'&&labels.aura.test(caption)&&!speed&&!damage&&(/\d/.test(val.textContent)||/^(?:brisée|épuisée|dissipée|bloquée)$/i.test(val.textContent.trim()))){}
         else if(kind==='vitesse'&&caption==='vitesse'&&!speed&&!damage&&/\d/.test(val.textContent))speed=true;
-        else if((kind==='dégâts'&&/^(dégâts?|absorption|soins?)$/.test(caption)||kind==='absorption'&&caption==='absorption')&&speed&&!damage&&/\d/.test(val.textContent))damage=true;
+        else if((kind==='dégâts'&&/^(dégâts?|absorption|soins?)$/.test(caption)||kind==='absorption'&&caption==='absorption'||kind==='soin'&&/^soins?$/.test(caption))&&speed&&!damage&&/\d/.test(val.textContent))damage=true;
         else break;
         field=afterValue(val,kind);
       }

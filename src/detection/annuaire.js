@@ -1,46 +1,36 @@
-  // L'activation réservée aux fiches repose sur le dernier forum du fil d'Ariane.
-  function repertoireStats(){
-    const derniers=[];
-    for(const nav of document.querySelectorAll('span.nav')){
-      if(nav.closest('.postbody'))continue;
-      const forums=Array.from(nav.querySelectorAll('a.nav[href]')).map(a=>{
-        const u=new URL(a.getAttribute('href'),location.origin);
-        return u.origin===location.origin&&/^\/f(\d+)(?:p\d+)?(?:[-/]|$)/.exec(u.pathname)?.[1];
-      }).filter(Boolean);
-      if(forums.length)derniers.push(forums.at(-1));
-    }
-    return derniers.length>0&&derniers.every(id=>id==='332');
+  // Forumactif signale les annonces dans le répertoire. Un titre ordinaire
+  // ne contient que son lien, sans marque avant ou après, même dans le h2.
+  function entreeOrdinaire(lien){
+    const titre=lien.parentElement,bloc=titre?.parentElement;
+    const seul=(parent,enfant)=>Array.from(parent.childNodes).every(n=>
+      n===enfant||n.nodeType===8||n.nodeType===3&&!n.textContent.trim());
+    return !!(lien.textContent.trim()&&titre?.matches('h2.topic-title')&&bloc?.matches('div.topictitle')&&
+      seul(bloc,titre)&&seul(titre,lien));
   }
-  // Forumactif affiche IMPORTANT / CRIÉE PUBLIQUE dans le répertoire, pas dans
-  // le sujet lui-même. Une classification absente ou ambiguë ne doit rien activer.
   async function ficheOrdinaire(signal){
-    const sujet=/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(location.pathname)?.[1];
+    const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+    const sujet=idSujet(location.pathname);
     if(!sujet)return false;
-    const initial='/f332-fiche-de-statistiques',visites=new Set(),aLire=[initial];
-    const idSujet=a=>{
-      const u=new URL(a.getAttribute('href'),location.origin);
-      return u.origin===location.origin&&/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(u.pathname)?.[1];
-    };
-    while(aLire.length&&visites.size<12){
-      const chemin=aLire.shift();if(visites.has(chemin))continue;
-      visites.add(chemin);
+    // Le Set ordonné inclut les pages suivantes découvertes au fil de la lecture.
+    // Le délai du pilote porte sur l'ensemble des pages, sans requêtes parallèles.
+    const maximum=16,pages=new Set(['/f332-fiche-de-statistiques']);
+    let incomplet=false;
+    for(const chemin of pages){
+      if(signal.aborted)return false;
       const r=await fetch(chemin,{credentials:'same-origin',cache:'no-store',signal,redirect:'error'});
       if(!r.ok)return false;
       const page=new DOMParser().parseFromString(await r.text(),'text/html');
       const liens=Array.from(page.querySelectorAll('a.topictitle[href]'));
-      if(!liens.length)return false;
-      const matches=liens.filter(a=>idSujet(a)===sujet);
-      if(matches.length){
-        if(matches.length!==1)return false;
-        const a=matches[0],titre=a.parentElement,bloc=titre?.parentElement;
-        return !!(titre?.matches('h2.topic-title')&&bloc?.matches('div.topictitle')&&
-          Array.from(bloc.childNodes).every(n=>n===titre||n.nodeType===8||n.nodeType===3&&!n.textContent.trim()));
-      }
-      for(const a of page.querySelectorAll('a[href]')){
-        const u=new URL(a.getAttribute('href'),location.origin);
-        if(u.origin===location.origin&&/^\/f332(?:p\d+)?-fiche-de-statistiques$/.test(u.pathname)&&
-           !visites.has(u.pathname)&&!aLire.includes(u.pathname))aLire.push(u.pathname);
+      if(!liens.length||signal.aborted)return false;
+      const trouves=liens.filter(lien=>idSujet(cheminInterne(lien))===sujet);
+      if(trouves.length)return trouves.length===1&&entreeOrdinaire(trouves[0]);
+      for(const lien of page.querySelectorAll('a[href]')){
+        const suite=cheminInterne(lien);
+        if(!/^\/f332p[1-9]\d*-fiche-de-statistiques$/.test(suite)||pages.has(suite))continue;
+        if(pages.size===maximum){incomplet=true;break}
+        pages.add(suite);
       }
     }
+    if(incomplet)console.warn('Dùralas • répertoire incomplet après '+maximum+' pages. Affichage original conservé.');
     return false;
   }

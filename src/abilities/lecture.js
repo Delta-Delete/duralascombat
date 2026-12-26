@@ -1,9 +1,34 @@
   // Ces variantes sont lues après un triplet valide en combat uniquement.
   // Un fragment de capacités ne constitue jamais une preuve de combat.
+  function exposedContent(container,selector){
+    return Array.from(container.querySelectorAll(selector)).filter(n=>!n.closest(reservedZones));
+  }
   function combatDetail(label){
     const root=label.closest('.postbody');
     return archiveContext(root,true)&&active(label)&&!concealed(label,root)&&newFormatAllowed(label)&&
       !label.children.length&&label.attributes.length===1;
+  }
+  // Un même libellé peut introduire plusieurs UL. Seules les listes natives
+  // consécutives rejoignent la carte. Ni une note, ni un spoiler ne sont franchis.
+  function adjacentAbilities(label,list){
+    const following=[],first=step(list);
+    if(!is(first,'ul,ol,dl.codebox.spoiler,'+liSelector)||!combatDetail(label))return {};
+    const native=n=>is(n,liSelector)&&!displayHidden(n)&&n.textContent.trim()&&
+      !n.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,'+reservedZones);
+    const plain=n=>is(n,'ul')&&!n.attributes.length&&n.children.length&&
+      Array.from(n.childNodes).every(v=>is(v,'br')||v.nodeType===3&&!v.data.trim()||native(v))&&!unsafe([n]);
+    let cursor=first;
+    if(plain(list)){
+      while(following.length<60&&plain(cursor)){
+        following.push(cursor);
+        cursor=step(cursor);
+      }
+    }
+    // Une ligne laissée à part reste visible et son statut n'est jamais modifié.
+    for(let i=0;i<8&&is(cursor,'dl.codebox.spoiler');i++)cursor=step(cursor);
+    const partial=cursor?.nodeType===1&&!displayHidden(cursor)&&(is(cursor,liSelector)||
+      is(cursor,'ul,ol')&&Array.from(cursor.children).some(n=>is(n,liSelector)&&!displayHidden(n)));
+    return following.length?{following,last:following.at(-1),partial}:{partial};
   }
   function abilities(label,prior,combat=false){
     // Des invocations de tournoi enchaînent directement dégâts et capacités.
@@ -50,7 +75,8 @@
     if(duplicates&&(!first||!is(first,'ul,ol,li')&&!marker(first.textContent)))return;
     if(duplicates)duplicateLabels.set(label,duplicates);
     if(!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&
-       exactTurn(label.closest('.postbody'),'finAvantFiche',true)&&
+       (exactTurn(label.closest('.postbody'),'finAvantFiche',true)||
+         combat&&bareName(first)&&line(first.previousSibling)&&!!legacyTriplet(step(first))&&combatDetail(label))&&
        bareName(first)&&stat(step(first))==='vitalité'&&range(label,first).slice(1,-1).every(n=>blank(n)||line(n)))
       return {last:first.previousSibling,none:true};
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&(!first.nextSibling||line(first.nextSibling))){
@@ -58,6 +84,22 @@
       const merc=/^\/?\s*\(?n['’]utilise pas de dé\)?[.]?$/i.test(value);
       const ice=/^Disparaît si l['’]Abyssal est K\.?O\.?[.]?$/i.test(value);
       if((merc||ice)&&combatDetail(label))return {label,last:first,rows:[{text:value,note:true}],none:false};
+    }
+    if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&
+       line(first.nextSibling)&&combatDetail(label)){
+      const val=first.data.trim().replace(/^:\s*/,'');
+      const next=step(first);
+      if((val==='.'||val==='/['||val==='/.')&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
+        return {last:first,none:true};
+      if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&
+         !next.children.length&&trim(next.textContent)==='spécialisation'&&active(next)){
+        const t=next.nextSibling;
+        if(t?.nodeType===3&&/^\s*:\s*Maîtrise parfaite\s*:\s*\S/i.test(t.data)&&line(t.nextSibling))
+          return {label,last:t,rows:[{text:val,note:true},{parts:[next.cloneNode(true),t.cloneNode(true)],unknown:true}],none:false};
+      }
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&next?.nodeType===3&&
+         /^Vitesse\s*:\s*attaque deux fois sur [^<>\n]{1,70}[.]?$/i.test(next.data.trim())&&(!next.nextSibling||line(next.nextSibling)))
+        return {label,last:next,rows:[{text:val,note:true},{text:next.data.trim(),unknown:true}],none:false};
     }
     if(!first)return {last:label.nextSibling&&blank(label.nextSibling)?label.nextSibling:label,none:true};
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&is(first,'strong.entomothrope')&&first.attributes.length===1&&!first.children.length&&
@@ -135,10 +177,11 @@
       const hasMedia=first.querySelector('img,svg,video,audio,a,button,object,iframe,[role],[title],[aria-label],[style],i[class]');
       const none=!hasMedia&&(!first.textContent.trim() || (items.length===1&&marker(first.textContent)));
       if(!none && (!items.length||(!items.some(el=>el.matches(liSelector))&&title!=='bonus'&&!items.every(el=>!el.attributes.length&&el.textContent.trim()&&!el.querySelector('ul,ol,li,blockquote,q,code,pre,.spoiler,.bestiaire-champ,.vitalité,.vitesse,.dégâts')))))return;
-      if(first.querySelector('.combat-séparation,.bestiaire-séparation,.titre2,.titrerace')||
-        Array.from(first.querySelectorAll(vital)).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v)||
-        [vital,fast,'strong.dégâts,span.dégâts'].every(q=>Array.from(first.querySelectorAll(q)).some(v=>/\d/.test(v.textContent))))return;
-      return {label,last:first,none,list:first,ambiguousHeading};
+      if(exposedContent(first,'.combat-séparation,.bestiaire-séparation,.titre2,.titrerace').length||
+        exposedContent(first,vital).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v)||
+        [vital,fast,'strong.dégâts,span.dégâts'].every(q=>exposedContent(first,q).some(v=>/\d/.test(v.textContent))))return;
+      const continuation=combat&&!none&&title!=='bonus'?adjacentAbilities(label,first):{};
+      return {label,last:first,none,list:first,ambiguousHeading,...continuation};
     }
     if(is(first,liSelector)||legacyPlainItem(first)){
       const simple=n=>is(n,liSelector)||legacyPlainItem(n);
@@ -148,9 +191,10 @@
       if(blockedActor(first))return {last:prior,none:true,partial:true};
       while(simple(step(last))&&!blockedActor(step(last)))last=step(last);
       const loose=range(first,last);
-      if(loose.some(n=>n.nodeType===1 && (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre2,.titrerace') || (n.querySelector(vital)&&n.querySelector(fast)))))return;
+      if(loose.some(n=>n.nodeType===1&&(exposedContent(n,'.combat-séparation,.bestiaire-séparation,.titre2,.titrerace').length||
+         exposedContent(n,vital).length&&exposedContent(n,fast).length)))return;
       if(direct&&loose.some(n=>is(n,liSelector)&&(!n.textContent.trim()||
-         n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,li,.titre,blockquote,code'))))return;
+         exposedContent(n,'.bestiaire-champ,.vitalité,.vitesse,.dégâts,li,.titre').length)))return;
       const end=step(last);
       if(is(end,'em,i')&&!end.attributes.length&&end.querySelector(liSelector)&&
          Array.from(end.childNodes).every(n=>is(n,liSelector)||line(n)||blank(n))&&

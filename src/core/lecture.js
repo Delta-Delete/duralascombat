@@ -1,4 +1,13 @@
-  function enhancePost(root,{fiche=false}={}){
+  // Une seule lecture du fil d'Ariane par message, même sur les longs tours.
+  // Une prévisualisation ultérieure peut appartenir à un autre forum.
+  let currentForums;
+  function enhancePost(root,options){
+    const previous=currentForums;
+    currentForums={document:root.ownerDocument,paths:filsAriane(root.ownerDocument)};
+    try{return readPost(root,options)}
+    finally{currentForums=previous}
+  }
+  function readPost(root,{fiche=false}={}){
     const count=enhancePostEstablished(root,{fiche});
     if(count||fiche||!root.matches('.postbody')||root.closest(excluded))return count;
     if(repairs.has(root))restore(root);

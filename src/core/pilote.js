@@ -15,7 +15,9 @@
     return;
   }
   script.duralasStart=async function(base,revision){
-    if(enCours||!autorise()||!candidat())return false;
+    if(enCours)return false;
+    const type=typePage(),fiche=type==='fiche',cheminInitial=location.pathname;
+    if(!type||!candidat(fiche))return false;
     enCours=true;
     let style,hud,controleur,delai;
     const visites=[];
@@ -23,7 +25,6 @@
       const racine=https(base);
       verifier(!/[?#]/.test(base)&&racine.pathname.endsWith('/'));
       verifier(typeof revision==='string'&&/^[A-Za-z0-9._-]{1,80}$/.test(revision));
-      const fiche=repertoireStats();
       if(fiche){
         controleur=new AbortController();
         delai=setTimeout(()=>controleur.abort(),6500);
@@ -48,7 +49,7 @@
       verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
       const portraits=lireRegistre(registre,racine,revision);
       // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
-      if(!autorise())return false;
+      if(location.pathname!==cheminInitial||typePage()!==type)return false;
       hud=moteur(portraits,registre.opacity);
       style=document.createElement('style');
       style.setAttribute('data-duralas-pilote','2.6');

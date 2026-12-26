@@ -16,10 +16,15 @@
   }
   // Ne jamais additionner une valeur masquée, barrée ou construite avec
   // des nombres voisins (ancienne valeur + nouvelle valeur, exposant, etc.).
-  function concealed(n,root){
+  // À la lecture des statistiques uniquement, les fragments de citation,
+  // les spoilers et les valeurs rendues invisibles ne sont pas des nombres.
+  const invisibleStat=/(?:^|;)\s*(?:opacity\s*:\s*[+-]?(?:0+(?:\.0*)?|\.0+)%?|font-size\s*:\s*(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?)\s*(?:!\s*important\s*)?(?:;|$)/i;
+  function concealed(n,root,statValue=false){
     for(let p=n;p&&p!==root;p=p.parentElement){
+      const style=p.getAttribute?.('style')||'';
+      if(statValue&&(is(p,reservedZones)||invisibleStat.test(style)))return true;
       if(is(p,'[hidden],[inert],[aria-hidden="true"]')||
-         /(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|line-through)/i.test(p.getAttribute?.('style')||''))return true;
+         /(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|line-through)/i.test(style))return true;
     }
     return false;
   }
@@ -32,7 +37,7 @@
         n.nodeType===1&&!(is(n,'.fdc-ward')&&!n.childNodes.length));
       // Des entités comme &nbsp; peuvent partager le nombre en plusieurs nœuds texte.
       if(parts.every(n=>n.nodeType===3))return true;
-      if(parts.length!==1||!is(parts[0],'strong,span,font,b,i,em,u,small')||concealed(parts[0],layer))return false;
+      if(parts.length!==1||!is(parts[0],'strong,span,font,b,i,em,u,small')||concealed(parts[0],layer,true))return false;
       layer=parts[0];
     }
     return true;
@@ -91,7 +96,9 @@
       const name=n.querySelector('.fdc-head > strong');
       if(!speed||!name){uncertain='fiche';break}
       const s=speed.textContent.trim(),out=n.dataset.ko==='1',v=integer(s);
-      if(concealed(speed,state.root)||concealed(name,n))uncertain='modificateur';
+      const hp=n.querySelector('.fdc-head > .fdc-stats > .vitalité');
+      if(concealed(speed,state.root,true)||concealed(name,n,true))uncertain='modificateur';
+      else if(!hp||healthReading(hp).uncertain)uncertain='vitalité';
       else if(n.dataset.retired==='1')uncertain='retrait';
       else if(!out){
         if(v===null||!simpleSpeed(speed))uncertain='modificateur';

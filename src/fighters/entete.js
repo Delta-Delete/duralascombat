@@ -30,10 +30,8 @@
   }
   function newFormatAllowed(n,rendered=false){
     if(n?.nodeType!==1||n.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||!rendered&&n.closest('.FdCBase,.FdCVahresh'))return false;
-    for(const a of n.ownerDocument.querySelectorAll('.nav a[href],a.nav[href]')){
-      if(!a.closest('.postbody')&&/\/f(?:30[9]|31[0-7]|337)(?:[-/?#]|$)/.test(a.getAttribute('href')||''))return false;
-    }
-    return true;
+    const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
+    return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }
   // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
   function heading(hp,root,hunt){
@@ -54,6 +52,12 @@
        /^(?:blue|yellow|#0000ff|#ffff00)$/i.test(start.getAttribute('color'))&&/^\*+$/.test(start.textContent.trim())&&newFormatAllowed(start)&&
        bareName(start.previousElementSibling)&&start.previousElementSibling.nextSibling===start&&
        start.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(start.nextSibling.data)&&start.nextSibling.nextSibling===hp){
+      nameMark=start;name=start=start.previousElementSibling;
+    }
+    if(is(start,'i.icon.alt-sprst')&&!start.children.length&&!start.textContent.trim()&&start.attributes.length===2&&
+       /^\{créature superstitieuse\}$/i.test(start.getAttribute('title')||'')&&bareName(start.previousElementSibling)&&
+       range(start.previousElementSibling,start).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
+       start.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(start.nextSibling.data)&&start.nextSibling.nextSibling===hp&&newFormatAllowed(start)){
       nameMark=start;name=start=start.previousElementSibling;
     }
     // Dans certaines anciennes fiches le rôle est entre le nom et les PV.
@@ -98,6 +102,14 @@
     }
     if((!role&&!plain&&!colored&&!bareName(name))||name.closest(excluded))return;
     const crossed=start.parentElement;
+    if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&!crossed.parentElement.attributes.length&&
+       !crossed.parentElement.closest(strike)&&crossed.parentElement.children.length===1&&crossed.firstElementChild!==start&&
+       is(crossed.firstElementChild,'i.icon.archi-boss')&&crossed.firstElementChild.attributes.length===2&&
+       /^\{archi-boss\}$/i.test(crossed.firstElementChild.getAttribute('title')||'')&&!crossed.firstElementChild.children.length&&
+       crossed.firstElementChild.nextElementSibling===start&&range(crossed.firstElementChild,start).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
+       crossed.querySelector(fast)&&newFormatAllowed(name)){
+      const down=out||zeroEffect.test(effective(hp));return {start:crossed.firstElementChild,end,name,out:down,retired:!down,role,parents,crossed,nameMark:crossed.firstElementChild};
+    }
     if(is(crossed,strike)&&is(crossed.parentElement,'span')&&!crossed.attributes.length&&
        !crossed.parentElement.attributes.length&&crossed.parentElement!==root&&
        !crossed.parentElement.closest(strike)&&crossed.firstElementChild===start&&
@@ -105,7 +117,7 @@
        Array.from(crossed.parentElement.childNodes).every(n=>n===crossed||blank(n))&&
        crossed.querySelector(fast)){
       const down=out||zeroEffect.test(effective(hp));
-      return {start,end,name,out:down,retired:!down,role,parents,crossed};
+      return {start,end,name,out:down,retired:!down,role,parents,crossed,nameMark};
     }
     while(end.parentElement && end.parentElement!==root &&
       is(end.parentElement,'s,strike,del,span') &&

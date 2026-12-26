@@ -10,7 +10,7 @@
     const attested=Array.from(root.querySelectorAll('[data-fdc],.titre,.combat-séparation,.bestiaire-séparation,.vitesse-equipe')).some(n=>
       originals.has(n)||active(n)&&!concealed(n,root)&&(!is(n,'.titre')||combatTitle.test(n.textContent)));
     if(attested)for(const hp of Array.from(root.querySelectorAll(vital))){
-      const card=readHealthOnly(root,hp,fiche);
+      const card=readHealthOnly(root,hp,fiche)||fallenInvocation(root,hp,fiche);
       if(card)build(card);
     }
     for(const card of root.querySelectorAll('[data-fdc]'))readProtections(card);
@@ -75,7 +75,7 @@
       sep.before(marker);marker.append(sep);
     }
     if(legacyPartial&&!fiche&&cards.length&&(incomplete(root)||Array.from(root.querySelectorAll(legacyRule)).some(n=>active(n)&&!ornaments.has(n)))&&
-       cards.some(c=>c.querySelector('.fdc-head > .fdc-stats > .vitesse')&&c.querySelector('.fdc-head > .fdc-stats > .dégâts,.fdc-head > .fdc-stats > .absorption'))){
+       cards.some(c=>c.querySelector('.fdc-head > .fdc-stats > .vitesse')&&c.querySelector('.fdc-head > .fdc-stats > .dégâts,.fdc-head > .fdc-stats > .absorption,.fdc-head > .fdc-stats > .soin,.fdc-head > .fdc-stats > .soins'))){
       partialArchives.add(root);
     }
     // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.

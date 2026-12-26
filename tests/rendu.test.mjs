@@ -4,9 +4,6 @@ import { preview } from './helpers.mjs';
 
 const { document, hud } = preview();
 
-// Ces témoins figent le résultat observé et non la règle souhaitée. À la correction
-// de chaque défaut, changer son assertion et retirer sa mention « Écart connu ».
-const known = '[Écart connu 4.20] ';
 const title = '<div class="titre">Combat</div><br>';
 const versus = '<div class="combat-séparation">Contre</div>';
 const cap = '<br><span class="bestiaire-champ">Capacités spéciales</span> : ';
@@ -56,7 +53,7 @@ describe('Zones protégées', () => {
     'div hidden', 'div inert', 'div aria-hidden="true"', 'div style="display:none"', 'div style="visibility:hidden"',
     ...['quote', 'quotecontent', 'codebox', 'spoiler', 'spoiler_content', 'signature', 'signature_div', 'sig',
       'post-signature', 'postprofile', 'profil', 'bestiaire-fiche', 'fiche-personnage', 'FdCBase',
-      'CV56', 'dr56', 'FdCVahresh'].map(css => 'div class="' + css + '"')
+      'CV56', 'dr56', 'FdCVahresh', 'ny-carte-tcg', 'ny-carte-front', 'ny-carte-back', 'blur'].map(css => 'div class="' + css + '"')
   ];
   for (const tag of wrappers) {
     const wrap = html => '<' + tag + '>' + html + '</' + tag.split(' ')[0] + '>';
@@ -65,18 +62,12 @@ describe('Zones protégées', () => {
     scenario(tag + ' • seuls les deux voisins sont traités', duel(alpha + wrap(gamma)), pair);
   }
 
-  for (const css of ['ny-carte-tcg', 'ny-carte-front', 'ny-carte-back', 'blur']) {
-    const wrap = html => '<div class="' + css + '">' + html + '</div>';
-    scenario(known + css + ' • deux fiches insérées dans un bloc protégé', wrap(duel()), pair, post => {
-      assert.equal(post.querySelectorAll('.' + css + ' [data-fdc]').length, 2);
-    });
-    scenario(known + css + ' • Gamma converti dans un bloc protégé', duel(alpha + wrap(gamma)),
-      ['alpha', 'gamma', 'beta'], post => {
-        assert.equal(post.querySelector('.' + css + ' [data-fdc]').dataset.personnage, 'gamma');
-      });
-  }
-  scenario(known + '« contre » dans un titre narratif déclenche une fiche',
-    title.replace('Combat', 'Le vaccin contre le rhume') + alpha, ['alpha']);
+  scenario('« contre » dans un titre narratif ne suffit pas',
+    title.replace('Combat', 'Le vaccin contre le rhume') + alpha + '<br>' + beta, []);
+  scenario('« contre » entre deux noms publiés confirme le combat',
+    title.replace('Combat', 'Alpha contre Beta') + alpha + '<br>' + beta, pair);
+  scenario('Un adversaire non identifié dans le titre ne suffit pas',
+    title.replace('Combat', 'Alpha contre Gamma') + alpha + '<br>' + beta, []);
 });
 
 describe('Marques du nom et fiches barrées', () => {
@@ -91,8 +82,13 @@ describe('Marques du nom et fiches barrées', () => {
       });
       for (const tag of ['s', 'strike', 'del']) {
         const crossed = '<span><' + tag + '>' + row + '</' + tag + '></span>';
-        scenario(known + label + ' • étoiles perdues avec ' + tag, duel(crossed), pair, post => {
-          assert.equal(post.querySelector(mark), null);
+        scenario(label + ' • étoiles conservées avec ' + tag, duel(crossed), pair, post => {
+          assert.equal(post.querySelectorAll(mark).length, 1);
+          assert.equal(post.querySelector(mark).textContent, stars);
+          assert.equal(post.querySelector(mark).getAttribute('color'), color);
+          const card = post.querySelector('[data-personnage="alpha"]');
+          assert.equal(card.dataset.ko === '1', hp !== '101');
+          assert.equal(card.dataset.retired === '1', hp === '101');
         });
       }
     }
@@ -108,21 +104,22 @@ describe('Balises imbriquées et contenu masqué', () => {
     const nested = ability('', '<em>Ruse</em> : ' + block);
     scenario(label + ' après la liste', duel(alpha + list(charge) + block), pair);
     for (const [form, body] of [['avec liste', list(charge + nested)], ['sans liste', cap + nested]]) {
-      scenario(known + label + ' dans une capacité • Alpha reste natif ' + form,
-        duel(alpha + body), ['beta'], post => {
-          assert.ok(post.textContent.includes('Alpha'));
-          assert.ok(post.textContent.includes('Gamma'));
+      scenario(label + ' dans une capacité • le contenu reste intact ' + form,
+        duel(alpha + body), pair, post => {
+          const card = post.querySelector('[data-personnage="alpha"]');
+          assert.ok(card.innerHTML.includes(block));
+          assert.ok(!card.querySelector('[data-fdc]'));
         });
     }
   }
-  for (const [attribute, value, block] of [
+  for (const [attribute, , block] of [
     ['data-fdc-title', '1', '<div class="titre" style="display:none">Combat caché</div>'],
     ['data-fdc-camp', '1', '<div class="titrerace" style="display:none">Caché</div>'],
     ['data-fdc-versus', '1', '<div class="combat-séparation" style="display:none">Vs</div>'],
     ['data-fdc-state', 'shield', list(charge + '<li class="capacité_spéciale imblocable" style="display:none">Charge cachée</li>')]
   ]) {
-    scenario(known + attribute + ' ajouté malgré display:none', duel(alpha + block), pair, post => {
-      assert.equal(post.querySelector('[style="display:none"]').getAttribute(attribute), value);
+    scenario(attribute + ' absent sous display:none', duel(alpha + block), pair, post => {
+      assert.equal(post.querySelector('[style="display:none"]').getAttribute(attribute), null);
     });
   }
 });
@@ -179,18 +176,42 @@ describe('Immunités des statistiques', () => {
 });
 
 describe('Statistiques de remplacement', () => {
-  for (const [name, css] of [['Absorption', 'absorption'], ['Absorption', 'dégâts'], ['Soin', 'dégâts'], ['Soins', 'soin']]) {
-    const unit = alpha.replace('Dégâts', name).replace('dégâts', css);
+  const action = (name, css) => alpha.replace('Dégâts', name).replace('dégâts', css);
+  const labels = post => Array.from(post.querySelectorAll('.fdc-values > span'), node => node.textContent);
+  for (const [name, css] of [
+    ['Absorption', 'absorption'], ['Absorption', 'dégâts'], ['Absorption de dégâts', 'dégâts'],
+    ['Soin', 'dégâts'], ['Soins', 'soin'], ['Soin', 'soin'], ['Soins', 'soins']
+  ]) {
+    const unit = action(name, css);
     const source = duel(unit, unit.replace('Alpha', 'Beta'));
-    if (css === 'soin') {
-      scenario(known + 'la combinaison Soins et classe soin reste native', source, []);
-      continue;
-    }
-    scenario(known + 'la légende indique Dégâts pour ' + name + ' en classe ' + css, source, pair, post => {
+    scenario(name + ' en classe ' + css + ' • deux actions et un seul libellé de légende', source, pair, post => {
       const values = post.querySelectorAll('.fdc-head .fdc-stats .' + css);
       assert.deepEqual(Array.from(values, node => node.textContent), [name + ' 20', name + ' 20']);
-      assert.equal(post.querySelector('.fdc-values .fdc-d').textContent, 'Dégâts');
+      assert.deepEqual(labels(post), ['Vitalité', 'Vitesse', name.startsWith('Soin') ? 'Soin' : 'Absorption']);
+      assert.equal(post.querySelector('.fdc-values .fdc-d'), null);
     });
+  }
+  scenario('Les trois actions restent distinctes dans un combat mixte',
+    duel(action('Absorption', 'dégâts') + '<br>' + gamma, action('Soins', 'soin').replace('Alpha', 'Beta')),
+    ['alpha', 'gamma', 'beta'], post => {
+      assert.deepEqual(labels(post), ['Vitalité', 'Vitesse', 'Dégâts', 'Absorption', 'Soin']);
+    });
+  for (const css of ['soin', 'soins']) {
+    scenario('Un soigneur à 0 PV est K.O. • ' + css,
+      duel(action('Soins', css).replace('101', '0')), pair, post => {
+        assert.equal(post.querySelector('[data-personnage="alpha"]').dataset.ko, '1');
+        assert.equal(post.querySelector('[data-personnage="beta"]').dataset.ko, undefined);
+      });
+  }
+  scenario('Une valeur de dégâts dans une capacité ne change pas la légende du soigneur',
+    duel(action('Soin', 'dégâts') + list(ability('', '<em>Riposte</em> : <strong class="dégâts">8</strong>')),
+      action('Soins', 'soins').replace('Alpha', 'Beta')), pair, post => {
+      assert.deepEqual(labels(post), ['Vitalité', 'Vitesse', 'Soin']);
+      assert.equal(post.querySelector('li .dégâts').textContent, '8');
+    });
+  for (const [label, css] of [['Dégâts', 'soin'], ['Soins', 'absorption'], ['Soins', 'soin vitesse']]) {
+    const unit = action(label, css);
+    scenario('Libellé ou classes incompatibles • ' + label + ' et ' + css, duel(unit, unit.replace('Alpha', 'Beta')), []);
   }
 });
 
@@ -225,10 +246,27 @@ describe('Butins sous la fiche', () => {
       assert.equal(post.querySelector('[data-fdc-loot]'), null);
     });
   }
-  scenario(known + 'gain sur la ligne suivante laissé hors du butin', under('<u>Butin</u><br>2 os'), pair, post => {
-    assert.equal(post.querySelector('[data-fdc-loot]').textContent, 'Butin');
-    assert.ok(post.textContent.includes('2 os'));
-  });
+  for (const html of ['2 os', 'x2 os dorés OU x1 défense de pachyderme', '2 <a href="/os">os</a>', '<s>2 os</s>']) {
+    scenario('Gain sur la ligne suivante • ' + html, under('<u>Butin</u><br>' + html), pair, post => {
+      const source = document.createElement('span');
+      source.innerHTML = html;
+      const body = post.querySelector('[data-fdc-loot] .fdc-loot-content');
+      assert.equal(body.textContent, source.textContent);
+      assert.deepEqual(Array.from(body.querySelectorAll('a, s'), n => n.outerHTML),
+        Array.from(source.querySelectorAll('a, s'), n => n.outerHTML));
+      if (html.includes(' OU ')) {
+        assert.equal(body.querySelectorAll('.fdc-loot-qty').length, 2);
+        assert.equal(body.querySelector('.fdc-loot-or').textContent.trim(), 'OU');
+      }
+      assert.equal(post.querySelector('[data-fdc-loot]').hasAttribute('data-solo'), false);
+    });
+  }
+  for (const html of ['Un autre récit', '2 jours plus tard', '3 tours', '<br>2 os', '<strong class="vitesse">2 os</strong>']) {
+    scenario('Ligne suivante non attribuée • ' + html, under('<u>Butin</u><br>' + html), pair, post => {
+      assert.equal(post.querySelector('[data-fdc-loot]').textContent, 'Butin');
+      assert.ok(post.innerHTML.includes(html));
+    });
+  }
 });
 
 describe('Position du butin et état de la capacité', () => {
@@ -238,19 +276,39 @@ describe('Position du butin et état de la capacité', () => {
       const text = label + ' 2 os OU 3 plumes';
       const reward = heading + ' 2 os OU 3 plumes';
       // Dans une liste mal fermée, le HTML des intitulés ambigus fait varier la lecture.
-      for (const [place, source, missed, state] of [
-        ['après la fiche', duel(alpha + '<br>' + reward + '<br>'), false, undefined],
-        ['li dédié', skills(ability('', reward)), ['i', 'em'].includes(tag), undefined],
-        ['après br', skills(ability('', '<em>Ruse</em> : +2<br>' + reward)), ['', 'i'].includes(tag), 'normal']
+      for (const [place, source, state] of [
+        ['après la fiche', duel(alpha + '<br>' + reward + '<br>'), undefined],
+        ['li dédié', skills(ability('', reward)), undefined],
+        ['après br', skills(ability('', '<em>Ruse</em> : +2<br>' + reward)), 'normal']
       ]) {
-        scenario((missed ? known : '') + place + ' • ' + heading, source, pair, post => {
+        scenario(place + ' • ' + heading, source, pair, post => {
           const loot = post.querySelectorAll('[data-fdc-loot]');
-          assert.equal(loot.length, missed ? 0 : 1);
-          assert.equal(post.querySelector('li')?.dataset.fdcState, missed ? 'normal' : state);
+          assert.equal(loot.length, 1);
+          assert.equal(post.querySelector('li')?.dataset.fdcState, state);
           assert.ok(post.textContent.includes(text), 'Le texte du gain doit rester lisible');
-          if (!missed) assert.equal(loot[0].textContent, text);
+          assert.equal(loot[0].textContent, text);
         });
       }
     }
   }
+  for (const body of [
+    '<em>Butin</em> : +2', '<i>Butin</i> : 3 dégâts', '<em>Butin</em> : le personnage esquive',
+    '<em>Ruse</em> : +2<br>Butin perdu dans la neige', '<i>Butin</i> : 2 tours',
+    '<em>Butin</em> : 2 adversaires', '<em>Butin</em> : 2 os<br>Effet de la capacité'
+  ]) {
+    scenario('Une capacité ambiguë conserve son état • ' + body, skills(ability('', body)), pair, post => {
+      assert.equal(post.querySelector('[data-fdc-loot]'), null);
+      assert.equal(post.querySelector('li').dataset.fdcState, 'normal');
+      assert.equal(post.querySelector('li').innerHTML, body);
+    });
+  }
+  scenario('Un état explicite du forum prime sur le titre Butin', skills(ability('bloquée', '<em>Butin</em> : 2 os')), pair, post => {
+    assert.equal(post.querySelector('[data-fdc-loot]'), null);
+    assert.equal(post.querySelector('li').dataset.fdcState, 'blocked');
+  });
+  scenario('Un lien de butin sous un titre souligné reste cliquable dans une puce',
+    skills(ability('', '<u>Butin ?</u> <a href="/os">Os</a>')), pair, post => {
+      assert.equal(post.querySelector('[data-fdc-loot] a').getAttribute('href'), '/os');
+      assert.equal(post.querySelector('li').dataset.fdcState, undefined);
+    });
 });

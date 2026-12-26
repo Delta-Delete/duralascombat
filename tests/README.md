@@ -19,12 +19,13 @@ Après une modification des [sources](../src/README.md), reconstruire le moteur 
 | rendu | Capacités, butins, immunités, citations, mises en forme et zones réservées |
 | exceptions | Inventaire des couples sujet/message et témoins synthétiques de compatibilité |
 | archives, archives-* et notes | Formes réduites des 113 tours, témoins voisins, deuxième lecture et restauration des nœuds |
+| audit-* | Fiches manquantes, capacités, listes séparées, captures, variations par tour et témoins négatifs |
 | profils | Recherche de chaque nom et alias, registre, liens avec les relevés, réglages d’opacité |
 | simulateur | Les exemples du sélecteur public, les Lames et les bascules entre affichages |
 | staff | Lanceur, configuration, indisponibilité du registre et écriture GitHub simulée |
 | site | Syntaxe du code distribué et conservation du moteur sous la révision 4.20 |
 
-Un test portant **écart 4.20** ou **écart connu 4.20** mesure un comportement déjà observé et à revoir. Le premier lot en distinguait 85. La phase 3 ajoute une vérification du lecteur final dans un annuaire fictif. Plusieurs tests peuvent décrire un seul problème. Pour les corriger, modifier ensemble le cas ciblé et la règle, retirer la mention d’écart et vérifier les témoins négatifs. Aucun test ignoré ou marqué TODO dans la base.
+La phase 1 comptait 85 témoins signalant des écarts. La phase 3 a ajouté le cas de deux profils hors combat. Après la [phase 4](../src/PHASE4.md), trois témoins de zéro PV isolé conservent le comportement antérieur dans l’attente d’une décision des arbitres. Un témoin « écart connu 4.20 » reproduit encore la valeur de réinitialisation 4.9.6 de l’outil de configuration. Ces quatre tests peuvent réussir sans trancher ces deux questions. Aucun test ignoré ou marqué TODO dans la base.
 
 Les 113 couples de [l’inventaire de référence](fixtures/exceptions-4.20.json) identifient les 43 sujets concernés, sans conserver le contenu des messages. La [revue des exceptions](../src/ARCHIVES.md) détaille les 14 reconnaissances par format et les 99 adresses encore nécessaires. Les tests injectent en particulier un triplet sans preuve de combat et un combat valide. Ils ne certifient pas l’affichage du HTML historique de chaque message. Pour ajouter une nouvelle exception, consigner le motif, un cas positif et au moins un sujet et un message voisins. Actualiser le contrôle d’inventaire avec le changement de règles, sans effacer l’historique.
 

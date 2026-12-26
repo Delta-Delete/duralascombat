@@ -238,7 +238,7 @@
     textarea output dialog portal title head`);
   const titres='.titre,.titre2,.titrerace';
   const classes=mots(`titre titre2 titrerace equipe combat-séparation vitesse-equipe bestiaire-séparation bestiaire-champ
-    vitalité vitesse dégâts aura absorption récompense all anti-bonus anti-malus Yeux-Juge
+    vitalité vitesse dégâts aura absorption soin soins récompense all anti-bonus anti-malus Yeux-Juge
     capacité_spéciale capacité_spéciale_active capacité-spéciale active inactive imblocable utilisée
     bloquée volée blocage exorcisme dérobade non_applicable non_réalisable
     humain elfe géant djöllfulin thérianthrope entomothrope stryge stryge-blanc stryge-noir vampire
@@ -577,7 +577,8 @@
   }
   const reasons={
     retrait:'Une fiche barrée conserve des points de vie. Vérifie sa participation.',
-    modificateur:'Une vitesse contient un modificateur ou une valeur non entière.',
+    modificateur:'Une vitesse est masquée, modifiée ou non entière.',
+    vitalité:'Une valeur de vitalité est masquée. Vérifie le statut du combattant.',
     limite:'La fin de ce groupe est incertaine.',
     groupe:'Aucun groupe de combattants identifiable.',
     fiche:'Une fiche est incomplète.',valeur:'La somme est trop élevée.'

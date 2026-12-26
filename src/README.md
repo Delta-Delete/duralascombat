@@ -1,6 +1,6 @@
 # Développer le HUD de combat
 
-La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
+La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. La [phase 3](ARCHIVES.md) introduit les premiers changements du moteur sur `develop`. La [phase 4](PHASE4.md) traite les exclusions, les fiches, les capacités et les vitesses. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
 
 ## Préparer une modification
 

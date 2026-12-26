@@ -69,8 +69,9 @@
     while(is(label,header)||hunt?.contains(label)&&label?.nodeType===3&&/^\s*(vitesse|dégâts?)\s*:\s*$/i.test(label.data)){
       const val=step(label),captionText=trim(label.textContent);let kind=stat(val);
       if((captionText==='aura exlatée'||captionText==='aura solaire'&&!fiche)&&!newFormatAllowed(label))return;
-      if(captionText==='absorption'&&kind==='dégâts')kind='absorption';
-      if(/^soins?$/.test(captionText)&&kind==='dégâts')kind='soin';
+      // D’anciennes fiches utilisent la couleur des dégâts pour une autre action.
+      if(kind==='dégâts'&&labels.absorption.test(captionText))kind='absorption';
+      if(kind==='dégâts'&&labels.soin.test(captionText))kind='soin';
       if(!kind&&labels.aura.test(captionText)&&is(val,'font[color]')&&val.attributes.length===1&&
          /^(?:blue|dodgerblue|#0094de|#00b2ff|#0000ff)$/i.test(val.getAttribute('color'))&&
          !val.children.length&&integer(val.textContent)!==null&&newFormatAllowed(label)&&

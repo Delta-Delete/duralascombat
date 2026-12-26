@@ -7,7 +7,7 @@ import { parseHTML, DOMParser } from './dom.mjs';
 // Exécuter les deux scripts livrés au navigateur, sans réseau ni réécriture du moteur.
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const launch = new Function('window', 'document', 'fetch', 'location', read('forumactif.js'));
-const loadHUD = new Function('window', 'document', 'fetch', 'location', 'DOMParser', 'console', read('hud.js'));
+const loadHUD = new Function('window', 'document', 'fetch', 'location', 'DOMParser', 'console', 'setTimeout', read('hud.js'));
 const css = read('hud.css');
 const config = JSON.parse(read('config.json'));
 const forum = 'https://www.lemondededuralas.org';
@@ -66,17 +66,25 @@ async function render(input) {
   const warnings = [];
   const log = { warn: (...args) => warnings.push(String(args.at(-1))) };
   let pages = 0;
-  async function fetch(url) {
+  async function fetch(url, options) {
     requests.push(String(url));
     const file = String(url).replace(assets, '').split('?')[0];
     if (input.fail === file) throw new Error('interruption simulée');
     if (file.startsWith('/f332')) {
       pages++;
+      if (input.interruptDirectory) {
+        return new Promise((resolve, reject) => {
+          options.signal.addEventListener('abort', () => reject(new Error('annuaire interrompu')), { once: true });
+        });
+      }
       const html = typeof input.list === 'function' ? input.list(pages) : input.list ?? entry();
       return { ok: !input.refused, text: async () => '<html><body>' + html + '</body></html>' };
     }
     if (file === 'config.json') return { ok: true, json: async () => cfg };
-    if (file === 'hud.css') return { ok: true, text: async () => input.emptyCSS ? '' : css };
+    if (file === 'hud.css') {
+      if (input.navigate) location.pathname = input.navigate;
+      return { ok: true, text: async () => input.emptyCSS ? '' : css };
+    }
     if (file === 'data/portraits.json') {
       const first = registry.portraits[0];
       return { ok: true, json: async () => input.duplicate ? { version: 1, portraits: [first, first] } : registry };
@@ -93,7 +101,8 @@ async function render(input) {
       queueMicrotask(() => {
         if (input.fail === 'hud.js') return script.onerror();
         document.currentScript = script;
-        loadHUD(scope, document, fetch, location, DOMParser, log);
+        // Déclencher le délai d’annuaire sans attendre 6,5 secondes ni modifier les horloges globales.
+        loadHUD(scope, document, fetch, location, DOMParser, log, input.interruptDirectory ? queueMicrotask : setTimeout);
         document.currentScript = null;
         script.onload();
       });
@@ -166,6 +175,9 @@ function check(label, input = {}, expected = duel) {
     assert.equal(query('.fdc-art img').length, names.length);
     assert.equal(query('[data-fdc-title]').length, titles);
     assert.equal(query('[data-fdc-legend]').length, legends);
+    if (expected.notes) {
+      assert.deepEqual(query('[data-fdc-legacy-note]').map(n => n.textContent), expected.notes);
+    }
     assert.equal(query('blockquote [data-fdc], blockquote [data-fdc-title]').length, 0);
     assert.equal(Boolean(scope.DuralasHUD), active, 'Activation du moteur');
     if (active) {
@@ -203,10 +215,24 @@ const protectedForums = [2, 67, 46, 342];
 for (const id of protectedForums) {
   check('Section exclue f' + id, { nav: nav(id) }, excluded);
   check('Parent exclu f' + id, { nav: nav(id, 810) }, excluded);
+  check('Section paginée exclue f' + id, { nav: nav(id + 'p25') }, excluded);
   check('Lien absolu exclu f' + id, { nav: nav(id).replace('href="/', 'href="' + forum + '/') }, excluded);
 }
 for (const id of [20, 670, 460, 3421]) check('Section admise f' + id, { nav: nav(id) });
 check('Lien de navigation dans un message', { html: nav(2) + combat });
+check('Lien de navigation hors du fil', { nav: '<a class="nav" href="/f2-infos">Lire aussi</a>' });
+check('Lien étranger vers une section de même numéro', { nav: nav(2).replace('/f2', 'https://ailleurs.invalid/f2') });
+check('Lien non valide suivi d’un vrai forum exclu', {
+  nav: nav(20, 2).replace('/f20-test', 'https://['),
+}, excluded);
+check('Parent paginé en adresse absolue avec paramètre et fragment', {
+  nav: nav(67, 332).replace('/f67-test', forum + '/f67p50?test=1#suite'),
+}, excluded);
+check('Fil sans classe sur les liens', {
+  nav: '<span class="nav"><a href="/f46p25-archives">Archives</a></span>',
+}, excluded);
+check('Chemin ressemblant à une section paginée', { nav: nav('2p25bis') });
+check('Le sujet change pendant le chargement', { navigate: '/t7788-test' }, native);
 check('Sans fil d’Ariane', { html: combat });
 check('Stàralas sans exclusion générale', {
   nav: '<span class="nav"><a class="nav" href="/c11-objectif-staralas">Stàralas</a>' +
@@ -240,7 +266,7 @@ for (const [label, tag] of [
   ['Signature', 'div class="signature_div"'], ['Profil', 'div class="postprofile"'], ['Code', 'code'],
   ['Citation', 'blockquote'], ['Spoiler', 'div class="spoiler_content"'], ['Éditeur', 'div contenteditable="true"'],
 ]) {
-  check(label, { html: `<${tag}>${combat}</${tag.split(' ')[0]}>` }, native);
+  check(label + ' · aucune ressource de rendu', { html: `<${tag}>${combat}</${tag.split(' ')[0]}>` }, excluded);
 }
 
 check('f332 · fiche ordinaire', inDirectory, ordinary);
@@ -251,7 +277,12 @@ check('f332 · réponse HTTP en échec', { ...inDirectory, refused: true }, mark
 check('f332 · entrée en double', { ...inDirectory, list: entry() + entry() }, marked);
 check('f332 · lien dans un message', { html: nav(332) + sheet }, native);
 check('f332 · autre forum plus profond', { ...inDirectory, nav: nav(332, 999) }, native);
-check('f332 · fils contradictoires', { ...inDirectory, nav: nav(332) + nav(999) }, native);
+check('f332 · fils contradictoires', { ...inDirectory, nav: nav(332) + nav(999) }, excluded);
+check('f332 · un combat ne contourne pas une contradiction', { nav: nav(332) + nav(999) }, excluded);
+check('f332 · deux fils concordants, dont un paginé', { ...inDirectory, nav: nav(332) + nav('332p25') }, ordinary);
+check('f332 · un lien étranger ne qualifie pas la section', {
+  ...inDirectory, nav: nav(332).replace('/f332', 'https://ailleurs.invalid/f332'),
+}, native);
 check('f332 · sujet paginé', { ...inDirectory, path: '/t6920p25-test' }, ordinary);
 check('f332 · détection normale d’un combat hors section', { nav: nav(119), html: combat });
 check('f332 · exclusion du titre cité', {
@@ -265,27 +296,67 @@ check('f332 · répertoire inaccessible', { ...inDirectory, fail: directory }, {
 const badges = ['IMPORTANT', 'CRIÉE PUBLIQUE', 'Annonce'];
 for (const badge of badges) {
   check('f332 · ' + badge, { ...inDirectory, list: entry(`<strong>${badge}</strong>`) }, marked);
+  check('f332 · mention dans h2 · ' + badge, {
+    ...inDirectory, list: entry('', 6920, `<strong>${badge}</strong>`),
+  }, marked);
   check('f332 · véritable combat marqué ' + badge, {
     ...inDirectory, html: combat, list: entry(`<b>${badge}</b>`),
   }, marked);
 }
-for (const pages of [2, 12]) {
+for (const pages of [2, 12, 13, 16]) {
   check('f332 · fiche en page ' + pages, { ...inDirectory, list: paged(pages) }, { ...ordinary, pages });
 }
 
-// Neuf écarts de l’audit. Ils doivent reproduire exactement la 4.20 pendant le découpage.
-// Lors du correctif, déplacer chaque cas vers le groupe normal et exiger le comportement visé.
-for (const id of protectedForums) {
-  check('Écart 4.20 · exclusion contournée par le fil paginé f' + id, { nav: nav(id + 'p25') }, duel);
+check('f332 · une mention textuelle après le lien reste une annonce', {
+  ...inDirectory, list: entry().replace('</h2>', ' IMPORTANT</h2>'),
+}, marked);
+check('f332 · le nom du sujet peut contenir le mot Important', {
+  ...inDirectory, list: entry().replace('Sujet', 'Fiche de l’Important'),
+}, ordinary);
+check('f332 · commentaires et espaces ne sont pas des annonces', {
+  ...inDirectory, list: entry(' <!-- en-tête --> ', 6920, ' <!-- lien --> ').replace('</a>', '</a> '),
+}, ordinary);
+check('f332 · entrée sans titre', { ...inDirectory, list: entry().replace('Sujet', '  ') }, marked);
+check('f332 · lien de sujet externe ignoré', {
+  ...inDirectory, list: entry().replace('/t6920-test', 'https://ailleurs.invalid/t6920-test'),
+}, marked);
+check('f332 · lien interne paginé vers le sujet', {
+  ...inDirectory, list: entry().replace('/t6920-test', forum + '/t6920p25-test?x=3#suite'),
+}, ordinary);
+check('f332 · le titre est entièrement protégé', { ...inDirectory, html: '<blockquote>' + sheet + '</blockquote>' }, excluded);
+check('f332 · le délai global interrompt la lecture', {
+  ...inDirectory, interruptDirectory: true,
+}, { ...marked, warning: /annuaire interrompu/ });
+check('f332 · plafond de seize pages, sans forcer une fiche', {
+  ...inDirectory, list: paged(17),
+}, { ...marked, pages: 16, warning: /répertoire incomplet/ });
+check('f332 · pas de requête en boucle ni vers des pages étrangères', {
+  ...inDirectory,
+  list: entry('', 45) +
+    '<a href="/f332-fiche-de-statistiques">Accueil</a>' +
+    '<a href="/f332p0-fiche-de-statistiques">Début</a>' +
+    '<a href="/f332p25-fiche-de-statistiques?test=1">Suite</a>' +
+    '<a href="' + forum + '/f332p25-fiche-de-statistiques#suite">Suite</a>' +
+    '<a href="//ailleurs.invalid/f332p50-fiche-de-statistiques">Extérieur</a>' +
+    '<a href="/f333p50-fiche-de-statistiques">Ailleurs</a>' +
+    '<a href="https://[">Invalide</a>',
+}, { ...marked, pages: 2 });
+
+for (const kind of ['absorption', 'soin', 'soins']) {
+  const html = actor().replace('Dégâts', kind).replace('class="dégâts"', 'class="' + kind + '"');
+  check('Le préfiltre admet un triplet avec ' + kind + ' sans preuve de combat', { html }, native);
 }
-check('Écart 4.20 · lien hors fil bloquant un combat autorisé', {
-  nav: '<a class="nav" href="/f2-infos">Lire aussi</a>',
-}, excluded);
-for (const badge of badges) {
-  check('Écart 4.20 · fiche spéciale admise avec marque dans h2 · ' + badge, {
-    ...inDirectory, list: entry('', 6920, `<strong>${badge}</strong>`),
-  }, ordinary);
+
+// Ces sections gardent le rendu normal et excluent uniquement les formes récentes.
+const note = 'Disparaît si l’Abyssal est K.O.';
+const withNote = combat.replace('<div class="combat-séparation">',
+  '<br><span class="bestiaire-champ">Capacités spéciales</span> : ' + note + '<br><div class="combat-séparation">');
+for (const id of [309, 310, 317, 337]) {
+  check('Format récent non admis en f' + id + ' paginé', {
+    nav: nav(id + 'p25', 119), html: withNote,
+  }, { ...duel, notes: [] });
 }
-check('Écart 4.20 · fiche introuvable après le plafond de douze pages', {
-  ...inDirectory, list: paged(13),
-}, { ...marked, pages: 12 });
+check('Un lien isolé vers f309 ne bloque pas une note', {
+  nav: '<a class="nav" href="/f309-archives">Consulter</a>', html: withNote,
+}, { ...duel, notes: [note] });
+check('Le forum f318 conserve la note', { nav: nav(318), html: withNote }, { ...duel, notes: [note] });

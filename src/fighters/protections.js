@@ -65,8 +65,14 @@
     const root=card.closest('.postbody');
     const owner=card.dataset.personnage;
     const rule=owner==='dame ara'?'mirageAra':owner==='ehawee'?'mirageEhawee':null;
-    if(!rule||!exactTurn(root,rule,true)||!newFormatAllowed(card,true))return false;
+    const lune=owner==='lune'&&archiveContext(root,true)&&hasMirage(card);
+    if(!lune&&(!rule||!exactTurn(root,rule,true))||!newFormatAllowed(card,true))return false;
     let n=step(card);
+    if(lune&&is(n,'i,em')&&!n.attributes.length){
+      const first=Array.from(n.childNodes).find(v=>!line(v)&&!blank(v));
+      if(is(first,'strong.bestiaire-nom')&&key(first.textContent)==='mirage'||
+         is(first,'span')&&!first.attributes.length&&/^Mirage\s*:\s*0$/i.test(first.textContent.trim()))n=first;
+    }
     if(owner==='ehawee'&&is(n,'dl.codebox.spoiler')){
       let q=step(n);for(const label of ['mirage','rapidité']){
         if(q?.nodeType!==3||!/^\s*\*\s*$/.test(q.data)||!is(q.nextSibling,'em')||trim(q.nextSibling.textContent)!==label||q.nextSibling.nextSibling?.nodeType!==3||!/^\s*:\s*\S/.test(q.nextSibling.nextSibling.data)||!line(q.nextSibling.nextSibling.nextSibling))return false;

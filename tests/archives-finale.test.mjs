@@ -183,8 +183,21 @@ describe('Dernier lecteur d’archives • exclusions', () => {
 
 // Ce témoin montre pourquoi les 43 adresses ne peuvent pas être remplacées
 // par une simple recherche de triplets sur tout le forum.
-test('[Écart connu 4.20] deux exemples de profil suffisent sans preuve de combat sur un couple admis', () => {
+test('Deux exemples de profil sont ignorés même sur un couple admis sans preuve de combat', () => {
   const html = 'Annuaire du mois<br>' + first + '<br>' + second;
-  replay(example, html, 2, inspectDuel);
+  replay(example, html, 0);
   replay([4632, 119987], html, 0);
+});
+
+test('Bandeau extérieur et opposition noyée dans une capacité • les deux preuves sont requises', () => {
+  const page = [5581, 135440];
+  const team = '<em>Vitesse de l’équipe</em> : <strong class="vitesse">12</strong><br>';
+  const marker = '<li class="capacité_spéciale">Action.<br><div class="combat-séparation">Contre</div></li>';
+  const source = team + first + '<br>' + marker + '<br>' + second;
+  replay(page, source, 2);
+  replay(page, source.replace(team, ''), 0);
+  replay(page, source.replace(marker, ''), 0);
+  replay(page, source.replace('class="combat-séparation"', 'hidden class="combat-séparation"'), 0);
+  replay(page, source.replace('>12<', '>incertain<'), 0);
+  replay([5581, 135441], source, 0);
 });

@@ -1,5 +1,6 @@
   // Commun au préfiltre, au lecteur courant et aux reprises d’archives.
-  const reservedZones = [
+  const customCards='.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.blur';
+  const reservedZones = [customCards,
     'code','pre','blockquote','q','textarea','form','script','style','template',
     '[contenteditable]:not([contenteditable="false"])','.signature','.sig','.postprofile',
     '.quote','.quotecontent','.spoiler','.post-signature','.signature_div','.postprofile-info','.bestiaire-fiche','.fiche-personnage','.profil','.codebox','.code','.spoiler_content','.FdCCode',

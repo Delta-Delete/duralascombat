@@ -1,6 +1,21 @@
   // Ces archives admettent des formes trop ambiguës pour le lecteur courant.
+  // Un séparateur peut être englouti par une puce mal fermée. Il ne prouve
+  // rien seul dans une capacité. Vérifier aussi le bandeau hors de la liste.
+  function nestedContest(root){
+    return Array.from(root.querySelectorAll('em,i')).some(n=>{
+      if(!active(n)||n.children.length||!official.test(trim(n.textContent)))return false;
+      const speed=step(n);
+      if(!is(speed,fast)||!active(speed)||speed.children.length||integer(speed.textContent)===null)return false;
+      return Array.from(root.querySelectorAll('li.capacité_spéciale > .combat-séparation')).some(sep=>
+        sep.parentElement.parentElement===n.parentElement&&!displayHidden(sep)&&simpleRule(sep)&&
+        (speed.compareDocumentPosition(sep)&4)&&versus(sep.textContent));
+    });
+  }
   function scopedArchive(root){
     if(!archiveHas(root,'lectureFinale'))return 0;
+    // Une réédition d'un tour connu peut avoir remplacé le duel par un texte.
+    if(!archiveProof(root)&&!nestedContest(root)&&!Array.from(root.querySelectorAll('.titre')).some(n=>active(n)&&versusNames(n,root))&&
+       !Array.from(root.querySelectorAll(legacyRule)).some(n=>active(n)&&simpleRule(n)&&versus(n.textContent)))return 0;
     if(root.querySelector('.ny-carte-tcg,.ny-carte-front,.ny-carte-back,.FdCBase,.FdCVahresh,.CV56,.dr56,.bestiaire-fiche,.blur,[data-fdc-ignore]')||
        /\[quote(?:=|\])|\[spoiler(?:=|\])/i.test(root.textContent))return 0;
     const doc=root.ownerDocument,guard=reservedZones+',[hidden],[inert],[aria-hidden="true"]';

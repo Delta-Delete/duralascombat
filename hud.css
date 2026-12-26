@@ -561,6 +561,7 @@ div[data-fdc] .fdc-original img{display:block!important;box-sizing:border-box;wi
   .guide-fdc[data-fdc-legend][data-fdc-anomalies] .fdc-warning-badge{padding:2px 4px;font-size:11px}
 }
 
-div[data-fdc] .fdc-stats>:is(strong,span):has(>.fdc-soin-label)::before{content:none!important;display:none!important}
-div[data-fdc] .fdc-soin-label{display:inline!important;font-size:.80em;font-weight:600;white-space:nowrap}
+div[data-fdc] .fdc-stats>:is(strong,span):has(>.fdc-absorption-label)::before,
+.guide-fdc .fdc-values>:is(.fdc-soin,.fdc-absorption)::before{content:none!important;display:none!important}
+div[data-fdc] .fdc-absorption-label{display:inline!important;font-size:.80em;font-weight:600;white-space:nowrap}
 /* duralas-hud:2.6 */

@@ -10,7 +10,7 @@
   function readLoot(root,cards){
     const doc=root.ownerDocument;
     const inline='u,b,strong,span,font,small,em,i,a,s,del,strike,img,sup,sub';
-    const blocked='[hidden],[inert],[aria-hidden="true"],.quote,.spoiler,.spoiler_content,.signature,.signature_div,.post-signature,.postprofile,.titre,.titre2,.titrerace,.combat-séparation,.bestiaire-séparation,.vitalité,.vitesse,.dégâts,.aura,.absorption,[data-fdc],[data-fdc-team],[data-fdc-ignore],blockquote,form,code,script,style,pre,br,hr,ul,li,ol,div';
+    const blocked=reservedZones+',[hidden],[inert],[aria-hidden="true"],.titre,.titre2,.titrerace,.combat-séparation,.bestiaire-séparation,.vitalité,.vitesse,.dégâts,.aura,.absorption,.soin,.soins,[data-fdc],[data-fdc-team],[data-fdc-ignore],br,hr,ul,li,ol,div';
     const word=(el,cls,text)=>{
       const part=doc.createElement('span');
       part.className='fdc-loot-'+cls;part.textContent=text;el.append(part);
@@ -25,18 +25,33 @@
         if(token.length>(q?.[1].length||0))body.append(token.slice(q?.[1].length||0));
       }
     }
-    function rowAt(start,owner=null){
-      if(!start||!/^\s*butins?\b/i.test(start.textContent)||start.nodeType===8)return;
+    // Pour les formes ambiguës, exiger un lot chiffré court et écarter
+    // les unités de temps ou de combat les plus courantes.
+    function quantified(text){
+      if(text.length>240)return false;
+      return text.trim().split(/\s+(?:OU|\+)\s+/i).every(part=>{
+        const m=/^(?:[x×]\s*\d{1,5}|\d{1,5}\s*[x×]?)\s+(\p{L}[\p{L}’'-]*(?:\s+[\p{L}’'-]+){0,5})$/iu.exec(part);
+        return m&&!/^(?:jours?|heures?|minutes?|tours?|points?|pv|dégâts?|attaques?|soins?|vies?|vitesse|vitalité|aura|absorption|joueurs?|ennemis?|adversaires?|combattants?)(?:\s|$)/iu.test(m[1]);
+      });
+    }
+    function inlineRow(start){
       const nodes=[];
       for(let n=start;n&&!line(n);n=n.nextSibling){
-        if(n.nodeType!==3&&!is(n,inline))break;
+        if(n.nodeType!==3&&!is(n,inline)||n!==start&&boundary(n))break;
         if(nodes.length>=60||is(n,blocked)||n.querySelector?.(blocked)||stat(n)||
-           is(n,'[data-fdc-loot],.fdc-original')||is(n,'img')&&blade(n))return;
+           is(n,'[data-fdc-loot],.fdc-original')||is(n,'img')&&blade(n)||
+           n.nodeType===1&&concealed(n,n.parentNode))return;
         nodes.push(n);
       }
       if(!nodes.length)return;
       const last=nodes.at(-1),next=last.nextSibling;
       if(next&&!line(next)&&!boundary(next)&&!is(next,'[data-fdc],div.clear,.edited,div[align],ul,ol'))return;
+      return nodes;
+    }
+    function rowAt(start,owner=null,inList=false){
+      if(!start||!/^\s*butins?\b/i.test(start.textContent)||start.nodeType===8)return;
+      const nodes=inlineRow(start);
+      if(!nodes)return;
       // Un libellé isolé en gras ou souligné peut précéder un lien, une image
       // ou un texte sans deux-points. Ne jamais absorber une phrase de récit.
       const tagged=is(start,'u,b,em,i,strong,span,font');
@@ -50,12 +65,28 @@
       if(!tagged&&rest&&!/[?:]|au choix/i.test(m[2])&&!/^(?:[x×]\s*\d+|\d+\s*[x×]?)(?=\s|$)/i.test(rest))return;
       if(!tagged&&!rest&&!m[2].trim()&&nodes.length>1&&nodes[1].nodeType===3&&
          !/^\s*(?:[?:]|[x×]?\d+\b)/i.test(nodes[1].data))return;
-      if(nodes.some(n=>n.nodeType===1&&concealed(n,n.parentNode)&&!is(n,strike)))return;
       let text=rest,offset=1;
       while(offset<nodes.length&&nodes[offset].nodeType===3)text+=nodes[offset++].data;
       const second=/^(\s*[?:]?\s*(?:au choix\s*[:?]?\s*)?)/iu.exec(text)[1];
       let meta=m[2];
       if(!meta.trim()||/au choix/i.test(second)){meta+=second;text=text.slice(second.length)}
+      let parts=nodes.slice(offset);
+      const br=nodes.at(-1).nextSibling;
+      if(!text.trim()&&!parts.length&&line(br)&&!br.attributes.length){
+        const following=inlineRow(br.nextSibling);
+        if(following&&quantified(following.map(n=>n.textContent).join(''))){
+          nodes.push(br,...following);
+          parts=following;
+          while(parts[0]?.nodeType===3)text+=parts.shift().data;
+        }
+      }
+      if(inList){
+        // Une ligne de butin doit clore la puce. Le titre d’une capacité
+        // s’écrit aussi en italique et demande donc une quantité explicite.
+        if(step(owner||nodes.at(-1)))return;
+        const ambiguous=is(owner||start,'i,em')||start.nodeType===3&&!owner;
+        if(ambiguous&&!quantified(text+parts.map(n=>n.textContent).join('')))return;
+      }
       const wrap=replaceGroup(nodes,'data-fdc-loot',[],'span');
       lootOwners.set(owner||wrap,wrap);
       const label=doc.createElement('span'),body=doc.createElement('span');
@@ -75,19 +106,19 @@
       }else if(meta)word(label,'punct',meta);
       wrap.append(label,body);
       if(text)rewardText(body,text);
-      body.append(...nodes.slice(offset));
+      body.append(...parts);
       if(!body.textContent.trim()&&!body.querySelector('img'))wrap.dataset.solo='1';
       return wrap;
     }
-    function itemAt(n){
+    function itemAt(n,inList=false){
       let first=n;
       // Certains juges barrent la ligne entière à la mort de la créature.
       if(is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike))first=n.firstChild;
       const isolated=first?.parentElement===n||!first?.nextSibling||line(first.nextSibling)||boundary(first.nextSibling);
       if(isolated&&is(first,'u,b,strong,span,em,i,'+strike)&&!first.attributes.length&&
          !first.querySelector('br')&&(is(first,strike)||!lootHeading.test(first.textContent)))
-        return rowAt(first.firstChild,n);
-      return rowAt(n);
+        return rowAt(first.firstChild,n,inList);
+      return rowAt(n,null,inList);
     }
     for(const card of cards){
       if(!originals.has(card))continue;
@@ -112,13 +143,14 @@
         // Dans une liste mal fermée, le butin peut être la dernière ligne
         // d'une vraie capacité. Conserver alors le picto de cette capacité.
         const first=Array.from(li.childNodes).find(n=>!blank(n)&&!line(n));
-        if(!is(first,'em,i')&&!li.matches('.active,.imblocable,.utilisée,.inactive,.volée,.bloquée')&&itemAt(first)){
+        const marked=li.matches('.capacité_spéciale_active,.active,.imblocable,.utilisée,.inactive,.volée,.bloquée,.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable');
+        if(!marked&&itemAt(first,true)){
           decorate(li,'data-fdc-loot-item');continue;
         }
         for(const br of li.querySelectorAll('br')){
           if(br.parentNode!==li)continue;
           const start=step(br);
-          if(is(start,'u,b,strong,span,em')&&lootHeading.test(start.textContent)&&rowAt(start))
+          if(rowAt(start,null,true))
             decorate(br,'data-fdc-gap');
         }
       }

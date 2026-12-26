@@ -202,15 +202,17 @@
       return {last,none:!rows.length,rows,label:capLabel(),partial:false,opaque,interstitial};
     }
     function capLabel(){const n=doc.createElement('span');n.className='bestiaire-champ';n.textContent='Capacités spéciales';return n;}
+    // Les bonus d'attaque intitulés « Vitesse » ne sont pas un champ de fiche.
+    const speedLine=s=>/^vitesse\s*:/i.test(s)&&!/^vitesse\s*:\s*(?:peut (?:attaquer|lancer|taper)|attaque|tape)\s+(?:deux|2)\s+(?:fois|dés)\b/i.test(s);
     const rows=[],headings=new Set(),dividerRows=[],counts={speed:0,damage:0};
     for(const block of blocks){
       const seq=lines(block);let proof=null;
       const firstProof=seq.findIndex(r=>title(r));
       if(firstProof>=0)for(const r of seq.slice(firstProof+1)){
-        if(/^vitesse\s*:/i.test(r.text))counts.speed++;
+        if(speedLine(r.text))counts.speed++;
         if(/^dégâts?\s*:/i.test(r.text))counts.damage++;
         const crossed=r.nodes.length===1&&is(r.nodes[0],'span')&&r.nodes[0].children.length===1&&r.nodes[0].firstElementChild;
-        if(is(crossed,strike))for(const l of lines(crossed)){if(/^vitesse\s*:/i.test(l.text))counts.speed++;if(/^dégâts?\s*:/i.test(l.text))counts.damage++;}
+        if(is(crossed,strike))for(const l of lines(crossed)){if(speedLine(l.text))counts.speed++;if(/^dégâts?\s*:/i.test(l.text))counts.damage++;}
       }
       for(let i=0;i<seq.length;i++){
         const row=seq[i],heading=title(row);

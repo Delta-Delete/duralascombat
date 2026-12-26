@@ -39,8 +39,23 @@
         add(entry,'span','fdc-warning-description',issue.description);
       }
     }
-    const values=root.querySelector('[data-fdc] .fdc-stats > .vitesse,[data-fdc] .fdc-stats > .dégâts')?statNames.slice():statNames.slice(0,1);
-    if(root.querySelector('[data-fdc] .fdc-stats > .aura'))values.splice(1,0,['a','Aura']);
+    // Une classe « dégâts » peut habiller un soin. Se fier à l’action lue sur
+    // la fiche, et ignorer les mentions de statistiques dans les capacités.
+    const displayed=new Set();
+    for(const card of cards){
+      const row=card.querySelector('.fdc-head > .fdc-stats');
+      if(!row)continue;
+      for(const field of row.children){
+        const type=stat(field);
+        if(type)displayed.add(type==='dégâts'&&row.dataset.fdcAction?row.dataset.fdcAction:type);
+      }
+    }
+    const values=statNames.slice(0,1);
+    if(displayed.has('aura'))values.push(['a','Aura']);
+    if(displayed.has('vitesse'))values.push(statNames[1]);
+    if(displayed.has('dégâts'))values.push(statNames[2]);
+    if(displayed.has('absorption'))values.push(['absorption','Absorption']);
+    if(displayed.has('soin'))values.push(['soin','Soin']);
     keys(section('Statistiques'),'fdc-values',values);
     keys(section('États des capacités'),'fdc-states',stateNames);
     const wards=add(section('Immunités des statistiques'),'span','wardGuide');

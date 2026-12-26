@@ -18,7 +18,7 @@
         is(n.firstElementChild,'strong.dégâts,strong.vitalité,strong.vitesse')&&n.firstElementChild.attributes.length===1&&
         !n.firstElementChild.children.length&&/^\d+$/.test(n.firstElementChild.textContent.trim())&&
         /^\s*\([+−-]\s*\d+\s*\/\s*t(?:our)?\)\s*$/i.test(n.textContent);
-      if(!coloredDelta&&(is(n,'i.icon')||is(n,'*')&&n.querySelector('.vitalité,.vitesse,.dégâts,.aura,.absorption,.bestiaire-champ,br,hr,ul,li,div')))break;
+      if(!coloredDelta&&(is(n,'i.icon')||is(n,'*')&&n.querySelector('.vitalité,.vitesse,.dégâts,.aura,.absorption,.soin,.soins,.bestiaire-champ,br,hr,ul,li,div')))break;
       nodes.push(n);
       const s=nodes.map(t=>t.textContent).join('').trim();
       if(s.length>100)break;
@@ -87,7 +87,7 @@
       const tag=step(val);
       if(is(tag,'strong.elfe,strong.vampire')&&tag.attributes.length===1&&!tag.children.length&&
          /^\s*\([+−-]\s*\d{1,8}%?\s*\/\s*t(?:our)?\)\s*$/i.test(tag.textContent)&&
-         range(val,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&line(tag.nextSibling)&&is(step(tag),header))
+         range(val,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&((line(tag.nextSibling)&&is(step(tag),header))||kind==='dégâts'&&!fiche&&active(val)&&(!step(tag)||boundary(step(tag)))))
         after.push(...range(val.nextSibling,tag));
     }
     if(['vitalité','vitesse','dégâts'].includes(kind)){
