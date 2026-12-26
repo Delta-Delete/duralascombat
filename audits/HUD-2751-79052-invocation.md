@@ -9,3 +9,6 @@ La source prouve le rôle, pas l'identité visuelle indépendante : ne pas décl
 
 ## Correction
 Codex/develop, proposition à rapprocher du [Renard d'AUD-023](HUD-4182-112007.md). Distinguer classification/attribution du portrait : si propriétaire et rôle sont explicitement établis, traiter les huit comme invocation. Si aucune image valide n'est définie pour cette invocation, ne rien afficher, et si l'image de l'espèce est volontairement réutilisée le faire explicitement. Les formes génériques sans preuve de propriétaire restent inchangées. Tester sauvage, accompagnant explicite et homonymie. Pas de correction ni publication.
+
+## Corroboration AUD-030
+[t2186 #65668](https://www.lemondededuralas.org/t2186-pnj-shakti-eldarian#65668) : neuf occurrences historiques désormais documentées. En ligne et sur copie, Télépathie précise explicitement « Invoque un Démon de glace - Disparaît si l'Abyssal est K.O » puis le Démon de glace 1000/600/350 porte le portrait de bestiaire. Voir [lecture silencieuse des quatre capacités d'Eldariàn](HUD-2186-65668.md). Le rôle d'invocation est certain, la pertinence artistique du portrait de l'espèce reste à valider séparément. Ne pas créer un alias global.
