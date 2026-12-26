@@ -50,3 +50,7 @@ Sur les 142 messages dont le nombre de cartes, les alertes ou les états ont cha
 ## Suites et limites
 
 Priorité à l'état Hors combat, à la résolution de portraits des équipes anciennes, au maintien du lien et au repli de version, puis test réel de l'éditeur et des galeries en navigateur. Suite Node du dépôt relancée localement : 1908 tests, 1906 réussis, aucun échec, 2 tests Chromium ignorés (binaire indisponible). CI du commit verte. Ne pas confondre ce contrôle avec une vérification graphique du forum en production. Ne pas forcer les quatre tours conservés en natif et la capacité incertaine d'Azriel. Le corpus contient des messages publics historiques, pas tous les sujets réservés; Stàralas écarté. Aucun déploiement. 
+
+### Relais 5.11 (vérification ciblée en fin d'audit)
+
+La 5.11 [6ab3a907](https://github.com/Delta-Delete/duralascombat/commit/6ab3a9074a82e6af60ab93a31f0746170a1c42fc) est arrivée sur develop pendant le contrôle. Sur les quatre témoins de médaillon, les deux liens restent désormais présents après échec des images et le retour original reste exact. Le repli de l'installateur indique bien 5.0.0-dev.5.11. Le témoin **PV « Hors combat »** continue toutefois à totaliser 495, à distinguer du faux déclenchement par un titre « Hors combat » corrigé par Codex. Le filtre `kind` des anciens rôles d'équipe est encore identique dans la 5.11. Les deux cas restent à traiter; aucun rejeu complet de 5.11 revendiqué ici.
