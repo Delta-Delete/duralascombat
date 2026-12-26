@@ -7,12 +7,13 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-Pour isoler une famille, par exemple les archives, lancer `node --test tests/archives.test.mjs`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
+Après une modification des [sources](../src/README.md), reconstruire le moteur avec `npm run build` avant la vérification. Pour isoler une famille, par exemple les archives, lancer `node --test tests/archives.test.mjs`. Un contrôle local avant envoi est également disponible via `npm run hooks:install` dans un clone sans autre configuration de hooks. Aucun de ces contrôles ne déploie le site.
 
 ## Comment lire les résultats
 
 | Fichier | Ce qui doit rester vrai |
 | --- | --- |
+| assemblage | Fichiers inclus, déclarations, reconstruction sans perte et correspondance des lignes |
 | activation | Modes, annuaire, exclusions, double démarrage, échecs de ressources et restauration |
 | stats | Conservation des valeurs manuelles, limites d’équipe, K.O., cas ambigus et 50 groupes |
 | rendu | Capacités, butins, immunités, citations, mises en forme et zones réservées |

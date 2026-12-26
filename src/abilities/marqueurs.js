@@ -1,0 +1,10 @@
+  // Un libellé complet et isolé vaut « aucune ». Ne pas absorber une
+  // annotation, une image ou un lien qui suivrait le texte.
+  const noSkills=/^\s*:?\s*(?:aucun(?:e|es)?(?:\s+(?:capacit[ée]s?(?:\s+spéciales?)?|bonus))?|néant)\s*\.?\s*$/iu;
+  const marker=t=>noSkills.test(t)||/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
+  const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale';
+  const duplicateLabels=new WeakMap();
+  const legacyTag=n=>is(n,'span.fdc-legacy-line')||/^li=(["'])capacité-spéciale\1$/iu.test(n?.localName||'');
+  const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
+  const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
+  const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);

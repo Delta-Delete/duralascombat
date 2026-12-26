@@ -1,0 +1,75 @@
+  function repairLists(root){
+    const protectedBlock='[hidden],[inert],blockquote,q,.spoiler,.spoiler_content,.quote,.signature_div,.post-signature,.notice,code,pre,.titre,.titre2,.titrerace,.bestiaire-fiche,.bestiaire-séparation';
+    const skipBreak=n=>line(n)&&!n.attributes.length;
+    const gaps=n=>{
+      while(skipBreak(n.previousSibling))n=n.previousSibling;
+      return n;
+    };
+    for(const item of root.querySelectorAll(liSelector+',ul')){
+      const list=is(item,'ul');
+      if(!item.querySelector(vital)||!active(item.parentElement)||item.parentElement.closest('ul,ol,li')||
+         !is(item.parentElement,'div,span,strike,s,del')||
+         item.closest(protectedBlock)||item.querySelector(protectedBlock)||unsafe([item])||
+         /[<>]/.test(item.className))continue;
+      const split=Array.from(item.children).find(n=>is(n,'div.combat-séparation,div[align="center"]')&&
+        versus(n.textContent)&&!n.children.length&&n.attributes.length===1);
+      if(list&&!split)continue;
+      const prior=step(item,'previousSibling'),loot=/^butin\s*:/i.test(item.textContent.trim());
+      if(!list&&!is(item.firstElementChild,'em,strike,s,del')&&!loot)continue;
+      if(!is(prior,liSelector)&&!(is(prior,header)&&/^capacités? spéciales?$/.test(trim(prior.textContent)))&&
+         !(loot&&is(prior,strike)))continue;
+      const heads=Array.from(item.querySelectorAll(vital));
+      if(heads.length>2||heads.some(v=>!bareName(v.previousElementSibling)||step(v.previousElementSibling)!==v||
+         v.previousSibling?.nodeType!==3||!/^\s*:\s*$/.test(v.previousSibling.data)))continue;
+      const name=heads[0].previousElementSibling;
+      let first=name;
+      while(first.parentNode!==item)first=first.parentNode;
+      if(split){
+        const speed=step(step(split));
+        if(heads.length!==1||!is(speed,fast)||!integer(speed.textContent)||step(speed)!==first||
+           !/^vitesse\s+/i.test(step(split).textContent.trim())||
+           !is(item.lastChild?.previousSibling,header)||item.lastChild?.nodeType!==3||!/^\s*:\s*\S/.test(item.lastChild.data)||
+           !is(item.lastElementChild,header)||trim(item.lastElementChild.textContent)!=='butin')continue;
+        first=split;
+      }else if(!is(step(item),liSelector))continue;
+      // Une barre commencée sur l'arme peut se terminer après une
+      // invocation K.O. Garder la première partie sur l'arme.
+      const weapon=first===item.firstChild&&is(first,strike)&&!first.attributes.length&&
+        name.parentElement===first&&is(first.firstChild,'em')&&line(name.previousSibling)&&
+        ko(effective(heads[0]))&&first.querySelectorAll(vital).length===1;
+      let begin=weapon?first.nextSibling:gaps(first);
+      let embeddedTeam=false;
+      if(!weapon&&!split&&!list){
+        const speed=step(begin,'previousSibling');
+        const label=is(speed,fast)&&step(speed,'previousSibling');
+        if(is(label,'em,i')&&official.test(trim(label.textContent))&&integer(speed.textContent)!==null&&
+           speed.previousSibling?.nodeType===3&&/^\s*:\s*$/.test(speed.previousSibling.data)&&
+           line(label.previousSibling)&&label.parentElement===item){
+          begin=gaps(label);embeddedTeam=true;
+        }
+      }
+      if(!line(begin)||!begin.previousSibling)continue;
+      const tail=range(begin,item.lastChild);
+      if(tail.some(n=>n.nodeType===1&&n!==split&&!is(n,'br,span,strong,em,font,ul')||
+        n.nodeType===3&&!blank(n)&&!(split&&(n===item.lastChild||n===step(split)))))continue;
+      if(!split){
+        const fields=Array.from(item.querySelectorAll(header)),last=fields.at(-1);
+        if(!last||!/^capacités? spéciales?$/.test(trim(last.textContent))||step(last))continue;
+      }
+      // Les libellés sont ceux d'une autre fiche. Ne pas laisser un triplet
+      // incomplet se faire avaler par le texte de la capacité précédente.
+      const damage=item.querySelectorAll('strong.dégâts,span.dégâts');
+      if(damage.length!==heads.length||item.querySelectorAll(fast).length!==heads.length+(split||embeddedTeam?1:0))return false;
+      if(weapon){
+        const parts=range(name,first.lastChild);
+        const outer=root.ownerDocument.createElement('span'),inner=root.ownerDocument.createElement('strike');
+        saveRepair(root,()=>{first.append(...parts);outer.remove()});
+        inner.append(...parts);outer.append(inner);
+        tail.unshift(outer);
+      }
+      const original=weapon?tail.slice(1):tail;
+      saveRepair(root,()=>item.append(...original));
+      item.after(...tail);
+      if(list&&decorate(split,'data-fdc-versus'))compactEdges(split);
+    }
+  }

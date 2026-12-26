@@ -1,10 +1,19 @@
-# Dùralas · HUD de combat V4.9.6
+# Dùralas · HUD de combat
 
 Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML habituel. Le navigateur associe le nom à son portrait et applique la présentation au moment de la lecture. Aucun CSS supplémentaire à mettre dans les messages.
 
-V4.9.6 : compatibilité des listes et noms anciens, Absorption, libellés de capacités répétés et séparateurs de combat. Les valeurs et les états explicites restent ceux du message.
+**Chantier V5 sur `develop`** · Les deux premiers lots conservent le moteur de la [V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). La [configuration de diffusion](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) indique la version du forum. Aucun changement de lanceur à effectuer pour ces lots.
 
-La [galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) réunit 28 PNJ, 3 compagnons, 1 familier et 9 invocations. Avec 125 personnages joueurs, dont Dougal Keane retrouvé dans les archives, et 212 créatures, le registre compte **378 fiches et 369 portraits**. Le premier relevé des joueurs porte sur les personnages associés à une race et passés sur le forum en 2026. Le relevé du bestiaire couvre 221 cartes dont neuf répétitions. Les 27 PNJ du bestiaire historique sont classés séparément.
+[Guide de développement](src/README.md) · [Tests et reprise](tests/README.md) · [Suivi avec I.D.A.](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) · [Procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md)
+
+La V4.20 distingue le [registre des identités](data/portraits.json) et les [relevés utilisés pour les aperçus](data/fiches.json). Le HUD respecte les statistiques écrites dans le message, y compris pour un personnage sans portrait.
+
+| Catégorie | Identités | Avec image | Avec relevé |
+| --- | ---: | ---: | ---: |
+| Joueurs | 485 | 397 | 125 |
+| Bestiaire | 314 | 282 | 212 |
+| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 159 | 48 | 41 |
+| **Total de référence** | **958** | **727** | **378** |
 
 **Le mode général est configuré.** Dès que le lanceur V2.6 est installé dans Forumactif, les lecteurs autorisés voient automatiquement les combats reconnus dans tous les sujets, hors sections exclues. Les dix sujets restent en mémoire pour un éventuel retour au mode d’essai. L’administration peut désactiver le seul script « Dùralas · HUD de combat » pour revenir à la présentation d’origine au prochain rechargement.
 
@@ -29,7 +38,7 @@ Butin : x1 branche ensorcelée
 
 Chaque ligne illustre une variante. Un butin reconnu conserve les liens, les mentions barrées et les conditions écrites par l’arbitre. Il ne donne aucun état de capacité et n’arrête pas le décompte des vitesses. Un titre de récompenses collectives reste distinct des gains individuels. Le texte du message enregistré ne change pas.
 
-Un total saisi reste prioritaire. Seul `auto` demande un calcul. Le moteur laisse le calcul en suspens en cas d’ambiguïté sur une vitesse ou la limite du groupe. Les K.O. et les protections Mirage ne contribuent pas au total. Un simple zéro de vitalité sans autre indication ne suffit pas pour conclure à un K.O.
+Un total saisi reste prioritaire. Seul `auto` demande un calcul. Les K.O. reconnus et les protections Mirage ne contribuent pas au total. Certaines écritures ambiguës peuvent encore donner un total incorrect en V4.20. Si une vitesse dépend d’un effet complexe, saisir directement le total décidé par l’arbitre.
 
 La version 4.9 reconnaît également des séparateurs décoratifs, des titres de quête avec deux camps confirmés, des doubles nommés, des listes mal fermées et des groupes de monstres barrés. Le moteur restaure la présentation du forum si la lecture n’est pas sûre. Corriger la balise d’origine lorsqu’un attribut HTML contient par erreur une capacité ou le début d’un autre bloc. Le HUD n’exécute pas de balisage contenu dans un attribut.
 
@@ -113,7 +122,7 @@ Par défaut, fermer la fenêtre de publication efface son accès en mémoire. Su
 
 Si le dépôt a changé depuis l’ouverture, sauvegarde tes retouches localement, attends la publication du site puis rouvre l’atelier. Vérifie les fiches signalées avant de les inclure. Si la connexion coupe après la mise à jour de `main`, relance **Vérifier sur GitHub**. L’atelier propose **Terminer sur gh-pages** uniquement pour un commit de portraits reconnu. Vérifie le lien du commit avant de confirmer. Une autre divergence des branches bloque l’envoi.
 
-Pour une reconstruction technique ultérieure, commence par synchroniser le dossier `duralascombat/` avec les derniers fichiers publiés, y compris `uploads/`. Le script de construction garde le registre et le mode quand il trouve la révision de publication suffixée par `-p` et 16 caractères hexadécimaux. Les tests de référence à 378 fiches portent sur le registre initial de la V4.
+Avant une livraison du moteur, vérifier les dernières retouches sur les branches publiées, y compris les ajouts à `uploads/`. La reconstruction de `hud.js` laisse les portraits et la configuration en place. Conserver les changements du staff lors de la préparation de la version.
 
 ## Essais sur dix combats
 
@@ -135,7 +144,7 @@ Le 21 décembre 2026, 34 messages distincts ont été relevés sur 12 pages de 1
 
 Une fiche de combattant comporte une vitalité ou une mention explicite de mort, une vitesse et des dégâts. Les créatures et entités identifiables dans un combat attesté peuvent également avoir une fiche à vitalité seule : un nombre de points de vie, `3500 PV`, `3 vies`, `{2 vie}`, avec ou sans capacités reconnues. Les valeurs sont conservées sans ajouter de vitesse ou de dégâts. Ces fiches ne participent pas aux sommes de vitesse. Les fiches incomplètes de joueurs et les trois engins de siège de l’Oasis gardent le traitement antérieur. Un personnage peut avoir une fiche sans portrait.
 
-Une fiche entièrement barrée à zéro point de vie est exclue de la somme, comme une fiche marquée K.O. ou MORT. Si elle est barrée avec des points de vie positifs, le calcul automatique est suspendu. Un simple zéro sans autre indication ne suffit pas pour déduire un K.O. Les mentions entre accolades comme `{PNJ}` ou `{Invocation}` sont séparées du nom pour la recherche du portrait.
+Une fiche entièrement barrée à zéro point de vie est exclue de la somme, comme une fiche marquée K.O. ou MORT. Si elle est barrée avec des points de vie positifs, le calcul automatique est suspendu. En combat, la V4.20 peut aussi reconnaître un K.O. sur une fiche complète à zéro de vitalité sans mention explicite. L’interprétation tient compte du type de fiche, des annotations et de certaines invocations intouchables. Les mentions entre accolades comme `{PNJ}` ou `{Invocation}` sont séparées du nom pour la recherche du portrait.
 
 Les listes à étoiles, les bonus de dé et les anciennes puces mal formées sont lus lorsque les limites de chaque ligne sont reconnaissables. Un texte ambigu reste visible sous la fiche. Les capacités et les vitesses d’un spoiler ne servent jamais à compléter le groupe. La présence d’un bandeau indique que le titre et la valeur ont été lus. Une somme fiable exige aussi des limites et des vitesses individuelles sans ambiguïté.
 
@@ -196,7 +205,7 @@ Une `bestiaire-séparation` nécessite un titre de combat explicite et une fiche
 
 Dans la galerie, filtre par catégorie, par groupe ou par présence d’un portrait. Les valeurs sont des relevés des fiches et combats indiqués sous chaque carte. Le lien **Source** permet de vérifier l’origine des chiffres. Les statistiques et effets varient selon le combat. Le HUD du forum affiche toujours les données écrites par l’arbitre. Pour Circaën et Anor, les tirets signalent l’absence de valeurs personnelles confirmées.
 
-Les neuf invocations sont disponibles sans illustration. Depuis la galerie ou le [simulateur](https://delta-delete.github.io/duralascombat/simulateur/), choisis **Ajouter un portrait**, importe une image ou un lien HTTPS dans l’atelier, ajuste le cadrage puis enregistre et exporte. La sauvegarde reste locale jusqu’à publication du paquet. Un nom inconnu comme Kyrn’Vjaal reste affiché sans autre attribution.
+Les neuf invocations avec relevé sont disponibles sans illustration. Depuis la galerie ou le [simulateur](https://delta-delete.github.io/duralascombat/simulateur/), choisis **Ajouter un portrait**, importe une image ou un lien HTTPS dans l’atelier, ajuste le cadrage puis enregistre et exporte. La sauvegarde reste locale jusqu’à publication du paquet. Un nom inconnu comme Kyrn’Vjaal reste affiché sans autre attribution.
 
 Les deux Adeptes du Dragon ont besoin de la précision **(Tour Blanche)** ou **(Tour Noire)**. Le moteur reconnaît les numéros et les annotations de PNJ, par exemple `Pillard Swen’jah 1 (Ralliement)`. Il associe aussi [Constantïn](https://www.lemondededuralas.org/t6780-combat-constantin-vs-raziel-gig-gal-et-kahunaruku) à Constantïn Von Darken, [Reine Saigneuse et Le Pèlerin](https://www.lemondededuralas.org/t5885-combat-sslozmek-hann-contre-carmina-von-darken-melhyndil) à Carmina Von Darken et Sslozmek Hann respectivement. Le texte d’origine est conservé.
 
@@ -216,7 +225,7 @@ Pour demander une somme, écrire par exemple `<em>Vitesse totale de l’équipe 
 
 ## Les portraits en combat
 
-Les 124 portraits de joueurs optimisés pèsent **2,32 Mo au total**, avec moins de 80 Ko par image. Le portrait de Vahresh reste inchangé. Les 212 illustrations du bestiaire pèsent 9,64 Mo. Les 32 portraits des renforts pèsent 1,15 Mo, soit moins de 80 Ko chacun. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des portraits éloignés de l’écran. Le gain varie donc selon la page et le cache du navigateur.
+Mesures des premiers lots de la V4, avant l’extension du registre. Les 124 portraits de joueurs optimisés pèsent **2,32 Mo au total**, avec moins de 80 Ko par image. Le portrait de Vahresh reste inchangé. Les 212 illustrations du bestiaire pèsent 9,64 Mo. Les 32 portraits des renforts pèsent 1,15 Mo, soit moins de 80 Ko chacun. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des portraits éloignés de l’écran. Le gain varie donc selon la page et le cache du navigateur.
 
 Les originaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
 
@@ -233,8 +242,8 @@ GitHub Pages publie le contenu de la branche [gh-pages](https://github.com/Delta
 | [Atelier des portraits](https://delta-delete.github.io/duralascombat/editeur/) | Cadrer les images et exporter un registre |
 | [Galerie des joueurs](https://delta-delete.github.io/duralascombat/joueurs/) | Chercher un personnage par nom, alias ou classe, filtrer par race et comparer les cadrages |
 | [Suivi des joueurs](https://delta-delete.github.io/duralascombat/suivi-joueurs/) | Comparer les avatars actuels de l’annuaire au registre, repérer les absents et vérifier les fiches |
-| [Galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | Consulter les 41 fiches, leurs sources et les portraits à compléter |
-| [Galerie du bestiaire](https://delta-delete.github.io/duralascombat/bestiaire/) | Rechercher une créature parmi les 212 portraits, filtrer par lot et comparer les cadrages |
+| [Galerie des PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | Consulter les fiches, leurs sources et les portraits à compléter |
+| [Galerie du bestiaire](https://delta-delete.github.io/duralascombat/bestiaire/) | Rechercher une créature dans la galerie, filtrer par lot et comparer les cadrages |
 | [Suivi du bestiaire](https://delta-delete.github.io/duralascombat/suivi/) | Repérer les nouvelles fiches du forum qui attendent un portrait et exporter le relevé |
 | [Configuration](https://delta-delete.github.io/duralascombat/config.json) | Vérifier le mode de diffusion publié |
 
@@ -264,7 +273,7 @@ Chaque sélection dans l’atelier déclenche la lecture de la fiche publique si
 
 ## Ajouter une fiche dans l’atelier
 
-Pour ajouter un joueur, ouvre **Identité**, choisis **Joueurs** puis renseigne son numéro de profil ou son lien public (par exemple `909` ou `https://www.lemondededuralas.org/u909`). Seul le numéro figure dans le registre exporté. Les 125 personnages de la galerie sont déjà associés à leur profil. Pour une nouvelle créature, choisis **Bestiaire** puis saisis son nom ou un alias tel qu’il apparaît sur le forum. Un nom ambigu demande une vérification manuelle. Seules les fiches publiques au format reconnu sont prises en charge.
+Pour ajouter un joueur, ouvre **Identité**, choisis **Joueurs** puis renseigne son numéro de profil ou son lien public (par exemple `909` ou `https://www.lemondededuralas.org/u909`). Seul le numéro figure dans le registre exporté. Vérifier l’identité avant toute association, notamment si un compte a changé de personnage. Pour une nouvelle créature, choisis **Bestiaire** puis saisis son nom ou un alias tel qu’il apparaît sur le forum. Un nom ambigu demande une vérification manuelle. Seules les fiches publiques au format reconnu sont prises en charge.
 
 Dans l’atelier, trois commandes permettent de choisir les données de l’aperçu.
 
@@ -276,9 +285,9 @@ Les données actualisées ou collées restent temporaires, séparément pour cha
 
 ## Avant la première installation
 
-1. Le site est déjà publié à la racine de `gh-pages`. Pour le reconstruire à partir de l’archive, conserver la structure du dossier `duralascombat/`. Les dossiers de développement peuvent rester en local.
-2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit.
-3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier que le registre initial contient 378 fiches dont 369 avec portrait et que la galerie présente 212 créatures. Le [fichier de configuration publié](https://delta-delete.github.io/duralascombat/config.json) doit indiquer `"mode": "forum"` pour une diffusion générale.
+1. Le site est publié à la racine de `gh-pages`. Vérifier l’adresse et la configuration effectivement servies.
+2. Dans l’outil d’installation, conserver l’adresse préremplie tant que le site est hébergé au même endroit. **Charger la configuration publiée avant tout export** car le modèle intégré est plus ancien.
+3. Ouvrir la démonstration et alterner entre **Message original** et **HUD**. Vérifier le rendu avec et sans portrait. Le [fichier de configuration publié](https://delta-delete.github.io/duralascombat/config.json) doit indiquer `"mode": "forum"` pour une diffusion générale.
 4. Vérifier qui peut modifier le dépôt. Le JavaScript hébergé sera exécuté dans les pages du forum. Réserver les droits d’écriture aux personnes de confiance et conserver une possibilité de couper le script depuis Forumactif. Les pages, les portraits et les données de ce dépôt public sont accessibles à tous. Ne jamais y déposer d’identifiants.
 
 ## Intervention unique de l’administration
@@ -294,7 +303,7 @@ Le lanceur intégré au forum consulte la configuration avant de charger le mote
 
 ## Travail du staff
 
-Dans l’outil d’installation, charger le [config.json publié](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) avant de modifier la liste. Télécharger le nouveau fichier et remplacer celui de la branche `gh-pages`. Attendre la mise à jour du site puis recharger le sujet.
+Dans l’outil d’installation, charger le [config.json publié](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) avant de modifier la liste. Vérifier la révision, le mode et les sujets du fichier téléchargé. Confier sa diffusion à la personne chargée de la publication afin de conserver les branches synchronisées.
 
 | Mode | Comportement |
 | --- | --- |
@@ -323,6 +332,12 @@ L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML 
 ## Dépannage et sources
 
 Si le HUD ne s’affiche pas, vérifier le mode, le numéro du sujet, le paramètre d’essai, les autorisations et l’absence de second script. Le site doit être accessible en HTTPS et permettre les lectures depuis le domaine du forum. Si les fichiers essentiels ne chargent pas, le message conserve sa présentation d’origine. Un portrait absent laisse la fiche sans illustration. La feuille de style doit conserver son commentaire final `/* duralas-hud:2.6 */`.
+
+Pour le moteur du dépôt, suivre le [guide des sources](src/README.md). Utiliser `npm run build` puis `npm run check` avec Node.js 24.
+
+### Ancienne archive de fabrication des ressources
+
+Les indications suivantes concernent uniquement l’archive historique séparée. Les dossiers `diffusion/` et `v3/` de cette archive ne sont pas fournis dans le dépôt. Une reconstruction depuis cette archive peut écraser des corrections récentes.
 
 Dans l’archive complète, le dossier `v3/` contient les données de l’atelier. Le fichier `bestiaire.json` réunit les coordonnées des lots 2 à 9, les liens et les résumés. Pour reconstruire le site, conserver `duralascombat/art/` et `duralascombat/webp/`. La reconstruction réutilise les WebP déjà fournis.
 

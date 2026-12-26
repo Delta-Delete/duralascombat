@@ -1,0 +1,48 @@
+# Développer le HUD de combat
+
+La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9). Les deux premiers lots de la V5 reproduisent le même fichier `hud.js`, octet pour octet. Le site et le simulateur chargent toujours un seul script de lecture. Le lanceur Forumactif reste en place.
+
+## Préparer une modification
+
+Lire le [suivi sur la branche coordination](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md). Travailler sur une copie de `develop` avec Node.js 24 à jour. Depuis la racine du dépôt, vérifier le point de départ avant toute modification.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+```
+
+1. Reproduire le défaut sur un exemple réduit et ajouter un témoin qui doit conserver son comportement. Pour un cas d’archive, déplacer le même contenu sur un autre message et sur un autre sujet.
+2. Modifier les sources dans `src/`. Pour retrouver la ligne 4040 du script assemblé, utiliser `npm run source -- 4040` sur la révision exacte concernée.
+3. Exécuter `npm run build` et examiner `git diff -- hud.js`. Cette commande ne touche qu’au fichier distribué. Tout changement du moteur doit avoir une nouvelle révision de cache dans `config.json` avant livraison. Garder les retouches de portraits et le mode de diffusion.
+4. Lancer `npm run check`. Le contrôle compare les octets sans réécrire le fichier puis lance les [tests](../tests/README.md). Inclure dans le même commit les sources, le fichier reconstruit, les tests et la configuration éventuelle.
+5. Pour vérifier visuellement la branche, servir le dépôt en local et ouvrir son simulateur. Le simulateur public utilise la version publiée. Consigner ce qui a été réellement vérifié et le commit dans le suivi.
+
+## Où intervenir
+
+| Dossier | Responsabilité |
+| --- | --- |
+| [core](core/) | Démarrage, registre, parcours des messages, conversion et restauration |
+| [detection](detection/) | Sections autorisées, annuaire des fiches, candidats et exclusions |
+| [parser](parser/) | Lecture des nœuds, champs et limites d’un combattant |
+| [fighters](fighters/) | En-têtes, fiches atypiques, vitalité seule et protections |
+| [stats](stats/) | Valeurs, états et reconnaissance du K.O. |
+| [teams](teams/) | Bandeaux, périmètre et vitesse de chaque équipe |
+| [abilities](abilities/) | Lecture des capacités, marqueurs et états combinés |
+| [portraits](portraits/) | Identités, homonymes, illustration et réglages |
+| [render](render/) | Fiches, titres, butins, séparateurs et légende |
+| [legacy](legacy/) | Compatibilité des anciens formats et cas ciblés |
+| [diagnostics](diagnostics/) | Détection des anomalies de lecture |
+
+Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L’apparence reste dans `hud.css`. Le registre et les fiches sont dans `data/`. Ces ressources ne sont pas régénérées par l’assemblage.
+
+## Comment fonctionne le découpage
+
+Le [pilote](core/pilote.js) regroupe les fonctions de démarrage et construit le [moteur](core/moteur.js). Celui-ci crée une portée privée par instance. Le forum et le simulateur utilisent la même logique. Les fichiers d’une même portée peuvent encore utiliser les fonctions et variables partagées. Les dépendances entre fonctions ne sont donc pas toutes explicites. Ce découpage permet de les isoler progressivement en conservant l’ordre d’origine.
+
+L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `// @include dossier/fichier.js` par son fichier. Chaque fragment contient du JavaScript syntaxiquement complet et se termine par un retour LF. Un ajout doit figurer une seule fois dans l’arbre. Les chemins sont relatifs à `src/`. La liste d’inclusions reste visible dans les deux points d’entrée. Aucun chargement de fragment, outil de développement ou accès réseau supplémentaire dans le navigateur.
+
+Les vérifications refusent une inclusion absente, répétée, circulaire, un fichier oublié, une syntaxe invalide et des déclarations de fonctions homonymes dans le même bloc. La correspondance des lignes est calculée en mémoire. Pour annuler une modification, suivre la [procédure de reprise](../tests/README.md#référence-et-reprise).
+
+### Règles d’archives
+
+L’[inventaire initial](../tests/fixtures/exceptions-4.20.json) identifie les couples sujet/message de référence. Il sert aux tests. Le moteur ne consulte pas ce fichier sur le forum. Une généralisation doit reposer sur la structure du message et laisser les zones exclues intactes. Préserver la possibilité de restaurer le message original. Ne retirer une exception qu’après avoir reproduit son cas et vérifié les messages voisins.

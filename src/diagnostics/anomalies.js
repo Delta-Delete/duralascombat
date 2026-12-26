@@ -1,0 +1,82 @@
+  function unconvertedFighters(root){
+    const guard='code,pre,blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content,.codebox,.signature,.signature_div,.post-signature,.bestiaire-fiche,.fiche-personnage,.FdCBase,.FdCVahresh,.CV56,.dr56,.ny-carte-tcg,.ny-carte-front,.ny-carte-back,[hidden],[inert],[data-fdc],[data-fdc-ignore]';
+    const found=[];
+    function afterValue(value,kind){
+      let end=readField(value,null,kind).end,n=step(end);
+      // Une variation périodique peut avoir reçu la même classe que le nombre publié.
+      if(stat(n)===kind&&/^\s*[+−-]\d+[\d .,]*%?\s*\/\s*t(?:our)?\s*$/i.test(n.textContent))n=step(n);
+      return n;
+    }
+    for(const hp of root.querySelectorAll(vital)){
+      if(hp.closest(guard)||concealed(hp,root)||(!hp.closest(liSelector)&&!partialArchives.has(root))||hp.hasAttribute('data-fdc-effect')||!/[0-9]/.test(hp.textContent))continue;
+      const name=hp.previousElementSibling;
+      if(!is(name,'strong[class],font[color]')||stat(name)||name.textContent.trim().length>150||!name.textContent.trim()||
+         /^(?:vitalité|vitesse|dégâts?|aura|absorption|soin|capacités spéciales|bonus)$/i.test(trim(name.textContent))||
+         hp.previousSibling?.nodeType!==3||!/^\s*:\s*$/.test(hp.previousSibling.data)||!line(name.previousSibling)&&!(blank(name.previousSibling)&&line(name.previousSibling.previousSibling))||
+         name.querySelector('br,div,ul,li,blockquote,code'))continue;
+      let field=afterValue(hp,'vitalité'),speed=false,damage=false;
+      if(is(field,'dl.codebox.spoiler')&&/^apparence\s*:?$/i.test(field.querySelector(':scope > dt')?.textContent.trim()||''))field=step(field);
+      for(let i=0;i<5&&is(field,header);i++){
+        const val=step(field),kind=stat(val),caption=trim(field.textContent);
+        if(!kind||!range(field,val).length||!/^\s*:\s*$/.test(range(field,val).slice(1,-1).map(n=>n.textContent).join('')))break;
+        if(kind==='aura'&&labels.aura.test(caption)&&!speed&&!damage&&(/\d/.test(val.textContent)||/^(?:brisée|épuisée|dissipée|bloquée)$/i.test(val.textContent.trim()))){}
+        else if(kind==='vitesse'&&caption==='vitesse'&&!speed&&!damage&&/\d/.test(val.textContent))speed=true;
+        else if((kind==='dégâts'&&/^(dégâts?|absorption|soins?)$/.test(caption)||kind==='absorption'&&caption==='absorption')&&speed&&!damage&&/\d/.test(val.textContent))damage=true;
+        else break;
+        field=afterValue(val,kind);
+      }
+      if(speed&&damage)found.push(name.textContent.trim().replace(/\s+/g,' '));
+    }
+    return found;
+  }
+  function verifiedSpeedGap(root,team){
+    const state=originals.get(team),comparison=compare(team),published=integer(comparison.published);
+    if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
+       comparison.members.length<2||comparison.members.some(m=>m.out))return;
+    const scope=teamScope(team,root);
+    // Un écart affichable demande un camp simple, entièrement borné et sans membre auxiliaire.
+    if(team.parentElement!==scope||scope!==root&&scope.parentElement!==root)return;
+    const members=[];let ended=false;
+    for(let n=team.nextSibling;n;n=n.nextSibling){
+      if(internalPlayerDivider(n,team,scope))continue;
+      if(is(n,'[data-fdc-team]')&&originals.has(n)||opposition(n)&&versus(n.textContent)&&ornaments.has(n)){ended=true;break;}
+      if(teamLoot(n)||is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]')){ended=true;break;}
+      if(boundary(n))return;
+      if(skip(n))continue;
+      if(!is(n,'[data-fdc]')||!originals.has(n)||n.dataset.ko||n.dataset.retired||n.dataset.partial||n.dataset.fdcEffect||n.dataset.healthOnly)return;
+      const actor=n.querySelector('.fdc-head > strong'),profile=getProfile(n.dataset.personnage);
+      if(!actor||is(actor,'.invocation,.compagnon,.familier,.pnj')||profile&&extras.has(profile.category)||
+         /(?:\b(?:invocation|compagnon|familier)\b)/i.test(n.querySelector('.fdc-role')?.textContent||''))return;
+      members.push(actor.textContent.trim());
+    }
+    if(!ended&&scope!==root){
+      // Ne pas déclarer un écart si le camp peut se poursuivre après l’enveloppe HTML.
+      for(let n=scope.nextSibling;n;n=n.nextSibling)if(!blank(n)&&!line(n)&&!is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]'))return;
+    }
+    if(members.length!==comparison.members.length||members.some((name,i)=>name!==comparison.members[i].name))return;
+    return {published,total:comparison.total};
+  }
+  function legendWarnings(root,cards,fiche){
+    const issues=[];
+    for(const card of cards){
+      if(card.closest('.ny-carte-tcg,.ny-carte-front,.ny-carte-back'))continue;
+      const name=card.querySelector('.fdc-head > strong')?.textContent.trim().replace(/\s+/g,' ')||card.dataset.personnage;
+      if(card.dataset.fdcWarning==='capacites-double')issues.push({kind:'Doublon',name,description:'Le titre « Capacités spéciales » est répété. Le doublon est masqué, les capacités sont conservées.'});
+      if(card.dataset.partial)issues.push({kind:'Lecture partielle',name,description:'Les statistiques sont affichées ; les capacités non reconnues restent dans leur format d’origine.'});
+      if(card.dataset.fdcAmbiguousHeading)issues.push({kind:'État contradictoire',name,description:'L’intitulé d’origine indique un blocage, mais les capacités portent leurs propres classes natives. Les états de ces balises restent affichés sans les modifier.'});
+      const unknown=card.querySelectorAll(':scope > ul > li[data-fdc-legacy-state="unknown"]').length;
+      if(unknown)issues.push({kind:'État non renseigné',name,description:unknown+' capacité'+(unknown>1?'s anciennes : leurs états ne sont':' ancienne : son état n’est')+' pas explicitement indiqué'+(unknown>1?'s':'')+'. Le texte d’origine est conservé sans pictogramme d’état.'});
+    }
+    if(partialArchives.has(root))issues.push({kind:'Tour partiellement converti',name:'Lecture des archives',description:'Des statistiques ou blocs anciens restent visibles au format d’origine. Aucun total de vitesse n’est calculé sur ce tour.'});
+    const residual=!fiche?unconvertedFighters(root):[];
+    for(const name of residual)issues.push({kind:'Fiche non convertie',name,description:'Un bloc de statistiques complet reste au format d’origine. Les autres cartes sont conservées.'});
+    if(!fiche&&!residual.length)for(const team of root.querySelectorAll('[data-fdc-team]')){
+      const gap=verifiedSpeedGap(root,team);
+      if(gap)issues.push({kind:'Écart à vérifier',name:'Vitesse d’équipe',description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
+    }
+    for(const team of root.querySelectorAll('[data-fdc-team][data-calcul="indisponible"]')){
+      if(!originals.has(team))continue;
+      issues.push({kind:'Calcul indisponible',name:'Vitesse d’équipe',description:'La somme automatique ne peut pas être vérifiée. Aucune valeur n’est inventée.'});
+    }
+    return issues;
+  }

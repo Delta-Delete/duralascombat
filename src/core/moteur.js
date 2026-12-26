@@ -1,0 +1,61 @@
+  function moteur(portraits,opacity){
+    const window={DuralasPortraits:portraits,DuralasOpacity:opacity};
+    /* Dùralas • pilote de lecture. Ne touche jamais à l'éditeur ni au texte enregistré. */
+(function (global) {
+  'use strict';
+  if (global.DuralasHUD) return;
+  // @include detection/exclusions.js
+  // @include portraits/identites.js
+  // @include portraits/homonymes.js
+  // @include portraits/illustration.js
+  // @include parser/noeuds.js
+  // @include stats/statut.js
+  // @include parser/champs.js
+  // @include fighters/entete.js
+  // @include stats/lecture.js
+  // @include abilities/marqueurs.js
+  // @include legacy/capacites.js
+  // @include abilities/lecture.js
+  // @include parser/combattant.js
+  // @include render/elements.js
+  // @include render/fiche.js
+  // @include teams/bandeau.js
+  // @include render/titres.js
+  // @include fighters/protections.js
+  // @include fighters/vitalite-seule.js
+  // @include teams/calcul.js
+  // @include fighters/cas-particuliers.js
+  // @include legacy/camp-texte.js
+  // @include render/butin.js
+  // @include stats/zero.js
+  // @include render/combat.js
+  // @include abilities/etats.js
+  // @include diagnostics/anomalies.js
+  // @include render/legende.js
+  // @include core/restauration.js
+  // @include legacy/captures.js
+  // @include legacy/terrain.js
+  // @include legacy/listes.js
+  // @include legacy/groupes.js
+  // @include legacy/quetes.js
+  // @include legacy/duels.js
+  // @include legacy/listes-duel.js
+  // @include core/conversion.js
+  // @include render/titres-fiches.js
+  // @include legacy/aura.js
+  // @include legacy/ciblage.js
+  // @include legacy/listes-ciblees.js
+  // @include legacy/renforts-cibles.js
+  // @include legacy/arene.js
+  // @include legacy/vaisseaux.js
+  // @include core/message.js
+  // @include legacy/reprise.js
+  // @include legacy/couleurs.js
+  // @include legacy/archives-ciblees.js
+  // @include core/lecture.js
+  // @include portraits/surcharge.js
+  global.DuralasHUD=Object.freeze({enhance,enhancePost,hasTitles,restore,refused:root=>refused.has(root),compare,portrait,key,tune,identify,getProfile,toneDefaults});
+})(window);
+
+    return window.DuralasHUD;
+  }

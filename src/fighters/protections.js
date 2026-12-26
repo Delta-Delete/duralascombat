@@ -1,0 +1,150 @@
+  // Un double ou une protection peut être décrit par son seul nom et ses PV.
+  // N'accepter que des lignes isolées à la suite d'une vraie fiche, jusqu'à la
+  // prochaine fiche ou à la fin du camp. Une vitesse isolée reste une erreur.
+  const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect'||
+    (originals.has(n)&&n.dataset?.fdcEffect==='auxiliaire');
+  function mirageAbility(li){
+    const title=li.firstElementChild;
+    return is(title,'em')&&!title.children.length&&trim(title.textContent)==='mirage'&&
+      !title.closest('[hidden],[inert],.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]');
+  }
+  function hasMirage(card){
+    for(const li of card.querySelectorAll(liSelector)){
+      if(li.parentElement?.parentElement===card&&is(li.parentElement,'ol,ul')&&mirageAbility(li))return true;
+    }
+    return false;
+  }
+  // Un double nommé appartient au combattant immédiatement précédent.
+  // Une liste sous ses PV ne peut contenir que son propre effet Mirage.
+  function namedMirage(card,name,hp,owner){
+    if(owner!==card.dataset.personnage||!hasMirage(card))return;
+    const value=hp.textContent.trim(),list=step(hp);
+    const shield={auxiliary:true,name,health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:[]};
+    if(!list||boundary(list)||(is(list,'[data-fdc]')&&originals.has(list))){
+      if(integer(value)!==null)build({...shield,nodes:range(name,hp),none:true});
+      return;
+    }
+    if(!/^\d+(?:\s*\(\d+[-−+]\d+\))?$/.test(value)||!untitledList(list)||
+       list.children.length!==1||!mirageAbility(list.firstElementChild)||
+       list.querySelector('ul,ol,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert]'))return;
+    const sep=step(list),rival=step(sep);
+    const ruled=sep?.nodeType===3&&/^_{8,}$/.test(sep.data.trim())&&
+      is(rival,'[data-fdc]')&&originals.has(rival);
+    if(!ruled&&!boundary(sep))return;
+    const copy=build({...shield,nodes:range(name,list),...abilities(list,hp)});
+    // Seule la ligne de soulignés validée entre l'image et le rival borne la vitesse.
+    if(ruled)originals.get(copy).mirageEnd=sep;
+  }
+  function directNamedMirage(card){
+    const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
+    if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
+       !line(name.previousSibling)||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(hp,vital)||hp.attributes.length!==1||hp.children.length||
+       !active(hp)||!healthOnlyValue(hp.textContent))return false;
+    const match=/^(?:mirage|image) d(?:e |')(.+)$/.exec(key(name.textContent));
+    if(!match||match[1]!==card.dataset.personnage)return false;
+    const crossed=name.children.length>0;
+    if(crossed&&!(name.childNodes.length===1&&is(name.firstChild,'span')&&!name.firstChild.attributes.length&&
+       name.firstChild.childNodes.length===1&&is(name.firstChild.firstChild,strike)&&!name.firstChild.firstChild.attributes.length&&
+       !name.firstChild.firstChild.children.length&&/^0$/.test(hp.textContent.trim())))return false;
+    let end=hp,out=ko(hp.textContent);
+    const suffix=hp.nextSibling;
+    if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&/^0$/.test(hp.textContent.trim())&&line(suffix.nextSibling)){end=suffix;out=true;}
+    if(!line(end.nextSibling))return false;
+    const li=step(end);
+    if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
+    const sep=step(li),rival=step(sep),rule=sep?.nodeType===3&&/^_{8,}$/.test(sep.data.trim())&&is(rival,'[data-fdc]')&&originals.has(rival);
+    const peer=is(sep,'[data-fdc]')&&originals.has(sep);
+    if(sep&&!boundary(sep)&&!rule&&!peer)return false;
+    const tail=abilities(li,end);if(!tail||tail.partial||tail.last!==li)return false;
+    const nodes=range(name,li);if(!nodes.length||unsafe(nodes))return false;
+    const copy=build({name,healthOnly:true,auxiliary:true,noPortrait:true,out:out||crossed,health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,...tail});
+    if(rule)originals.get(copy).mirageEnd=sep;
+    return true;
+  }
+  function archiveMirage(card){
+    const root=card.closest('.postbody');
+    const groups=[ [4883,[125614,126092,126898],'dame ara'],[4888,[125615],'dame ara'],[4473,[118101],'dame ara'],
+      [4410,[118039,119052,118207],'ehawee'],[4098,[114023],'ehawee'],[4840,[124496],'ehawee'] ];
+    const g=groups.find(([topic,ids,owner])=>card.dataset.personnage===owner&&ids.some(id=>exactTurn(root,topic,id,true)));
+    if(!g||!newFormatAllowed(card,true))return false;
+    let n=step(card);
+    if(g[2]==='ehawee'&&is(n,'dl.codebox.spoiler')){
+      let q=step(n);for(const label of ['mirage','rapidité']){
+        if(q?.nodeType!==3||!/^\s*\*\s*$/.test(q.data)||!is(q.nextSibling,'em')||trim(q.nextSibling.textContent)!==label||q.nextSibling.nextSibling?.nodeType!==3||!/^\s*:\s*\S/.test(q.nextSibling.nextSibling.data)||!line(q.nextSibling.nextSibling.nextSibling))return false;
+        q=step(q.nextSibling.nextSibling);
+      }n=q;
+    }
+    const crossed=is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike)&&!n.firstChild.attributes.length;
+    const bar=crossed?n.firstChild:null,name=crossed?bar.firstChild:n,colon=name?.nextSibling,hp=colon?.nextSibling;
+    if(!is(name,'strong.bestiaire-nom,strong.invocation')||name.attributes.length!==1||name.children.length||
+       !/^(?:Mirage(?: d['’]Ehawee)?|Image rémanente)$/i.test(name.textContent.trim())||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
+       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||integer(hp.textContent)===null||
+       crossed&&(bar.childNodes.length!==3||hp.textContent.trim()!=='0'))return false;
+    let last=crossed?n:hp,rows=null,next=step(last);
+    if(!crossed&&/^Image rémanente$/i.test(name.textContent.trim())){
+      if(next?.nodeType!==3||!/^\s*\*\s*$/.test(next.data)||!is(next.nextSibling,'em')||next.nextSibling.attributes.length||
+         trim(next.nextSibling.textContent)!=='mirage'||next.nextSibling.nextSibling?.nodeType!==3||
+         !/^\s*:\s*Subit les dégâts à la place d['’]Ehawee\.\s*$/i.test(next.nextSibling.nextSibling.data))return false;
+      last=next.nextSibling.nextSibling;rows=[{parts:range(next,last).map(v=>v.cloneNode(true)),unknown:true}];next=step(last);
+    }
+    if(next&&!boundary(next)&&!is(next,'[data-fdc]')&&!(is(next,'div[align="center"]')&&/^[-–—]{3,}$/.test(next.textContent.trim())&&!next.children.length))return false;
+    const nodes=crossed?[n]:range(name,last);if(!nodes.length||unsafe(nodes))return false;
+    const label=name.ownerDocument.createElement('span');label.className='bestiaire-champ';label.textContent='Capacités spéciales';
+    build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed||hp.textContent.trim()==='0',health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:crossed?[n,bar]:[],nodes,none:!rows,label,rows});
+    return true;
+  }
+  function readProtections(card){
+    if(!originals.has(card)||card.closest('[hidden],[inert],li,ul,ol,s,del,strike'))return;
+    if(directNamedMirage(card))return;
+    if(archiveMirage(card))return;
+    const rows=[];
+    let name=step(card);
+    if(is(name,'span')&&!name.attributes.length&&name.childNodes.length===1&&is(name.firstChild,strike)&&
+       !name.firstChild.attributes.length&&name.firstChild.childNodes.length===3&&hasMirage(card)){
+      const bar=name.firstChild,actor=bar.firstChild,hp=bar.lastChild;
+      const after=step(name);
+      if(bareName(actor)&&is(actor,'.bestiaire-nom,.invocation')&&actor.textContent.trim().match(/^(?:image rémanente|mirage)$/i)&&
+         bar.childNodes[1].nodeType===3&&/^\s*:\s*$/.test(bar.childNodes[1].data)&&
+         is(hp,vital)&&!hp.children.length&&zeroEffect.test(hp.textContent.trim())&&
+         (!after||boundary(after)||is(after,'[data-fdc]'))){
+        build({auxiliary:true,name:actor,out:true,healthOnly:true,health:{kind:'vitalité',val:hp,after:[]},
+          fields:[],parents:[name,bar],nodes:[name],none:true});return;
+      }
+    }
+    while(is(name,'strong')&&line(name.previousSibling)){
+      const label=key(name.textContent),colon=name.nextSibling,hp=colon?.nextSibling;
+      if(!active(name)||!label||label.length>100||name.children.length||
+         (name.attributes.length&&!bareName(name))||name.hasAttribute('data-fdc-effect')||
+         !/^\s*:\s*$/.test(colon?.data||'')||colon.nodeType!==3||
+         !is(hp,vital)||!active(hp)||hp.children.length||stat(hp)!=='vitalité'||
+         (hp.nextSibling&&!line(hp.nextSibling))||hp.hasAttribute('data-fdc-effect'))return;
+      const named=label.match(/^(?:mirage|image) d(?:e |')(.+)$/);
+      if(named&&is(name,'.invocation')){
+        if(!rows.length)namedMirage(card,name,hp,named[1]);
+        return;
+      }
+      if(integer(hp.textContent)===null)return;
+      const next=step(hp),between=is(next,'[data-fdc]')&&originals.has(next);
+      // Le Mirage conserve sa vérification particulière et sa ligne d'effet.
+      if(label==='mirage'){
+        if(rows.length||!is(name,'.bestiaire-nom')||!hasMirage(card)||
+           (next&&!boundary(next)&&!between))return;
+        decorate(name,'data-fdc-effect','mirage');
+        decorate(hp,'data-fdc-effect','mirage');
+        return;
+      }
+      rows.push({auxiliary:true,name,health:{kind:'vitalité',val:hp,after:[]},
+        fields:[],parents:[],nodes:[name,colon,hp],none:true});
+      name=next;
+      if(!name||boundary(name)||between){
+        // Entre deux fiches, le libellé est libre. En bout de camp, conserver
+        // les contrôles d'appartenance des images et des mirages.
+        if(!between&&(hasMirage(card)||rows.some(row=>{
+          const id=key(row.name.textContent);
+          return id.startsWith('image de ')&&id.slice(9)!==card.dataset.personnage;
+        })))return;
+        for(const row of rows)build(row);
+        return;
+      }
+    }
+  }
