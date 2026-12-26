@@ -9,7 +9,7 @@
 - Phase 4 corrigée : [45f1f86e](https://github.com/Delta-Delete/duralascombat/commit/45f1f86e4f4fdb317182e4abab0759183acdcc8a), `hud.js` SHA-256 `acd888210bd9aeb324a9da5e635cc4d36eecf1201acd863aa7c5b6b25e8cf2a7`.
 - Comparaison : 4.20 [6458d135](https://github.com/Delta-Delete/duralascombat/commit/6458d135cf6895b0bfa67a81279ff3681ba91de9), résultats SOC-002 et prototype 4.21 distincts.
 - 1 465 messages publics archivés, dont 82 fiches de membres ; mêmes portraits et paramètres. Double rendu + restauration sur tous. 56 contrôles complémentaires sur **pages complètes originales** incluant les variations de nombre de cartes et de bandeaux, identiques au rejeu isolé pour les cartes. 79 messages ciblés contrôlés pour la propriété des effets, dont les 31 tours AUD-005.
-- Phase 5 [ca827df4](https://github.com/Delta-Delete/duralascombat/commit/ca827df4c914b46113d0beeb1a4e6ea2357eeaea), SHA-256 `3f1f075631f517e4aae1ccb5aa8de4e2f09216dfcc75539f410c075662103889` : les 14 témoins de régression (12 variations négatives de nombre de cartes + p132322 et p114023) ont été **reconfirmés sur pages complètes**, avec restauration exacte. Rejeu exhaustif phase 5 distinct en cours. Aucun changement de production.
+- Phase 5 [ca827df4](https://github.com/Delta-Delete/duralascombat/commit/ca827df4c914b46113d0beeb1a4e6ea2357eeaea), SHA-256 `3f1f075631f517e4aae1ccb5aa8de4e2f09216dfcc75539f410c075662103889` : les 14 témoins de régression (12 variations négatives de nombre de cartes + p132322 et p114023) ont été **reconfirmés sur pages complètes**, avec restauration exacte. Rejeu exhaustif phase 5 achevé (voir complément ci-dessous). Aucun changement de production.
 
 ## Résultat quantitatif phase 4
 
@@ -70,5 +70,11 @@ Les restrictions de preuve dans `scopedArchive` et les lecteurs d'archives sont 
 - Bloquer la mise en production sur la perte des 60 cartes ordinaires, des deux groupes dinos et la régression de capacités de t5201 ; ajouter les vrais témoins aux tests (extraits synthétiques minimaux avec mêmes structures, plus adresses exactes).
 - Préserver Kli-Cti, la reconnaissance de KO, Lashgob et les gains confirmés. Ne pas revenir aveuglément à l'ancien moteur.
 - Les 22 tours d'AUD-005 et les 65 capacités natives restent à traiter, sans élargir le lecteur de façon risquée.
-- Ne pas considérer les résultats du prototype 4.21 comme ceux de V5. La phase 5 a maintenu les 14 témoins testés ; rejeu intégral de cette phase en cours, rapport complémentaire à ajouter.
+- Ne pas considérer les résultats du prototype 4.21 comme ceux de V5. La phase 5 a maintenu les 14 témoins testés ; rejeu intégral achevé, voir complément.
 - Rendu local DOM : pas de validation visuelle exhaustive, ni vérification privée, ni publication. Le forum demeure en 4.20.
+
+## Complément final — phase 5 (05:09 CET)
+
+Rejeu intégral sur la révision [ca827df4](https://github.com/Delta-Delete/duralascombat/commit/ca827df4c914b46113d0beeb1a4e6ea2357eeaea). Les 1 465 instantanés de contenu (cartes, noms, chiffres, états, notes, alertes, bandeaux, portraits, zones personnalisées, texte encore natif) **sont identiques à ceux de 45f1f86e**. 1 465 restaurations exactes et 1 465 doubles rendus identiques, aucune erreur levée. Le contrôle complémentaire des 79 messages ciblés (propriété et capacités) et des 47 pages d'AUD-005 (701 instances) donne également le même résultat pour chaque enregistrement de contrôle. Les 14 cas bloquants avaient déjà été confirmés sur le HTML complet de cette révision. Les attributs d'accessibilité et le rendu CSS ne sont pas inclus dans cette comparaison d'instantanés ; le contrôle de thème et des interactions visuelles reste distinct.
+
+**Conclusion : le rejeu AUD-003 est terminé.** La phase 5 conserve les corrections de phase 4 et les mêmes régressions. Aucun défaut ci-dessus ne doit être déclaré résolu par les tests de la phase 5. Codex intervient ensuite sur les régressions, puis une nouvelle vérification indépendante permettra de mesurer la correction. Aucune publication en production.
