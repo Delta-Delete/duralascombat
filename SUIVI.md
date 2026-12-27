@@ -12,14 +12,11 @@ La 5.36 reprend les quatre derniers tours des sept dossiers du lot 5.34. Contrô
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-017 | À vérifier | I.D.A. / Codex | [5.36 en ligne](audits/AUD-017-cycle-1800-v522.md#correctif-536) · Vérifier 11 puis 14 fiches et les neuf spoilers par tour, le renfort désinvoqué, le total K.O. et la consigne séparée avant les fiches. |
 
 ## Corrections et vérifications
 
 | Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
-| [Mirages nommés, trois formes réservées](audits/HUD-7156-163693.md#cause-réelle-isolée-à-11-h-14-cet) | Septembre 2026 | À vérifier | [5.36 en ligne](audits/HUD-7156-163693.md#correctif-536) · Vérifier les deux listes communes en présence de la signature, trois fiches et seize effets par tour avec état du double préservé. |
-| [Deux fiches barrées, seconde sous EM](signalements/HUD-RESERVE-deux-fiches-barrees.md#cause-réelle-isolée-à-11-h-16-cet) | Octobre 2026 | À vérifier | [5.36 en ligne](signalements/HUD-RESERVE-deux-fiches-barrees.md#correctif-536) · Comparer les 14 fiches, 30 effets, 43 valeurs et trois K.O. avec le natif. Vérifier le libellé au singulier. |
 | [Gealbhan et Mirage – bonus vides](audits/HUD-6870-160629.md#trois-nouveaux-témoins-publics--27-décembre-2026-à-10-h-13-cet) | Mai–juillet 2026 | À prendre | Trois nouveaux tours 11/13. Deux bonus vides puis Mirage PV seul ; 13 cartes récupérées sur deux copies et 20/20 effets de Gealbhan confirmés ; seule alerte de vitesse subsiste, totaux publiés à conserver. Dernier Mirage barré zéro à traiter. |
 | [Korbal – Infecté en ligne](signalements/HUD-4700-142810.md) | 14 janvier 2025 | À prendre | 6/8 → 8 cartes sur copie ciblée aux deux Korbal, 16→18 effets, 1 K.O., aucun avertissement ; rejeter une généralisation à tous les marqueurs. Deux témoins 2022 inchangés ; état du marqueur autonome non attesté. |
 | [Rubrique de capacité : point isolé](audits/HUD-4103-116023-aud002.md#deux-témoins-récents-du-point-isolé--ida-27-décembre-2026-à-10-h-58-cet) | Février et septembre 2024 | À prendre | Deux préparations récentes : 2 cartes chacune, un point après la rubrique finale et une fausse alerte. 48 permutations fictives, comparaison slash diagnostic sans perte ; ne reconnaître que le marqueur exact, garder le texte et les zones protégées. |
@@ -60,6 +57,8 @@ La 5.36 reprend les quatre derniers tours des sept dossiers du lot 5.34. Contrô
 **11 h 12 CET : 5.35 réellement servie, huit tours réservés revérifiés.** 75 cartes, 148/177 puces source attachées, 260 valeurs comparées au natif (annotation source Exaltée conservée), 31 spoilers identiques en HTML interne et texte, codes intacts, aucun débordement/image cassée observé. Trois tours filet final entièrement validés, un SOC-017 retrouve ses 11 cartes mais une puce finale reste native sans alerte ; quatre autres tours restent partiels. Les dossiers existants sont complétés, [filet final archivé](coordination/HISTORIQUE.md#vérification-membre-535-par-ida--27-décembre-2026-à-11-h-12-cet). Aucun changement moteur, forum ou production par I.D.A.
 
 **11 h 18 CET : trois causes restantes isolées et quatre tours sur huit validés.** Le premier SOC-017 est intégral : la puce finale appartient à un bloc collectif coloré, pas à une fiche ; HTML identique et visible dans les deux tours. Les deux Mirages sont bloqués par une signature terminale, le double barré par le singulier `Dégât:`, le second SOC-017 par la vitesse d'équipe `K.O`. Trois séries de huit relectures fictives ciblées établissent les causes, avec restauration exacte. Tous les dossiers existants complétés ; aucune modification de production par I.D.A.
+
+**11 h 22 CET : 5.36 réellement servie, les huit tours du lot sont validés en session membre.** 84 cartes, 175 effets individuels + deux effets collectifs, 13 K.O., 11 bandeaux, 260 valeurs originales, 31 spoilers identiques en HTML interne et texte, codes intacts. Aucun avertissement partiel, débordement/image cassée observé. Les deux signatures sont intégralement identiques et sans carte interne ; les deux désinvocations n'ont pas de K.O., et le bandeau écrit K.O demeure. [Décisions archivées](coordination/HISTORIQUE.md#vérification-finale-ida-536--27-décembre-2026-à-11-h-22-cet). Les trois dossiers du lot sont retirés de la file active. Aucun changement de production par I.D.A.
 
 ## Passer le relais
 
