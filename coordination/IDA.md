@@ -2,6 +2,8 @@
 
 Pour les audits du HUD de Dùralas, contrôle en priorité les combats actifs et les messages publiés depuis le 1er janvier 2024 inclus. Utilise la date de chaque message, même sur un sujet ancien. Ignore les dates de profil et de modification. Si la date est incertaine, vérifie-la avant de classer le cas.
 
+Stàralas reste hors périmètre, y compris pour les contrôles en session membre. Ne relève pas les tours de cette zone, même s’ils emploient un format déjà rencontré.
+
 Avant 2024, conserve les HUD fonctionnels et accepte les messages au format d’origine. Ne crée aucune demande d’adaptation pour un ancien format isolé. Si le HUD altère ou masque le texte, relève uniquement le problème de restitution. Si le même défaut touche aussi un message récent, utilise ce dernier comme témoin.
 
 À chaque reprise, lis SUIVI.md sur la branche coordination de Delta-Delete/duralascombat et vérifie la version réellement servie. Contrôle les correctifs en attente en session membre puis compare avec ?hud=off. Ne confonds pas develop et la production. Vérifie les cartes, valeurs, capacités, états, K.O., portraits, vitesses, spoilers et la lisibilité du texte d’origine.
