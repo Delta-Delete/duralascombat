@@ -90,9 +90,13 @@
     if(partialArchives.has(root))issues.push({kind:'Tour partiellement converti',name:'Lecture des archives',description:'Des statistiques ou blocs anciens restent visibles au format d’origine. Aucun total de vitesse n’est calculé sur ce tour.'});
     const residual=!fiche?unconvertedFighters(root):[];
     for(const name of residual)issues.push({kind:'Fiche non convertie',name,description:'Un bloc de statistiques complet reste au format d’origine. Les autres cartes sont conservées.'});
-    if(!fiche&&!residual.length)for(const team of root.querySelectorAll('[data-fdc-team]')){
-      const gap=verifiedSpeedGap(root,team);
-      if(gap)issues.push({kind:'Écart à vérifier',name:'Vitesse d’équipe',description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
+    if(!fiche&&!residual.length){
+      const teams=root.querySelectorAll('[data-fdc-team]');
+      function checkGap(name,gap){
+        if(gap)issues.push({kind:'Écart à vérifier',name,description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
+      }
+      for(const team of teams)checkGap('Vitesse d’équipe',verifiedSpeedGap(root,team));
+      if(!teams.length)checkGap('Vitesse des ennemis',archiveEnemyGap(root,cards));
     }
     for(const team of root.querySelectorAll('[data-fdc-team][data-calcul="indisponible"]')){
       if(!originals.has(team))continue;

@@ -9088,6 +9088,267 @@
       ],
       "traits": [],
       "note": "Invocation de Carmina contre Kli-Cti. Valeurs du combat cité."
+    },
+    "aranien": {
+      "name": "Arànien",
+      "category": "bestiaire",
+      "sourceCategory": "Équidés",
+      "url": "https://www.lemondededuralas.org/t15-description-des-lieux-et-monstres-presents#23",
+      "stats": [
+        "3 vies",
+        1000,
+        375
+      ],
+      "traits": [
+        [
+          "Capture et apprivoisement",
+          "En apprivoisement, le taux initial est de 50 %. La créature fuit à 0 %."
+        ],
+        [
+          "Ruade",
+          "La première attaque compte double."
+        ]
+      ],
+      "note": "Alentours · 27 décembre 2026."
+    },
+    "hydroie": {
+      "name": "Hydroie",
+      "category": "bestiaire",
+      "sourceCategory": "Abominations",
+      "url": "https://www.lemondededuralas.org/t15-description-des-lieux-et-monstres-presents#23",
+      "stats": [
+        "3 × 1000",
+        1000,
+        "3 × 500"
+      ],
+      "traits": [
+        [
+          "Tricéphale",
+          "Une attaque réussie touche une seule des trois têtes."
+        ],
+        [
+          "Triple attaque",
+          "Chaque tête encore en vie peut frapper une fois."
+        ]
+      ],
+      "note": "Alentours · 27 décembre 2026."
+    },
+    "pigeon": {
+      "name": "Pigeon",
+      "category": "bestiaire",
+      "sourceCategory": "Oiseaux",
+      "url": "https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27",
+      "stats": [
+        10,
+        700,
+        1
+      ],
+      "traits": [
+        [
+          "Introduction",
+          "Un ou deux pigeons peuvent se joindre au combat.",
+          "imblocable"
+        ]
+      ],
+      "note": "Kastalinn · 27 décembre 2026. Illustration de Novawuff."
+    },
+    "citoyen-pnj": {
+      "name": "Citoyen (PnJ)",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27",
+      "stats": [
+        100,
+        70,
+        25
+      ],
+      "traits": [],
+      "note": "Kastalinn · 27 décembre 2026."
+    },
+    "voleur": {
+      "name": "Voleur",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27",
+      "stats": [
+        400,
+        400,
+        175
+      ],
+      "traits": [
+        [
+          "Vol",
+          "En cas de défaite, chaque adversaire perd 30 pièces d’or."
+        ]
+      ],
+      "note": "Kastalinn · 27 décembre 2026."
+    },
+    "cambrioleur": {
+      "name": "Cambrioleur",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27",
+      "stats": [
+        500,
+        500,
+        200
+      ],
+      "traits": [
+        [
+          "Vol",
+          "En cas de défaite, chaque adversaire perd 40 pièces d’or."
+        ]
+      ],
+      "note": "Kastalinn · 27 décembre 2026."
+    },
+    "multi-elementaire": {
+      "name": "Multi-élémentaire",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27",
+      "stats": [
+        9800,
+        1750,
+        3000
+      ],
+      "traits": [
+        [
+          "Pluie reconstituante",
+          "La vitalité augmente de 10 % par tour."
+        ],
+        [
+          "Aérodynamisme",
+          "Chaque adversaire perd 33 % de vitesse."
+        ],
+        [
+          "Flamboiement",
+          "Les dégâts augmentent de 10 % par tour."
+        ],
+        [
+          "Armure de terre",
+          "Les dégâts reçus sont divisés par deux."
+        ]
+      ],
+      "note": "Kastalinn · 27 décembre 2026."
+    },
+    "guerrier-du-clan-rektimus": {
+      "name": "Guerrier du clan Rektimus",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        170,
+        400,
+        45
+      ],
+      "traits": [
+        [
+          "L’union fait la force",
+          "Au départ, le camp skarnien compte deux combattants par joueur."
+        ]
+      ],
+      "note": "Kanaan · 27 décembre 2026."
+    },
+    "bulette": {
+      "name": "Bulette",
+      "category": "bestiaire",
+      "sourceCategory": "Salamandres",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        "2 vies",
+        400,
+        200
+      ],
+      "traits": [
+        [
+          "Capture et apprivoisement",
+          "Le taux initial indiqué sur la fiche est de 75 %."
+        ],
+        [
+          "Capture",
+          "Peut devenir un familier après capture."
+        ]
+      ],
+      "note": "Kanaan · 27 décembre 2026."
+    },
+    "thrynn-le-frappe-glace": {
+      "name": "Thrynn, dit « Le frappé glacé »",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        "1295 + 30 × N",
+        "804 + 60 × N",
+        "577 + 10 × N"
+      ],
+      "traits": [
+        [
+          "Célérité nordienne",
+          "À quatre fois la vitesse adverse, Thrynn lance trois dés. À cinq fois, il en lance quatre."
+        ],
+        [
+          "Hache nordienne",
+          "Les dégâts augmentent de 20 % au début du combat."
+        ],
+        [
+          "Bouclier nordien",
+          "Réduit de 20 % les dégâts subis."
+        ],
+        [
+          "Bulette alliée",
+          "Une Bulette accompagne Thrynn."
+        ]
+      ],
+      "note": "Kanaan · 27 décembre 2026. N désigne la somme des niveaux."
+    },
+    "elementaire-de-feu": {
+      "name": "Élémentaire de feu",
+      "category": "bestiaire",
+      "sourceCategory": "Humanoïdes",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        1500,
+        500,
+        500
+      ],
+      "traits": [
+        [
+          "Flamboiement",
+          "Les dégâts augmentent de 100 à chaque tour."
+        ]
+      ],
+      "note": "Kanaan · 27 décembre 2026."
+    },
+    "cuirasse-de-basalte": {
+      "name": "Cuirassé de basalte",
+      "category": "bestiaire",
+      "sourceCategory": "Insectes",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        1750,
+        400,
+        600
+      ],
+      "traits": [],
+      "note": "Kanaan · 27 décembre 2026."
+    },
+    "soldat-spectral": {
+      "name": "Soldat spectral",
+      "category": "bestiaire",
+      "sourceCategory": "Spectres",
+      "url": "https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35",
+      "stats": [
+        "3 tours",
+        "—",
+        "25%"
+      ],
+      "traits": [
+        [
+          "Intangible",
+          "Le spectre disparaît au terme des trois tours ou si son pouvoir est supprimé."
+        ]
+      ],
+      "note": "Kanaan · 27 décembre 2026. Illustration de Guild Wars 2, ArenaNet."
     }
   }
 }

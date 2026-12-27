@@ -7,7 +7,7 @@ export const storageKey='duralas-hud-atelier-v25';
 
 // Lancer les deux pages livrées sur des données locales. Aucun chargement de
 // profil, de script distant ni d’image réelle pendant ces essais.
-export async function openStaff(t,path,{site,record,beasts,offline=false,noModule=false,database,rawRecord}={}){
+export async function openStaff(t,path,{site,record,beasts,book,offline=false,noModule=false,database,rawRecord}={}){
   const name=path.split('/')[0];
   const {window:w}=new JSDOM(read(name+'/index.html'),{url:root+path,runScripts:'outside-only'});
   t.after(()=>w.close());
@@ -21,7 +21,7 @@ export async function openStaff(t,path,{site,record,beasts,offline=false,noModul
     if(url.href.startsWith(root)){
       if(url.pathname.endsWith('/config.json'))return Response.json(config);
       if(!offline&&site&&url.pathname.endsWith('/portraits.json'))return Response.json(site);
-      if(url.pathname.endsWith('/fiches.json'))return Response.json({version:1,fiches:{}});
+      if(url.pathname.endsWith('/fiches.json'))return Response.json(book??{version:1,fiches:{}});
     }
     if(beasts&&url.pathname.startsWith('/t556-'))return new Response(beasts);
     return new Response(null,{status:503});

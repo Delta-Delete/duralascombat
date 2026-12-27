@@ -12,6 +12,8 @@ La [5.26](PHASE526.md) ajoute 127 adresses dans 51 sujets. Le registre atteint *
 
 La [5.27](PHASE527.md) ajoute 98 messages sur 42 sujets. Le registre passe à **390 messages sur 146 sujets**, 413 associations et 125 règles. Les deux tours des trolls réutilisent leur adresse existante pour le Mirage. Les trois formats des espaces membres sont testés par structure, avec des exemples fictifs sans adresse réelle.
 
+La [5.28](PHASE528.md) reconnaît les rubriques Bonus et Malus successives et vérifie certains totaux ennemis d’après la structure du tour. Le registre d’adresses de la 5.27 reste inchangé.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

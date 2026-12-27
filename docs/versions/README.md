@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.28](PHASE528.md) | AUD-039. Lecture de Doppel et des rubriques anciennes, contrôle des vitesses et treize illustrations régionales. |
 | [5.27](PHASE527.md) | Reprise des 33 dossiers ouverts et des 15 fiches d’AUD-037 et AUD-038. Jauges, groupes, capitaines et portraits. |
 | [5.26](PHASE526.md) | Revue de 164 dossiers, anciens duels, captures, terrain et portraits. Comparaison de 832 messages publics. |
 | [5.25](PHASE525.md) | K.O. et vitesses, attribution des capacités, expéditions, donjon de la Tempête et [100 graphies historiques](GRAPHIES525.md) |

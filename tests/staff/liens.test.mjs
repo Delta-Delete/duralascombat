@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {registry} from '../helpers.mjs';
+import {read,registry} from '../helpers.mjs';
 import {root,openStaff} from '../outils-staff.mjs';
 
 const sample={category:'bestiaire',aliases:[],race:'',src:'',ratio:1,x:50,y:50,
@@ -131,4 +131,21 @@ test('Atelier • rouvrir le bestiaire après une panne réessaie puis partage l
     assert.equal(get('sheetStatus').textContent,'');
   }
   assert.equal(requests,1);
+});
+
+test('Atelier • la fiche régionale permet de cadrer le Voleur avec les bonnes valeurs',async t=>{
+  const book=JSON.parse(read('data/fiches.json'));
+  const site={version:1,portraits:registry.portraits.filter(p=>p.id==='voleur')};
+  const {w,get}=await open(t,'editeur/?portrait=voleur',{book,site,beasts:beast('Voleur','Humanoïdes')});
+  assert.equal(get('sheetLink').href,book.fiches.voleur.url);
+  assert.equal(get('refreshSheet').hidden,true);
+  assert.match(get('sheetOrigin').textContent,/Relevé régional/);
+  assert.match(get('sheetNote').textContent,/Kastalinn/);
+  assert.equal(get('preview').querySelector('.vitalité').textContent,'400');
+  assert.equal(get('preview').querySelector('.fdc-art img').src,site.portraits[0].src);
+  const {isRegional}=w.DuralasSources;
+  for(const s of ['15-description-des-lieux-et-monstres-presents#27','17-description-des-lieux-et-monstres-presents#35',
+    '17-description-des-lieux-et-monstres-presents?copie#27','17-autre-page#27'])
+    assert.equal(isRegional('https://www.lemondededuralas.org/t'+s),false);
+  assert.equal(isRegional(book.fiches.voleur.url.replace('.org/','.org.example/')),false);
 });

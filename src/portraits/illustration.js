@@ -21,6 +21,7 @@
     img.setAttribute('alt','');
     img.setAttribute('draggable','false');
     img.setAttribute('decoding','async');
+    img.setAttribute('referrerpolicy','no-referrer');
     if(p.category==='bestiaire'||extras.has(p.category)||(p.category==='joueur'&&key(p.name)!=='vahresh')){
       // Donner au navigateur une surface à surveiller avant de connaître la taille réelle.
       img.style.setProperty('aspect-ratio','auto 1 / '+p.ratio);

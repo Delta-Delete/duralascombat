@@ -36,6 +36,7 @@
     // @include fighters/groupe.js
     // @include render/combat.js
     // @include abilities/etats.js
+    // @include diagnostics/vitesses-anciennes.js
     // @include diagnostics/anomalies.js
     // @include render/legende.js
     // @include core/restauration.js

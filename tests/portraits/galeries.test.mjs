@@ -105,7 +105,10 @@ for(const [page,size] of [['joueurs',12],['bestiaire',24],['renforts',12]]){
         const record=records.get(new URL(link.href).searchParams.get('portrait'));
         assert.equal(row.getAttribute('aria-label'),record.name);
         const art=row.querySelector('.fdc-art img');
-        assert.equal(art?.src,record.src?base+record.src+'?v='+config.revision:undefined,record.name);
+        const external=record.src.startsWith('https://');
+        const url=external?record.src:record.src?base+record.src+'?v='+config.revision:undefined;
+        assert.equal(art?.src,url,record.name);
+        if(external)assert.equal(art.getAttribute('referrerpolicy'),'no-referrer');
       }
       return rows.map(r=>r.getAttribute('aria-label'));
     }
@@ -383,4 +386,22 @@ test('Renforts • identifiants distincts, filtres croisés et réinitialisation
   get('reset').click();
   assert.deepEqual(ids(),['chat-b','chat-a','loup']);
   assert.ok(get('reset').disabled);
+});
+
+test('Bestiaire • le Voleur garde la fiche régionale malgré un homonyme central', async t=>{
+  const topic='https://www.lemondededuralas.org/t556-bestiaire-de-duralas';
+  const region='https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27';
+  const forumPage={url:topic,html:['Voleur','Sanglier'].map(name=>
+    '<article class="creature-card"><span class="creature-name">'+name+'</span>'+
+    '<div class="data-stats">Vitalité : 10 Vitesse : 50 Dégâts : 90</div>'+
+    '<div class="data-abilities">Garde : effet (Imblocable).</div></article>').join('')};
+  const portraits={version:1,portraits:[records.get('voleur'),records.get('sanglier')]};
+  const {get}=await open(t,'bestiaire',{portraits,forumPage});
+  for(let i=0;i<80&&!get('freshness').textContent.includes('Forum consulté');i++)await tick();
+  assert.match(get('freshness').textContent,/1 fiche régionale/);
+  const article=get('cards').querySelector('article[aria-label="Voleur"]');
+  assert.equal(article.querySelector('a').href,region);
+  assert.equal(article.querySelector('.vitalité').textContent,'400');
+  assert.match(article.querySelector('li').textContent,/Vol.+30 pièces/);
+  assert.equal(article.querySelector('.fdc-art img').src,records.get('voleur').src);
 });

@@ -3,6 +3,7 @@ let book;
 const sessions=new Map(),pages=new Map(),pendingReads=new Map(),manual=new Set(),messages=new Map();
 const sheetKey=p=>JSON.stringify([p.id,R.key(p.name),p.category,p.forumId||'',p.aliases]);
 const forum='https://www.lemondededuralas.org/';
+const isRegional=global.DuralasSources?.isRegional||(()=>false);
 const canRefresh=p=>p.category==='joueur'||p.category==='bestiaire';
 async function loadBook(){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
@@ -26,7 +27,7 @@ function sheetFor(p){
     return /^(?:u[1-9]\d*rpgsheet|t[1-9]\d*(?:p\d+)?-[a-zA-Z0-9_-]+(?:#\d+)?)$/.test(path)?s:null;
   }
   if(p.category==='joueur')return /^u[1-9]\d*rpgsheet$/.test(path)&&(!p.forumId||path==='u'+p.forumId+'rpgsheet')?s:null;
-  return p.category==='bestiaire'&&/^t556-bestiaire-de-duralas(?:#\d+)?$/.test(path)?s:null;
+  return p.category==='bestiaire'&&(isRegional(s.url)||/^t556-bestiaire-de-duralas(?:#\d+)?$/.test(path))?s:null;
 }
 function sourceURL(p){
   if(p.category==='joueur'&&p.forumId)return forum+'u'+p.forumId+'rpgsheet';
@@ -38,11 +39,11 @@ function describe(p,base,current){
   if(url)link.href=url;else link.removeAttribute('href');
   link.textContent=canRefresh(p)?'Fiche du forum ↗':'Source du forum ↗';
   link.hidden=!url;
-  refresh.hidden=!url||!canRefresh(p);
+  refresh.hidden=!url||!canRefresh(p)||isRegional(url);
   reset.hidden=!current;reset.textContent=base?'Revenir au relevé':'Revenir à l’exemple';
   refresh.disabled=refresh.hidden||pendingReads.has(key);
   const extra=count<0?'':' · Simulation à '+count+' capacité'+(count===1?'':'s');
-  $('sheetOrigin').textContent=(current?current.origin:base?'Relevé du '+book.date.split('-').reverse().join('/')+
+  $('sheetOrigin').textContent=(current?current.origin:base?(isRegional(url)?'Relevé régional':'Relevé du '+book.date.split('-').reverse().join('/'))+
     (base.traits.length?' · Effets résumés':''):(url?'Sans relevé':'Sans fiche liée')+' · Valeurs d’exemple')+extra;
   const note=[p.category==='joueur'?(current?.classe||base?.classe):'',(current||base)?.note].filter(Boolean).join(' · ');
   $('sheetNote').hidden=!note;$('sheetNote').textContent=note;
@@ -69,7 +70,7 @@ $('resetSheet').onclick=()=>{
 };
 // Une page commune à toutes les créatures. Seul Actualiser force une nouvelle lecture.
 async function readSheet(force){
-  if(!canRefresh(draft))return;
+  if(!canRefresh(draft)||isRegional(sourceURL(draft)))return;
   const p=draft,key=sheetKey(p),url=sourceURL(p).split('#')[0],api=global.DuralasSources;
   if(!url||pendingReads.has(key)||(!force&&manual.has(key)))return;
   let page=pages.get(url);

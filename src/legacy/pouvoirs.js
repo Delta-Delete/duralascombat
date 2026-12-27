@@ -1,4 +1,6 @@
-  function coloredPowers({safeSkill,title,capLabel,archiveHealth}){
+  // @include legacy/rubriques.js
+  function coloredPowers(context){
+    const {safeSkill,title,capLabel,archiveHealth}=context;
     // Une ligne de dé, suivie d’effets en italique sans rubrique. Exiger
     // des lignes complètes jusqu’à la prochaine limite du tour.
     function diePowers(seq,index,rowEnd){
@@ -47,6 +49,8 @@
     // reste visible et les spoilers de decks restent en dehors de la carte.
     function writtenPowers(seq,index,rowEnd){
       const first=seq[index],start=first?.nodes[0];
+      const paired=pairedPowers(seq,index,rowEnd,context);
+      if(paired)return paired;
       const die=diePowers(seq,index,rowEnd);
       if(die)return die;
       if(!seq[index+1]?.text||title(seq[index+1])||archiveHealth(seq[index+1])||/^(?:contre|versus|vs\.?)$/i.test(seq[index+1].text)){

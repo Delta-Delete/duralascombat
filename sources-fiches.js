@@ -2,6 +2,13 @@
 (function (global) {
   'use strict';
   const maxBytes = 8 * 1024 * 1024;
+  // Sources de lecture uniquement. Le parseur du bestiaire central ne
+  // s'applique pas aux anciennes descriptions régionales en texte libre.
+  const regions=new Set(['15#23','17#27','21#35'].map(pair=>{
+    const [topic,post]=pair.split('#');
+    return 'https://www.lemondededuralas.org/t'+topic+'-description-des-lieux-et-monstres-presents#'+post;
+  }));
+  const isRegional=url=>regions.has(url);
   const compact = s => String(s || '').replace(/\s+/g,' ').trim();
   const key = s => compact(s).normalize('NFC').replace(/[’‘ʼ]/g,"'").toLocaleLowerCase('fr');
   const fold = s => key(s).normalize('NFD').replace(/\p{M}/gu,'');
@@ -476,5 +483,5 @@
   async function refresh(model) {
     return parse(await readPage(model?.url),model);
   }
-  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage,useHUD,readTrait,playerReport});
+  global.DuralasSources=Object.freeze({parse,refresh,readPage,parsePage,useHUD,readTrait,playerReport,isRegional});
 })(window);

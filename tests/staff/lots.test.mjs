@@ -241,3 +241,34 @@ test('Atelier • les nouvelles fiches et graphies historiques migrent sans rest
   assert.ok(!F.pending(next.data,online));
   for (const id of [...missing,'olorin-calen']) assert.ok(!get(next.data,id),id);
 });
+
+test('Atelier • les fiches régionales migrent une fois sans écraser un cadrage ni rétablir les suppressions', async t=>{
+  const {F,R,w}=await open(t);
+  const items=registry.portraits.filter(p=>p.id==='pigeon'||p.lot===19);
+  const online=F.fromSite(R.validate({version:1,portraits:items}),R);
+  const pigeon=items.find(p=>p.id==='pigeon');
+  const original={...pigeon,src:'',ratio:1.5,x:50,y:27,zoom:105,mirror:false,paper:false,overflow:false};
+  const old=edits=>F.validate({version:1,portraits:[{...original,...edits}]},R);
+  const first=F.combine(old(),online,R);
+  assert.equal(first.added,12);
+  assert.equal(first.tagged,1);
+  assert.equal(first.conflicts.length,0);
+  assert.equal(first.data.portraits[0].src,pigeon.src);
+  assert.equal(first.data.portraits[0].zoom,pigeon.zoom);
+  assert.ok(first.data.seenAdditions.includes('image:pigeon:13'));
+  for(const custom of [{src:new URL('local.jpg',w.location).href},{x:17},{portraitOpacity:0},{aliases:['Colombe']}]){
+    const saved=old(custom);
+    const migrated=F.combine(saved,online,R);
+    assert.deepEqual(structuredClone(migrated.data.portraits[0]),structuredClone(saved.portraits[0]));
+    assert.equal(migrated.tagged,0);
+  }
+  const erased=F.remove(first.data,'voleur',R);
+  erased.portraits[0].src='';
+  const again=F.combine(F.validate(JSON.parse(JSON.stringify(erased)),R),online,R);
+  assert.equal(again.added,0);
+  assert.equal(again.tagged,0);
+  assert.equal(again.data.portraits[0].src,'');
+  assert.ok(!again.data.portraits.some(p=>p.id==='voleur'));
+  const gone=F.combine(F.remove(old(),'pigeon',R),online,R);
+  assert.ok(!gone.data.portraits.some(p=>p.id==='pigeon'));
+});

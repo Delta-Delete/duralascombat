@@ -147,13 +147,18 @@ async function scan({portraits,fiches,base,get,signal,progress=()=>{}}){
       rows.push({...entry,kind,details});
     }
   }
-  const missing=records.filter(r=>!groups.has(r)&&!ambiguous.has(r));
+  // Le registre inclut aussi des créatures régionales. Toutes participent à
+  // l’identification, mais seules celles du relevé sont attendues sur t556.
+  // Sans identifiant commun, conserver le contrôle historique du registre.
+  const referenced=records.filter(r=>r.ref);
+  const expected=referenced.length?referenced:records;
+  const missing=expected.filter(r=>!groups.has(r)&&!ambiguous.has(r));
   // Une perte massive de fiches indique plus vraisemblablement un problème
   // de lecture qu’une suppression de tout un chapitre par les arbitres.
   const absentChapter=missing.some(r=>r.url!==topic&&
     !cards.some(c=>c.url===r.url)&&missing.some(other=>other!==r&&other.url===r.url)&&
-    !records.some(other=>other.url===r.url&&groups.has(other)));
-  const loss=absentChapter||missing.length>Math.max(1,Math.floor(total*.1));
+    !expected.some(other=>other.url===r.url&&groups.has(other)));
+  const loss=absentChapter||missing.length>Math.max(1,Math.floor(expected.length*.1));
   const complete=!incomplete&&!unclosed&&!loss;
   if(complete)for(const {p,url} of missing){
     rows.push({kind:'missing',name:p.name,id:p.id,url,

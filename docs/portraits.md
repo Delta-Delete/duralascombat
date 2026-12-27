@@ -9,9 +9,9 @@ La [5.26](versions/PHASE526.md) ajoute 39 identités sans illustration et 30 ali
 | Catégorie | Identités | Avec image | Avec relevé |
 | --- | ---: | ---: | ---: |
 | Joueurs | 487 | 397 | 125 |
-| Bestiaire | 320 | 282 | 212 |
+| Bestiaire | 332 | 295 | 225 |
 | [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 202 | 48 | 41 |
-| **Total de référence** | **1 009** | **727** | **378** |
+| **Total de référence** | **1 021** | **740** | **391** |
 
 La [5.27](versions/PHASE527.md) ajoute douze fiches neutres et cinq graphies. Lalwon est rattaché à Lalwon Arya. Seuls les libellés complets « Askafroa 1 » et « Gjenganger 1 » ont été ajoutés aux deux espèces. Le rôle d’invocation exclut le portrait sauvage. Les deux anciens intitulés de cartes du Maître des Runes et de L’Inébranlable gardent les entrées d’invocation.
 
@@ -44,6 +44,20 @@ Le suivi refuse les statistiques provenant de plusieurs tableaux et les identit�
 
 Si le suivi ou l’atelier signale une statistique ambiguë, vérifier dans la source quelle valeur retenir. Une ancienne valeur barrée ou deux nombres sur des lignes différentes peuvent provoquer ce refus. Les milliers comme `1 230`, les PV comme `410/901`, les vitesses négatives et les pourcentages restent acceptés. Après vérification, la liste et l’export tiennent compte de la race et de la classe relues.
 
+## Fiches régionales
+
+La [5.28](versions/PHASE528.md) ajoute douze identités au lot 19. Le Pigeon reste dans le lot 13 et reçoit une illustration si sa fiche locale est restée vierge avec le cadrage d’origine. Les suppressions, les illustrations personnalisées et les réglages locaux restent prioritaires.
+
+La galerie et l’atelier montrent le relevé régional du 27 décembre 2026. **Fiche du forum** ouvre la description d’origine. Les valeurs d’un combat viennent toujours du message de l’arbitre. Pour le bestiaire central, la maintenance vérifie les absences sur les 212 fiches de référence. Elle continue à rapprocher les noms et les alias de toutes les créatures.
+
+| Description d’origine | Portraits | Crédits indiqués sur le forum |
+| --- | --- | --- |
+| [Alentours](https://www.lemondededuralas.org/t15-description-des-lieux-et-monstres-presents#23) | Arànien, Hydroie | Source inconnue pour l’Arànien. Aucun crédit indiqué pour l’Hydroie. |
+| [Kastalinn](https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27) | Pigeon, Citoyen (PnJ), Voleur, Cambrioleur, Multi-élémentaire | [Novawuff](https://www.deviantart.com/novawuff/art/A-pigeon-379203039) pour le Pigeon. Les autres auteurs ne sont pas indiqués. |
+| [Kanaan](https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35) | Guerrier du clan Rektimus, Bulette, Thrynn, dit « Le frappé glacé », Élémentaire de feu, Cuirassé de basalte, Soldat spectral | [Guild Wars 2, ArenaNet](https://wiki.guildwars2.com/wiki/Ascalonian_ghost) pour le Soldat spectral. Les autres auteurs ne sont pas indiqués. |
+
+Les 13 liens HTTPS du [registre](../data/portraits.json) reprennent ceux des volets « Image » du forum. Les originaux restent chez leurs hébergeurs. Leur disponibilité peut varier. Le HUD retire le cadre de l’image en cas d’erreur et conserve la carte. Le lien du Paysan renvoie une image de remplacement. Sa fiche ne reprend pas l’illustration du Paysan nordien.
+
 ## Vérifier les cadrages du bestiaire
 
 Les lots 2 à 9 regroupent les 188 ajouts, par groupes de 24 au plus. Les quatre illustrations de départ et les vingt du premier lot restent disponibles. L’atelier charge les WebP à la demande. Le suivi montre les images d’origine publiées sur le forum. Il indique si le nom ou un alias figure dans le registre public. La présence d’un nom ne garantit pas que son illustration est restée identique.
@@ -66,7 +80,7 @@ Dans l’atelier, trois commandes permettent de choisir les données de l’aper
 
 - **Actualiser** tente de lire la fiche publique du forum. La lecture directe dépend des autorisations du navigateur et du serveur du forum.
 - **Coller une fiche** accepte le texte ou le HTML d’une seule fiche. Si la lecture directe échoue, ouvrir la fiche sur le forum puis coller son contenu dans l’atelier.
-- **Revenir au relevé** rétablit les données du 21/12/2026 pour le portrait sélectionné.
+- **Revenir au relevé** rétablit les valeurs enregistrées pour le portrait sélectionné. Les fiches régionales indiquent leur date et proposent le lien direct vers la description.
 
 Les données actualisées ou collées restent temporaires, séparément pour chaque personnage dans l’onglet ouvert. Recharger ou fermer l’onglet les efface. Ces essais ne modifient ni le relevé publié ni les messages du forum.
 
@@ -158,7 +172,7 @@ L’éditeur ne donne aucun droit GitHub. Dans un sujet du staff, le cadre HTML 
 
 Mesures des premiers lots de la V4, avant l’extension du registre. Les 124 portraits de joueurs optimisés pèsent **2,32 Mo au total**, avec moins de 80 Ko par image. Le portrait de Vahresh reste inchangé. Les 212 illustrations du bestiaire pèsent 9,64 Mo. Les 32 portraits des renforts pèsent 1,15 Mo, soit moins de 80 Ko chacun. Une page de combat demande uniquement les images des combattants reconnus. Le navigateur peut différer le chargement des portraits éloignés de l’écran. Le gain varie donc selon la page et le cache du navigateur.
 
-Les originaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
+Les originaux des portraits locaux restent dans [art/](https://github.com/Delta-Delete/duralascombat/tree/main/art). Chaque WebP reprend le nom de fichier de son original avec l’extension `.webp`. Pour retrouver un original, chercher cet identifiant dans `art/`. Le cadrage, le zoom et les autres réglages restent dans `data/portraits.json`. Les fichiers de diffusion ne contiennent aucun recadrage définitif.
 
 Conserver les anciennes adresses pour les sauvegardes et les liens directs. Le registre utilise aussi directement `art/vahresh.webp`. Sur une copie complète du dépôt, `npm run test:domaine -- portraits` vérifie les fichiers de l’[index historique de l’atelier](../outils/editeur/donnees/originaux.json), leur format et les empreintes disponibles. Le contrôle dans Chrome décode les portraits locaux du registre actif.
 

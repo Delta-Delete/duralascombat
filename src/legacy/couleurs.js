@@ -99,7 +99,13 @@
         const suffix=row.nodes.slice(i+1);
         if(suffix.length&&text(suffix).trim()){
           const t=text(suffix).trim();
-          if(!(marineTitle&&marineSuffix(root,kind,prefix,t))&&!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
+          // Un calcul publié et sa valeur temporaire sont deux annotations
+          // distinctes de la même attaque. Garder les deux sans les évaluer.
+          const calculation=kind==='dégâts'&&/^\(\d{1,8}\s*[+−-]\s*\d{1,8}\)/.exec(t);
+          if(calculation&&is(suffix.at(-1).nextSibling,protectedBlock))return null;
+          const pair=calculation&&typed&&known.length===1&&newFormatAllowed(row.block)&&
+            suffix.every(n=>n.nodeType===3)&&/^\s*\(\d{1,8}\s+jusqu['’]au T\d{1,3}\)$/i.test(t.slice(calculation[0].length));
+          if(!pair&&!(marineTitle&&marineSuffix(root,kind,prefix,t))&&!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
              !(kind==='vitalité'&&/^(?:miasme\s*:\s*[-−]\s*\d{1,8}\s*\/\s*t(?:our)?\.?|empoisonné\s*[-–—:]\s*perd\s+\d+\s*(?:de vitalité\s*)?\/\s*t(?:our)?|ressuscitée? par (?:la |le |l['’])?[\p{L}’' -]{1,55}|perdra\s+\d+\s+de vie [aà] la fin du tour)$/iu.test(t)))return null;
           if(suffix.some(v=>v.nodeType===1&&v.querySelector?.('br,div,ul,li,dl,script,form')))return null;
           after=suffix.map(archiveCopy);

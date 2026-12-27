@@ -12,6 +12,7 @@ function thumb(p){
   img.style.width=scale+'%';
   img.style.transform='translate('+(-x)+'%,'+(-y)+'%) scaleX('+(p.mirror?-1:1)+')';
   if(p.paper)img.style.filter='invert(1) hue-rotate(180deg)';
+  img.referrerPolicy='no-referrer';
   img.src=p.src;holder.append(img);return holder;
 }
 function markOpacity(button,p){
@@ -108,6 +109,7 @@ function paint(){
     $('sliders').disabled=$('reset').disabled=true;
     failed.add(draft.src);placing=false;renderList();refreshControls();
   };
+  src.referrerPolicy='no-referrer';
   if(withImage)src.src=draft.src;else src.removeAttribute('src');
   controls();preview();
 }

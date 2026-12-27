@@ -14,8 +14,10 @@
   const categories = new Set(['pnj','invocation','familier','compagnon']);
   const extraKey = id => 'portrait:' + id;
   const aliasKey = (id, name) => 'alias:' + id + ':' + name;
+  const pigeonImage = 'image:pigeon:13';
   function additions() {
     const list = Object.keys(extras()).filter(id => categories.has(extras()[id])).map(extraKey);
+    list.push(pigeonImage);
     for (const [id, names] of Object.entries(aliases())) {
       for (const name of names) list.push(aliasKey(id, name));
     }
@@ -140,6 +142,22 @@
     }
 
     const known = seen(local), players = roster(), others = extras(), updates = aliases();
+    // Le Pigeon était déjà présent sans image dans le lot 13. Ne proposer
+    // le premier cadrage qu'une fois, sur la fiche d'origine non retouchée.
+    if (!known.has(pigeonImage) && !missing.has(13) && !skipLots) {
+      const current = ids.get('pigeon');
+      const original = p => p?.id === 'pigeon' && p.lot === 13 && p.category === 'bestiaire' &&
+        p.name === 'Pigeon' && p.race === 'Créature';
+      const incoming = online.portraits.find(original);
+      if (original(current) && incoming?.src && !current.src && !current.aliases.length &&
+          current.portraitOpacity === undefined &&
+          fields.every((k,i) => current[k] === [1.5,50,27,105,false,false,false][i])) {
+        current.src = incoming.src;
+        for (const k of fields) current[k] = incoming[k];
+        tagged++;
+      }
+      if (incoming?.src || !current) known.add(pigeonImage);
+    }
     for (const incoming of online.portraits) {
       const {id,forumId,name,category} = incoming;
       const player = category === 'joueur';

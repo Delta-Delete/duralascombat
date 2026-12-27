@@ -15,6 +15,32 @@
     ['styx',{}]
   ]);
   const scopeCreature=new Set(['bestiaire-nom','bestiaire-créature','créature','creature','monstre','boss']);
+  // Les noms des créatures régionales peuvent également désigner une classe,
+  // un personnage ou une invocation. Vérifier le profil résolu, y compris
+  // pour les graphies numérotées, avant d'autoriser l'illustration.
+  const regionalNames=new Set([
+    'arànien','hydroie','pigeon','citoyen (pnj)','voleur','cambrioleur','multi-élémentaire',
+    'guerrier du clan rektimus','bulette','thrynn, dit « le frappé glacé »',
+    'élémentaire de feu','cuirassé de basalte','soldat spectral'
+  ]);
+  function regionalCreature(card,id,species){
+    const {name,health,fields,rows}=card;
+    if(card.role||card.ownership||card.auxiliary||card.archiveKey||name.querySelector('a,.mentiontag'))return false;
+    const labels=Array.from(name.classList,key);
+    if(labels.some(c=>extras.has(c)||scopeRaces.has(c)||c==='mentiontag'))return false;
+    if(labels.some(c=>scopeCreature.has(c)))return true;
+    // Dans les anciens tours sans classe, le texte du Vol distingue les
+    // deux voleurs de Kastalinn. Les PV, eux, changent d'un tour à l'autre.
+    const thief=species==='voleur';
+    if(!thief&&species!=='cambrioleur'||id!==species||card.partial||!card.archiveHeading||
+       health.lead?.length!==1||health.lead[0].nodeType!==3||trim(health.lead[0].data)!==id||
+       rows?.length!==1||!rows[0].parts||rows[0].crossed||fields.length!==2)return false;
+    const [speed,damage]=fields;
+    if(speed.kind!=='vitesse'||damage.kind!=='dégâts'||fields.some(f=>!f.typed||f.mismatch||f.after?.length)||
+       speed.val.textContent!==(thief?'400':'500')||damage.val.textContent!==(thief?'175':'200'))return false;
+    const effect=key(rows[0].parts.map(n=>n.textContent).join(''));
+    return effect==="vol : si vous perdez le combat, le "+species+" vous prendra "+(thief?30:40)+" pièces d'or chacun.";
+  }
   const scopeRaces=new Set(['humain','humaine','elfe','géant','géante','djöllfulin','djöllfuline','thérianthrope','entomothrope','stryge','stryge-blanc','stryge-noir','vampire','nain','hybride','orc','peau-verte','abyssal','naga','lycanthrope','loup-garou','satyre','minotaure','demi-orc','tréorc','demi-elfe','haut-elfe','elfe-noir']);
   // Quelques anciens arbitres ont inclus le séparateur dans le nom numéroté.
   // Ne le lire comme tel qu'entre le nom exact d'une créature et ses PV.
@@ -96,6 +122,8 @@
       const special=numberedCreaturePortrait(card,id)||summonedPortrait(card,id);
       if(special)return special;
       const profile=getProfile(id);
+      if(profile?.category==='bestiaire'&&regionalNames.has(key(profile.name))&&
+         !regionalCreature(card,id,key(profile.name)))return {profile:null,scoped:true};
       // Certains comptes ont changé au fil du temps. L'identité exacte établie
       // par le lecteur d'archives reste prioritaire sur les anciens numéros.
       const playerAlias=profile?.category==='joueur'&&(key(profile.name)!==id||

@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>Dùralas · Atelier des portraits</title>
-<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.27">
+<link rel="stylesheet" href="../hud.css?v=5.0.0-dev.5.28">
 <style>:root{
   color-scheme:dark;--text:#eae5da;--muted:#b3ada4;--gold:#e3c18a;--rim:#443e35;--rim2:#766041;
   --serif:Georgia,'Times New Roman',serif;--panel:#191a1c;--shade:#111315;--copper:#c8a373;
@@ -724,11 +724,11 @@ nav{flex-wrap:wrap}nav button{padding-inline:10px}</style>
 <button id="verifyGit" class="primary">Vérifier sur GitHub</button>
 <button id="sendGit" class="primary" hidden>Publier la sélection</button></div>
 </dialog>
-<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.27"></script>
-<script src="../sources-fiches.js?v=5.0.0-dev.5.27"></script>
-<script src="../simulateur/lecture.js?v=5.0.0-dev.5.27"></script>
-<script src="./apercu.js?v=5.0.0-dev.5.27"></script>
-<script src="../liens-atelier.js?v=5.0.0-dev.5.27"></script>
+<script data-simulateur id="atelier-moteur" src="../hud.js?v=5.0.0-dev.5.28"></script>
+<script src="../sources-fiches.js?v=5.0.0-dev.5.28"></script>
+<script src="../simulateur/lecture.js?v=5.0.0-dev.5.28"></script>
+<script src="./apercu.js?v=5.0.0-dev.5.28"></script>
+<script src="../liens-atelier.js?v=5.0.0-dev.5.28"></script>
 <script>window.AtelierExemples={"vahresh":{"stats":["thérianthrope",485,278,200],"traits":[]},"dilon":{"stats":["chevalier","3 847",677,"2 700"],"traits":[["Aura solaire","Une protection de 2 000 points absorbe les premiers coups.","imblocable"],["Écusson royal","Les dégâts augmentent de 300 par tour."]]},"holith":{"stats":["géant",396,64,348],"traits":[]},"vladimir":{"stats":["humain",168,89,93],"traits":[]},"loup":{"stats":["créature","3 vies",900,600],"traits":[["Meute","Un second loup rejoint le combat si le groupe compte au moins trois adversaires."]]},"oeil":{"stats":["créature","2 vies",720,180],"traits":[["Apprivoisement","Le taux initial est de 70 %. Un coup critique le fait progresser de 20 points."]]},"reine":{"stats":["créature",600,180,250],"traits":[["Essaim","Au moins deux guêpes géantes accompagnent la reine."]]},"dragon":{"stats":["dragon","30 000","5 000","2 500"],"traits":[["Calme millénaire","Le dragon résiste aux paralysies et aux malus de statistiques.","imblocable"],["Puissance ancestrale","Dès quatre adversaires, les statistiques du dragon doublent.","imblocable"],["Écailles de foudre","Pendant les deux premiers tours, une partie des dégâts est absorbée."],["Sortilège","Aux tours pairs, le dragon effectue une attaque magique."],["Orage","Un éclair frappe le sol aux pieds de sa cible.","inactive"]]}};
 window.AtelierEffets=[["Ralliement","Un dernier jet peut éviter la mise hors combat."],["Garde","Le prochain coup reçu est atténué.","imblocable"],["Seconde chance","Un jet manqué peut être relancé une fois.","utilisée"],["Riposte","Se déclenche à partir du troisième tour.","inactive"],["Frappe précise","Le prochain coup ignore la garde adverse.","bloquée"],["Élan","La vitesse augmente de 10 % à chaque tour."],["Sursaut","Une partie de la vitalité est récupérée.","volée"],["Célérité","Une action supplémentaire peut être jouée."],["Contretemps","La cible perd son prochain bonus de vitesse."],["Résistance","Les effets du poison sont réduits de moitié.","imblocable"],["Dernier souffle","Ce pouvoir se déclenche une seule fois.","utilisée"],["Aubaine","Une attaque critique rétablit la garde."]];
 
@@ -1147,8 +1147,10 @@ window.lireSite=async function(mergeOnly=false){
   const categories = new Set(['pnj','invocation','familier','compagnon']);
   const extraKey = id => 'portrait:' + id;
   const aliasKey = (id, name) => 'alias:' + id + ':' + name;
+  const pigeonImage = 'image:pigeon:13';
   function additions() {
     const list = Object.keys(extras()).filter(id => categories.has(extras()[id])).map(extraKey);
+    list.push(pigeonImage);
     for (const [id, names] of Object.entries(aliases())) {
       for (const name of names) list.push(aliasKey(id, name));
     }
@@ -1273,6 +1275,22 @@ window.lireSite=async function(mergeOnly=false){
     }
 
     const known = seen(local), players = roster(), others = extras(), updates = aliases();
+    // Le Pigeon était déjà présent sans image dans le lot 13. Ne proposer
+    // le premier cadrage qu'une fois, sur la fiche d'origine non retouchée.
+    if (!known.has(pigeonImage) && !missing.has(13) && !skipLots) {
+      const current = ids.get('pigeon');
+      const original = p => p?.id === 'pigeon' && p.lot === 13 && p.category === 'bestiaire' &&
+        p.name === 'Pigeon' && p.race === 'Créature';
+      const incoming = online.portraits.find(original);
+      if (original(current) && incoming?.src && !current.src && !current.aliases.length &&
+          current.portraitOpacity === undefined &&
+          fields.every((k,i) => current[k] === [1.5,50,27,105,false,false,false][i])) {
+        current.src = incoming.src;
+        for (const k of fields) current[k] = incoming[k];
+        tagged++;
+      }
+      if (incoming?.src || !current) known.add(pigeonImage);
+    }
     for (const incoming of online.portraits) {
       const {id,forumId,name,category} = incoming;
       const player = category === 'joueur';
@@ -2655,6 +2673,7 @@ function thumb(p){
   img.style.width=scale+'%';
   img.style.transform='translate('+(-x)+'%,'+(-y)+'%) scaleX('+(p.mirror?-1:1)+')';
   if(p.paper)img.style.filter='invert(1) hue-rotate(180deg)';
+  img.referrerPolicy='no-referrer';
   img.src=p.src;holder.append(img);return holder;
 }
 function markOpacity(button,p){
@@ -2751,6 +2770,7 @@ function paint(){
     $('sliders').disabled=$('reset').disabled=true;
     failed.add(draft.src);placing=false;renderList();refreshControls();
   };
+  src.referrerPolicy='no-referrer';
   if(withImage)src.src=draft.src;else src.removeAttribute('src');
   controls();preview();
 }
@@ -2857,6 +2877,7 @@ let book;
 const sessions=new Map(),pages=new Map(),pendingReads=new Map(),manual=new Set(),messages=new Map();
 const sheetKey=p=>JSON.stringify([p.id,R.key(p.name),p.category,p.forumId||'',p.aliases]);
 const forum='https://www.lemondededuralas.org/';
+const isRegional=global.DuralasSources?.isRegional||(()=>false);
 const canRefresh=p=>p.category==='joueur'||p.category==='bestiaire';
 async function loadBook(){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);
@@ -2880,7 +2901,7 @@ function sheetFor(p){
     return /^(?:u[1-9]\d*rpgsheet|t[1-9]\d*(?:p\d+)?-[a-zA-Z0-9_-]+(?:#\d+)?)$/.test(path)?s:null;
   }
   if(p.category==='joueur')return /^u[1-9]\d*rpgsheet$/.test(path)&&(!p.forumId||path==='u'+p.forumId+'rpgsheet')?s:null;
-  return p.category==='bestiaire'&&/^t556-bestiaire-de-duralas(?:#\d+)?$/.test(path)?s:null;
+  return p.category==='bestiaire'&&(isRegional(s.url)||/^t556-bestiaire-de-duralas(?:#\d+)?$/.test(path))?s:null;
 }
 function sourceURL(p){
   if(p.category==='joueur'&&p.forumId)return forum+'u'+p.forumId+'rpgsheet';
@@ -2892,11 +2913,11 @@ function describe(p,base,current){
   if(url)link.href=url;else link.removeAttribute('href');
   link.textContent=canRefresh(p)?'Fiche du forum ↗':'Source du forum ↗';
   link.hidden=!url;
-  refresh.hidden=!url||!canRefresh(p);
+  refresh.hidden=!url||!canRefresh(p)||isRegional(url);
   reset.hidden=!current;reset.textContent=base?'Revenir au relevé':'Revenir à l’exemple';
   refresh.disabled=refresh.hidden||pendingReads.has(key);
   const extra=count<0?'':' · Simulation à '+count+' capacité'+(count===1?'':'s');
-  $('sheetOrigin').textContent=(current?current.origin:base?'Relevé du '+book.date.split('-').reverse().join('/')+
+  $('sheetOrigin').textContent=(current?current.origin:base?(isRegional(url)?'Relevé régional':'Relevé du '+book.date.split('-').reverse().join('/'))+
     (base.traits.length?' · Effets résumés':''):(url?'Sans relevé':'Sans fiche liée')+' · Valeurs d’exemple')+extra;
   const note=[p.category==='joueur'?(current?.classe||base?.classe):'',(current||base)?.note].filter(Boolean).join(' · ');
   $('sheetNote').hidden=!note;$('sheetNote').textContent=note;
@@ -2923,7 +2944,7 @@ $('resetSheet').onclick=()=>{
 };
 // Une page commune à toutes les créatures. Seul Actualiser force une nouvelle lecture.
 async function readSheet(force){
-  if(!canRefresh(draft))return;
+  if(!canRefresh(draft)||isRegional(sourceURL(draft)))return;
   const p=draft,key=sheetKey(p),url=sourceURL(p).split('#')[0],api=global.DuralasSources;
   if(!url||pendingReads.has(key)||(!force&&manual.has(key)))return;
   let page=pages.get(url);
