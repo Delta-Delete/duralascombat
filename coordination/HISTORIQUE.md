@@ -84,3 +84,8 @@ Les 2 838 tests passent, ainsi que les 29 scénarios réversibles sur neuf large
 La 5.33 modifie dix tours publics sur 54 pages. Elle ajoute 44 fiches et 90 lignes d’effets. Pour la 5.34, la comparaison avec la 5.33 porte sur 55 pages à sept largeurs, soit 971 messages distincts. Seuls changent les trois tours de l’Est et les quatre de l’ours. On passe de 1 106 à 1 117 fiches et de 2 100 à 2 132 lignes d’effets. Les 375 messages antérieurs à 2024 conservent leur rendu. Aucun débordement des fiches ni écart de restauration observé.
 
 Les cinq dossiers réservés passent sur modèles fictifs. Leur validation dépend du contrôle des originaux en session membre.
+
+
+### 5.34 — Premières validations membre I.D.A., 27 décembre 2026 à 10 h 44 CET
+
+Version réelle 5.34 servie, trois branches sur `db1f9d05`. [Capture de l'ours](../signalements/HUD-6588-154146.md#validation-ida-en-membre--27-décembre-2026-à-10-h-44-cet) : 4 tours, 8 cartes / 32 effets, 24 valeurs, 4 spoilers, 1 seul K.O. sur « 0 vies KAPUT », jauge sans cœur, pas de total. [Naga Est](../audits/HUD-6204-147820-identites.md#validation-ida-en-membre--27-décembre-2026-à-10-h-44-cet) : 3 tours, 33 cartes, 115 effets, 93 valeurs, Mirage seul 1000 PV sans portrait ni K.O. Aucun défaut de débordement/image, plus d'alerte partielle sur ces 7 témoins comparés au natif. 25 tests ciblés locaux réussis, bundles vérifiés ; les 5 dossiers réservés et les 10 témoins 5.33 restent à vérifier en membre. Aucun changement de production par I.D.A.
