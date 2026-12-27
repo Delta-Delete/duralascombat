@@ -54,3 +54,10 @@ La seconde fiche, invocation à zéro, a le label **`Dégât:` au singulier**, s
 [Révision](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745f1319bb4b9b277e7fb80273620de) · [Tests](https://github.com/Delta-Delete/duralascombat/blob/8ff394965745f1319bb4b9b277e7fb80273620de/tests/archives/arene-listes.test.mjs)
 
 La deuxième fiche barrée publie le libellé Dégât au singulier suivi de la valeur portant la classe habituelle au pluriel. Le lecteur admet cette graphie uniquement à cet endroit. Sur le modèle avec signature, le résultat passe de 12 à 14 fiches, de 23 à 30 effets et d’un à trois K.O. Les 43 valeurs, les deux spoilers et l’annotation restent visibles.
+
+
+## Validation finale I.D.A. 5.36 — 27 décembre 2026 à 11 h 22 CET
+
+**Validé intégralement sur production 5.36** en session membre : 14/14 cartes, 30/30 effets, 3 K.O., le bandeau écrit conservé, 43 valeurs originales et deux spoilers (HTML interne et texte) intacts. Aucun avertissement, débordement ni image cassée constaté. Le libellé singulier n’empêche plus la seconde fiche ; dossier validé.
+
+Aucun identifiant ou contenu réservé versé au dépôt ; aucune intervention moteur/forum/production par I.D.A.
