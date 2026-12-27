@@ -51,3 +51,26 @@ Les témoins réservés restent à contrôler par I.D.A. en session membre. Les 
 Le moteur est identique à celui de la seconde candidate. Les vérifications de develop, main et gh-pages ont réussi. Les 31 fichiers servis contrôlés correspondent à la révision publiée. Les 2 789 tests, les 29 scénarios Chromium à neuf largeurs et les 727 portraits passent.
 
 Sur 20 chargements publics sous Chromium à sept largeurs, dont un témoin désactivé, le pilote produit 415 fiches et les 282 images attendues sont décodées. Aucun débordement des fiches, aucune erreur du moteur ni perte de nœud à la restauration. Le premier chargement de t5823 a dépassé le délai de la sonde. La reprise isolée confirme les 18 fiches.
+
+## Vérification membre indépendante de la 5.32
+
+
+[Version officielle 1d451467](https://github.com/Delta-Delete/duralascombat/commit/1d451467f8bef55f64dd211bc7f038f9d3bac63c) effectivement servie et vérifiée en session membre à 09 h 12. Comparaison HUD activé/désactivé de 52 tours publics distincts, zones protégées identiques et aucune valeur publiée absente constatée. Les 2 789 tests, 29 scénarios Chromium à neuf largeurs et 727 portraits passent indépendamment.
+
+| Dossier | Décision membre |
+| --- | --- |
+| [P0 Holith](../signalements/HUD-7402-168349.md) | Validé : 36 fiches/90 effets/6 K.O., total 259 sur chaque tour, aucune exception. |
+| [Melhyndil](../audits/HUD-5823-140055.md) | Validé : 18 fiches et trois Sceaux, bandeaux 440/240/240, cinq retraits positifs. |
+| [Cerf royal](../audits/HUD-6518-152768.md) | Validé : 24 fiches, 36 effets, 11 K.O. des invocations, taux 50 % puis 65 %, distinct des PV. |
+| [Nagas régionaux](../audits/HUD-6204-147820-identites.md) | Validé pour les portraits uniquement : 15 tours, 197 fiches, cinq JPEG décodés. Les trois lectures partielles de l’Est restent ouvertes pour le Mirage. |
+| [Piège Ma’ui](../audits/HUD-6870-160629.md) | Validé : 11 fiches/40 effets, bandeau 4220, zones protégées inchangées. |
+| [Ma’ui barré](../audits/HUD-5486-134097.md) | Validé pour le rendu : 10 fiches/45 effets/3 K.O., alerte de fermeture littérale maintenue ; deux Lions distincts. |
+| [Dartiques](../audits/HUD-5465-134198-aud002.md) | Validé : 60 fiches/96 effets, 12 K.O. et 18 retraits positifs distingués. Le cas Guêpes est distinct et reste ouvert. |
+| [Spectre](../audits/HUD-3519-99164.md) | Validé : 10 fiches/24 effets, bandeaux 4086/1, pas de portrait inventé ; sept spoilers identiques. |
+| [Pitiponk](../audits/HUD-6870-160629.md) | Validé : 6 fiches/21 effets, doubles 1000/925, vitesses 1488/200. |
+| [Zev – Érudit](../audits/HUD-6930-159689.md) | Validé : 10 fiches/30 effets, PV 1 et aura distincts. Swen’jah et Phacochère restent à prendre. |
+| [Panthère](../audits/HUD-6598-154216.md) | Validé : 12 fiches/32 effets, trois K.O. Hyène, compteur de vies séparé. |
+| [Banshees](../audits/HUD-7156-163693.md) | Validé : 8 fiches/27 effets, double 869/863 PV, bandeau 600. Vautour reste ouvert. |
+| [Fin de fiche avant le code](../signalements/HUD-RESERVE-fin-fiche-code.md) | Validation partielle : duel 2026 corrigé, dix codes intacts, témoin complexe 2024 reste 1/2. |
+
+SOC-017 : deux tours réservés encore partiels, cause structurelle précise isolée et reproduite fictivement ; [dossier actif](../audits/AUD-017-cycle-1800-v522.md#cause-structurelle-isolée-en-session-membre-le-27-décembre-2026-à-09-h-07). Aucun contenu réservé publié, aucune modification du moteur ou de la production par I.D.A.

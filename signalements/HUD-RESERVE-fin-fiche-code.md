@@ -46,3 +46,7 @@ Les dix variantes de diagnostic et quatre variantes initiales ont passé double 
 [5.32 sur develop](https://github.com/Delta-Delete/duralascombat/commit/2347187520f11fe38f35e2fb93e0bd01f6118712) · À vérifier en session membre après publication.
 
 Le cas fictif avec deux triplets, deux séries d’effets en italique et une opposition explicite donne deux fiches. En rejouant le modèle sur une copie du thème, les dix blocs de code restent identiques et hors des deux cartes. Une note séparée est également préservée. Aucun état actif implicite sur les deux effets. Les tests incluent seconde lecture, restauration, citations, spoilers, contenu masqué et statistiques ambiguës. Comparer les deux témoins réels séparément, sans déposer de données réservées.
+
+## Contrôle de la production 5.32
+
+Le 27 décembre 2026, 09 h 10, session membre et HUD désactivé : dix blocs de code copiables strictement identiques en HTML interne, aucun HUD dans ces zones. Deux témoins de 2026 ont chacun deux fiches, le témoin comportant neuf effets anciens les signale tous comme états non renseignés. Le témoin complexe de février 2024 reste à une fiche sur deux, six effets attachés au premier acteur et alerte partielle. La deuxième tête a un triplet normal, une rubrique suivie d'un I puis d'un texte séparé, plusieurs ruptures et une note avant le code ; le modèle à deux séries d'italiques est donc vérifié mais ce cas reste à isoler sans altérer la note ou le code. Aucun identifiant réservé publié.
