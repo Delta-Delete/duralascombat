@@ -18,3 +18,16 @@ Archiver un rapport ne signifie pas que chacun de ses messages a été converti.
 | AUD-043 | [Tri des quatre dossiers](../audits/AUD-043-cycle-0700-v530.md). Les trois causes récentes restent actives. [Marania](../audits/HUD-5114-129472.md) et son Farfadet relèvent du message du 13 décembre 2023. La conversion incomplète doit céder la place au texte d’origine. |
 
 La date du dernier message d’un sujet et sa date de création ne servent pas à classer tous ses tours. Le cas d’une discussion qui traverse le changement d’année est couvert par les tests du moteur.
+
+## Version 5.31 · 27 décembre 2026
+
+[Publication](https://github.com/Delta-Delete/duralascombat/commit/16dc1688fa28f506ae0b572dc54052aec1ef15e2) · [GitHub Pages](https://github.com/Delta-Delete/duralascombat/actions/runs/52068120085) · [Contrôle de main](https://github.com/Delta-Delete/duralascombat/actions/runs/52068116156) · [Contrôle de gh-pages](https://github.com/Delta-Delete/duralascombat/actions/runs/52068121718) · [Périmètre et tests](https://github.com/Delta-Delete/duralascombat/blob/16dc1688fa28f506ae0b572dc54052aec1ef15e2/docs/versions/PHASE531.md)
+
+SOC-019 validé sur le périmètre public. Les trois branches du site ont été alignées sur la même révision. La version incorpore les correctifs 5.29 et 5.30. Le lanceur, le mode forum, les dix sujets d’essai, les illustrations et les cadrages existants sont conservés.
+
+- 2 673 tests automatisés réussis, 26 scénarios Chromium et 727 portraits locaux chargés. Les trois empreintes historiques restent identiques sur 1 887 messages. Les 1 361 témoins publics et les 974 occurrences des rapports 040 et 041 conservent les résultats attendus sans bandeau de date.
+- Avec le thème et le bandeau, 32 pages à sept largeurs, 565 messages distincts. Quinze anciens tours partiels retrouvent le message initial. Les 35 combats anciens déjà complets conservent leurs 248 cartes. Aucun changement sur les 191 messages datés de 2024 ou plus récents.
+- Sur 42 opérations de préparation possibles, 26 ne sont plus appelées hors du registre. Sur 974 corps isolés, 193 messages sans indice évitent la lecture détaillée. Les mesures de temps varient entre les passages. Le résultat ne permet pas de déduire une accélération générale du forum.
+- Après publication, les 31 ressources testées sur GitHub Pages sont identiques aux fichiers validés. Chromium en mode invité a chargé les sujets publics et la version servie du HUD, avec une partie des dépendances du thème en cache local. Les 18 contrôles couvrent 332 cartes et 176 images décodées, les sept largeurs, la restauration du contenu, une fiche, un message ordinaire et le mode `?hud=off`. Aucun écart inexpliqué. Le message 129472 de Marania reste intact. Les treize portraits régionaux ont aussi été chargés séparément.
+
+Les témoins réservés restent à contrôler par I.D.A. en session membre. Les causes récentes du cycle 043 ont été triées séparément des modifications de cette version.

@@ -4,13 +4,14 @@
 
 **Périmètre** — Maintenir les combats actifs et les messages publiés à partir du **1er janvier 2024 inclus**. Avant cette date, préserver les conversions fiables et le texte d’origine des tours incomplets. Ne jamais dater un message d’après son numéro, le profil ou la date de création du sujet.
 
-## En cours et à contrôler
+**Production 5.31** · [Version diffusée le 27 décembre 2026](https://github.com/Delta-Delete/duralascombat/commit/16dc1688fa28f506ae0b572dc54052aec1ef15e2) · [Contrôles publics de SOC-019](coordination/HISTORIQUE.md)
+
+## À vérifier en session membre
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-019 | En cours | Codex | Vérifier le retour au texte d’origine des anciens tours partiels et la sélection des traitements. Version 5.31 en préparation. |
-| SOC-017 | À vérifier | I.D.A. | Après diffusion, vérifier en session membre les [capitaines, le ralliement et les totems](revues/DOSSIERS-527.md#d162) D162 à D164. Confirmer les deux tours réservés à K.O. partiel d’[AUD-017](audits/AUD-017-cycle-1800-v522.md) si toujours pertinents. Exemple fictif uniquement. |
-| SOC-018 | À vérifier | I.D.A. | Après diffusion, reprendre les [cas récents des rapports 040 et 041](revues/AUD-040-041.md), dont Zev, Rowtag, Holith et les quinze tours de Thalwë. Vérifier la lisibilité du texte adverse et les K.O. |
+| SOC-017 | À vérifier | I.D.A. | Vérifier sur la version 5.31 les [capitaines, le ralliement et les totems](revues/DOSSIERS-527.md#d162) D162 à D164. Confirmer les deux tours réservés à K.O. partiel d’[AUD-017](audits/AUD-017-cycle-1800-v522.md) si toujours pertinents. Exemple fictif uniquement. |
+| SOC-018 | À vérifier | I.D.A. | Confirmer sur la version 5.31 les [cas récents des rapports 040 et 041](revues/AUD-040-041.md), dont Zev, Rowtag, Holith et les quinze tours de Thalwë. Vérifier la lisibilité du texte adverse et les K.O. |
 
 ## À traiter
 
