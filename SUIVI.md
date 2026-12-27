@@ -37,6 +37,8 @@ La 5.36 reste en production. Les trois dossiers ci-dessous seront à contrôler 
 | [L’Éveil : deux tours suivants de la meute](signalements/HUD-6118-153603.md#deux-tours-suivants--contrôle-ida-du-27-décembre-2026-à-12-h-54-cet) | Septembre–octobre 2025 | À prendre | 153764 et 154483 : 13/15 → 15/15, 31→39 effets, 2/5→2/7 K.O. sur 18 rejeux. Étendre le lecteur de meute existant aux deux témoins ; garder les rayures et les Butins hors cartes. Le tour initial 153603 demeure validé. |
 | [Cauchemar en Taverne : libellé Vitesse mal orthographié](audits/HUD-4350-115985.md#deux-duels-cauchemar-en-taverne--27-décembre-2026-à-13-h-08-cet) | 10 juin 2026 | À prendre | t7061, 162307 et 162384 : 0/2 → 2/2 cartes et 3 effets chacun sur correction de la seule classe bestiaire-chamap, 22 rejeux. Actualiser le lecteur de libellés, conserver bandeaux individuels et annotations ; ne pas adapter les batailles de navires. |
 
+| [Bandeaux de vitesse nommée en tête de tour](audits/HUD-6673-156220-aud004.md#bandeaux-de-vitesse-en-tête-de-tour--27-décembre-2026-à-13-h-24-cet) | 2026 | À examiner | Deux témoins réservés ; données intactes, écart manuel sans alerte. 12 modèles fictifs : formule native, bandeau solo en tête peut être comparé au mauvais camp sans auxiliaire ; après CONTRE, écart solo non signalé. Lier strictement le nom et le poste de vitesse, ne jamais corriger les valeurs. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
