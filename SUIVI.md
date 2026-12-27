@@ -16,6 +16,8 @@ Les 2 868 tests GitHub ont réussi, suivis des 29 scénarios dans Chrome et du c
 
 La 5.36 reste en production. Les trois dossiers ci-dessous seront à contrôler en session membre après la mise en ligne de la 5.37.
 
+**Contre-audit I.D.A. 12 h 28 CET — candidate 5.37, non publiée.** Empreintes du JS, CSS et config conformes au commit d40ae24. 62 tests ciblés locaux réussis. 62 témoins publics de 20 pages (124 relectures 5.36/5.37) : seuls les quatre tours visés changent, 366→374 cartes et 758→780 lignes récents, 29→31 K.O., 21→17 lectures partielles. Les deux témoins 2022 inchangés (6 cartes), aucune restauration, spoiler ou code dégradé. Vérification détaillée : 39 cartes/101 lignes Gealbhan, 20 effets du porteur, Mirage 747/207/0 sans portrait, K.O. final seulement, 2767/700 et avertissement inchangés. Korbal 8/18, 1 K.O., quatre puces zombies strictement identiques, deux mentions Infecté sans état renseigné, 1047 conservé. 28 rejeux indépendants de 14 modèles fictifs avec date correctement structurée : point, espace insécable, tabulation, deux codes gardent point et code, alerte supprimée ; neuf négatifs (dont commentaire, texte supplémentaire, code caché/cité) gardent l'alerte ; témoin pré-2024 reste natif. Aucun changement de production par I.D.A. Validation des six tours réels après déploiement.
+
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
 | [Gealbhan et son Mirage](audits/HUD-6870-160629.md#candidate-537-sur-develop) | À vérifier | Codex et I.D.A. | Trois tours de 13 fiches, 33/33/35 effets, Mirage à 747/207/0 PV. Vérifier le dernier K.O. et conserver l’écart de vitesse. |
