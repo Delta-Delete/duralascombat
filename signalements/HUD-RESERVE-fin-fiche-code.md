@@ -40,3 +40,9 @@ Les dix variantes de diagnostic et quatre variantes initiales ont passé double 
 ## Décision
 
 À prendre par Codex sur develop. Tester la frontière d'une dernière séquence d'effets en italique lorsque les deux triplets et l'opposition sont attestés, avant un code protégé ou une note distincte. Ne pas assouplir les protections du code, des spoilers, des citations ni des modèles seuls. Vérifier en session membre après publication. Aucun changement de moteur, de production ou de message forum par I.D.A.
+
+## Contrôle de la candidate du 27 décembre 2026
+
+[5.32 sur develop](https://github.com/Delta-Delete/duralascombat/commit/2347187520f11fe38f35e2fb93e0bd01f6118712) · À vérifier en session membre après publication.
+
+Le cas fictif avec deux triplets, deux séries d’effets en italique et une opposition explicite donne deux fiches. En rejouant le modèle sur une copie du thème, les dix blocs de code restent identiques et hors des deux cartes. Une note séparée est également préservée. Aucun état actif implicite sur les deux effets. Les tests incluent seconde lecture, restauration, citations, spoilers, contenu masqué et statistiques ambiguës. Comparer les deux témoins réels séparément, sans déposer de données réservées.

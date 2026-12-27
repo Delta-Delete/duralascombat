@@ -34,3 +34,19 @@ Les deux régions affichent exactement le nom **Naga Primitif** dans un `strong.
 | Ouest | [t6204 #147820](https://www.lemondededuralas.org/t6204-event-bataille-contre-le-naga-primitif-de-l-ouest#147820), #150780, #152524 | [naga510](https://i.servimg.com/u/f14/20/37/11/25/naga510.jpg) | 736×981 |
 
 Les images Nord/Sud/Est ont des SHA-256 distincts (`c7fa9f825042b88de8a446c664999ad70ec75bb4d5a5f8d22dc999206bdb58c6`, `3d00cf1e7719a58180e52d7545ee6d7a1945f86176461a6732d93ce336995479`, `d30ab5714db9fd4b2e963e054261e85c310aba61da1362dc84b0e2aad7eda23f`). Garder les cinq associations par sujet, pas un alias global. Les trois tours de l'Est affichent 10 cartes et une lecture partielle car le Mirage générique 1000 PV de Dame Ara reste natif. Le pouvoir affiché est intitulé Avatar de la guerrière de Magnésie (décrit explicitement comme image rémanente). Changer uniquement le nom/classe du Mirage ou l'intitulé de la capacité sur une copie n'a pas suffi ; ne pas inventer un titre de capacité ou un portrait. Cette lecture partielle distincte ne doit pas bloquer l'association exacte du portrait Naga.
+
+## Contrôle de la candidate du 27 décembre 2026
+
+[5.32 sur develop](https://github.com/Delta-Delete/duralascombat/commit/2347187520f11fe38f35e2fb93e0bd01f6118712) · À vérifier en session membre après publication.
+
+Cinq sujets contrôlés sur sept pages publiques, soit quinze tours distincts et deux répétitions en haut de page. Les 197 cartes des tours distincts conservent leurs données. Seuls changent la référence du portrait et son image. Les cinq JPEG de l’événement ont été décodés et cadrés dans l’atelier. Les 1 418 graphies déjà connues conservent leur résolution. Le nom sans sujet reconnu, un renfort ou un homonyme numéroté ne suffit pas. Le Farfadet de 2023 reste hors périmètre.
+
+| Région | Sujet | Image attendue | Cartes sur les trois tours |
+| --- | --- | --- | --- |
+| Nord | [6203](https://www.lemondededuralas.org/t6203-event-bataille-contre-le-naga-primitif-du-nord) | naga110.jpg | 17, 19, 19 |
+| Ouest | [6204](https://www.lemondededuralas.org/t6204-event-bataille-contre-le-naga-primitif-de-l-ouest) | naga510.jpg | 15, 15, 19 |
+| Centre | [6205](https://www.lemondededuralas.org/t6205-event-bataille-contre-le-naga-primitif-du-centre) | naga210.jpg | 6, 6, 6 |
+| Sud | [6206](https://www.lemondededuralas.org/t6206-event-bataille-contre-le-naga-primitif-du-sud) | naga410.jpg | 15, 15, 15 |
+| Est | [6207](https://www.lemondededuralas.org/t6207-event-bataille-contre-le-naga-primitif-de-l-est) | naga310.jpg | 10, 10, 10 |
+
+Vérifier les cinq régions en session membre, y compris les pages suivantes.

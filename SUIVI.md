@@ -6,26 +6,29 @@
 
 **Production 5.31** · [Version diffusée le 27 décembre 2026](https://github.com/Delta-Delete/duralascombat/commit/16dc1688fa28f506ae0b572dc54052aec1ef15e2) · [Contrôles publics de SOC-019](coordination/HISTORIQUE.md)
 
+**Candidate [5.32 sur develop](https://github.com/Delta-Delete/duralascombat/commit/2347187520f11fe38f35e2fb93e0bd01f6118712)** · [Bilan du lot](https://github.com/Delta-Delete/duralascombat/blob/2347187520f11fe38f35e2fb93e0bd01f6118712/docs/versions/PHASE532.md) · [Vérification GitHub réussie](https://github.com/Delta-Delete/duralascombat/actions/runs/52074901326)
+
+Rejeu sous Chromium de 42 pages publiques et 769 messages distincts à sept largeurs. Les 26 messages visés changent, les 743 autres conservent leur rendu, dont les 374 messages antérieurs à 2024. Les 2 735 tests passent. Les trois lots d’archives totalisent 1 887 messages et conservent leurs empreintes de rendu. Les résultats sur la candidate restent à confirmer en session membre lorsque cette version sera servie.
+
 ## À vérifier en session membre
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-017 | À vérifier | I.D.A. / Codex | 5.31 : [deux tours réservés à K.O. partiel](audits/AUD-017-cycle-1800-v522.md#contrôle-du-27-décembre-2026) retrouvés en session membre ; source conservée, cause non isolée. Codex poursuit le diagnostic sur des exemples fictifs. D162–D164 passent les tests fictifs ; contrôle sur les témoins réels restant. |
+| SOC-017 | À vérifier | I.D.A. / Codex | Sur la 5.31, [deux tours réservés à K.O. partiel](audits/AUD-017-cycle-1800-v522.md#contrôle-du-27-décembre-2026) ont été retrouvés en session membre. La source est conservée et la cause reste à isoler. [Deux pistes sur exemples fictifs](audits/AUD-017-cycle-1800-v522.md#contrôle-de-la-candidate-du-27-décembre-2026) à comparer séparément en session membre. D162 à D164 passent les tests fictifs et restent à vérifier sur les témoins réels. |
 
-## À traiter
+## Corrections et vérifications
 
-| Cause | Date des messages | État | Action de Codex |
+| Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
 | [Priorité P0 – exception Chromium lors du comparateur](signalements/HUD-7402-168349.md) | 14–21 novembre 2026 | À prendre | Corriger la lecture d'un séparateur texte après un Mirage. L'exception annule les six tours du sujet et potentiellement d'autres HUD du même sujet. Test fictif réel Chromium. |
-| [Melhyndil](audits/HUD-5823-140055.md) | 8 novembre 2024 | En cours | Vérifier les trois tours où la liste non fermée englobe le joueur. |
-| [Apprivoisement du cerf royal](audits/HUD-6518-152768.md) | 22 au 29 août 2025 | En cours | Distinguer les trois alliés, le taux d’apprivoisement et les informations du bestiaire sur six tours. |
-| [Nagas primitifs : cinq régions](audits/HUD-6204-147820-identites.md#vérification-des-cinq-régions) | 25 mai au 2 août 2025 | En cours | Cinq portraits officiels distincts, 15 tours vérifiés. Cibler les cinq sujets, aucun alias global ; le Mirage de l'Est reste natif avec alerte. |
-| [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md) | 2024–2026 | En cours | Reconnaître la frontière du dernier effet ancien sans déplacer ni interpréter le code ; exemple fictif reproductible. |
-| [Piège de Ma’ui – nouveau témoin](audits/HUD-6870-160629.md#nouveau-témoin-du-10-mai-2026) | 10 mai 2026 | En cours | Le dernier LI du boss englobe le Butin et deux adversaires malgré le correctif des témoins précédents. Délimiter sur le témoin récent sans toucher les cartes personnalisées. |
-| [Bloc barré de Ma’ui – variante](audits/HUD-5486-134097.md#nouveau-témoin-du-29-juillet-2026) | 29 juillet 2026 | En cours | En-tête complet barré suivi de son UL, PV 0 avec note périodique ; préserver le statut et le marqueur littéral de fermeture sur le Lion. |
+| [Melhyndil](audits/HUD-5823-140055.md#contrôle-de-la-candidate-du-27-décembre-2026) | 8 novembre 2024 | À vérifier | Trois tours à six cartes. Vérifier le Sceau inactif, les cinq ennemis et les totaux manuels. |
+| [Apprivoisement du cerf royal](audits/HUD-6518-152768.md#contrôle-de-la-candidate-du-27-décembre-2026) | 22 au 29 août 2025 | À vérifier | Six tours à quatre fiches. Vérifier le taux de 50 % puis 65 %, les effets et le butin. |
+| [Nagas primitifs des cinq régions](audits/HUD-6204-147820-identites.md#contrôle-de-la-candidate-du-27-décembre-2026) | 25 mai au 2 août 2025 | À vérifier | Vérifier sur les 15 tours que chaque sujet reçoit son portrait et conserve le nom Naga Primitif. |
+| [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md#contrôle-de-la-candidate-du-27-décembre-2026) | 2024–2026 | À vérifier | Deux fiches sur le duel fictif. Vérifier le duel réel et le témoin complexe séparément. |
+| [Piège de Ma’ui](audits/HUD-6870-160629.md#contrôle-de-la-candidate-du-27-décembre-2026) | 10 mai 2026 | À vérifier | Vérifier le butin hors de la fiche, les deux adversaires et la vitesse 4220. |
+| [Bloc barré de Ma’ui](audits/HUD-5486-134097.md#contrôle-de-la-candidate-du-27-décembre-2026) | 29 juillet 2026 | À vérifier | Vérifier le troisième K.O. et les deux Lions distincts. Alerte maintenue sur la fermeture littérale. |
 | [Dartiques : groupe barré et noms nus](audits/HUD-5465-134198-aud002.md#nouveau-témoin-du-30-juin-2025) | 30 juin 2025 | À prendre | Six tours, 30 fiches natives dont des valeurs positives. Conserver les rayures et distinguer les 12 K.O. à zéro. |
 | [Spectre : rubrique fiche-champ](audits/HUD-3519-99164.md#nouveau-témoin-du-3-décembre-2025) | 3 décembre 2025 | À prendre | Un triplet complet avec libellés fiche-champ reste natif ; variante du problème des classes de rubriques. |
-
 | [Pitiponk – bonus vides de Gealbhan](audits/HUD-6870-160629.md#nouveau-témoin-pitiponk) | 10 juillet 2026 | À prendre | Deux tours entièrement natifs, même cause des stat-bonus vides ; Mirage nommé avec classe humain à prouver. |
 | [Zev – variantes de lignes à tirets](audits/HUD-6930-159689.md#nouveau-témoin-érudit-du-centre) | 3 février 2026 | À prendre | Cinq tours, 30 lignes de capacités récupérables sur copies. Délimiter les notes d’équipement et les états explicites. |
 | [Panthère – rubrique manquante](audits/HUD-6598-154216.md#nouveau-témoin-panthère) | 3 avril 2026 | À prendre | Quatre tours ; le compteur de vies et l'UL contigu sont attestés, 6 cartes à récupérer. |
