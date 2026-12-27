@@ -18,6 +18,8 @@
 
 **5.38 réellement servie : premier contrôle membre d’I.D.A. à 14 h 34 CET.** Les treize tours publics des cinq premiers dossiers sont conformes au natif : 105 cartes, 286 effets, 25 K.O., deux retraits, 330 valeurs présentes, onze spoilers identiques, 18 bandeaux, aucun effet manquant, aucune alerte partielle/intrusion/image cassée/débordement. Homme-requin 4×4 et 20 effets, les quatre valeurs et noms rayés gardés ; trois Mirages sans portrait ni V/D (1000, 1000, K.O.) ; Talos et Magnum quatre cartes/14 et 15 effets, icône de blessure et totaux gardés ; Liche 9/10/13 cartes et 41/42/45 effets, seule alerte de balise invalide ; Ruche 24 cartes/38 effets, O barré sans KO et les deux Mimics à zéro K.O. Les deux tours réservés du dossier Talos et les 38 du Manoir/Taverne restent à contrôler. Pas de modification moteur, forum ou production par I.D.A.
 
+**Contrôle complémentaire I.D.A. à 14 h 39 CET (copies publiques fraîches, pas session membre).** Le bundle réellement hébergé 5.38 a la même empreinte Git `329a62880cf19c560351a5710942340347ac4252` que la candidate validée. Les 38 tours restants du Manoir et de la Taverne, retéléchargés sur 18 pages publiques sans connexion, donnent sur ce bundle 297 cartes, 179 effets, 25 K.O., 27 retraits, 784 valeurs, 47 spoilers identiques et 64 bandeaux. Aucun avertissement partiel, aucune perte de valeur ; répétition et restauration exactes sur 38/38. Le navigateur membre est temporairement indisponible : la validation en ligne de ces 38 tours et des deux tours réservés reste à faire. Aucun changement de production.
+
 ## Corrections et vérifications
 
 | Cause | Date des messages | État | Prochaine action |
