@@ -62,6 +62,8 @@ Sur 54 pages publiques aux sept largeurs de 320 à 1 920 px, 10 des 959 messages
 
 **Contrôle complémentaire I.D.A. 10 h 23 CET.** 12 pages de Sylfaën (Clairière des centaures, Bosquet maléfique), 136 occurrences, 123 récentes, 25 HUD, 193 cartes, 466 effets, 41 K.O., aucune nouvelle alerte. 18 tours comparés au natif : 391 valeurs dans leur ordre, 24 spoilers intacts ; annotations accolées et suffixes K.O. reconnus, aucun débordement/image cassée observé. Le bloc Zorro dans un spoiler narratif reste protégé (pas d'anomalie). Contrôle 5.32 local : 2 789 tests, 2 787 réussis, deux sautés, zéro échec ; 7 tests Panthère dédiés réussis, bundles JS/CSS synchronisés. Candidate 5.33 inchangée, pas de nouveau déploiement. Aucun rapport distinct.
 
+**Contrôle membres I.D.A. 10 h 28–10 h 33 CET (fiche de statistiques).** 70 sujets de fiches des deux pages du répertoire, premiers messages datés 2024–2026 : 118 cartes, 436 lignes d'effets, 68 spoilers repérés, aucun débordement/image cassée ni intrusion dans zone protégée. Comparaison exacte sur 19 fiches avec HUD désactivé : 196 valeurs (incluant les valeurs d'équipements laissées natives), 21 blocs de code et 38 spoilers conservés. Les marqueurs d'état non renseigné restent des avertissements sans déduction de statut. Les fiches personnalisées, citations, liens externes et statistiques d'équipements restent natifs ; index et guide explicatif sans nouvelle carte. Sur les entrées contrôlées, aucun nouveau défaut. Production 5.32 ; pas de publication de la candidate 5.33 à cette heure. Aucun rapport distinct.
+
 ## Passer le relais
 
 - I.D.A. vérifie la version servie et les témoins, en priorité les combats actifs puis Sylfaën. Elle complète les fiches par cause. Aucun rapport vide.
