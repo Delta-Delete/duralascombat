@@ -14,6 +14,8 @@
 
 **Candidate [5.38](https://github.com/Delta-Delete/duralascombat/commit/1f42795a57ea58c549e9aa18f8f2c95ad7838657) sur `develop`** · [contrôles GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52110287478) · [plan de vérification](https://github.com/Delta-Delete/duralascombat/blob/1f42795a57ea58c549e9aa18f8f2c95ad7838657/docs/versions/PHASE538.md). Les six dossiers attendent la publication et le contrôle en session membre. La 5.37 reste en production.
 
+**Contre-audit I.D.A. de la candidate 5.38, 27 décembre 2026 à 13 h 59 CET.** Révision `1f42795a57ea58c549e9aa18f8f2c95ad7838657`, empreinte Git du bundle contrôlée, 2 943 tests locaux (2 941 réussis, deux sautés, aucun échec). Relecture indépendante des 51 tours publics concernés sur 5.37 et 5.38 : 102 rejeux, 402 cartes contre 279, 465 lignes d’effets marquées contre 268, 50 K.O. contre 12, 29 retraits contre quatre. Toutes les 1 114 valeurs publiées encore présentes, 58 spoilers et tous les codes identiques, deuxième lecture et restauration des nœuds exactes sur 102 rejeux. Aucune alerte partielle ; seules les alertes de source valide (état non renseigné et balise de la Fée) persistent. Mirages de Dame Ara sans portrait ni statistique supplémentaire, O de la Reine sans K.O., deux Mimics à zéro effectivement K.O., six tours de la Taverne avec les 60 effets, 32 tours du Manoir avec les nombres de fiches attendus. Production encore 5.37 à cette vérification de configuration. Le contrôle de non-régression élargi est en cours ; les 53 tours originaux en session membre restent à vérifier après publication. Aucun changement moteur, forum ou production par I.D.A.
+
 ## Corrections et vérifications
 
 | Cause | Date des messages | État | Prochaine action |
