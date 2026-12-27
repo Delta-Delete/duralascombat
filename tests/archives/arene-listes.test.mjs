@@ -85,10 +85,36 @@ test('Arène · ignorer les commentaires autour du séparateur sans perdre la co
   }
 });
 
+const speedKO = speed.replace('50', 'K.O');
+const fallenFoe = head('Créature A', 'K.O', 'bestiaire-nom');
+const lostTeam = battle(8).replace(sep + intro, framed + intro).replace(speed, speedKO);
+
+test('Arène · garder le bandeau K.O devant la première tête adverse barrée et K.O', () => {
+  replayArchive(77, 31, datedArchive(lostTeam, date), (post, cards) => {
+    const [owner, ally, foe] = cards.slice(-4);
+    assert.deepEqual([owner.dataset.ko, ally.dataset.ko, foe.dataset.ko], ['1', undefined, '1']);
+    assert.equal(post.querySelectorAll('[data-ko]').length, 2);
+    assert.equal(ally.querySelector('.vitalité').textContent, 'Dé-invoqué');
+    assert.equal(foe.dataset.personnage, 'créature a');
+    assert.equal(foe.querySelector('li').dataset.fdcState, 'shield');
+    assert.ok(post.innerHTML.includes(speedKO) && post.textContent.includes(intro));
+    assert.ok(cards.every(c => !c.textContent.includes('Vitesse des créatures')));
+    assert.equal(post.querySelector('.fdc-warning-title'), null);
+  }, {expected: 14});
+});
+
 test('Arène · un spoiler seul ou une séparation douteuse ne libèrent aucune fiche', () => {
   const turn = battle(5);
   for (const [i, html] of [
     datedArchive(turn, old),
+    datedArchive(lostTeam, old),
+    turn.replace(speed, speedKO),
+    lostTeam.replace(strike(fallenFoe), fallenFoe),
+    lostTeam.replace(fallenFoe, fallenFoe.replace('K.O', '0')),
+    lostTeam.replace(fallenFoe, fallenFoe.replace('K.O', 'K.O si nécessaire')),
+    lostTeam.replace(speedKO, speedKO.replace('K.O', 'K.O si nécessaire')),
+    lostTeam.replace(speedKO, speedKO.replace('K.O', '0 K.O')),
+    lostTeam.replace(speedKO, speedKO.replace('K.O', '<em>K.O</em>')),
     turn.replace(spoiler, '<em>Garde</em> : ' + spoiler),
     turn.replace(spoiler, spoiler + '<br>Rappels du tour.'),
     turn.replace('class="codebox spoiler"', 'class="codebox spoiler" hidden'),
@@ -198,6 +224,27 @@ test('Arène · rétablir les deux fiches barrées parmi les quatorze, avec les 
   }, {expected: 14});
 });
 
+const singular = compact.replace('Dégâts:', 'Dégât:');
+const twoFallen = full.replace(compact, singular)
+  .replace(head('Pointe', 0), head('Aile-de-Givre', 0, 'entomothrope'));
+
+test('Arène · lire Dégât: sur la seule invocation après le nom composé du porteur', () => {
+  replayArchive(77, 46, datedArchive(twoFallen, date), (post, cards) => {
+    const [a, b] = cards.slice(-2);
+    assert.deepEqual([a.dataset.personnage, b.dataset.personnage], ['aile-de-givre', 'dard']);
+    assert.deepEqual([a.dataset.ko, b.dataset.ko], ['1', '1']);
+    assert.deepEqual([a.querySelectorAll('li').length, b.querySelectorAll('li').length], [5, 2]);
+    assert.equal(a.querySelector('.dégâts').textContent.trim(), '6');
+    assert.equal(b.querySelector('.vitesse').textContent.trim(), '41(11☼)');
+    assert.equal(b.querySelector('.dégâts').textContent.trim(), '32(12☼)');
+    assert.equal(post.querySelectorAll('[data-ko]').length, 3);
+    assert.equal(post.querySelectorAll('[data-fdc-state]').length, 30);
+    assert.equal(post.querySelectorAll('.vitalité,.vitesse,.dégâts').length, 43);
+    assert.ok(post.innerHTML.includes(speed) && post.innerHTML.includes(story));
+    assert.equal(post.querySelector('.fdc-warning-title'), null);
+  }, {expected: 14});
+});
+
 test('Arène · vérifier séparément les puces en italique, les descriptions formatées et les légendes compactes', () => {
   for (const [i, html] of [
     pair.replace(effect.repeat(2), grouped),
@@ -225,6 +272,10 @@ test('Arène · refuser les enveloppes ambiguës, les styles hors description et
     turn.replace(small, small.replace('13px', '0')),
     turn.replace(small, '<span hidden>'),
     turn.replace('>Pointe<', '>' + small + 'Pointe</span><'),
+    turn.replace(compact, singular.replace('Dégât:', 'Dégât')),
+    turn.replace(compact, singular.replace('Dégât:', 'Dégât::')),
+    turn.replace(compact, singular.replace('"dégâts"', '"vitesse"')),
+    turn.replace(compact, singular.replace('32(12☼)', '32 si nécessaire')),
     turn.replace(compact, compact.replace('Vitesse:', 'Dégâts:')),
     turn.replace(compact, compact.replace('"dégâts"', '"vitesse"')),
     turn.replace(compact, compact.replace('41(11☼)', '41 si le tour se termine')),

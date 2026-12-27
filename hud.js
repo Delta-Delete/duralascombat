@@ -5996,9 +5996,13 @@
     }
   }
   function freeMirageDuel(root,list,foe,hp,name,item){
-    const title=list.parentElement.querySelector(':scope > div.titre');
+    const frame=list.parentElement,title=frame.querySelector(':scope > div.titre');
+    const clear=frame.nextSibling,signature=clear?.nextSibling;
+    const signed=frame===root.firstChild&&!list.nextSibling&&is(clear,'div[class="clear"]')&&
+      clear.attributes.length===1&&!clear.firstChild&&is(signature,'div[class="signature_div"]')&&
+      signature.attributes.length===1&&!signature.nextSibling;
     if(!visibleMarker(title,root)||!isCombatTitle(title.textContent)||!range(title,foe).length||
-       list.lastChild!==item||step(list)||!lastMirageLine(list,root)||!nativeContinuation(item)||
+       list.lastChild!==item||step(list)||!signed&&!lastMirageLine(list,root)||!nativeContinuation(item)||
        !is(item,'li.capacité_spéciale.active,li.capacité_spéciale.inactive')||item.classList.length!==2)return;
     const owner=legacyTriplet(hp);
     if(!owner||mirageOwner(name)!==key(owner.name.textContent)||!is(owner.last,'strong.dégâts'))return;
@@ -6250,12 +6254,14 @@
          !versus(divider.textContent)||!line(before?.nodeType===8?before.previousSibling:before))continue;
       let team=step(divider);
       if(abilityText(team,/^[^<>:\n]{1,180}$/)&&line(team.previousSibling)&&line(team.nextSibling))team=step(team);
-      const speed=step(team),next=step(speed),foe=crossedHead(next)||step(next);
+      const speed=step(team),next=step(speed),crossed=crossedHead(next),foe=crossed||step(next);
       if(!is(team,'em')||team.attributes.length||team.children.length||!/^vitesse (?:de |des |du |d['’])/i.test(team.textContent.trim())||
-         !is(speed,'strong.vitesse')||speed.children.length||integer(speed.textContent)===null||
+         !is(speed,'strong.vitesse')||speed.children.length||
          !abilityText(team.nextSibling,/^:$/)||team.nextSibling.nextSibling!==speed||!line(next?.previousSibling)||
          !is(foe,'strong.vitalité')||foe.children.length||!bareName(foe.previousElementSibling)||
-         !(crossedHead(next)?ko(foe.textContent):foe.previousElementSibling===next&&integer(foe.textContent)>0))continue;
+         !(crossed?ko(foe.textContent):foe.previousElementSibling===next&&integer(foe.textContent)>0))continue;
+      const teamKO=integer(speed.textContent)===null;
+      if(teamKO&&(!crossed||speed.textContent.trim()!=='K.O'||foe.textContent.trim()!=='K.O'))continue;
       const undo=()=>item.append(...tail);
       let valid=false;
       try{
@@ -6264,7 +6270,7 @@
         valid=[carrier,helper,rival].every(c=>c&&!c.partial&&c.fields.length===2&&
           c.fields.every(f=>integer(f.val.textContent)!==null))&&carrier.out&&carrier.last===item&&
           !helper.out&&helper.nodes[0]===shell&&step(helper.last)===divider&&
-          rival.nodes[0]===next&&abilityHeading(rival.label)&&step(rival.label)===effect&&rival.nodes.includes(effect);
+          (!teamKO||rival.out)&&rival.nodes[0]===next&&abilityHeading(rival.label)&&step(rival.label)===effect&&rival.nodes.includes(effect);
         if(valid)saveRepair(root,undo);
       }finally{if(!valid)undo()}
     }
@@ -6292,7 +6298,8 @@
       let last=hp;
       for(const kind of ['vitesse','dégâts']){
         const label=last.nextSibling?.nextSibling,value=label?.nextSibling;
-        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||trim(label.textContent)!==kind||
+        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||
+           trim(label.textContent)!==kind&&!(kind==='dégâts'&&key(label.textContent)==='dégât:')||
            !is(value,'strong')||stat(value)!==kind||value.children.length||!/^\d+(?:\(\d+☼\))?$/.test(value.textContent.trim()))return;
         last=value;
       }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { datedArchive, replayArchive } from '../archive.mjs';
+import { datedArchive, replayArchive, snapshot } from '../archive.mjs';
 
 // Tours fictifs pour les trois formes du Mirage nommé.
 const head = (kind, name, hp) => '<strong class="' + kind + '">' + name + '</strong> : ' +
@@ -148,6 +148,57 @@ test('Mirage nommé · la liste commune exige deux triplets, le trait et un Mira
     noCopy(post,cards);
     assert.ok(post.querySelector('ul > strong.invocation'));
   });
+});
+
+const signedDuel = shared.replace('[Auto-Duel] Plaine - Lion / Aube</div><br>',
+  '[AUTO-DUEL] Aube - Lion / T2</div><br><br><br><font color="blue">Terrain fictif.</font><br><br>')
+  .replace('bestiole','naga').replace('Rappel.','Détail : rappel.')
+  .replace('class="spoiler_title"','class="spoiler_title" style="cursor: pointer;"')
+  .replace('Effet 8</em> : Rappel.','Effet 8</em> : Sauf en cas de K.O.');
+const clear = '<div class="clear"></div>';
+const signature = '<div class="signature_div"><a href="#profil">Profil</a><br>' +
+  '<em>Mirage</em><strong class="vitalité">999</strong></div>';
+const signedArchive = (html,footer = clear + signature,date = 'Lun 1 Jan 2024 - 0:00') => (doc,id) => {
+  const post = datedArchive(html,date)(doc,id);
+  post.insertAdjacentHTML('beforeend',footer);
+  return post;
+};
+
+test('Mirage nommé · conserver la signature du forum à la suite de la liste adverse', () => {
+  for (const [mode,state] of [['active','normal'],['inactive','inactive']]) {
+    const html = signedDuel.replace(taken,taken.replace('active',mode));
+    let intact;
+    const source = (doc,id) => {
+      const post = signedArchive(html)(doc,id);
+      intact = snapshot(post.lastChild);
+      return post;
+    };
+    replayArchive(77,16,source,(post,[foe,player,copy]) => {
+      assert.equal(foe.querySelectorAll('li').length,8);
+      assert.equal(foe.querySelector('.spoiler_title').style.cursor,'pointer');
+      assert.equal(player.querySelectorAll('li').length,7);
+      checkCopy(copy,'200',false,state);
+      assert.equal(post.querySelector('.fdc-warning-title,[data-partial]'),null);
+      assert.equal(post.lastChild.outerHTML,signature);
+      assert.equal(post.lastChild.previousSibling.outerHTML,clear);
+      intact();
+    },{expected:3});
+  }
+});
+
+test('Mirage nommé · une signature ne justifie aucune autre coupure', () => {
+  for (const end of [
+    signature, 'Récit.' + clear + signature, clear + 'Récit.' + signature, clear + '<br>' + signature,
+    clear.replace('</div>','Récit.</div>') + signature, clear.replace('clear','clear autre') + signature,
+    clear + signature.replace('signature_div','signature'), clear + signature.replace('<div','<div hidden'),
+    clear + signature + 'Récit.', clear + signature + '<div></div>',
+  ]) replayArchive(77,17,signedArchive(signedDuel,end),noCopy);
+  for (const source of [
+    signedArchive(signedDuel,clear + signature,'Dim 31 Déc 2023 - 23:59'),
+    signedArchive(signedDuel + '<br>Récit.'), signedArchive(signedDuel.replace(spell,'')),
+    signedArchive(signedDuel.replace(image,'Image de Lion')), signedArchive(last),
+    signedArchive(title + rival + versus + open + '</ul>'),
+  ]) replayArchive(77,18,source,noCopy);
 });
 
 const avatar = '<li class="capacité_spéciale"><em>Avatar de la guerrière de Magnésie :</em> ' +

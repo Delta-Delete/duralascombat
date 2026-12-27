@@ -34,12 +34,16 @@
       // Le récit reste entre le séparateur et le bandeau écrit.
       let team=step(divider);
       if(abilityText(team,/^[^<>:\n]{1,180}$/)&&line(team.previousSibling)&&line(team.nextSibling))team=step(team);
-      const speed=step(team),next=step(speed),foe=crossedHead(next)||step(next);
+      const speed=step(team),next=step(speed),crossed=crossedHead(next),foe=crossed||step(next);
       if(!is(team,'em')||team.attributes.length||team.children.length||!/^vitesse (?:de |des |du |d['’])/i.test(team.textContent.trim())||
-         !is(speed,'strong.vitesse')||speed.children.length||integer(speed.textContent)===null||
+         !is(speed,'strong.vitesse')||speed.children.length||
          !abilityText(team.nextSibling,/^:$/)||team.nextSibling.nextSibling!==speed||!line(next?.previousSibling)||
          !is(foe,'strong.vitalité')||foe.children.length||!bareName(foe.previousElementSibling)||
-         !(crossedHead(next)?ko(foe.textContent):foe.previousElementSibling===next&&integer(foe.textContent)>0))continue;
+         !(crossed?ko(foe.textContent):foe.previousElementSibling===next&&integer(foe.textContent)>0))continue;
+      // Le bandeau peut reprendre le K.O de la première tête barrée.
+      // Il reste hors des fiches et ne suffit jamais à déclarer une défaite.
+      const teamKO=integer(speed.textContent)===null;
+      if(teamKO&&(!crossed||speed.textContent.trim()!=='K.O'||foe.textContent.trim()!=='K.O'))continue;
       // Le lecteur normal valide les trois fiches, y compris les limites
       // de leurs effets. En cas de doute, rétablir aussitôt la liste.
       const undo=()=>item.append(...tail);
@@ -50,7 +54,7 @@
         valid=[carrier,helper,rival].every(c=>c&&!c.partial&&c.fields.length===2&&
           c.fields.every(f=>integer(f.val.textContent)!==null))&&carrier.out&&carrier.last===item&&
           !helper.out&&helper.nodes[0]===shell&&step(helper.last)===divider&&
-          rival.nodes[0]===next&&abilityHeading(rival.label)&&step(rival.label)===effect&&rival.nodes.includes(effect);
+          (!teamKO||rival.out)&&rival.nodes[0]===next&&abilityHeading(rival.label)&&step(rival.label)===effect&&rival.nodes.includes(effect);
         if(valid)saveRepair(root,undo);
       }finally{if(!valid)undo()}
     }
@@ -86,7 +90,8 @@
       let last=hp;
       for(const kind of ['vitesse','dégâts']){
         const label=last.nextSibling?.nextSibling,value=label?.nextSibling;
-        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||trim(label.textContent)!==kind||
+        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||
+           trim(label.textContent)!==kind&&!(kind==='dégâts'&&key(label.textContent)==='dégât:')||
            !is(value,'strong')||stat(value)!==kind||value.children.length||!/^\d+(?:\(\d+☼\))?$/.test(value.textContent.trim()))return;
         last=value;
       }

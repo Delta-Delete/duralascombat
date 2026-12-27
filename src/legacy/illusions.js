@@ -2,9 +2,15 @@
   // le porteur entier et son image. Seul le trait entre les deux séries de
   // capacités sort de la première liste avec la fiche qui le suit.
   function freeMirageDuel(root,list,foe,hp,name,item){
-    const title=list.parentElement.querySelector(':scope > div.titre');
+    const frame=list.parentElement,title=frame.querySelector(':scope > div.titre');
+    // La signature du thème peut suivre la liste. Exiger les trois frères
+    // contigus sans consulter le contenu de la signature.
+    const clear=frame.nextSibling,signature=clear?.nextSibling;
+    const signed=frame===root.firstChild&&!list.nextSibling&&is(clear,'div[class="clear"]')&&
+      clear.attributes.length===1&&!clear.firstChild&&is(signature,'div[class="signature_div"]')&&
+      signature.attributes.length===1&&!signature.nextSibling;
     if(!visibleMarker(title,root)||!isCombatTitle(title.textContent)||!range(title,foe).length||
-       list.lastChild!==item||step(list)||!lastMirageLine(list,root)||!nativeContinuation(item)||
+       list.lastChild!==item||step(list)||!signed&&!lastMirageLine(list,root)||!nativeContinuation(item)||
        !is(item,'li.capacité_spéciale.active,li.capacité_spéciale.inactive')||item.classList.length!==2)return;
     const owner=legacyTriplet(hp);
     if(!owner||mirageOwner(name)!==key(owner.name.textContent)||!is(owner.last,'strong.dégâts'))return;
