@@ -18,3 +18,8 @@ Neuf rejeux diagnostiques locaux sur les trois pages publiques : substituer seul
 Les trois messages ont respectivement 7, 9 et 9 fiches et 23, 24 et 24 effets. La capacité Avatar de Dame Ara et le triplet suivant d’Urua délimitent le double. Les deux valeurs 1 000 et le « K.O » littéral restent telles que publiées. Aucune vitesse, aucun dégât et aucun portrait n’ont été ajoutés au Mirage. La reprise ne modifie pas les alias du bestiaire.
 
 Rejeu local de la [5.38](https://github.com/Delta-Delete/duralascombat/commit/1f42795a57ea58c549e9aa18f8f2c95ad7838657) sur copies publiques. À vérifier en session membre après publication.
+
+
+## Validation I.D.A. en production 5.38 — 27 décembre 2026 à 14 h 44 CET
+
+Trois tours publics des Mirages validés en membre à 14 h 34 : 7/9/9 cartes, 23/24/24 effets, 73 valeurs. Mirage 1000, 1000 et K.O., pas de portrait ni V/D ni effet ajouté. Quatre bandeaux exacts, aucune lecture partielle. Ce lot est archivé ; aucune nouvelle modification d'identité.
