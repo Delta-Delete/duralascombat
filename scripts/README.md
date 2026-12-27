@@ -25,5 +25,10 @@ Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle 
 | `npm run check` | Cohérence des fichiers livrés, tests Node et [scénarios Chrome](test-chrome.mjs) avec [décodage des portraits](portraits-chrome.mjs) |
 | `npm run validate:tous -- ..` | Contrôles précédents et [trois lots privés](lots-corpus.mjs) dans le dossier parent. Le [lecteur](corpus.mjs) vérifie les fichiers avant le [rejeu](rejeu.mjs) et le [contrôle des vitesses automatiques](equipes-auto.mjs). |
 | `npm run apercu:forum` | [Aperçu local](apercu-forum.mjs) pour la [vérification en session membre](../docs/installation.md#vérifier-la-candidate-en-session-membre) |
+| `npm run ida:verifier` | [Dossiers d’I.D.A.](suivi-ida.mjs) et comparaison locale des attentes si elles sont fournies |
+| `npm run ida:integrer` | Ajout des seuls [témoins publics validés](../docs/versions/REGRESSIONS.md) après rejeu du registre |
+| `node scripts/perimetre.mjs ../rubriques` | [Inventaire](perimetre.mjs) des sujets ordinaires à partir des index publics locaux |
+| `node scripts/cartographie.mjs ../captures ../index.json` | [Rejeu du HUD](cartographie.mjs) et [mesure par année](../docs/versions/PHASE539.md) |
+| `node scripts/familles-archives.mjs` | [Répartition des règles ciblées](../docs/versions/FAMILLES.md) et recoupement optionnel avec les anciens lots |
 
 Garder les [archives privées](../tests/README.md#corpus-privé) hors du dépôt. Si un résultat diffère, identifier le message concerné et reproduire son cas dans les tests avant de modifier une référence.

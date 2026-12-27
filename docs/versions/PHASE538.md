@@ -17,4 +17,4 @@ Les lecteurs s’appliquent aux messages publiés à partir du 1er janvier 2024.
 
 Le [registre](../../src/legacy/adresses.js) borne 49 reprises à leur sujet et à leur message. Les deux fins de puce suivent une structure vérifiée avant tout déplacement. Chaque lecteur contrôle également la forme du texte. Les tests comparent la deuxième lecture et les nœuds restaurés à la source.
 
-Pour les deux tours réservés du même dossier, les tests emploient des exemples fictifs avec dégâts à paliers et rayure collective. Après publication, comparer en session membre les deux originaux avec le mode `?hud=off`. Vérifier onze triplets et neuf effets par tour, les totaux écrits et le retrait à PV positifs. Conserver les données réservées hors du dépôt.
+Les exemples fictifs avec dégâts à paliers et rayure collective restent dans la suite. Les deux originaux de Stàralas sont hors du périmètre retenu. Aucun contrôle membre n’est attendu pour ces deux messages.

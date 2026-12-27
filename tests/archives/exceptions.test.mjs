@@ -126,8 +126,8 @@ const version527 = [
   { topic:6606, posts:[154429,154440,154529,154532], rule:'chasseGnome', reason:'Description de chasse et triplet en texte' },
   { topic:6619, posts:[154920,154923], rule:'archers', reason:'Archers sous une rayure' },
   { topic:6870, posts:[160629,161896,162404], rule:'saltimbanques', reason:'Progression du nombre de saltimbanques' },
-  { topic:7198, posts:[164363,164523], rule:'effetsApresBarre', reason:'Capacités après la rayure' },
-  { topic:7212, posts:[164384,164730,164758,164938,165084,165098], rule:'effetsApresBarre', reason:'Capacités après la rayure' },
+  { topic:7198, posts:[164363,164523], rule:'effetsApresBarre', reason:'Capacités après une barre oblique' },
+  { topic:7212, posts:[164384,164730,164758,164938,165084,165098], rule:'effetsApresBarre', reason:'Capacités après une barre oblique' },
   { topic:7287, posts:[165846,165849], rule:'chichigas', reason:'Deux combattants vaincus sous une même rayure' }
 ];
 const version530 = [

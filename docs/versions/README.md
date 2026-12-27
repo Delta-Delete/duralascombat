@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.39](PHASE539.md) | Outils de contrôle des combats publics, classement des règles et intégration des témoins d’I.D.A. Le HUD servi reste en 5.38. |
 | [5.38](PHASE538.md) | Homme-requin, Dame Ara, triplets en fin de puce, Antre de la Liche, Ruche, Manoir et Taverne |
 | [5.37](PHASE537.md) | Mirage de Gealbhan, mention Infecté des Korbal et point devant le code copiable |
 | [5.36](PHASE536.md) | Vitesse marquée K.O., dégâts au singulier et signature après un duel |

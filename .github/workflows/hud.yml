@@ -21,3 +21,20 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
+      - name: Lire les dossiers publics du suivi
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        uses: actions/checkout@v4
+        with:
+          ref: coordination
+          persist-credentials: false
+          path: coverage/coordination
+          sparse-checkout: |
+            SUIVI.md
+            audits/
+            signalements/
+          sparse-checkout-cone-mode: false
+      - name: Contrôler les signalements I.D.A. sans captures
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          DURALAS_COORDINATION: coverage/coordination
+        run: npm run ida:verifier

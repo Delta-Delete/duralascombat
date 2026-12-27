@@ -52,7 +52,8 @@ function noProtection(post) {
   assert.equal(post.querySelector('[data-fdc-team] .vitesse').textContent, 'auto');
 }
 
-for (const [topic, id] of mirages) {
+// Le témoin #119569 cumule le Mirage et une deuxième règle du registre.
+for (const [topic, id] of [...mirages, [4473, 119569]]) {
   const ara = [4883, 4888, 4473].includes(topic);
   const owner = ara ? 'Dame Ara' : 'Ehawee';
   const shield = ara ? mirage : image;

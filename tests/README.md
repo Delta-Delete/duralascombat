@@ -11,6 +11,12 @@ Après une modification des [sources](../src/README.md), reconstruire le moteur 
 
 L’[aperçu du forum en session membre](../docs/installation.md#vérifier-la-candidate-en-session-membre) est une vérification manuelle distincte. La suite automatique vérifie le périmètre des substitutions sans contacter le forum.
 
+## Vérifier les signalements récents
+
+Le [registre de référence](fixtures/regressions.json) contient les compteurs et les empreintes des tours publics vérifiés. Les [tests du registre](archives/regressions.test.mjs) protègent ses 51 entrées initiales. Le [suivi des dossiers](../docs/versions/REGRESSIONS.md) automatise la collecte et l’ajout après validation, sans accepter le résultat observé comme référence. Une capture anonyme se conserve hors du dépôt.
+
+Les [tests de cartographie](archives/cartographie.test.mjs) couvrent le seuil de janvier 2024, les rappels, les dates ambiguës, les exclusions et la pagination. Les [tests des familles](archives/familles-archives.test.mjs) vérifient la correspondance avec le registre du moteur, toutes années confondues.
+
 ## Choisir un domaine
 
 Les suites sont classées par fonction. Le [lanceur](../scripts/test-domaine.mjs) utilise le même inventaire pour `npm test`, les sélections par domaine et `npm run test:archives`. Cette dernière commande équivaut à `npm run test:domaine -- archives`. Quand plusieurs domaines incluent une même suite, celle-ci ne s’exécute qu’une fois.
