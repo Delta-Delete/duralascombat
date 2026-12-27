@@ -64,3 +64,8 @@ La [5.33](https://github.com/Delta-Delete/duralascombat/commit/0416fe7e332680578
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/exceptions.test.mjs)
 
 La règle de l’Avatar s’applique désormais aux trois messages concernés du Naga de l’Est. Sur les copies publiques, les tours 147823, 150776 et 152526 passent de dix à onze cartes chacun, avec 38, 39 et 38 effets. Le double de Dame Ara garde ses 1 000 PV, sans portrait, K.O., vitesse ou dégâts. Le portrait du Naga reste régional. L’observation sur le malus distinct d’Asha reste indépendante de cette correction.
+
+
+## Validation I.D.A. en membre — 27 décembre 2026 à 10 h 44 CET
+
+Production 5.34 réellement servie (`db1f9d05`), les trois tours Naga Est : 11 cartes chacun, 38/39/38 effets, 93 valeurs sources comparées à HUD désactivé, aucune carte partielle ni portrait cassé/débordement. Le Mirage conserve seulement 1000 PV, aucun portrait/KO/V/D. Le K.O. existant du troisième tour est préservé. Rejeu DOM indépendant 5.32/5.34 : six exécutions stables, restauration HTML et identité des nœuds exactes. **Validé sur la version servie.**
