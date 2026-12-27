@@ -113,6 +113,7 @@
     // @include legacy/couleurs.js
     // @include legacy/archives-ciblees.js
     // @include detection/visibilite.js
+    // @include detection/publication.js
     // @include core/lecture.js
     // @include portraits/surcharge.js
     // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.

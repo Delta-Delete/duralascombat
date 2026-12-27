@@ -165,10 +165,23 @@
   for(const [topic,posts,...rules] of archiveTargets){
     for(const id of posts)archiveIndex.set(topic+'/p'+id,rules);
   }
-  function archiveHas(root,rule){
-    if(!root)return false;
+  // Une lecture synchrone partage la même adresse, y compris si aucune
+  // règle ne correspond. Ne jamais la conserver d'une prévisualisation à l'autre.
+  let currentArchive;
+  function archiveRules(root){
+    if(!root)return;
+    if(currentArchive?.root===root)return currentArchive.rules;
     const topic=/^\/t([1-9]\d*)(?:p\d+)?(?:[-/#?]|$)/.exec(root.ownerDocument.location?.pathname||'')?.[1];
-    if(!topic)return false;
+    if(!topic)return;
     const post=root.closest('.post[id]')?.id;
-    return archiveIndex.get(topic+'/'+post)?.includes(rule)===true;
+    return archiveIndex.get(topic+'/'+post);
+  }
+  function withArchiveRules(root,read){
+    const previous=currentArchive;
+    currentArchive={root,rules:archiveRules(root)};
+    try{return read(currentArchive.rules)}
+    finally{currentArchive=previous}
+  }
+  function archiveHas(root,rule){
+    return archiveRules(root)?.includes(rule)===true;
   }

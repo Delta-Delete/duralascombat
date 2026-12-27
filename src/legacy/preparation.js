@@ -1,41 +1,52 @@
   // Un seul point d’entrée pour les corrections réversibles avant la détection.
   // Les enveloppes englobantes passent avant la lecture des puces et des fins de tour.
   function prepareArchive(root){
-    repairMaritimeTurns(root);
+    // Sauter les groupes réservés aux adresses du registre. Chaque lecteur
+    // ciblé vérifie encore sa propre règle et la structure exacte du tour.
+    const targeted=archiveRules(root);
+    if(targeted)repairMaritimeTurns(root);
     repairHybridNames(root);
-    repairNorth(root);
-    repairOldDoubles(root);
-    repairTroupe(root);
-    repairTarotAlly(root);
-    repairAskafroa(root);
-    repairArchers(root);
-    repairTarotHearts(root);
-    repairAfterimage(root);
-    repairWrittenStats(root);
-    repairCaptureTail(root);
+    if(targeted){
+      repairNorth(root);
+      repairOldDoubles(root);
+      repairTroupe(root);
+      repairTarotAlly(root);
+      repairAskafroa(root);
+      repairArchers(root);
+      repairTarotHearts(root);
+      repairAfterimage(root);
+      repairWrittenStats(root);
+      repairCaptureTail(root);
+    }
     repairAbilityTokens(root);
-    repairFieldNames(root);
-    repairFirstOpposition(root);
-    repairOpenTurns(root);
-    repairFjords(root);
-    repairBookDuel(root);
-    repairIsonade(root);
-    repairPartitions(root);
+    if(targeted){
+      repairFieldNames(root);
+      repairFirstOpposition(root);
+      repairOpenTurns(root);
+      repairFjords(root);
+      repairBookDuel(root);
+      repairIsonade(root);
+      repairPartitions(root);
+    }
     repairFallenOracle(root);
     repairHistoricRoles(root);
-    repairDuelNames(root);
-    repairHistoricBattles(root);
-    repairDuelClasses(root);
+    if(targeted){
+      repairDuelNames(root);
+      repairHistoricBattles(root);
+      repairDuelClasses(root);
+    }
     repairDuelForms(root);
     repairStrikeForms(root);
-    repairScopedNestedArena(root);
-    repairScopedDirectTail(root);
-    repairArchivePack(root);
-    repairArchiveGroups420(root);
+    if(targeted){
+      repairScopedNestedArena(root);
+      repairScopedDirectTail(root);
+      repairArchivePack(root);
+      repairArchiveGroups420(root);
+    }
     normalizeArchiveFields(root);
     repairWrappedAbilities(root);
     repairArchiveActors(root);
-    repairScopedPartialLists(root);
+    if(targeted)repairScopedPartialLists(root);
     repairCapture(root);
     repairArchiveExtras(root);
     repairLegacyWrapped(root);

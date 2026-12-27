@@ -54,6 +54,10 @@ Les vérifications refusent une inclusion absente, répétée, circulaire, un fi
 
 ### Règles d’archives
 
+Pour la [maintenance à partir de 2024](../docs/versions/PHASE531.md), classer les tours selon la date du message. Toute conversion complète reste disponible. Avant le 1er janvier 2024, une conversion partielle est annulée, sans modifier la source ni les autres messages du sujet. Le [lecteur de date](detection/publication.js) utilise exclusivement le bandeau de publication. Les lectures sans date certaine et les fiches conservent les règles habituelles.
+
+Une correction propre à une adresse passe par le registre. Sa position dans [la préparation](legacy/preparation.js) doit préserver l’ordre des opérations. Une fonction capable de traiter un format général doit rester accessible hors registre. Ajouter un témoin positif et un contre-exemple pour tout nouvel indice de combat.
+
 La [revue des 113 exceptions](../docs/versions/ARCHIVES.md) détaille les décisions et les vérifications restantes. Les couples encore nécessaires sont regroupés dans [le registre des adresses](legacy/adresses.js).
 
 L’[inventaire initial](../tests/fixtures/exceptions-4.20.json) identifie les couples sujet/message de référence. Il sert aux tests. Le moteur ne consulte pas ce fichier sur le forum. Une généralisation doit reposer sur la structure du message et laisser les zones exclues intactes. Préserver la possibilité de restaurer le message original. Ne retirer une exception qu’après avoir reproduit son cas et vérifié les messages voisins.

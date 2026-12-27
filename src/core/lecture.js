@@ -1,6 +1,15 @@
   function enhancePost(root,options){
     if(displayHidden(root))return 0;
-    return withForumContext(root,()=>withRawProtection(root,()=>readPost(root,options)));
+    return withArchiveRules(root,rules=>{
+      // Le préfiltre de page décide du chargement. Ici, écarter seulement
+      // les messages sans aucun indice, en gardant les couleurs et les K.O.
+      if(!options.fiche&&!rules&&!root.querySelector('[data-fdc],.vitalité,strong[class],font[color],u,.titre,.titrerace,.combat-séparation,.bestiaire-séparation,.convergence > h1'))return 0;
+      return withForumContext(root,()=>withRawProtection(root,()=>{
+        const count=readPost(root,options);
+        if(count&&!options.fiche&&keepNativeArchive(root))return reject(root);
+        return count;
+      }));
+    });
   }
   function readPost(root,options){
     const {fiche}=options;

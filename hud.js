@@ -6559,12 +6559,23 @@
   for(const [topic,posts,...rules] of archiveTargets){
     for(const id of posts)archiveIndex.set(topic+'/p'+id,rules);
   }
-  function archiveHas(root,rule){
-    if(!root)return false;
+  let currentArchive;
+  function archiveRules(root){
+    if(!root)return;
+    if(currentArchive?.root===root)return currentArchive.rules;
     const topic=/^\/t([1-9]\d*)(?:p\d+)?(?:[-/#?]|$)/.exec(root.ownerDocument.location?.pathname||'')?.[1];
-    if(!topic)return false;
+    if(!topic)return;
     const post=root.closest('.post[id]')?.id;
-    return archiveIndex.get(topic+'/'+post)?.includes(rule)===true;
+    return archiveIndex.get(topic+'/'+post);
+  }
+  function withArchiveRules(root,read){
+    const previous=currentArchive;
+    currentArchive={root,rules:archiveRules(root)};
+    try{return read(currentArchive.rules)}
+    finally{currentArchive=previous}
+  }
+  function archiveHas(root,rule){
+    return archiveRules(root)?.includes(rule)===true;
   }
   function independentArchive(root){
     return !root.querySelector(archiveLayouts+','+combatCards);
@@ -10160,41 +10171,50 @@
     enemy.nextSibling.replaceWith(' : ',hp);
   }
   function prepareArchive(root){
-    repairMaritimeTurns(root);
+    const targeted=archiveRules(root);
+    if(targeted)repairMaritimeTurns(root);
     repairHybridNames(root);
-    repairNorth(root);
-    repairOldDoubles(root);
-    repairTroupe(root);
-    repairTarotAlly(root);
-    repairAskafroa(root);
-    repairArchers(root);
-    repairTarotHearts(root);
-    repairAfterimage(root);
-    repairWrittenStats(root);
-    repairCaptureTail(root);
+    if(targeted){
+      repairNorth(root);
+      repairOldDoubles(root);
+      repairTroupe(root);
+      repairTarotAlly(root);
+      repairAskafroa(root);
+      repairArchers(root);
+      repairTarotHearts(root);
+      repairAfterimage(root);
+      repairWrittenStats(root);
+      repairCaptureTail(root);
+    }
     repairAbilityTokens(root);
-    repairFieldNames(root);
-    repairFirstOpposition(root);
-    repairOpenTurns(root);
-    repairFjords(root);
-    repairBookDuel(root);
-    repairIsonade(root);
-    repairPartitions(root);
+    if(targeted){
+      repairFieldNames(root);
+      repairFirstOpposition(root);
+      repairOpenTurns(root);
+      repairFjords(root);
+      repairBookDuel(root);
+      repairIsonade(root);
+      repairPartitions(root);
+    }
     repairFallenOracle(root);
     repairHistoricRoles(root);
-    repairDuelNames(root);
-    repairHistoricBattles(root);
-    repairDuelClasses(root);
+    if(targeted){
+      repairDuelNames(root);
+      repairHistoricBattles(root);
+      repairDuelClasses(root);
+    }
     repairDuelForms(root);
     repairStrikeForms(root);
-    repairScopedNestedArena(root);
-    repairScopedDirectTail(root);
-    repairArchivePack(root);
-    repairArchiveGroups420(root);
+    if(targeted){
+      repairScopedNestedArena(root);
+      repairScopedDirectTail(root);
+      repairArchivePack(root);
+      repairArchiveGroups420(root);
+    }
     normalizeArchiveFields(root);
     repairWrappedAbilities(root);
     repairArchiveActors(root);
-    repairScopedPartialLists(root);
+    if(targeted)repairScopedPartialLists(root);
     repairCapture(root);
     repairArchiveExtras(root);
     repairLegacyWrapped(root);
@@ -12587,9 +12607,40 @@
     }
     return false;
   }
+  function publishedBefore2024(root){
+    const table=root.parentElement?.closest('table');
+    if(!table||!is(table.parentElement?.parentElement,'tr.post[id]')||
+       root.closest('.post')!==table.parentElement.parentElement)return false;
+    const row=table.querySelector(':scope > tbody > tr, :scope > tr');
+    const header=row?.firstElementChild;
+    if(!is(header,'td')||header.contains(root))return false;
+    const stamps=header.querySelectorAll(':scope > span.postdetails:not(.poster-profile)');
+    const stamp=stamps[0],date=stamp?.lastChild;
+    if(stamps.length!==1||date?.nodeType!==3||!is(date.previousSibling,'img')||
+       !is(stamp.firstElementChild,'img')||stamp.firstElementChild===date.previousSibling)return false;
+    const match=/^(Lun|Mar|Mer|Jeu|Ven|Sam|Dim) (\d{1,2}) (Jan|Fév|Mar|Avr|Mai|Juin|Juil|Aoû|Sep|Oct|Nov|Déc) (20\d\d) - (?:[01]?\d|2[0-3]):[0-5]\d$/.exec(date.data.trim());
+    if(!match||+match[4]>=2024)return false;
+    const month='Jan Fév Mar Avr Mai Juin Juil Aoû Sep Oct Nov Déc'.split(' ').indexOf(match[3]);
+    const days=[31,+match[4]%4===0?29:28,31,30,31,30,31,31,30,31,30,31];
+    return +match[2]>=1&&+match[2]<=days[month];
+  }
+
+  function keepNativeArchive(root){
+    if(!publishedBefore2024(root))return false;
+    return partialArchives.has(root)||ownedCards(root).some(c=>c.dataset.partial)||
+      unconvertedFighters(root).length>0||
+      Array.from(root.querySelectorAll('[data-fdc-powers]')).some(n=>originals.has(n));
+  }
   function enhancePost(root,options){
     if(displayHidden(root))return 0;
-    return withForumContext(root,()=>withRawProtection(root,()=>readPost(root,options)));
+    return withArchiveRules(root,rules=>{
+      if(!options.fiche&&!rules&&!root.querySelector('[data-fdc],.vitalité,strong[class],font[color],u,.titre,.titrerace,.combat-séparation,.bestiaire-séparation,.convergence > h1'))return 0;
+      return withForumContext(root,()=>withRawProtection(root,()=>{
+        const count=readPost(root,options);
+        if(count&&!options.fiche&&keepNativeArchive(root))return reject(root);
+        return count;
+      }));
+    });
   }
   function readPost(root,options){
     const {fiche}=options;
