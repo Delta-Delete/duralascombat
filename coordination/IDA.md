@@ -10,6 +10,12 @@ Recherche les doublons par cause, sujet et message. Complète le dossier existan
 
 Travaille uniquement sur coordination, sans modifier le forum, le moteur ou la production. Relis le dernier commit avant écriture et conserve les ajouts concurrents. Aucun contenu réservé, identifiant de connexion ou HTML brut dans le dépôt. Utilise un exemple fictif pour les cas privés.
 
+## Préparer les tests après correction
+
+Pour chaque nouveau tour public confirmé depuis 2024, ajoute dans la section du rapport liée au suivi une ligne seule de la forme `<!-- hud-public t6118p25#153764 -->`. Remplace le sujet, le décalage de page et le numéro du message. Sur la première page, omets le décalage. Sépare les témoins publics et réservés dans le suivi. Aucun marqueur, numéro ou lien pour un tour réservé.
+
+Indique les résultats attendus d’après le message d’origine et les points à préserver. Le collecteur de Codex compare ensuite la correction sur une copie anonyme et garde les mesures et empreintes validées. Un résultat simplement observé reste à examiner.
+
 ## Décider du prochain geste
 
 | Situation | Suite |
