@@ -2,6 +2,7 @@
     if(!root.matches('.postbody')||root.closest(excluded)||fiche&&!root.matches('div.postbody'))return 0;
     const done=ownedCards(root);
     if(done.length){if(fiche)titresFiche(root);return done.length}
+    if(!fiche&&archiveHas(root,'terrainMarin')){const marine=readMarine(root);if(marine)return marine}
     if(!fiche)prepareArchive(root);
     const encounter=detectEncounter(root,fiche,preview);
     if(!encounter){

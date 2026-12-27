@@ -1,8 +1,17 @@
   // @include core/libelles.js
   // @include legacy/reperes.js
   function captureCandidate(post){
-    if(!post.querySelector('div.vitalité'))return false;
     const allowed=n=>!n.closest(excluded)&&!displayHidden(n);
+    if(!post.querySelector('div.vitalité')){
+      // Les six libellés, et non les quantités adjacentes, portent les couleurs.
+      const block=post.firstElementChild;
+      if(!block?.querySelector('font[color="green"]')||!archiveMarkers.isCapture(post,allowed))return false;
+      const fields=Array.from(block.querySelectorAll('font[color]'));
+      return fields.length===6&&fields.every((n,i)=>n.parentElement===block&&allowed(n)&&!n.children.length&&
+        archiveMarkers.hasColor(['vitalité','vitesse','dégâts'][i%3],n.getAttribute('color').toLowerCase())&&
+        n.textContent.trim().toLowerCase()===['vitalité','vitesse','dégâts'][i%3]&&
+        n.nextSibling?.nodeType===3&&/^\s*\d{1,8}\s*$/.test(n.nextSibling.data));
+    }
     return archiveMarkers.isCapture(post,allowed)&&['vitalité','vitesse','dégâts'].every(stat=>
       Array.from(post.querySelectorAll('div.'+stat)).filter(n=>allowed(n)&&!n.closest('li,ul,ol')).length===2);
   }

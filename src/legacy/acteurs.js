@@ -73,6 +73,28 @@
   // extraire un exemple cité, une liste imbriquée ou une phrase chiffrée.
   const actorExample=prefix=>/\b(?:exemples?|illustrations?|modèles?|simulations?)\b/i.test(
     prefix.map(n=>n.textContent).join(' '));
+  // Ici la puce entière porte le statut de l’invocation. Sa mention
+  // reste avec les pouvoirs du lanceur et le triplet rejoint son camp.
+  function separateBlockedSummon(root,item){
+    if(!archiveHas(root,'invocationBloquee')||!is(item,'li.capacité_spéciale.bloquée')||
+       item.classList.length!==2||item.attributes.length!==1||!line(item.previousSibling)||
+       !readableChildren(item)||concealed(item,root,true)||item.children.length!==8)return;
+    const divider=step(item);
+    const [name,hp,br1,s,speed,br2,d,damage]=item.children;
+    if(!is(divider,'div.combat-séparation')||!simpleRule(divider)||!versus(divider.textContent)||
+       !is(name,'strong.invocation')||name!==item.firstChild||key(name.textContent)!=='sponk, le bébé teeban'||
+       !line(br1)||!line(br2)||!is(s,header)||trim(s.textContent)!=='vitesse'||!is(d,header)||trim(d.textContent)!=='dégâts'||
+       stat(hp)!=='vitalité'||stat(speed)!=='vitesse'||stat(damage)!=='dégâts'||item.lastChild!==damage||
+       [hp,speed,damage].some(n=>!/^\d+$/.test(n.textContent)||n.previousSibling?.nodeType!==3||!/^\s*:\s*$/.test(n.previousSibling.data))||
+       Array.from(item.children).some(n=>n.children.length)||
+       Array.from(item.childNodes).some(n=>n.nodeType===3&&!blank(n)))return;
+    const nodes=Array.from(item.childNodes),label=root.ownerDocument.createElement('em');
+    label.textContent='Invocation de Sponk';
+    const gap=root.ownerDocument.createElement('br');
+    saveRepair(root,()=>{gap.remove();item.replaceChildren(...nodes)});
+    item.replaceChildren(label);
+    item.after(gap,...nodes);
+  }
   function repairArchiveActors(root){
     if(!root.querySelector('li.capacité_spéciale .vitalité')||!archiveProof(root))return;
     const plans=[];
@@ -85,6 +107,7 @@
       if(hp.parentElement!==item||!bareName(name)||name.children.length||concealed(hp,root)||
          !is(name,'.invocation,.bestiaire-nom,.bestiaire-créature,.compagnon,.familier,.pnj')&&
          !/^(?:invocations à gogo !|robe interplanaire)$/.test(trim(item.firstElementChild?.textContent||'')))continue;
+      if(name===item.firstChild){separateBlockedSummon(root,item);continue}
       const actor=legacyTriplet(hp);
       if(!actor||step(actor.last)||!line(name.previousSibling))continue;
       let start=name;

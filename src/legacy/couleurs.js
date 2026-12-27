@@ -204,7 +204,9 @@
       if(!old.partial)return old;
       const battle=exactTurn(root,'bonusBataille'),dart=exactTurn(root,'bonusDartiques'),
         khali=exactTurn(root,'bonusKhali');
-      if(!battle&&!dart&&!khali)return old;
+      const previous=archiveHas(root,'taillesAnciennes')?key(seq[index-3]?.text||''):'';
+      const faustus=/^faustus fortuna \(compagnon de styx\) *:/.test(previous),yuli=/^yuli sibly *:/.test(previous);
+      if(!battle&&!dart&&!khali&&!faustus&&!yuli)return old;
       const rows=[],opaque=[],interstitial=[];let last=rowEnd,j=index,first=seq[j],explicit=false;
       const spoiler=r=>r?.nodes.length===1&&oldBonusSpoiler(r.nodes[0]);
       const limit=r=>!r||!r.text||!!title(r)||!!archiveHealth(r)||/^(?:vitesse\s+d|vitesse\s+du|vitesse\s+des|équipe|equipe|joueurs?|ennemis?|butins?)\b/i.test(r.text)||/^[-–—]*\s*(?:vs\.?|versus|contre)\s*[-–—]*$/i.test(r.text)||/^[-–—*_=]{3,}$/.test(r.text)||/^\[$/.test(r.text);
@@ -234,11 +236,18 @@
         // L'intitulé de talent reste affiché dans sa couleur et dans sa position.
         const talent=explicit&&rows.length&&is(contents[0],'font[color]')&&
           /^\[talent caché\]$/i.test(contents[0].textContent.trim())&&is(contents[2],'i,em');
-        const a=oldBonusEntry(talent?t.slice(contents[0].textContent.length).trim():t,spoiler(seq[j+1]));
+        // Le dé du compagnon et le délai de la partition ne sont pas
+        // des capacités supplémentaires. Exiger leur rubrique et leur porteur.
+        const note=rows.length===2&&(faustus&&key(t)==='lance le dé vampire.'&&
+          /^tarot de märe seille *:/.test(key(seq[j-1].text))||yuli&&key(t)==="- beat'hoven dans 5 tours."&&
+          /^virtuose *:/.test(key(seq[j-1].text)));
+        const a=note?{note:true}:oldBonusEntry(talent?t.slice(contents[0].textContent.length).trim():t,spoiler(seq[j+1]));
         if(!a)return old;
         rows.push({...a,parts:contents});
       }
       if(!limit(seq[j])||!rows.length&&!opaque.length)return old;
+      if((faustus||yuli)&&(!rows[2]?.note||rows.length>4||
+         !(faustus?/^bonus *: *infernal *:/:/^bonus *: *télépathie *:/).test(key(first.text))))return old;
       return {last,none:!rows.length,rows,label:capLabel(),partial:false,opaque,interstitial};
     }
     function capLabel(){const n=doc.createElement('span');n.className='bestiaire-champ';n.textContent='Capacités spéciales';return n;}

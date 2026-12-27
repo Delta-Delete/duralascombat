@@ -47,7 +47,7 @@
         if((!plain&&!struck)||(struck&&desc.nextSibling&&!line(desc.nextSibling))||rows.length>=60)return;
         const parts=plain||[head,desc];
         last=parts.at(-1);
-        rows.push(struck?{parts,used:true}:oldFormattedRow(parts));
+        rows.push(struck?{parts,used:true}:oldFormattedRow(parts,duelUnmarked.has(label)));
       }
       const next=step(last);
       if(next?.nodeType===3&&/^\s*\*\s*Livre magique\s*$/i.test(next.data)&&oldBonusSpoiler(step(next)))return;
@@ -57,7 +57,7 @@
       let tag=first;
       while(oldDescription(tag,tag?.nextSibling)&&rows.length<60){
         const parts=oldRow(tag);if(!parts)break;
-        rows.push(oldFormattedRow(parts));last=parts.at(-1);tag=step(last);
+        rows.push(oldFormattedRow(parts,duelUnmarked.has(label)));last=parts.at(-1);tag=step(last);
       }
       // Capture avec des libellés en italique jusqu'au séparateur textuel.
       // L'état de ces compétences n'est pas renseigné.
@@ -177,6 +177,7 @@
       if(end)return formatted?{label,last,rows,none:false}:undefined;
     }
   }
+  const retiredBoundaries=new WeakSet();
   function archiveExplicitRows(label,first,title,extended=false){
     // Dans les fragments d’archives, une seule indentation peut être
     // répartie entre plusieurs nœuds de texte (espaces, &nbsp;, etc.).
@@ -268,6 +269,7 @@
       return out;
     }
     function terminal(n){
+      if(extended&&retiredBoundaries.has(n))return true;
       if(extended&&is(n,'i.icon')&&!n.children.length&&!n.textContent.trim()&&!displayHidden(n)&&bareName(step(n))&&stat(step(step(n)))==='vitalité')return true;
       if(!n||bareName(n)&&stat(step(n))==='vitalité'||extended&&bareName(n)&&is(step(n),'i.icon[class]')&&stat(step(step(n)))==='vitalité'||boundary(n)||is(n,'div[align="center"]')&&simpleRule(n)&&versus(n.textContent)||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature,.titre')||is(n,header)&&lootHeading.test(n.textContent))return true;
       // Une enveloppe erronée d'italique peut commencer par un séparateur ou une fiche complète.

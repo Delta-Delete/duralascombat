@@ -207,3 +207,37 @@ test('Atelier • les alias historiques migrent une fois sans écraser réglages
   assert.ok(!get(conflict.data,main.id).aliases.includes('Mohana'));
   assert.ok(get(conflict.data,'axe').aliases.includes('Mohana'));
 });
+
+test('Atelier • les nouvelles fiches et graphies historiques migrent sans restaurer les suppressions locales', async t => {
+  const {F,R,w} = await open(t);
+  const absolute = registry.portraits.map(p => ({...p,src:p.src ? new URL(p.src,w.location).href : ''}));
+  const online = F.fromSite(R.validate({...registry,portraits:absolute}),R);
+  const local = JSON.parse(JSON.stringify(online));
+  const get = (data,id) => data.portraits.find(p => p.id === id);
+  const missing = ['dragoholt-campbell','cleo'];
+  local.portraits = local.portraits.filter(p => !missing.includes(p.id) && ![17,18].includes(p.lot));
+  local.seenPlayers = local.seenPlayers.filter(id => !missing.includes(id));
+  local.seenAdditions = local.seenAdditions.filter(s => !missing.some(id => s === 'portrait:' + id ||
+    s.startsWith('alias:' + id + ':')) && s !== 'alias:le-voyageur:Voyageur');
+  const main = get(local,'le-voyageur');
+  main.aliases = ['Alias local'];
+  main.x = 7;
+  main.portraitOpacity = 0;
+  assert.ok(F.pending(local,online));
+  const first = F.combine(local,online,R);
+  assert.equal(first.conflicts.length,0);
+  assert.equal(first.data.portraits.length,online.portraits.length);
+  for (const id of [...missing,'manticore','olorin-calen']) assert.ok(get(first.data,id),id);
+  const merged = get(first.data,main.id);
+  assert.deepEqual([...merged.aliases],['Alias local','Voyageur']);
+  assert.equal(merged.x,7);
+  assert.equal(merged.portraitOpacity,0);
+  let removed = first.data;
+  for (const id of [...missing,'olorin-calen']) removed = F.remove(removed,id,R);
+  const next = F.combine(F.validate(JSON.parse(JSON.stringify(removed)),R),online,R);
+  assert.equal(next.added,0);
+  assert.equal(next.tagged,0);
+  assert.equal(next.conflicts.length,0);
+  assert.ok(!F.pending(next.data,online));
+  for (const id of [...missing,'olorin-calen']) assert.ok(!get(next.data,id),id);
+});

@@ -605,3 +605,20 @@ test('Le mode aperçu reste propre à chaque instance, même après retrait du s
     assert.equal(root.outerHTML, gallery);
   }
 });
+
+test('Une capture dont seuls les libellés sont colorés peut activer le HUD à elle seule',async()=>{
+  const fighter=name=>name+' : <font color="green">Vitalité</font> 220<br>Vitesse : <font color="orange">Vitesse</font> 50<br>'+
+    'Dégâts : <font color="red">Dégâts</font> 75<br>Bonus : /<br>Malus : /<br>';
+  const body='<div align="center">[Capture] Début du combat Vent - Terre</div><br>'+fighter('Vent')+
+    '---VERSUS---<br>'+fighter('Terre')+'Butin : /';
+  const page=html=>render({path:'/t3054-test',raw:post(html,87283)});
+  const {document,scope,original}=await page(body);
+  assert.equal(document.querySelectorAll('[data-fdc]').length,2);
+  scope.DuralasHUD.restore(document.querySelector('.postbody'));
+  assert.equal(document.body.outerHTML,original);
+  for(const sample of [body.replace('VERSUS','puis'),body.replace('orange','red'),body.replace('> 220<','> ?<'),
+    '<blockquote>'+body+'</blockquote>']){
+    const {requests}=await page(sample);
+    assert.ok(!requests.some(url=>url.includes('hud.css')));
+  }
+});

@@ -8,8 +8,14 @@
     if(count||fiche||!root.matches('.postbody')||root.closest(excluded))return count;
     if(repairs.has(root))restore(root);
     const vessels=scopedVessels(root);if(vessels)return vessels;
+    if(archiveHas(root,'valeursAnciennes')){const early=historicValues(root);if(early)return early}
+    if(archiveHas(root,'taillesAnciennes'))openTypeSpans(root);
     const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
     if(archived)return archived;
-    return readRitournellePlayers(root)||scopedArchive(root);
+    if(repairs.has(root))restore(root);
+    const captains=readCaptains(root);
+    if(captains)return captains;
+    return readCapturePair(root)||readCaptureGauges(root)||captureWithColorLabels(root)||
+      repairFieldNames(root,true)||readRitournellePlayers(root)||scopedArchive(root);
   }
 

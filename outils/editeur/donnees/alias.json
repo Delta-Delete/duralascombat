@@ -300,5 +300,69 @@
   ],
   "roi-des-lames": [
     "Invocation Roi des Lames"
+  ],
+  "rongeurs-d-os": [
+    "Rongeur d'os A",
+    "Rongeur d'os B"
+  ],
+  "sobek-e-grey": [
+    "Sobek Elpoemer Grey"
+  ],
+  "le-voyageur": [
+    "Voyageur"
+  ],
+  "dragoholt-campbell": [
+    "@Dragoholt Campbell"
+  ],
+  "cleo": [
+    "Cléo, compagnonne de Melhyndil"
+  ],
+  "manydh": [
+    "Manydh {Compagnon d'Arhiann}"
+  ],
+  "baguera": [
+    "Baguera d'Arkos"
+  ],
+  "peste-blanche": [
+    "Peste blanche d'Azriel",
+    "Peste blanche A d'Azriel",
+    "Peste blanche B d'Azriel",
+    "Peste blanche C d'Azriel"
+  ],
+  "chevalier-des-lames": [
+    "Chevalier des Lames A",
+    "Chevalier des Lames B"
+  ],
+  "jeune-loup-de-brume-illusoire": [
+    "Jeune loup de brume illusoire A",
+    "Jeune loup de brume illusoire B",
+    "Jeune loup de brume illusoire C",
+    "Jeune loup de brume illusoire D",
+    "Jeune loup de brume illusoire E",
+    "Jeune loup de brume illusoire F",
+    "Jeune loup de brume illusoire G"
+  ],
+  "phenix-illusoire-des-brasiers": [
+    "Phoenix illusoire des brasiers"
+  ],
+  "phoenix-illusoire-holy": [
+    "Phoenix illusoire des brasiers (Invocation d'Holy)"
+  ],
+  "phoenix-illusoire-lune": [
+    "Phoenix illusoire des brasiers (Invocation de Lune)",
+    "Phoenix illusoire des brasiers de Lune"
+  ],
+  "ondine-illusoire-lune": [
+    "Ondine illusoire des rivières de Lune"
+  ],
+  "faustus-fortuna": [
+    "Faustus Fortuna (PNJ - Compagnon de Styx)",
+    "Faustus Fortuna (Compagnon de Styx)"
+  ],
+  "diagoras": [
+    "Diagoras {Compagnon d'Urua}"
+  ],
+  "lune-compagnon": [
+    "Lune {Compagnon d'Holy}"
   ]
 }

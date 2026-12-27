@@ -10,7 +10,7 @@ export const batches = [
   { name: 'AUD003', directory: 'Duralas-Corpus-Public-1465-AUD003', size: 1465, fiches: 82,
     manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
     navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: '2919eb437914763afab2333db8b8841f97ae47780b4190d9ddf3450f02fd23f5' },
+    expected: 'a9771c5ec319b01604997c472c675d06c56e4ce65e49d0b7d34958f3c9e08bf4' },
   { name: 'AUD006', directory: 'Duralas-Corpus-Public-221-AUD005-AUD006', size: 221, fiches: 0,
     manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
     navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',
@@ -18,7 +18,7 @@ export const batches = [
   { name: 'AUD008', directory: 'Duralas-Corpus-Public-201-AUD008', size: 201, fiches: 0,
     manifest: '62db590eaa4c58ff2cdeaaa4c4f23c591b15b2c412d3a651297032da47b8ecf2',
     navigation: 'fd40646291dd74786aba475ce3311097b11bb1e26d528ab28a6f250d2ffd72fe',
-    expected: 'e12ecadf7a8d05116893ff6b93b6129bbd9b73f1d0bd027e660c1cd3b76e2e3c' }
+    expected: '897715266378df749e6f1539ac2056386bf260ad5dcbcab672ef45143d8123f7' }
 ];
 
 const replay = fileURLToPath(new URL('./corpus.mjs', import.meta.url));

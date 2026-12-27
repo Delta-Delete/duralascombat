@@ -31,7 +31,61 @@ const version525 = [
   { topic:5306, posts:[131023,131119,131407,131521,131559], rule:'duelLivre', reason:'Duel dont les adversaires sont pris dans une puce' },
   { topic:6291, posts:[149706,149776,149787], rule:'captureManta', reason:'Capture aux vies multiples' }
 ];
-const additions = [...version522, ...version525];
+const version526 = [
+  { topic:1658, posts:[52957,53510,54119], rule:'taillesAnciennes', reason:'Lignes dans des enveloppes typographiques' },
+  { topic:1918, posts:[65995,68594], rule:'valeursAnciennes', reason:'Chiffres et libellés des premiers combats' },
+  { topic:2422, posts:[76216], rule:'valeursAnciennes', reason:'Chiffres et libellés des premiers combats' },
+  { topic:2798, posts:[80676,81213], rule:'duelRabclawSobek', reason:'Rabclaw face à Sobek' },
+  { topic:2828, posts:[81321,83188,83991,84609,85250,86138,88638,89482], rule:'duelRabclawLonann', reason:'Rabclaw face à Lonann' },
+  { topic:2895, posts:[93609,93645,93653,100410,100820], rule:'terrainMarin', reason:'Seconde liste des modificateurs de terrain' },
+  { topic:2947, posts:[86247], rule:'valeursAnciennes', reason:'Chiffres et libellés des premiers combats' },
+  { topic:3006, posts:[86255,87511,87837,88118], rule:'duelUrua', reason:'Classe du modèle et butin sans espace' },
+  { topic:3054, posts:[87283], rule:'captureLibelles', reason:'Libellés colorés de capture' },
+  { topic:3127, posts:[88764,89311,89483,92040], rule:'duelMelas', reason:'Invocations et noms de Mélaskholés' },
+  { topic:3153, posts:[89492], rule:'duelLonann', reason:'Nom de Lonann' },
+  { topic:3155, posts:[89729,92588,92683,92819,92842], rule:'duelHoly', reason:'Mention de Holy' },
+  { topic:3161, posts:[92035], rule:'duelGarran', reason:'Deux camps du duel de Garràn' },
+  { topic:3229, posts:[91473], rule:'captureTexte', reason:'Capture avec triplet en texte' },
+  { topic:3336, posts:[94448,95152], rule:'coeursTarot', reason:'Deux cœurs au milieu des tirages' },
+  { topic:3393, posts:[96687,96691,96830,97504], rule:'captureFamilier', reason:'Prise du familier' },
+  { topic:3493, posts:[99081], rule:'separationNain', reason:'Séparateur mal orthographié' },
+  { topic:3518, posts:[97902], rule:'champsSaigo', reason:'Champs portant la classe de Saigo' },
+  { topic:3519, posts:[99164,99357], rule:'champsGreil', reason:'Champs portant la classe de Greil' },
+  { topic:3548, posts:[103474], rule:'zeroBrut', reason:'Zéro écrit en texte brut' },
+  { topic:3579, posts:[100046], rule:'captureVictoire', reason:'Condition de victoire après les dégâts' },
+  { topic:3588, posts:[100045,100414], rule:'captureVenin', reason:'Tour de capture avec venin' },
+  { topic:3649, posts:[101314], rule:'paralysie', reason:'Tour de capture avec paralysie' },
+  { topic:3707, posts:[102540,103144], rule:'captureSphinx', reason:'Séparation du Sphinx et de ses effets' },
+  { topic:3709, posts:[102544,103264,103510,103533], rule:'captureSphinx', reason:'Séparation du Sphinx et de ses effets' },
+  { topic:3767, posts:[103576], rule:'lamesAnciennes', reason:'Lames et volets du deck' },
+  { topic:4007, posts:[108892], rule:'duelsSansTour', reason:'Séparateur pris dans une puce au premier duel' },
+  { topic:4068, posts:[114020,115021], rule:'imageRemanente', reason:'Effet de la copie à vitalité seule' },
+  { topic:4255, posts:[113454,113761], rule:'imageRemanente', reason:'Effet de la copie à vitalité seule' },
+  { topic:4266, posts:[113779,114051], rule:'imageRemanente', reason:'Effet de la copie à vitalité seule' },
+  { topic:4269, posts:[114038,114394], rule:'explorateurs', reason:'Deux équipes des Explorateurs' },
+  { topic:4291, posts:[114407], rule:'valeursAnciennes', reason:'Chiffres et libellés des premiers combats' },
+  { topic:4317, posts:[118040,118199,119047,119391], rule:'gnomesFjords', reason:'Fiches barrées des gnomes' },
+  { topic:4350, posts:[115985,116509,117725], rule:'rongeurs', reason:'Fiches et intitulés des Rongeurs' },
+  { topic:4413, posts:[117192,117246], rule:'duelAeden', reason:'Duel d’Aeden' },
+  { topic:4510, posts:[123531], rules:['discipleMirage', 'mirageEhawee'], reason:'Limite du premier tour du Disciple' },
+  { topic:4510, posts:[127552,132643,133031,134061], rule:'mirageEhawee', reason:'Double d’Ehawee' },
+  { topic:4584, posts:[119350], rule:'captureCompagnon', reason:'Capture du compagnon' },
+  { topic:4612, posts:[119575], rule:'duelsSansTour', reason:'Séparateur pris dans une puce au premier duel' },
+  { topic:4898, posts:[126614,128017], rule:'trollsGlaces', reason:'Limites des pouvoirs des trolls' },
+  { topic:5164, posts:[128912,128947,129087], rule:'mirageTexte', reason:'Annotation de Mirage entre les PV et la vitesse' },
+  { topic:5165, posts:[128927,128985,129047], rule:'duelAlyenaToz', reason:'Libellés du duel d’Alyena' },
+  { topic:5166, posts:[128928], rule:'duelJackToz', reason:'Libellés du duel de Jack' },
+  { topic:5428, posts:[132994,132996,132998,133000,133002], rule:'defiHildegarda', reason:'Anciennes rubriques du défi' },
+  { topic:5454, posts:[134036,134164], rule:'poupeesCarmina', reason:'Délimitation des poupées de Carmina' },
+  { topic:5898, posts:[142181,142184,142186,142188], rule:'apprivoisement', reason:'Jauge d’apprivoisement' },
+  { topic:6350, posts:[150438], rule:'libellesFiche', reason:'Triplets des fiches anciennes' },
+  { topic:6502, posts:[152504,154472,155295], rule:'invocationBloquee', reason:'Invocation seule dans une puce bloquée' },
+  { topic:6598, posts:[154216,154219,154222], rule:'captureCompteur', reason:'Compteur de capture' },
+  { topic:7124, posts:[163183], rule:'guivresAir', reason:'Guivres à la fin des effets' },
+  { topic:7288, posts:[165770,165773,165776,165781,165784], rule:'apprivoisement', reason:'Jauge d’apprivoisement' },
+  { topic:7289, posts:[165788,165792,165795,165798,165802,165805,165817], rule:'apprivoisement', reason:'Jauge d’apprivoisement' }
+];
+const additions = [...version522, ...version525, ...version526];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -43,7 +97,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22 et 5.25', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25 et 5.26', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -63,7 +117,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   const extra = additions.flatMap(({topic, posts}) => posts.map(id => topic + '/' + id));
   assert.equal(version522.flatMap(g => g.posts).length, 5);
   assert.equal(version525.flatMap(g => g.posts).length, 61);
-  assert.equal(extra.length, 66);
+  assert.equal(version526.flatMap(g => g.posts).length, 127);
+  assert.equal(extra.length, 193);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -97,10 +152,10 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
   return rules;
 }
 
-test('Ciblage • les 45 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 87 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 45);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 181);
+  assert.equal(keys.size, 87);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 309);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

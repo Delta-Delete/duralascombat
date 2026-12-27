@@ -96,6 +96,7 @@ const inserted = new Map([
   ['p110277', [9]],
   ...['p110373', 'p110685'].map(id => [id, [13]]),
   // AUD-008
+  ['p99081', Array.from({length:11}, (_, i) => i)],
   ['p116743', [2]],
   ...['p102017', 'p102095', 'p102114', 'p117251', 'p142108', 'p142153', 'p142443', 'p142580'].map(id => [id, [0]]),
   ...['p142737', 'p142948'].map(id => [id, [0]]),
@@ -129,9 +130,12 @@ const fallenTeams = new Set(['p164811','p165101']);
 const finalMirages = new Map([
   ['p116743', '1000'], ['p120118', '1000'], ['p123249', '190'], ['p125081', '1000']
 ]);
+const blockedSummons = new Set(['p152504', 'p154472', 'p155295']);
+const emptyPowers = new Set(['p86828','p86897','p87285']);
 const duelPortraits = new Set(['p84705','p86828','p86897','p87285']);
 // Le thème barre ces combattants sans changer les PV écrits dans le tour.
 const retirements = new Map([
+  ['p99081', [['giscard', '1000Vitesse600Dégâts350']]],
   ...['p96128', 'p97171'].map(id => [id, [1, 2, 3].map(n => ["sournoiserie " + n + " d'azriel", '100'])]),
   ['p90976', [['dame des lames', '110Vitesse250Dégâts0']]]
 ]);
@@ -197,6 +201,14 @@ for (const row of rows) {
   if (id === 'p65668' && (cards[0]?.canonical !== 'eldariàn' || cards[0].abilities.length !== 4 ||
       !warnings.includes('Eldariàn · État non renseigné')))
     fail('bonus historiques manquants ou état inventé');
+  if (blockedSummons.has(id)) {
+    const [caster, summon, opponent] = cards;
+    if (cards.length !== 3 || caster.canonical !== 'le garde-puits' ||
+        summon.canonical !== 'sponk, le bébé teeban' || summon.stats !== '750Vitesse500Dégâts300' ||
+        summon.ko || summon.retired || opponent.canonical !== 'sslozmek hann' ||
+        !caster.abilities.some(a => a.state === 'blocked' && a.text === 'Invocation de Sponk'))
+      fail('Sponk absent, mal placé ou état de la puce perdu');
+  }
   if (finalMirages.has(id)) {
     const mirage = cards[2];
     if (cards.length !== 3 || mirage.canonical !== 'mirage' || mirage.stats !== finalMirages.get(id) ||
@@ -219,6 +231,11 @@ for (const row of rows) {
         team.members.length !== 1 || !team.members[0].out)
       fail('K.O. hors combat mal décompté ou vitesse manuelle écrasée');
   }
+  // Ces trois rubriques se résument à « /// ». La version précédente
+  // en faisait une capacité active. Conserver les lignes de l’adversaire.
+  if (emptyPowers.has(id) && (cards[0]?.canonical !== 'songe syrzyal' || cards[0].abilities.length ||
+      cards[1]?.abilities.length !== (id === 'p86828' ? 1 : id === 'p87285' ? 3 : 0)))
+    fail('rubrique vide interprétée comme active ou pouvoirs du duel modifiés');
   if (duelPortraits.has(id)) {
     const base = 'https://delta-delete.github.io/duralascombat/webp/';
     const second = id === 'p87285' ? base + 'zayn-awarth.webp' : '';

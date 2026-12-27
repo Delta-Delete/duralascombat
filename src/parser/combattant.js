@@ -62,6 +62,9 @@
          label.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(label.nextSibling.data)&&label.nextSibling.nextSibling===value&&
          line(value.nextSibling)&&is(next,header)&&trim(next.textContent)==='vitesse'&&stat(step(next))==='vitesse'){
         legacyMirage=range(label,value);prior=value;label=next;
+      }else if(!fiche){
+        const note=numericMirage(label,root,hp);
+        if(note){legacyMirage=[label,note];prior=note;label=step(note)}
       }
     }
     if(is(label,'dl.codebox.spoiler')&&label.parentNode===prior.parentNode&&

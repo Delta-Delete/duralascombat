@@ -13,8 +13,8 @@
     if(aliases.has(name))return aliases.get(name);
     return variants.get(words(fold(name)));
   }
-  // Ces deux espèces ont aussi des invocations sans portrait confirmé.
-  const summonedSpecies=new Set(['renard','démon de glace']);
+  // Ces espèces ont aussi des invocations sans portrait confirmé.
+  const summonedSpecies=new Set(['renard','démon de glace',"rongeurs d'os"]);
   const extras=new Set(['pnj','invocation','familier','compagnon']);
   const prefix=/^(?:(pnj|invocation|familier|compagnon) *: *|\[ *(pnj|invocation|familier|compagnon) *\] *)/;
   const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;

@@ -9,6 +9,8 @@
     ['seigneur des marais',{bestiaire:'seigneur des marais',invocation:'seigneur des marais (crapaud géant)'}],
     // L'ancien compte Wyrm et le dragon du bestiaire ne sont pas assimilés.
     ['wyrm',{bestiaire:'wyrm'}],
+    ['ronge os',{invocation:'ronge os (invocation)'}],
+    ['warg',{invocation:'warg (invocation)'}],
     // Deux historiques de personnage : aucune association au nom nu.
     ['styx',{}]
   ]);
@@ -38,6 +40,17 @@
     const forumId=/^(?:https:\/\/www\.lemondededuralas\.org)?\/u([1-9]\d*)(?:rpg)?(?:[?#]|$)/i.exec(href)?.[1];
     return links.length!==1||forumId!==profile.forumId||
       (link.hasAttribute('data-id')&&link.getAttribute('data-id')!==forumId);
+  }
+  // Ces deux graphies historiques ne suffisent pas à reconnaître un compte.
+  // Une mention exacte peut suppléer la classe absente, jamais la contredire.
+  const historicalRaces=new Map([['voyageur','humain'],['sobek elpoemer grey','vampire']]);
+  function conflictingPlayerAlias(name,id,profile){
+    if(conflictingMention(name,profile))return true;
+    const classes=Array.from(name.classList,key);
+    if(classes.some(c=>scopeCreature.has(c)))return true;
+    const race=historicalRaces.get(id);
+    return !!race&&(classes.some(c=>c==='bestiaire'||c==='créature-bestiaire'||scopeRaces.has(c)&&c!==race)||
+      !classes.includes(race)&&!(profile.forumId&&name.querySelector('a.mentiontag')));
   }
   // Ne considérer que la fiche précédente que ce lecteur a lui-même construite.
   // Une séparation de camps ou un autre acteur rompt le lien avec l'invocateur.
@@ -69,6 +82,13 @@
   }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
+    const mention=duelMentions.get(name);
+    if(mention){
+      const profile=getProfile(mention);
+      if(profile?.category==='joueur'&&profile.forumId==='406'&&!conflictingMention(name,profile))
+        return {profile,scoped:true,selected:mention};
+      return {profile:null,scoped:true};
+    }
     let base=id;
     if(/^sous-fifre (?:[a-z]|[1-9]\d{0,2})$/u.test(base))base='sous-fifre';
     const rule=scopeRules.get(base);
@@ -83,7 +103,7 @@
       if(playerAlias||profile?.category==='bestiaire'&&summonedSpecies.has(key(profile.name))){
         const role=card.role||card.ownership||Array.from(name.classList).some(c=>extras.has(key(c)))||
           name.querySelector('.invocation,.compagnon,.familier,.pnj');
-        if(role||playerAlias&&(conflictingMention(name,profile)||Array.from(name.classList).some(c=>scopeCreature.has(key(c)))))
+        if(role||playerAlias&&conflictingPlayerAlias(name,id,profile))
           return {profile:null,scoped:true};
       }
       return {profile,scoped:false};

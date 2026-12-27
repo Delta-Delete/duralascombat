@@ -39,6 +39,18 @@
   // accepter uniquement dans la même puce, sans autre statistique libre.
   function wrappedAmounts(list){
     const amounts=exposedContent(list,'.vitalité,.vitesse,.dégâts');
+    // Le Prophète-gris annonce deux gains par tour dans une même phrase,
+    // sans libellé de fiche. Vérifier les unités des deux valeurs.
+    if(amounts.length===2){
+      const [damage,speed]=amounts,item=damage.parentElement,join=damage.nextSibling;
+      return is(item,liSelector)&&item.parentElement===list&&!displayHidden(item)&&
+        is(item.firstElementChild,'em')&&trim(item.firstElementChild.textContent)==='seigneur et maître'&&
+        item.children.length===3&&is(damage,'span.dégâts')&&is(speed,'span.vitesse')&&
+        [damage,speed].every(n=>!n.children.length&&n.attributes.length===1&&!displayHidden(n)&&/^\d{1,6}$/.test(n.textContent))&&
+        damage.previousSibling?.nodeType===3&&/\bgagne\s*$/i.test(damage.previousSibling.data)&&
+        join?.nodeType===3&&join.nextSibling===speed&&/^\s*dégâts\/tour et\s*$/i.test(join.data)&&
+        speed.nextSibling?.nodeType===3&&/^\s*vitesse\/tour\b/i.test(speed.nextSibling.data);
+    }
     if(amounts.length%3)return false;
     const pipe=n=>n?.nodeType===3&&/^\s*\|\s*$/.test(n.data);
     for(let i=0;i<amounts.length;i+=3){
@@ -71,7 +83,15 @@
        exposedContent(first,vital).some(v=>bareName(v.previousElementSibling)&&step(v.previousElementSibling)===v))return;
     if(wrapped){
       if(exposedContent(first,'.bestiaire-champ,.titre').length||!wrappedAmounts(first))return;
-    }else if([vital,fast,'strong.dégâts,span.dégâts'].every(q=>exposedContent(first,q).some(v=>/\d/.test(v.textContent))))return;
+    }else if([vital,fast,'strong.dégâts,span.dégâts'].every(q=>exposedContent(first,q).some(v=>/\d/.test(v.textContent)))){
+      // Le forum peut ouvrir la boîte sans_br avant cette passe. Un
+      // triplet chiffré entre parenthèses dans la même capacité reste
+      // descriptif. Une fiche, une liste imbriquée ou un champ libre refuse la reprise.
+      if(!combat||title!=='capacités spéciales'||first.attributes.length||
+         first.querySelector('.bestiaire-champ,.titre,ul,ol,'+reservedZones)||
+         !Array.from(first.childNodes).every(n=>neutralBreak(n)||is(n,liSelector))||
+         !wrappedAmounts(first))return;
+    }
     const continuation=combat&&!none&&title!=='bonus'?adjacentAbilities(label,first):{};
     return {label,last:first,none,list:first,ambiguousHeading,...continuation};
   }
@@ -124,6 +144,7 @@
   function abilities(label,prior,combat=false){
     if(combat&&is(label,'div.sans_br')&&label.attributes.length===1)return wrappedAbilities(label,prior);
     // Des invocations de tournoi enchaînent directement dégâts et capacités.
+    if(combat&&captureOutcome(label,prior))return {last:prior,none:true};
     if(is(label,header)&&/^butins?\s*[?:]?$/i.test(label.textContent.trim()))return {last:prior,none:true};
     const direct=(is(label,liSelector)||legacyPlainItem(label))&&range(prior,label).some(line);
     if(!direct&&!is(label,header)){
@@ -143,6 +164,7 @@
       if(is(label,'ul,ol,li')||stat(label))return;
       return {last:prior,none:true};
     }
+    if(afterimageRows.has(label))return afterimageRows.get(label);
     let first=direct?label:step(label);
     if(!direct&&combat&&is(label,header)&&/^capacités? spéciales?$/.test(trim(label.textContent))&&is(first,"div[style]")&&inlineRule(first)&&versus(first.textContent)&&simpleRule(first)&&line(first.previousSibling)&&combatDetail(label))return {last:first.previousSibling,none:true};
     if(direct){
@@ -234,6 +256,15 @@
     if(combat&&!direct&&plainEmphasis(first)&&abilityHeading(label)){
       const italic=italicArchiveRows(label,first);
       if(italic)return italic;
+    }
+    if(combat&&!direct&&star(first)&&(exactTurn(label.closest('.postbody'),'gnomesFjords',true)||
+       exactTurn(label.closest('.postbody'),'mirageTexte',true))){
+      const rows=archiveExplicitRows(label,first,title,true);
+      if(rows)return rows;
+    }
+    if(combat&&!direct&&/^capacités? spéciales?$/.test(title)){
+      const answer=archiveAnswer(label,first);
+      if(answer)return answer;
     }
     const written=archiveTextRows(label,first,title);
     if(written)return written;

@@ -4,14 +4,14 @@
 
 La [liste des graphies historiques](versions/GRAPHIES525.md) relie les variantes du forum aux fiches existantes et précise quand conserver un portrait vide.
 
-La V4.20 distingue le [registre des identités](../data/portraits.json) et les [relevés utilisés pour les aperçus](../data/fiches.json). Le HUD respecte les statistiques écrites dans le message, y compris pour un personnage sans portrait.
+La [5.26](versions/PHASE526.md) ajoute 39 identités sans illustration et 30 alias. Les fiches neutres empêchent d’attribuer le portrait d’un homonyme. Le HUD distingue le [registre des identités](../data/portraits.json) et les [relevés utilisés pour les aperçus](../data/fiches.json). Le HUD respecte les statistiques écrites dans le message, y compris pour un personnage sans portrait.
 
 | Catégorie | Identités | Avec image | Avec relevé |
 | --- | ---: | ---: | ---: |
-| Joueurs | 485 | 397 | 125 |
-| Bestiaire | 314 | 282 | 212 |
-| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 159 | 48 | 41 |
-| **Total de référence** | **958** | **727** | **378** |
+| Joueurs | 487 | 397 | 125 |
+| Bestiaire | 320 | 282 | 212 |
+| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 190 | 48 | 41 |
+| **Total de référence** | **997** | **727** | **378** |
 
 ## Vérifier le registre
 

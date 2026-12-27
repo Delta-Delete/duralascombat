@@ -116,3 +116,23 @@
     }
     if(variant&&archivedAbilityEnd(cursor))return {label,last,rows};
   }
+
+  // Dans ces tirages, les deux cœurs sont intégrés dans une phrase.
+  // Restituer les images du forum, y compris leurs attributs, au démontage.
+  function repairTarotHearts(root){
+    if(!archiveHas(root,'coeursTarot')||!archiveContext(root)||!newFormatAllowed(root))return;
+    const hearts=Array.from(root.querySelectorAll('img.emojione'));
+    if(hearts.length!==2)return;
+    for(const [i,heart] of hearts.entries()){
+      const before=heart.previousSibling,title=before?.previousSibling,after=heart.nextSibling;
+      if(!suitImage(heart)||heart.alt!=='♥'||!visibleMarker(heart,root)||!plainEmphasis(title)||
+         key(title.textContent)!==['tarolex doré','tarot toro'][i]||!star(title.previousSibling)||
+         before.nodeType!==3||!/^\s*:\s*si la lame piochée est\s*$/i.test(before.data)||
+         after?.nodeType!==3||!/^, (?:les alliés perdent|invoque une) /i.test(after.data))return;
+    }
+    for(const icon of hearts){
+      const glyph=root.ownerDocument.createTextNode(icon.alt);
+      saveRepair(root,()=>glyph.replaceWith(icon));
+      icon.replaceWith(glyph);
+    }
+  }

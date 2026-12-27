@@ -30,10 +30,30 @@
     }
     return [];
   }
+  // Deux notes se partagent un nœud texte « /tour) (- ». Conserver les
+  // cinq nœuds, notamment le style de la brûlure, sans refaire le calcul.
+  function pairedStatNotes(val){
+    const open=val.nextSibling;
+    if(open?.nodeType!==3||!/^\s*\(\s*\+/.test(open.data))return;
+    if(line(open.nextSibling)&&/^\s*\(\+\d{1,8}\/tour\s*\(\d{1,8}\s*[-−]\s*\d{1,8}\)\)\s*$/i.test(open.data))return [open];
+    const gain=open.nextSibling,join=gain?.nextSibling,second=join?.nextSibling,end=second?.nextSibling;
+    const value=(n,selector)=>is(n,selector)&&n.attributes.length===1&&n.classList.length===1&&!n.children.length&&
+      /^\d{1,8}$/.test(n.textContent)&&!displayHidden(n);
+    if(!/^\s*\(\s*\+\s*$/.test(open.data)||!value(gain,'span.stat-bonus')||join?.nodeType!==3||
+       !/^\s*\/tour\)\s*\(\s*[+−-]\s*$/i.test(join.data)||
+       !value(second,join.data.includes('+')?'span.stat-bonus':'span.stat-malus,span.feu')||
+       end?.nodeType!==3||!/^\s*\/tour\)\s*$/i.test(end.data)||!line(end.nextSibling))return;
+    return [open,gain,join,second,end];
+  }
+
   function readField(val,label,kind,fiche=false){
     const after=notes(val);
+    if(!fiche&&!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
+      const extra=pairedStatNotes(val);
+      if(extra)after.push(...extra);
+    }
     if(!fiche&&!after.length){
-      const details=partitionVariation(val,kind)||discipleNote(val,kind);
+      const details=partitionVariation(val,kind)||discipleNote(val,kind)||(kind==='vitalité'&&captureAnnotation(val));
       if(details)after.push(...details);
     }
     // Les pertes reprennent parfois la classe de la mesure principale,

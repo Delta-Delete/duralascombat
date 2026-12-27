@@ -8,6 +8,8 @@ La [5.22](PHASE522.md) ajoute cinq couples après la référence 4.20. Le regist
 
 La [5.25](PHASE525.md) ajoute 61 adresses dans 17 sujets. Le [registre](../../src/legacy/adresses.js) compte désormais **165 adresses dans 58 sujets**, 181 associations et 45 règles. Les deux tours du sujet 3041 combinent l’ordre des statistiques et une séparation en gras. Les [tests de ciblage](../../tests/archives/exceptions.test.mjs) vérifient les associations une par une, y compris les pages suivantes.
 
+La [5.26](PHASE526.md) ajoute 127 adresses dans 51 sujets. Le registre atteint **292 adresses dans 109 sujets**, 309 associations et 87 règles. Les [tests du registre](../../tests/archives/exceptions.test.mjs) contrôlent chaque adresse, le rejet des adresses voisines et la compatibilité avec une fiche ordinaire. Le [rejeu des originaux](https://github.com/Delta-Delete/duralascombat/blob/coordination/revues/AUD-001-036.md) complète ces tests.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

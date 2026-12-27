@@ -62,7 +62,7 @@
         /^@\S/.test(n.textContent))&&!step(next);
     if(unknown&&(!is(owner,'.combat-séparation,.bestiaire-séparation')||!simpleRule(owner)||!visibleMarker(owner,root)||
       next&&!mentions))return;
-    if(!sibling&&!limit&&!teamAfter&&!mentions)return;
+    if(!sibling&&!limit&&!teamAfter&&!mentions&&!(totem&&!fiche&&totemInitiative(next,root)))return;
     const nodes=range(name,tail.last);
     if(!nodes.length||unsafe(nodes)||nodes.some(n=>n.nodeType===1&&n!==hp&&
        (n.querySelector('.combat-séparation,.bestiaire-séparation,.titre,.titre2,.titrerace')||

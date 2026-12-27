@@ -24,6 +24,7 @@
     // @include render/titres.js
     // @include fighters/invocations.js
     // @include fighters/protections.js
+    // @include fighters/initiative-totem.js
     // @include fighters/vitalite-seule.js
     // @include teams/calcul.js
     // @include fighters/cas-particuliers.js
@@ -61,11 +62,28 @@
     // @include legacy/expeditions.js
     // @include legacy/tempete.js
     // @include legacy/roles-anciens.js
+    // @include legacy/noms-duel.js
+    // @include legacy/classes-duel.js
     // @include legacy/livre.js
     // @include legacy/partitions.js
     // @include legacy/isonade.js
     // @include legacy/ritournelle.js
+    // @include stats/note-capture.js
+    // @include legacy/capitaines.js
+    // @include legacy/capture-duo.js
+    // @include legacy/chasses.js
+    // @include legacy/jauges.js
+    // @include legacy/prises.js
+    // @include legacy/capture-couleurs.js
+    // @include legacy/defis.js
+    // @include legacy/limites-combats.js
+    // @include legacy/oppositions.js
+    // @include legacy/fjords.js
+    // @include legacy/indications.js
+    // @include legacy/mirages.js
     // @include legacy/preparation.js
+    // @include legacy/terrain-marin.js
+    // @include legacy/valeurs-anciennes.js
     // @include detection/rencontre.js
     // @include core/message.js
     // @include legacy/formats-duel.js

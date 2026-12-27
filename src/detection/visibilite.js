@@ -4,7 +4,14 @@
   function defeatedBlock(box){
     if(!is(box,'div.combat-vaincu')||box.attributes.length!==1||box.classList.length!==1)return false;
     const name=box.firstElementChild,hp=name?.nextElementSibling;
-    return is(name,'strong[class]')&&!name.children.length&&!!name.textContent.trim()&&
+    // Au large, les Blergh sont les seuls vaincus sans classe de nom.
+    // La rayure du thème ne prouve à elle seule ni identité ni défaite.
+    const speedLabel=hp&&step(hp),speed=speedLabel&&step(speedLabel),damageLabel=speed&&step(speed);
+    const marine=is(name,'strong')&&!name.attributes.length&&/^Blergh [A-D]$/.test(name.textContent.trim())&&
+      archiveHas(box.closest('.postbody'),'terrainMarin')&&is(hp,'strong.vitalité')&&!hp.children.length&&
+      hp.textContent.trim()==='0'&&is(speedLabel,header)&&trim(speedLabel.textContent)==='vitesse'&&
+      stat(speed)==='vitesse'&&is(damageLabel,header)&&trim(damageLabel.textContent)==='dégâts'&&stat(step(damageLabel))==='dégâts';
+    return (marine||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
       is(hp,vital)&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
       name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
       !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');
@@ -29,6 +36,7 @@
   }
   function stateDecoration(box){
     if(defeatedBlock(box)||lossesBlock(box))return true;
+    if(is(box,'div.combat-vaincu')&&archiveHas(box.closest('.postbody'),'zeroBrut')&&rawDefeat(box))return true;
     // Les vraies listes sont déjà exclues de la recherche des combattants.
     // Une puce libre peut décrire une invocation avec ses propres statistiques.
     if(!is(box,'li.capacité_spéciale:is(.utilisée,.annulée,.bloquée,.non_applicable,.non_réalisable)')||

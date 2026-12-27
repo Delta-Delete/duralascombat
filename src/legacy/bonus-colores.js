@@ -95,6 +95,17 @@
       // Hors d'une liste, exiger un marqueur de règle et une fin de bloc
       // identifiable. Ne pas avaler de dialogue ou de commentaire adjacent.
       if(!first.nodes.every(safeSkill)||first.text.length>1000)return;
+      // Une condition de ralliement publiée en texte brut suit un triplet
+      // en couleurs. Le butin marque la fin du bloc et reste à sa place.
+      if(index>=3&&first.nodes.length===1&&first.nodes[0].nodeType===3&&newFormatAllowed(first.block)&&
+         /^dé de ralliement\s*:\s*\d{1,2}(?:\s*\(\+\d{1,2}\s+[^():\[\]{}<>]{1,100}\))?\.?$/i.test(first.text)&&
+         next?.nodes.length===1&&next.nodes[0].nodeType===3&&safeSkill(next.nodes[0])&&/^butin\s*:\s*\S/i.test(next.text)&&
+         seq.slice(index-3,index).every(row=>row.nodes.length===2&&row.nodes[0].nodeType===3&&is(row.nodes[1],'font[color]')&&
+           row.nodes[1].attributes.length===1&&!row.nodes[1].children.length&&row.nodes.every(safeSkill))&&
+         /^vitesse\s*:\s*\d+$/i.test(seq[index-2].text)&&/^dégâts\s*:\s*\d+$/i.test(seq[index-1].text)&&
+         !seq.slice(index+2).some(row=>row.text)){
+        return {last:first.nodes[0],none:false,label:capLabel(),rows:[{unknown:true,parts:first.nodes.map(archiveCopy)}]};
+      }
       const own=first.text,rows=[];
       const add=row=>{
         const flags=spentActivation(row.nodes)?{used:true}:oldBonusEntry(row.text)||legacyStateFlags(row.text);

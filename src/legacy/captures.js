@@ -66,8 +66,21 @@
       (is(n,'.titre,.titrerace')?(isCombatTitle(n.textContent)&&!/\bbestiaire\b/i.test(n.textContent)||is(n,'div.titrerace')&&factionProof(n,root)):
        is(n,'.convergence > h1')?/\(T\.?\s*\d{1,3}\)\s*$/i.test(n.textContent):versus(n.textContent)&&simpleRule(n)));
   }
+  // Certains premiers tours ne portent pas encore de numéro.
+  // Le trait d’origine sépare deux camps attestés, sans ajouter de titre.
+  function sphinxCapture(root){
+    if(!exactTurn(root,'captureSphinx')||!newFormatAllowed(root))return;
+    const title=root.querySelector('div.titre'),frame=title?.parentElement;
+    if(!title||!visibleMarker(title,root)||title.children.length||!/^\[capture\]\s+.+ - .+/i.test(title.textContent.trim())||
+       frame.querySelectorAll('hr').length!==1||frame.querySelectorAll('div.titre').length!==1||unsafe([frame]))return;
+    const split=frame.querySelector('hr'),rows=Array.from(frame.children).filter(n=>is(n,vital)).map(hp=>legacyTriplet(hp));
+    if(split.parentElement!==frame||!visibleMarker(split,root)||split.attributes.length||rows.length<2||rows.length>3||
+       rows.some(row=>!row||!range(title,row.name).length||!range(row.name,row.last).every(n=>n.nodeType!==1||visibleMarker(n,root)))||
+       !rows.slice(0,-1).every(row=>range(row.last,split).length)||step(split)!==rows.at(-1).name)return;
+    return rows.at(-1);
+  }
   function captureProof(root){
-    return archiveMarkers.isCapture(root,n=>active(n)&&!concealed(n,root,true));
+    return !!sphinxCapture(root)||archiveMarkers.isCapture(root,n=>active(n)&&!concealed(n,root,true));
   }
   function repairCapture(root){
     if(!root.querySelector('div.vitalité')||!captureProof(root)||!independentArchive(root))return;

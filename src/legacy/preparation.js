@@ -1,11 +1,22 @@
   // Un seul point d’entrée pour les corrections réversibles avant la détection.
   // Les enveloppes englobantes passent avant la lecture des puces et des fins de tour.
   function prepareArchive(root){
+    repairTarotHearts(root);
+    repairAfterimage(root);
+    repairWrittenStats(root);
+    repairCaptureTail(root);
+    repairAbilityTokens(root);
+    repairFieldNames(root);
+    repairFirstOpposition(root);
+    repairOpenTurns(root);
+    repairFjords(root);
     repairBookDuel(root);
     repairIsonade(root);
     repairPartitions(root);
     repairFallenOracle(root);
     repairHistoricRoles(root);
+    repairDuelNames(root);
+    repairDuelClasses(root);
     repairDuelForms(root);
     repairStrikeForms(root);
     repairScopedNestedArena(root);
