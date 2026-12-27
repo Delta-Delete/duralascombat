@@ -2,10 +2,9 @@
   // une rubrique vide que sur sa propre ligne, sans puce attenante.
   function archiveAnswer(label,first){
     if(first?.nodeType===3?!/^\s*:?\s*(?:non|0|\/|Bushi améliorée|\d+% de dégâts aux alliés)/i.test(first.data):!is(first,header))return;
-    if(!combatDetail(label))return;
     if(first?.nodeType===3&&/^\s*:\s*(?:Bushi améliorée|\d+% de dégâts aux alliés)/i.test(first.data))
-      return inlineDeck(label,first);
-    if(is(first,header)&&trim(first.textContent)==='butin'&&combatDetail(first)&&
+      return combatDetail(label)?inlineDeck(label,first):undefined;
+    if(is(first,header)&&trim(first.textContent)==='butin'&&combatDetail(label)&&combatDetail(first)&&
        !first.children.length&&first.attributes.length===1&&label.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(label.nextSibling.data)&&
        first.nextSibling?.nodeType===3&&(compactLootGaps.has(label)||/^\s*:\s*(?:\d+ âmes? \+ )?\d+ (?:po|pièces d['’]or)(?: \+ \d+ po\/tour(?: passé)?)?\.?\s*$/iu.test(first.nextSibling.data))&&
        range(label,first).slice(1,-1).every(n=>blank(n)||line(n)&&!n.attributes.length)&&
@@ -14,7 +13,7 @@
     while(last.nextSibling?.nodeType===3&&text.length<=30){last=last.nextSibling;text+=last.data;}
     if(!/^\s*:\s*(?:non|0|\/(?:\s*\/)+)\s*$/i.test(text)||last.nextSibling&&!line(last.nextSibling))return;
     const next=step(last);
-    if(is(next,'li,ul,ol,dl,em,i')||star(next))return;
+    if(is(next,'li,ul,ol,dl,em,i')||star(next)||!combatDetail(label))return;
     return {none:true,last};
   }
 

@@ -49,8 +49,12 @@
     return false;
   }
   function verifiedSpeedGap(root,team,cards){
-    const state=originals.get(team),comparison=compare(team),published=integer(comparison.published);
-    if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
+    const state=originals.get(team);
+    if(typeof state?.published!=='string')return;
+    const published=integer(state.published);
+    if(published===null)return;
+    const comparison=compare(team);
+    if(comparison.total===null||comparison.total===published||
        comparison.members.some(m=>m.out))return;
     const solo=comparison.members.length===1;
     const name=namedSpeed(team);

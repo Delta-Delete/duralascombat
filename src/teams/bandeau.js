@@ -164,12 +164,15 @@
     const combat=cards.length>=2&&root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre')?root:null;
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
+      // Les statistiques déjà rangées dans une fiche ne peuvent pas
+      // former un bandeau. Filtrer avant d’analyser le libellé et le thème.
+      if(speed.closest('[data-fdc]'))continue;
       const t=teamLine(speed,root,combat);
       if(t)fresh.push(t);
     }
     // Certains anciens messages réunissent le libellé et la valeur en un seul texte.
     if(cards.length)for(const e of root.querySelectorAll('em,i,.vitesse-equipe')){
-      if(e.children.length||!active(e)||e.closest(strike)||concealed(e,root))continue;
+      if(e.children.length||e.closest('[data-fdc]')||!active(e)||e.closest(strike)||concealed(e,root))continue;
       // Sur les anciens arbitrages l'italique peut s'arrêter avant le nombre.
       const tail=e.nextSibling;
       if(tail?.nodeType===3&&(!e.previousSibling||line(e.previousSibling)||

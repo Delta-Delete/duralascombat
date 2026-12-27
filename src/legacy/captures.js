@@ -76,15 +76,17 @@
     for(const pv of root.querySelectorAll(vital)){
       if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;
-      const sl=step(readField(pv,null,'vitalité').end),speed=step(sl),dl=step(readField(speed||pv,null,'vitesse').end),damage=step(dl);
-      if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(speed)!=='vitesse'||
-         !is(dl,header)||!['dégâts','dégât','absorption','soin','soins'].includes(trim(dl.textContent))||!['dégâts','absorption'].includes(stat(damage))||
-         !/\d/.test(pv.textContent)||!(/\d/.test(speed.textContent)&&/\d/.test(damage.textContent)))continue;
       if(sep?.nodeType!==3)continue;
       const nativeSpan=is(name,'span.bestiaire-nom,span.bestiaire-name')&&name.attributes.length===1&&!name.children.length&&/^\s*:\s*$/.test(sep.data);
       const plainStrong=is(name,'strong')&&!name.attributes.length&&
         (!name.children.length||name.children.length===1&&is(name.firstElementChild,'font[color]')&&name.firstElementChild.attributes.length===1&&!name.firstElementChild.children.length)&&
         /^\s*:?\s*$/.test(sep.data)&&line(name.previousSibling);
+      const plainName=line(name)&&titles.length&&/^\s*[\p{L}][\p{L}’' -]{1,60}\s*:\s*$/u.test(sep.data);
+      if(!nativeSpan&&!plainStrong&&!plainName)continue;
+      const sl=step(readField(pv,null,'vitalité').end),speed=step(sl),dl=step(readField(speed||pv,null,'vitesse').end),damage=step(dl);
+      if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(speed)!=='vitesse'||
+         !is(dl,header)||!['dégâts','dégât','absorption','soin','soins'].includes(trim(dl.textContent))||!['dégâts','absorption'].includes(stat(damage))||
+         !/\d/.test(pv.textContent)||!(/\d/.test(speed.textContent)&&/\d/.test(damage.textContent)))continue;
       if(nativeSpan||plainStrong){
         if(!name.textContent.trim()||name.textContent.length>100)continue;
         const el=root.ownerDocument.createElement('strong');
@@ -93,7 +95,7 @@
         saveRepair(root,()=>{sep.data=old;name.append(...children);el.replaceWith(name)});
         el.append(...children);
         name.replaceWith(el);if(!old.includes(':'))sep.data=' : ';
-      }else if(line(name)&&titles.length&&/^\s*[\p{L}][\p{L}’' -]{1,60}\s*:\s*$/u.test(sep.data)){
+      }else{
         const actor=sep.data.replace(/\s*:\s*$/,'').trim();
         if(getProfile(actor)?.category!=='joueur'||!titles.some(t=>key(t.textContent).includes(key(actor))))continue;
         const el=root.ownerDocument.createElement('strong');el.className='personnage';el.textContent=actor;
@@ -102,8 +104,11 @@
       }
     }
     for(const label of root.querySelectorAll(header)){
+      const title=trim(label.textContent),aura=labels.aura.test(title);
+      if(!aura&&!/^capacités? spéciales?$/.test(title))continue;
+      if(!is(step(label),aura?'font[color]':'div.sans_br'))continue;
       if(!active(label)||concealed(label,root)||label.closest('li,ul,ol'))continue;
-      if(labels.aura.test(trim(label.textContent))){
+      if(aura){
         const font=step(label),next=step(font),pv=step(label,'previousSibling');
         if(!is(font,'font[color]')||font.attributes.length!==1||!/^dodgerblue$/i.test(font.getAttribute('color'))||
            font.children.length||integer(font.textContent)===null||stat(pv)!=='vitalité'||!bareName(pv.previousElementSibling)||
@@ -111,8 +116,8 @@
         const val=root.ownerDocument.createElement('strong');val.className='aura';val.append(...Array.from(font.childNodes));
         saveRepair(root,()=>{font.append(...Array.from(val.childNodes));val.replaceWith(font)});
         font.replaceWith(val);
+        continue;
       }
-      if(!/^capacités? spéciales?$/.test(trim(label.textContent)))continue;
       const box=step(label),list=box?.firstElementChild,damage=step(label,'previousSibling');
       if(!is(box,'div.sans_br')||box.attributes.length!==1||!is(list,'ul,ol')||list.attributes.length||
          !['dégâts','absorption'].includes(stat(damage))||!Array.from(box.childNodes).every(n=>n===list||blank(n)||line(n))||

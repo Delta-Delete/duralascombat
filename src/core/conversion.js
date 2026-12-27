@@ -32,7 +32,7 @@
       const count=render(root,hunt,fiche,legacyPartial,vulture);
       if(count&&!fiche&&rules.length&&narrativeRule(root,rules.at(-1)))rules.pop();
       if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root,'hunt');
-      if(!fiche&&count&&incomplete(root)&&!partialArchives.has(root))return reject(root,'incomplete');
+      if(!fiche&&count&&!partialArchives.has(root)&&incomplete(root))return reject(root,'incomplete');
       if(rules.some(n=>!ornaments.has(n))&&!partialArchives.has(root))return reject(root,'divider');
       const cards=ownedCards(root);
       for(const card of cards){

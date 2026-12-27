@@ -197,8 +197,11 @@
     // Le mot "auto" est le seul accord pour afficher un calcul. Un nombre publié reste souverain.
     for(const b of fresh){
       compactAfterRule(b);
-      const r=compare(b),s=originals.get(b);
-      if(fiche||!r.automatic)continue;
+      const s=originals.get(b);
+      // Une valeur publiée sera contrôlée par la légende si nécessaire.
+      // Seul le calcul automatique exige une mesure à ce stade du rendu.
+      if(fiche||!s||key(s.published)!=='auto')continue;
+      const r=compare(b);
       if(r.total===null||s.value.children.length){
         b.dataset.calcul='indisponible';continue;
       }

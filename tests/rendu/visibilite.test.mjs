@@ -115,6 +115,33 @@ function scenarios(document, hud) {
     count++;
   }
 
+  // Le rendu initial ne doit pas relire les vitesses pour le diagnostic.
+  // Une comparaison ultérieure doit néanmoins observer le thème actuel.
+  for (const published of ['auto', '500']) {
+    const post = postOf(teams(alpha, published)), before = post.outerHTML;
+    const value = [...post.querySelectorAll('.vitesse')].find(n => n.textContent === '190');
+    const view = document.defaultView, original = view.getComputedStyle;
+    let reads = 0;
+    view.getComputedStyle = function (node, ...args) {
+      if (node === value && node.closest('[data-fdc]')) reads++;
+      return original.call(this, node, ...args);
+    };
+    try {
+      if (hud.enhancePost(post) !== 3 || reads !== 1) throw Error(published + ' • lectures de vitesse ' + reads);
+    } finally {
+      view.getComputedStyle = original;
+    }
+    const group = post.querySelector('[data-fdc-team]');
+    if (hud.compare(group).total !== 495) throw Error('vitesse initiale');
+    value.classList.add('permanent');
+    if (hud.compare(group).total !== null) throw Error('vitesse masquée après rendu');
+    value.classList.remove('permanent');
+    if (hud.compare(group).total !== 495) throw Error('vitesse rétablie après rendu');
+    hud.restore(post);
+    if (post.outerHTML !== before) throw Error('restauration après changement du thème');
+    count++;
+  }
+
   for (const [label, html, selector] of hidden) {
     check(label, postOf(teams(html)), 'enhancePost', selector);
     check(label + ' avec valeur du juge', postOf(teams(html, '777')), 'enhancePost', selector, '777');
@@ -311,7 +338,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
       '--headless', '--disable-background-networking', '--no-first-run', '--user-data-dir=' + join(folder, 'profil'),
       '--dump-dom', pathToFileURL(page).href
     ], {encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe']});
-    assert.ok(html.includes('>VISIBILITE/102</body>'), html.slice(-950));
+    assert.ok(html.includes('>VISIBILITE/104</body>'), html.slice(-950));
   } finally {
     rmSync(folder, {recursive: true, force: true, maxRetries: 3});
   }

@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.46](PHASE546.md) | Grands combats, mesures de défilement et contrôle des vitesses en cas de changement du thème |
 | [5.41 à 5.45](PHASE545.md) | Diagnostic des collages, lecteurs communs, chargement conditionnel, duels, apprivoisements et sept tours de Gealbhan |
 | [5.40](PHASE540.md) | Tournoi des Petits Peuples de 2024, deux fiches par duel et dés d’origine sur 74 tours |
 | [5.39](PHASE539.md) | Outils de contrôle des combats publics, classement des règles et intégration des témoins d’I.D.A. Le HUD servi reste en 5.38. |

@@ -825,8 +825,9 @@
     try{return read()}
     finally{currentForums=previous}
   }
+  const blockedSource=archiveBlockers+','+combatCards;
   function newFormatAllowed(n,rendered=false){
-    if(n?.nodeType!==1||n.closest(archiveBlockers)||!rendered&&n.closest(combatCards))return false;
+    if(n?.nodeType!==1||n.closest(rendered?archiveBlockers:blockedSource))return false;
     const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
     return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }
@@ -1008,6 +1009,8 @@
       const after=oldProtectionNotes.get(val);
       return {val,label,kind,after,end:after.at(-1)};
     }
+    let allowed;
+    const allowedHere=()=>allowed??=newFormatAllowed(val);
     const after=notes(val);
     if(!fiche&&!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
       const extra=pairedStatNotes(val)||consecutiveNotes(val,kind);
@@ -1025,7 +1028,7 @@
           /^\s+par\s+tour\s*\)\s*$/i.test(end.data);
         const gain=kind!=='vitalité'&&is(amount,'span')&&amount.className==='stats-bonus'&&
           /^\s*\(\s*\+\s*$/.test(open.data)&&/^\s*\/\s*tour\s*\)\s*$/i.test(end.data);
-        if((loss||gain)&&visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+        if((loss||gain)&&visibleMarker(amount,val.closest('.postbody'))&&allowedHere())after.push(open,amount,end);
       }
     }
     if(!after.length&&kind==='vitalité'&&!fiche){
@@ -1034,7 +1037,7 @@
          amount.attributes.length===1&&!amount.children.length&&/^\d{1,8}$/.test(amount.textContent)&&
          end?.nodeType===3&&/^\s*\/\s*t(?:our)?\)\s*$/i.test(end.data)&&line(end.nextSibling)&&
          is(step(end),header)&&trim(step(end).textContent)==='vitesse'&&stat(step(step(end)))==='vitesse'&&
-         visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+         visibleMarker(amount,val.closest('.postbody'))&&allowedHere())after.push(open,amount,end);
     }
     if(!after.length&&kind==='vitesse'&&!fiche){
       const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
@@ -1054,7 +1057,7 @@
     if(!fiche&&!after.length&&kind==='vitesse'&&val.nextSibling?.nodeType===3&&
        /^\s*\(\d{1,8} au T\d{1,3}\]\s*$/i.test(val.nextSibling.data)&&line(val.nextSibling.nextSibling)&&
        is(step(val.nextSibling),header)&&trim(step(val.nextSibling).textContent)==='dégâts')after.push(val.nextSibling);
-    if(!fiche&&newFormatAllowed(val)){
+    if(!fiche&&allowedHere()){
       const end=after.at(-1)||val,tag=step(end);
       if(tag&&line(tag.nextSibling)&&range(end,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
          (kind==='vitalité'&&(is(tag,'font[color]')&&tag.attributes.length===1&&!tag.children.length&&
@@ -1113,7 +1116,7 @@
         after.push(...range(end.nextSibling,tag));
       }
     }
-    if(!after.length&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!after.length&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const tag=step(val);
       if(is(tag,'strong.elfe,strong.vampire')&&tag.attributes.length===1&&!tag.children.length&&
          /^\s*\([+−-]\s*\d{1,8}%?\s*\/\s*t(?:our)?\)\s*$/i.test(tag.textContent)&&
@@ -1133,7 +1136,7 @@
       if(n?.nodeType===3&&/^\s*(?:\{(?:Swap|[+−-]\d{1,8}%?)\}\s*){1,3}$/i.test(n.data)&&line(n.nextSibling))
         after.push(n);
     }
-    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const end=after.at(-1)||val,n=end.nextSibling;
       if(kind==='vitalité'&&n?.nodeType===3&&/^\s*\[Archi-boss\]\s*$/i.test(n.data)&&line(n.nextSibling)&&
          is(step(n),header)&&trim(step(n).textContent)==='vitesse')after.push(n);
@@ -1156,7 +1159,7 @@
            line(c.nextSibling)&&is(step(c),header)&&trim(step(c).textContent)==='vitesse')after.push(a,b,c);
       }
     }
-    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const end=after.at(-1)||val,n=end.nextSibling;
       if(n?.nodeType===3&&line(n.nextSibling)&&is(step(n),header)&&
          /^(?:vitesse|dégâts?|capacités?(?: spéciales?)?)$/.test(trim(step(n).textContent))&&
@@ -1549,7 +1552,7 @@
       if(!ns.length)return;
       const wrapped=ns.some(n=>n.nodeType===1&&n.querySelector('br,li'));
       const rawLine=textOf(ns);
-      if(extended&&combatDetail(label)&&rows.at(-1)?.legacy&&/Deck d['’]invocation/i.test(rows.at(-1).li.textContent)&&
+      if(extended&&rows.at(-1)?.legacy&&/Deck d['’]invocation/i.test(rows.at(-1).li.textContent)&&combatDetail(label)&&
          /^(?:Tour [1-9]\d?\s*:\s*(?:invoque|retour au tour)\b|10 (?:Sous-fifres|Robots sournois) maximum en même temps\.(?: Les invocations disparaissent si l['’]Arlequin est K\.O\.\)?)?$)/i.test(rawLine)&&ns.every(v=>v.nodeType===3||inline(v)&&[...v.querySelectorAll('*')].every(inline))){
          rows.at(-1).li.append(doc.createElement('br'),...ns.map(n=>n.cloneNode(true)));last=ns.at(-1);at=step(last);if(terminal(at))break;continue;
       }
@@ -2279,19 +2282,19 @@
       if((merc||ice||remark)&&combatDetail(label))return {label,last:first,rows:[{text:value,note:true}],none:false};
     }
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&
-       (!first.nextSibling||line(first.nextSibling))&&combatDetail(label)){
+       (!first.nextSibling||line(first.nextSibling))){
       const val=first.data.trim().replace(/^:\s*/,'');
       const next=step(first);
-      if(val==='.'&&pointBeforeCode(label,first))return {last:prior,none:true};
-      if((val==='.'||val==='/['||val==='/.')&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
+      if(val==='.'&&combatDetail(label)&&pointBeforeCode(label,first))return {last:prior,none:true};
+      if((val==='.'||val==='/['||val==='/.')&&combatDetail(label)&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
         return {last:first,none:true};
-      if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&
+      if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&combatDetail(label)&&
          !next.children.length&&trim(next.textContent)==='spécialisation'&&active(next)){
         const t=next.nextSibling;
         if(t?.nodeType===3&&/^\s*:\s*Maîtrise parfaite\s*:\s*\S/i.test(t.data)&&line(t.nextSibling))
           return {label,last:t,rows:[{text:val,note:true},{parts:[next.cloneNode(true),t.cloneNode(true)],unknown:true}],none:false};
       }
-      if(/^Utilise le dé naga[.]?$/i.test(val)&&is(next,'li')&&!next.children.length&&
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&combatDetail(label)&&is(next,'li')&&!next.children.length&&
          /^vitesse\s*:\s*joue en premier[.]?$/i.test(next.textContent.trim())&&line(next.previousSibling)&&
          line(next.nextSibling)&&visibleMarker(next,label.closest('.postbody'))&&
          is(step(next),'div.combat-séparation')&&versus(step(next).textContent)&&simpleRule(step(next))){
@@ -2300,7 +2303,7 @@
           {text:val,note:true},{text:next.textContent.trim(),used,unknown:!used}
         ]};
       }
-      if(/^Utilise le dé naga[.]?$/i.test(val)&&next?.nodeType===3&&
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&combatDetail(label)&&next?.nodeType===3&&
          /^Vitesse\s*:\s*attaque deux fois sur [^<>\n]{1,70}[.]?$/i.test(next.data.trim())&&(!next.nextSibling||line(next.nextSibling)))
         return {label,last:next,rows:[{text:val,note:true},{text:next.data.trim(),unknown:true}],none:false};
     }
@@ -3799,11 +3802,12 @@
     const combat=cards.length>=2&&root.querySelector('.combat-séparation,[data-fdc-versus],[data-fdc-rule],[data-fdc] + hr,.titre')?root:null;
     const fresh=[];
     for(const speed of Array.from(root.querySelectorAll(fast))){
+      if(speed.closest('[data-fdc]'))continue;
       const t=teamLine(speed,root,combat);
       if(t)fresh.push(t);
     }
     if(cards.length)for(const e of root.querySelectorAll('em,i,.vitesse-equipe')){
-      if(e.children.length||!active(e)||e.closest(strike)||concealed(e,root))continue;
+      if(e.children.length||e.closest('[data-fdc]')||!active(e)||e.closest(strike)||concealed(e,root))continue;
       const tail=e.nextSibling;
       if(tail?.nodeType===3&&(!e.previousSibling||line(e.previousSibling)||
          is(e.previousSibling,'.titre,[data-fdc-title],[data-fdc],[data-fdc-camp],[data-fdc-versus],.combat-séparation,.bestiaire-séparation,hr'))&&line(tail.nextSibling)&&
@@ -4518,8 +4522,9 @@
   function applyTeamTotals(fresh,fiche){
     for(const b of fresh){
       compactAfterRule(b);
-      const r=compare(b),s=originals.get(b);
-      if(fiche||!r.automatic)continue;
+      const s=originals.get(b);
+      if(fiche||!s||key(s.published)!=='auto')continue;
+      const r=compare(b);
       if(r.total===null||s.value.children.length){
         b.dataset.calcul='indisponible';continue;
       }
@@ -5621,8 +5626,12 @@
     return false;
   }
   function verifiedSpeedGap(root,team,cards){
-    const state=originals.get(team),comparison=compare(team),published=integer(comparison.published);
-    if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
+    const state=originals.get(team);
+    if(typeof state?.published!=='string')return;
+    const published=integer(state.published);
+    if(published===null)return;
+    const comparison=compare(team);
+    if(comparison.total===null||comparison.total===published||
        comparison.members.some(m=>m.out))return;
     const solo=comparison.members.length===1;
     const name=namedSpeed(team);
@@ -5982,15 +5991,17 @@
     for(const pv of root.querySelectorAll(vital)){
       if(!active(pv)||concealed(pv,root)||pv.closest('li,ul,ol,s,del,strike'))continue;
       const name=pv.previousElementSibling,sep=pv.previousSibling;
-      const sl=step(readField(pv,null,'vitalité').end),speed=step(sl),dl=step(readField(speed||pv,null,'vitesse').end),damage=step(dl);
-      if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(speed)!=='vitesse'||
-         !is(dl,header)||!['dégâts','dégât','absorption','soin','soins'].includes(trim(dl.textContent))||!['dégâts','absorption'].includes(stat(damage))||
-         !/\d/.test(pv.textContent)||!(/\d/.test(speed.textContent)&&/\d/.test(damage.textContent)))continue;
       if(sep?.nodeType!==3)continue;
       const nativeSpan=is(name,'span.bestiaire-nom,span.bestiaire-name')&&name.attributes.length===1&&!name.children.length&&/^\s*:\s*$/.test(sep.data);
       const plainStrong=is(name,'strong')&&!name.attributes.length&&
         (!name.children.length||name.children.length===1&&is(name.firstElementChild,'font[color]')&&name.firstElementChild.attributes.length===1&&!name.firstElementChild.children.length)&&
         /^\s*:?\s*$/.test(sep.data)&&line(name.previousSibling);
+      const plainName=line(name)&&titles.length&&/^\s*[\p{L}][\p{L}’' -]{1,60}\s*:\s*$/u.test(sep.data);
+      if(!nativeSpan&&!plainStrong&&!plainName)continue;
+      const sl=step(readField(pv,null,'vitalité').end),speed=step(sl),dl=step(readField(speed||pv,null,'vitesse').end),damage=step(dl);
+      if(!is(sl,header)||trim(sl.textContent)!=='vitesse'||stat(speed)!=='vitesse'||
+         !is(dl,header)||!['dégâts','dégât','absorption','soin','soins'].includes(trim(dl.textContent))||!['dégâts','absorption'].includes(stat(damage))||
+         !/\d/.test(pv.textContent)||!(/\d/.test(speed.textContent)&&/\d/.test(damage.textContent)))continue;
       if(nativeSpan||plainStrong){
         if(!name.textContent.trim()||name.textContent.length>100)continue;
         const el=root.ownerDocument.createElement('strong');
@@ -5999,7 +6010,7 @@
         saveRepair(root,()=>{sep.data=old;name.append(...children);el.replaceWith(name)});
         el.append(...children);
         name.replaceWith(el);if(!old.includes(':'))sep.data=' : ';
-      }else if(line(name)&&titles.length&&/^\s*[\p{L}][\p{L}’' -]{1,60}\s*:\s*$/u.test(sep.data)){
+      }else{
         const actor=sep.data.replace(/\s*:\s*$/,'').trim();
         if(getProfile(actor)?.category!=='joueur'||!titles.some(t=>key(t.textContent).includes(key(actor))))continue;
         const el=root.ownerDocument.createElement('strong');el.className='personnage';el.textContent=actor;
@@ -6008,8 +6019,11 @@
       }
     }
     for(const label of root.querySelectorAll(header)){
+      const title=trim(label.textContent),aura=labels.aura.test(title);
+      if(!aura&&!/^capacités? spéciales?$/.test(title))continue;
+      if(!is(step(label),aura?'font[color]':'div.sans_br'))continue;
       if(!active(label)||concealed(label,root)||label.closest('li,ul,ol'))continue;
-      if(labels.aura.test(trim(label.textContent))){
+      if(aura){
         const font=step(label),next=step(font),pv=step(label,'previousSibling');
         if(!is(font,'font[color]')||font.attributes.length!==1||!/^dodgerblue$/i.test(font.getAttribute('color'))||
            font.children.length||integer(font.textContent)===null||stat(pv)!=='vitalité'||!bareName(pv.previousElementSibling)||
@@ -6017,8 +6031,8 @@
         const val=root.ownerDocument.createElement('strong');val.className='aura';val.append(...Array.from(font.childNodes));
         saveRepair(root,()=>{font.append(...Array.from(val.childNodes));val.replaceWith(font)});
         font.replaceWith(val);
+        continue;
       }
-      if(!/^capacités? spéciales?$/.test(trim(label.textContent)))continue;
       const box=step(label),list=box?.firstElementChild,damage=step(label,'previousSibling');
       if(!is(box,'div.sans_br')||box.attributes.length!==1||!is(list,'ul,ol')||list.attributes.length||
          !['dégâts','absorption'].includes(stat(damage))||!Array.from(box.childNodes).every(n=>n===list||blank(n)||line(n))||
@@ -7057,7 +7071,7 @@
       const count=render(root,hunt,fiche,legacyPartial,vulture);
       if(count&&!fiche&&rules.length&&narrativeRule(root,rules.at(-1)))rules.pop();
       if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root,'hunt');
-      if(!fiche&&count&&incomplete(root)&&!partialArchives.has(root))return reject(root,'incomplete');
+      if(!fiche&&count&&!partialArchives.has(root)&&incomplete(root))return reject(root,'incomplete');
       if(rules.some(n=>!ornaments.has(n))&&!partialArchives.has(root))return reject(root,'divider');
       const cards=ownedCards(root);
       for(const card of cards){
@@ -10298,10 +10312,9 @@
   }
   function archiveAnswer(label,first){
     if(first?.nodeType===3?!/^\s*:?\s*(?:non|0|\/|Bushi améliorée|\d+% de dégâts aux alliés)/i.test(first.data):!is(first,header))return;
-    if(!combatDetail(label))return;
     if(first?.nodeType===3&&/^\s*:\s*(?:Bushi améliorée|\d+% de dégâts aux alliés)/i.test(first.data))
-      return inlineDeck(label,first);
-    if(is(first,header)&&trim(first.textContent)==='butin'&&combatDetail(first)&&
+      return combatDetail(label)?inlineDeck(label,first):undefined;
+    if(is(first,header)&&trim(first.textContent)==='butin'&&combatDetail(label)&&combatDetail(first)&&
        !first.children.length&&first.attributes.length===1&&label.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(label.nextSibling.data)&&
        first.nextSibling?.nodeType===3&&(compactLootGaps.has(label)||/^\s*:\s*(?:\d+ âmes? \+ )?\d+ (?:po|pièces d['’]or)(?: \+ \d+ po\/tour(?: passé)?)?\.?\s*$/iu.test(first.nextSibling.data))&&
        range(label,first).slice(1,-1).every(n=>blank(n)||line(n)&&!n.attributes.length)&&
@@ -10310,7 +10323,7 @@
     while(last.nextSibling?.nodeType===3&&text.length<=30){last=last.nextSibling;text+=last.data;}
     if(!/^\s*:\s*(?:non|0|\/(?:\s*\/)+)\s*$/i.test(text)||last.nextSibling&&!line(last.nextSibling))return;
     const next=step(last);
-    if(is(next,'li,ul,ol,dl,em,i')||star(next))return;
+    if(is(next,'li,ul,ol,dl,em,i')||star(next)||!combatDetail(label))return;
     return {none:true,last};
   }
 
@@ -12552,11 +12565,13 @@
         saveRepair(root,()=>unknown.remove());speed.append(unknown);
         continue;
       }
+      const standard=is(label,header)&&is(damageLabel,header);
+      if(standard&&!is(name,'span.bestiaire-nom[id],a[href]'))continue;
       if(![label,speed,damageLabel,damage].every(valid)||!colon(label)||!colon(damageLabel)||
          !line(label.previousSibling)||!line(damageLabel.previousSibling)||!/^vitesse$/i.test(trim(label.textContent))||
          !/^dégâts?$/i.test(trim(damageLabel.textContent))||stat(speed)!=='vitesse'||stat(damage)!=='dégâts'||
          !/^\d/.test(speed.textContent.trim())||!/^\d/.test(damage.textContent.trim()))continue;
-      if(is(label,header)&&is(damageLabel,header)){
+      if(standard){
         if(is(name,'span.bestiaire-nom[id]')&&name.attributes.length===2&&/^[a-z][\w-]{0,60}$/i.test(name.id)||
            is(name,'a[href]')&&name.attributes.length===1&&/^https:\/\/www\.lemondededuralas\.org\/t\d+[-\w]*#[\w-]+$/i.test(name.getAttribute('href')))
           wrap(name,'bestiaire-nom');

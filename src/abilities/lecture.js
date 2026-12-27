@@ -219,20 +219,20 @@
       if((merc||ice||remark)&&combatDetail(label))return {label,last:first,rows:[{text:value,note:true}],none:false};
     }
     if(combat&&!direct&&/^capacités?(?: spéciales?)?$/.test(title)&&first?.nodeType===3&&
-       (!first.nextSibling||line(first.nextSibling))&&combatDetail(label)){
+       (!first.nextSibling||line(first.nextSibling))){
       const val=first.data.trim().replace(/^:\s*/,'');
       const next=step(first);
       // Laisser le libellé et le point à leur place, sans créer de ligne d’effet.
-      if(val==='.'&&pointBeforeCode(label,first))return {last:prior,none:true};
-      if((val==='.'||val==='/['||val==='/.')&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
+      if(val==='.'&&combatDetail(label)&&pointBeforeCode(label,first))return {last:prior,none:true};
+      if((val==='.'||val==='/['||val==='/.')&&combatDetail(label)&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
         return {last:first,none:true};
-      if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&
+      if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&combatDetail(label)&&
          !next.children.length&&trim(next.textContent)==='spécialisation'&&active(next)){
         const t=next.nextSibling;
         if(t?.nodeType===3&&/^\s*:\s*Maîtrise parfaite\s*:\s*\S/i.test(t.data)&&line(t.nextSibling))
           return {label,last:t,rows:[{text:val,note:true},{parts:[next.cloneNode(true),t.cloneNode(true)],unknown:true}],none:false};
       }
-      if(/^Utilise le dé naga[.]?$/i.test(val)&&is(next,'li')&&!next.children.length&&
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&combatDetail(label)&&is(next,'li')&&!next.children.length&&
          /^vitesse\s*:\s*joue en premier[.]?$/i.test(next.textContent.trim())&&line(next.previousSibling)&&
          line(next.nextSibling)&&visibleMarker(next,label.closest('.postbody'))&&
          is(step(next),'div.combat-séparation')&&versus(step(next).textContent)&&simpleRule(step(next))){
@@ -243,7 +243,7 @@
           {text:val,note:true},{text:next.textContent.trim(),used,unknown:!used}
         ]};
       }
-      if(/^Utilise le dé naga[.]?$/i.test(val)&&next?.nodeType===3&&
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&combatDetail(label)&&next?.nodeType===3&&
          /^Vitesse\s*:\s*attaque deux fois sur [^<>\n]{1,70}[.]?$/i.test(next.data.trim())&&(!next.nextSibling||line(next.nextSibling)))
         return {label,last:next,rows:[{text:val,note:true},{text:next.data.trim(),unknown:true}],none:false};
     }

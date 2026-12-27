@@ -14,8 +14,9 @@
     try{return read()}
     finally{currentForums=previous}
   }
+  const blockedSource=archiveBlockers+','+combatCards;
   function newFormatAllowed(n,rendered=false){
-    if(n?.nodeType!==1||n.closest(archiveBlockers)||!rendered&&n.closest(combatCards))return false;
+    if(n?.nodeType!==1||n.closest(rendered?archiveBlockers:blockedSource))return false;
     const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
     return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }

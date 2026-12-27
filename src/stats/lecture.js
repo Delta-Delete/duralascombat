@@ -52,6 +52,10 @@
       const after=oldProtectionNotes.get(val);
       return {val,label,kind,after,end:after.at(-1)};
     }
+    // Seule la lecture de cette valeur partage la vérification du contexte.
+    // Les réparations ultérieures peuvent déplacer la valeur ou son parent.
+    let allowed;
+    const allowedHere=()=>allowed??=newFormatAllowed(val);
     const after=notes(val);
     if(!fiche&&!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
       const extra=pairedStatNotes(val)||consecutiveNotes(val,kind);
@@ -72,7 +76,7 @@
           /^\s+par\s+tour\s*\)\s*$/i.test(end.data);
         const gain=kind!=='vitalité'&&is(amount,'span')&&amount.className==='stats-bonus'&&
           /^\s*\(\s*\+\s*$/.test(open.data)&&/^\s*\/\s*tour\s*\)\s*$/i.test(end.data);
-        if((loss||gain)&&visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+        if((loss||gain)&&visibleMarker(amount,val.closest('.postbody'))&&allowedHere())after.push(open,amount,end);
       }
     }
     // Certaines archives utilisent le nom inversé de la classe du bonus.
@@ -83,7 +87,7 @@
          amount.attributes.length===1&&!amount.children.length&&/^\d{1,8}$/.test(amount.textContent)&&
          end?.nodeType===3&&/^\s*\/\s*t(?:our)?\)\s*$/i.test(end.data)&&line(end.nextSibling)&&
          is(step(end),header)&&trim(step(end).textContent)==='vitesse'&&stat(step(step(end)))==='vitesse'&&
-         visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+         visibleMarker(amount,val.closest('.postbody'))&&allowedHere())after.push(open,amount,end);
     }
     // Un ancien bonus par tour peut se terminer par une deuxième parenthèse.
     // Conserver les trois nœuds, seulement devant le libellé de dégâts.
@@ -106,7 +110,7 @@
     if(!fiche&&!after.length&&kind==='vitesse'&&val.nextSibling?.nodeType===3&&
        /^\s*\(\d{1,8} au T\d{1,3}\]\s*$/i.test(val.nextSibling.data)&&line(val.nextSibling.nextSibling)&&
        is(step(val.nextSibling),header)&&trim(step(val.nextSibling).textContent)==='dégâts')after.push(val.nextSibling);
-    if(!fiche&&newFormatAllowed(val)){
+    if(!fiche&&allowedHere()){
       const end=after.at(-1)||val,tag=step(end);
       if(tag&&line(tag.nextSibling)&&range(end,tag).slice(1,-1).every(n=>n.nodeType===3&&!n.data.trim())&&
          (kind==='vitalité'&&(is(tag,'font[color]')&&tag.attributes.length===1&&!tag.children.length&&
@@ -167,7 +171,7 @@
         after.push(...range(end.nextSibling,tag));
       }
     }
-    if(!after.length&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!after.length&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const tag=step(val);
       if(is(tag,'strong.elfe,strong.vampire')&&tag.attributes.length===1&&!tag.children.length&&
          /^\s*\([+−-]\s*\d{1,8}%?\s*\/\s*t(?:our)?\)\s*$/i.test(tag.textContent)&&
@@ -187,7 +191,7 @@
       if(n?.nodeType===3&&/^\s*(?:\{(?:Swap|[+−-]\d{1,8}%?)\}\s*){1,3}$/i.test(n.data)&&line(n.nextSibling))
         after.push(n);
     }
-    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const end=after.at(-1)||val,n=end.nextSibling;
       if(kind==='vitalité'&&n?.nodeType===3&&/^\s*\[Archi-boss\]\s*$/i.test(n.data)&&line(n.nextSibling)&&
          is(step(n),header)&&trim(step(n).textContent)==='vitesse')after.push(n);
@@ -211,7 +215,7 @@
            line(c.nextSibling)&&is(step(c),header)&&trim(step(c).textContent)==='vitesse')after.push(a,b,c);
       }
     }
-    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&newFormatAllowed(val)){
+    if(!fiche&&['vitalité','vitesse','dégâts'].includes(kind)&&allowedHere()){
       const end=after.at(-1)||val,n=end.nextSibling;
       if(n?.nodeType===3&&line(n.nextSibling)&&is(step(n),header)&&
          /^(?:vitesse|dégâts?|capacités?(?: spéciales?)?)$/.test(trim(step(n).textContent))&&

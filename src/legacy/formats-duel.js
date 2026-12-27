@@ -58,13 +58,17 @@
         saveRepair(root,()=>unknown.remove());speed.append(unknown);
         continue;
       }
+      // Avec deux intitulés ordinaires, seuls les noms servant de lien
+      // ou de cible peuvent demander une réparation.
+      const standard=is(label,header)&&is(damageLabel,header);
+      if(standard&&!is(name,'span.bestiaire-nom[id],a[href]'))continue;
       if(![label,speed,damageLabel,damage].every(valid)||!colon(label)||!colon(damageLabel)||
          !line(label.previousSibling)||!line(damageLabel.previousSibling)||!/^vitesse$/i.test(trim(label.textContent))||
          !/^dégâts?$/i.test(trim(damageLabel.textContent))||stat(speed)!=='vitesse'||stat(damage)!=='dégâts'||
          !/^\d/.test(speed.textContent.trim())||!/^\d/.test(damage.textContent.trim()))continue;
       // Dans ces duels le nom est lui-même une ancre du règlement ou la
       // cible d'un fragment. Garder l'ancre fonctionnelle dans les deux cas.
-      if(is(label,header)&&is(damageLabel,header)){
+      if(standard){
         if(is(name,'span.bestiaire-nom[id]')&&name.attributes.length===2&&/^[a-z][\w-]{0,60}$/i.test(name.id)||
            is(name,'a[href]')&&name.attributes.length===1&&/^https:\/\/www\.lemondededuralas\.org\/t\d+[-\w]*#[\w-]+$/i.test(name.getAttribute('href')))
           wrap(name,'bestiaire-nom');
