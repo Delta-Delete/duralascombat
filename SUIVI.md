@@ -31,6 +31,8 @@
 | [Bandeaux de vitesse nommée en tête de tour](audits/HUD-6673-156220-aud004.md#bandeaux-de-vitesse-en-tête-de-tour--27-décembre-2026-à-13-h-24-cet) | 2026 | À examiner | Deux témoins réservés ; données intactes, écart manuel sans alerte. 12 modèles fictifs : formule native, bandeau solo en tête peut être comparé au mauvais camp sans auxiliaire ; après CONTRE, écart solo non signalé. Lier strictement le nom et le poste de vitesse, ne jamais corriger les valeurs. |
 | [Skael – jauge d’apprivoisement explicite](audits/HUD-6518-152768.md#skael--quatre-tours-autogérés-avec-jauge-explicite--27-décembre-2026-à-13-h-43-cet) | 27–31 mai 2026 | À prendre | Quatre tours publics 0/2 cartes, 0/4 effets. 24 rejeux : retirer le libellé intermédiaire rétablit 2/4 mais donne une fausse vitalité au pourcentage. Étendre le lecteur de jauges avec preuve du titre, du taux et de la capacité ; préserver 50/65/80/95 %, ne pas déduire K.O. |
 
+| [Zev – neuf Pages vierges avec KO extérieur aux PV](audits/HUD-5956-143100.md#pages-vierges-de-zev--27-décembre-2026-à-14-h-14-cet) | 11 février 2026 | À prendre | 158106 et 158107 : 9/12 et 11/17 fiches, trois puis six suffixes KO après PV 1. Dix rejeux : suffixe déplacé donne 12 et 17 fiches mais 0 K.O. ; remplacer par zéro invalide les valeurs. Reconnaître suffixe explicite à cet emplacement, préserver 1/1/0 et liens de tag. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
