@@ -1,0 +1,5 @@
+# Reine paralysée et camps : ne pas confondre les doublons
+
+[Un voyage piquant](https://www.lemondededuralas.org/t3195-un-voyage-piquant-pw-zayn-awarth#91494), #91111, #91470. 13 cartes par tour, 0/2/10 KO et pas de partiel en 5.28 et 5.29. Les deux camps ont chacun Guêpe géante A/B, donc répétition de texte légitime. Les intitulés de groupe et totaux publiés (1107/1080 au T1) restent natifs : aucun bandeau reconnu. Ne pas fusionner ni signaler un faux doublon entre camps ; si possible afficher les bandeaux selon les limites explicites sans calculer d'autres chiffres.
+
+T3 `Reine des guêpes géantes B <strong>{PARALYSÉE}</strong> :` est reconnue en tant que carte mais sans image, 180/180/250 et zéro KO. Alias exact du nom complet vers la Reine sur copie donne 13/13 images et zéro modif de stat/KO/ligne ; préférer une reconnaissance délimitée de l'annotation `{PARALYSÉE}` au moment de rechercher le portrait, sans altérer l'affichage du qualificatif et uniquement pour cette créature attestée. Déplacer la note derrière PV sur copie a fait perdre la carte ; ne pas le faire réellement. Pas d'extension arbitraire aux autres noms.
