@@ -4,8 +4,8 @@
     if(done.length){if(fiche)titresFiche(root);return done.length}
     if(!fiche&&(archiveHas(root,'manoir')||archiveHas(root,'taverne'))&&publishedBefore2024(root))return 0;
     if(!fiche&&root.querySelector('div.combat-séparation')){
-      const duration=readCountdown(root);
-      if(duration)return duration;
+      const count=readCountdown(root)||readDiceTournament(root);
+      if(count)return count;
     }
     if(!fiche&&archiveHas(root,'terrainMarin')){const marine=readMarine(root);if(marine)return marine}
     if(!fiche&&archiveHas(root,'taverne')){const count=readTavern(root);if(count)return count}

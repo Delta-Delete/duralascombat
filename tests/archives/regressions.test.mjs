@@ -19,6 +19,14 @@ test('Régressions • les 51 premiers témoins restent intacts et les ajouts ne
   assert.equal(first.reduce((sum,r) => sum + r.expected.lines,0),615);
 });
 
+test('Régressions • les 74 duels du tournoi gardent leurs deux fiches sans pouvoir ajouté', () => {
+  const tournament = all.slice(51,125);
+  assert.equal(digest(JSON.stringify(tournament)),'37df6178e49cb7a48f4f046dbb1b1205ab4c091f5eec48948ef097eb80858cae');
+  assert.equal(new Set(tournament.map(r => r.topic)).size,27);
+  assert.equal(new Set(tournament.map(r => r.page)).size,30);
+  assert.ok(tournament.every(r => r.expected.cards === 2 && r.expected.lines === 0));
+});
+
 test('Régressions • le registre refuse doublons, texte libre, attentes incomplètes et dates incertaines', () => {
   const row = all[0], e = row.expected;
   for (const invalid of [[],[row,row],[{...row,html:'copie'}],[{...row,source:'incorrect'}],

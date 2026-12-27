@@ -98,6 +98,7 @@
     // @include legacy/hybrides.js
     // @include legacy/autogestion.js
     // @include legacy/durees.js
+    // @include legacy/tournoi.js
     // @include legacy/terrain-marin.js
     // @include legacy/valeurs-anciennes.js
     // @include detection/rencontre.js

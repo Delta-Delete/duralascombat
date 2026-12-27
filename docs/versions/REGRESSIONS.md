@@ -2,6 +2,8 @@
 
 Le [registre](../../tests/fixtures/regressions.json) complète les [trois lots historiques](../../tests/README.md#corpus-privé). Il démarre avec les 51 tours publics corrigés en 5.38, répartis sur 14 sujets et 24 pages après dédoublonnage des rappels. Le contrôle initial retrouve 402 fiches, 615 lignes individuelles, 50 K.O., 29 retraits, 182 portraits et 82 bandeaux. Les 94 alertes d’état non renseigné et les trois alertes de balise invalide sont attendues.
 
+La [5.40](PHASE540.md) ajoute 74 tours du Tournoi des Petits Peuples, répartis sur 27 sujets et 30 pages de référence. Le registre atteint **125 tours et 550 fiches**. Chaque duel apporte deux fiches et aucune ligne de pouvoir. Les 148 médaillons réutilisent les images publiées dans les messages. La mesure `portraits` ne compte que les illustrations ajoutées par le HUD depuis le registre de portraits.
+
 ## Suivi automatique d’I.D.A.
 
 Le contrôle `npm run check` lance le suivi quand une copie de la coordination est disponible. La commande `npm run ida:verifier` exige cette copie. L’étape de contrôle de GitHub sur `develop` lit les dossiers de la branche `coordination` en lecture seule et sans captures. Les [tests du suivi](../../tests/archives/suivi-ida.test.mjs) exercent le parcours complet avec des données fictives. Les messages réels sont vérifiés en local, à partir de pages anonymes. Le suivi n’envoie rien vers le forum.

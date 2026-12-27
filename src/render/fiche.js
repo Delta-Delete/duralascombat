@@ -135,8 +135,9 @@
           item.append(text,' · ',reading(field));sub.append(item);
         }
       }
-      if(card.legacyMirage){
-        const item=doc.createElement('span');item.append(...card.legacyMirage);sub.append(item);
+      const detail=card.die||card.legacyMirage;
+      if(detail){
+        const item=doc.createElement('span');item.append(...detail);sub.append(item);
       }
       if(sub.children.length)wrap.append(sub);
       if(card.note)wrap.append(card.note);
