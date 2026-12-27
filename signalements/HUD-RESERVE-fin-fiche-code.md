@@ -67,3 +67,8 @@ La fiche de 2024 est reproduite avec un nom fictif. La précision sur le dé con
 ## Contre-audit I.D.A. 5.34 — 27 décembre 2026 à 10 h 48 CET
 
 **Validation du témoin complexe 2024.** Session membre 5.34 réellement servie : 2 cartes, 6 effets sur la première, note de type/sans dé sur la seconde sans effet actif ajouté. Six valeurs, un spoiler et la fermeture littérale conservés ; l'alerte lecture partielle est maintenue comme prévu. Comparaison exacte des 10 blocs copiables de la page, aucun changement. Témoin 2026 déjà validé en 5.32 ; contrôle complémentaire ciblé 5.34 à effectuer si nécessaire. Aucun identifiant ou contenu réservé versé au dépôt.
+
+
+## Validation finale I.D.A. — 27 décembre 2026 à 10 h 56 CET
+
+Version 5.34 réellement servie en session membre. Les deux témoins de 2026 donnent chacun deux cartes, six valeurs source dans leur ordre, sans alerte partielle ; neuf effets anciens sur le second restent tous d'état non renseigné. La page entière contient dix duels préparés (20 cartes, 24 effets), 60 valeurs comparées au natif, onze spoilers et dix blocs de code parfaitement identiques avec/sans HUD, sans carte dans les codes. Les sept alertes partielles de 2024 restent à distinguer du défaut de la dernière fiche : les vingt cartes et les 60 valeurs sont présentes. Le témoin complexe 2024 est déjà validé avec note, fermeture littérale et avertissement conservés. Le dossier de dernière fiche devant le code est validé. Pas de modification moteur, forum ou production ; aucune donnée réservée versée.
