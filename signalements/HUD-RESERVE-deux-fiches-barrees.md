@@ -43,3 +43,8 @@ Sur le tour comparé en session membre avec le HUD désactivé, le décompte dir
 La 5.35 effectivement servie en membre laisse **12/14** cartes, 23/30 effets dans les cartes, 1 K.O. au lieu des trois attendus et l'alerte partielle. Les 43 valeurs originales, les deux spoilers (HTML interne et texte) et les 30 puces source demeurent présents. Les sept effets des deux fiches restantes sont natifs. Le modèle 5.35 fonctionne avec ponctuation mixte et styles `font-size: 13px; line-height: normal`, mais ce tour réel n'est pas résolu ; isoler la différence restante sans altérer ces limites. Aucun débordement/image cassée observé.
 
 Aucun identifiant ou contenu réservé versé au dépôt ; aucune intervention moteur/forum/production.
+
+
+### Cause réelle isolée à 11 h 16 CET
+
+La seconde fiche, invocation à zéro, a le label **`Dégât:` au singulier**, suivi directement de `strong.dégâts` contenant un entier et une annotation `nombre☼` entre parenthèses. Le modèle précédent utilisait `Dégâts:` au pluriel. `invocationEnd()` dans `src/legacy/listes.js` exige `trim(label.textContent)===kind` avec `kind==='dégâts'`. Huit rejeux fictifs strictement réversibles sur 5.35 : contrôle pluriel 14 cartes/30 effets/3 K.O. sans alerte ; remplacer seulement `Dégâts:` par `Dégât:` donne exactement **12/23/1 et alerte**, avec ou sans deux-points séparé. La classe entomothrope sur la première ne modifie pas le résultat ; les libellés `Vitesses:` ou `Bonus:` restent rejetés. Proposition : accepter uniquement le singulier attesté pour le champ de dégâts dont la classe forte reste bien `dégâts`, sans transformer les chiffres, les notes, les effets ou leurs états. Ne pas assouplir les protections déjà en place. Aucun identifiant réservé publié.
