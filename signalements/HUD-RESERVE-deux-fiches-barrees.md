@@ -20,3 +20,8 @@ Deux triplets complets à 0, chacun suivi de son UL, barre commune : `<span><str
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/arene-listes.test.mjs)
 
 L’italique structurel est accepté seulement si la barre contient les deux fiches complètes à zéro. Le modèle fictif passe d’une à trois fiches, avec deux K.O., six puis trois effets sur les fiches récupérées et l’annotation de vitesse intacte. Vérifier sur le tour réel les quatorze cartes, 32 effets, trois K.O., le texte publié et les cartes personnalisées.
+
+
+## Contre-audit I.D.A. 5.34 — 27 décembre 2026 à 10 h 48 CET
+
+**Reste ouvert après publication.** 5.34 réelle en membre : 12/14 cartes et 23 effets, 1 K.O. au lieu des 3 attendus ; une alerte de lecture partielle. 43 valeurs sources et deux spoilers identiques au natif, le bandeau publié et la prose restent visibles. Le test fictif passe mais le format réel n'est pas encore pris en charge. Ne pas neutraliser l'alerte ou déplacer les statistiques au mauvais combattant. Aucun identifiant ou contenu réservé publié.
