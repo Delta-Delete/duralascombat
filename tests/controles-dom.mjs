@@ -63,6 +63,52 @@ export function controlesDOM(document, hud, mesure = false) {
   verify(title + team + first + vs.replace('class=', 'hidden class=') + second, 2, post => {
     check(post.querySelector('[data-calcul="indisponible"]'), 'Total tronqué sur séparateur caché');
   });
+  // La règle sous le Mirage est un nœud texte, y compris dans le navigateur.
+  const rule = '____________________';
+  const mirage = cap + '<br><ul><li class="capacité_spéciale"><em>Mirage</em> : Une image apparaît.</li></ul>' +
+    '<br><strong class="invocation">Image d’Aube</strong> : <strong class="vitalité">50</strong><br>' +
+    '<ul><li class="capacité_spéciale"><em>Mirage</em> : Subit les attaques.</li></ul>';
+  const versusText = '<br>' + rule + '<br><br>' + second;
+  const duel = title + team + first + mirage + versusText;
+  verify(duel, 3, (post, [, copy]) => {
+    const banner = post.querySelector('[data-fdc-team]');
+    const divider = [...copy.parentNode.childNodes].find(n => n.nodeType === 3 && n.data === rule);
+    check(divider && copy.dataset.fdcEffect === 'auxiliaire' && !copy.querySelector('.vitesse,.dégâts'),
+      'Mirage ou séparateur déplacé');
+    check(banner?.querySelector('.vitesse').textContent === '23' && hud.compare(banner).members.length === 1,
+      'Le double ou le camp adverse modifie la vitesse');
+    // Changer le contexte de la séparation après le premier calcul. Le texte
+    // reste le même, sa visibilité dépend uniquement de ses ancêtres.
+    const wrap = document.createElement('span');
+    copy.before(wrap);
+    while (wrap.nextSibling) wrap.append(wrap.nextSibling);
+    check(hud.compare(banner).total === 23, 'Séparateur visible sous un parent neutre');
+    wrap.setAttribute('aria-hidden', 'true');
+    check(hud.compare(banner).total === null, 'Séparateur masqué retenu');
+    wrap.removeAttribute('aria-hidden');
+    wrap.className = 'spoiler';
+    check(hud.compare(banner).total === null, 'Séparateur dans une zone réservée retenu');
+    wrap.removeAttribute('class');
+    if (mesure) {
+      wrap.className = 'limite-masquee';
+      check(hud.compare(banner).total === null, 'Séparateur masqué par le thème retenu');
+      wrap.removeAttribute('class');
+      const hidden = document.createElement('span');
+      hidden.className = 'limite-masquee';
+      hidden.textContent = 'Détail adverse';
+      wrap.append(hidden);
+      check(hud.compare(banner).total === 23, 'Détail masqué confondu avec la séparation');
+      hidden.remove();
+    }
+    wrap.replaceWith(...wrap.childNodes);
+    check(hud.compare(banner).total === 23, 'Calcul non rétabli');
+  });
+  verify(duel.replace('>auto<', '>731<'), 3, post => {
+    check(post.querySelector('[data-fdc-team] .vitesse')?.textContent === '731', 'Vitesse manuelle du Mirage');
+  });
+  verify(title + team + first + versusText, 2, post => {
+    check(post.querySelector('[data-calcul="indisponible"]'), 'Soulignés sans Mirage pris pour une frontière');
+  });
   verify(title + first + cap + '<br>* <em>Garde</em> : Effet. [Bloquée]' + vs + second, 2, (post, [a]) => {
     check(a.querySelector('li')?.dataset.fdcState === 'blocked', 'Ancien état bloqué');
   });

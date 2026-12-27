@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { replayArchive, snapshot } from '../archive.mjs';
+import { datedArchive, replayArchive, snapshot } from '../archive.mjs';
 import { message, preview } from '../helpers.mjs';
 
 // Fragments réduits, hors des sujets d'origine. Garder les marqueurs utiles.
@@ -163,4 +163,72 @@ test('Vitesse des joueurs • ne jamais proposer le sous-total précédant les a
       restored();
     }
   }
+});
+
+const duelTitle='<div class="titre">[DUEL] Yvan - Érudit - T3</div><br><br>';
+const note='A noter :<br>Equipement : retrait du casque (-405 Vita).<br>Consommable : une '+
+  '<font color="#17ce68"><strong>potion</strong></font> (+10% par tour)';
+const divider='<div class="bestiaire-séparation"></div><br><br>';
+const second=actor(role('humain','Érudit'),1).replace(label('Vitesse'),label('Aura')+' '+
+  role('aura exaltée','1600 (753+847)')+'<br>'+label('Vitesse'));
+const raw='- Affaiblissement : Perte de puissance. [Imblocable]<br>'+
+  '- Cumul de dégâts : Les dégâts des joueurs sont cumulés dans l’aura. [Imblocable]<br>'+
+  '- Compte à rebours : Fin au cinquième tour. [Imblocable]';
+const duelNotes=duelTitle+line+cap+'<br>'+effects.replace('<br>- Retour : Soigne.','')+'<br><br>'+
+  note+'<br><br>'+divider+second+cap+'<br>'+raw;
+
+test('Duel • garder les notes hors carte et distinguer le cumul de dégâts de la valeur d’aura',()=>{
+  for(const [topic,id,end] of [[6828,157896,'<br><br>___________'],[6828,157904,''],[9351,204203,'']]){
+    let potion;
+    replayArchive(topic,id,(doc,id)=>{
+      const post=message(doc,duelNotes+end,id);
+      potion=post.querySelector('font[color="#17ce68"]');
+      return post;
+    },(post,[a,b])=>{
+      assert.deepEqual([rows(a),rows(b)],[3,3]);
+      assert.equal(a.querySelectorAll('li[data-fdc-legacy-state="unknown"]').length,2);
+      assert.equal(a.querySelector('li[data-fdc-state="shield"] font').textContent,'[Imblocable]');
+      assert.equal(b.querySelectorAll('li[data-fdc-state="shield"]').length,3);
+      assert.equal(b.querySelector('.vitalité').textContent,'1');
+      assert.equal(b.querySelector('.aura').textContent,'1600 (753+847)');
+      assert.equal(b.querySelector('.dégâts').textContent,'80');
+      assert.ok(!post.querySelector('[data-ko],[data-partial],li[data-fdc-state="normal"]'));
+      assert.equal(post.querySelector('font[color="#17ce68"]'),potion);
+      assert.match(post.textContent,/A noter.*Equipement.*Consommable.*potion.*Érudit/);
+      assert.doesNotMatch(a.textContent+b.textContent,/A noter|Equipement|Consommable|potion|___/);
+      assert.match(post.textContent,/État non renseigné/);
+      assert.doesNotMatch(post.textContent,partial);
+      if(end)assert.match(post.textContent,/___________/);
+    },{expected:2});
+  }
+});
+
+test('Duel • ne pas attribuer l’état voisin à un effet sans marqueur explicite',()=>{
+  play(duelNotes.replace('l’aura. [Imblocable]','l’aura.'),2,(_,[,b])=>{
+    const middle=b.querySelector('li:nth-child(2)');
+    assert.equal(middle.dataset.fdcLegacyState,'unknown');
+    assert.equal(middle.dataset.fdcState,undefined);
+    assert.equal(b.querySelectorAll('li[data-fdc-state="shield"]').length,2);
+  });
+});
+
+test('Duel • refuser chaque suite ambiguë sans écarter la liste vérifiée de l’autre camp',()=>{
+  for(const [html,bad] of [
+    [duelNotes.replace('A noter','Récit'),0],
+    [duelNotes.replace('Consommable','Suite'),0],
+    [duelNotes.replace('- Départ','- Exemple'),0],
+    [duelNotes.replace('dans l’aura','dans la cour'),1],
+    [duelNotes.replace('Cumul de dégâts','Dégâts'),1],
+    [duelNotes+'<br>Une suite racontée.',1],
+    [duelNotes+'<br>________<br>- Suite : exemple.',1]
+  ])play(html,2,(post,cards)=>{
+    assert.equal(rows(cards[bad]),0);
+    assert.equal(rows(cards[1-bad]),3);
+    assert.match(post.textContent,partial);
+  });
+});
+
+test('Duel • laisser la source de 2023 et les citations intactes',()=>{
+  replayArchive(9351,204204,datedArchive(duelNotes,'Dim 31 Déc 2023 - 23:59'),null,{expected:0});
+  replayArchive(9351,204205,'<blockquote>'+duelNotes+'</blockquote>',null,{expected:0});
 });

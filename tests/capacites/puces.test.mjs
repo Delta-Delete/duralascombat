@@ -66,3 +66,26 @@ for(const [kind,value] of [
     });
   });
 }
+
+test('Le malus explicitement actif rejoint le lanceur, son invocation reste d’état inconnu',()=>{
+  const penalty='<li class="capacité_spéciale active"><em>Malédiction</em> : -10 points.</li>';
+  const first=summon('<br>'+label('Malus')+'<br>');
+  play(first+penalty+'<br>'+guest,(post,[north,other])=>{
+    assert.equal(north.querySelectorAll('li').length,3);
+    const call=north.querySelector('li[data-fdc-legacy-state="unknown"]');
+    assert.match(call.textContent,/Appel/);
+    assert.ok(call.querySelector('dl.spoiler'));
+    assert.equal(call.dataset.fdcState,undefined);
+    assert.equal(north.querySelector('li.active').dataset.fdcState,'normal');
+    assert.doesNotMatch(other.textContent,/Malédiction/);
+    assert.match(post.textContent,/État non renseigné/);
+  });
+  for(const sample of [first.replace('Stats du Veilleur','Stats du Géant')+penalty,
+    first+penalty.replace(' active',' inactive'),first+penalty.replace(' active',' active autre'),
+    first+penalty.replace(' : -10 points.','')]){
+    play(sample+'<br>'+guest,(post,[north])=>{
+      assert.doesNotMatch(north.textContent,/Malédiction/);
+      assert.match(post.textContent,/Malédiction/);
+    });
+  }
+});

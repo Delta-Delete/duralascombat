@@ -69,6 +69,8 @@
   // Un « Contre » caché ou cité ne doit pas valider une somme tronquée.
   // Les marqueurs ajoutés par le HUD exigent la trace de leur création.
   function ambiguousBoundary(n,root){
+    if(n?.nodeType===3)return !root.contains(n)||concealed(n,root,true)||
+      !!n.parentElement.closest(excluded+','+strike);
     if(n?.nodeType!==1||is(n,'.signature,.post-signature,.signature_div'))return false;
     if(is(n,'[data-fdc-team]')&&!originals.has(n))return true;
     if(is(n,'[data-fdc-camp],[data-fdc-versus]')&&!ornaments.has(n))return true;

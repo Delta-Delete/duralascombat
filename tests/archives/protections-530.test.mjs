@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {replayArchive} from '../archive.mjs';
+import {datedArchive,replayArchive} from '../archive.mjs';
 import {registry} from '../helpers.mjs';
 
 const value=(kind,text)=>'<strong class="'+kind+'">'+text+'</strong>';
@@ -93,4 +93,44 @@ test('Mirage • refuser calcul douteux, propriétaire absent et séparateur san
       if(cards.length)assert.match(post.textContent,/partiel/i);
     });
   }
+});
+
+const divider='________________________';
+const manual='Vitesse des Kirins : '+value('vitesse',600);
+const announced=(hp,breaks)=>apparition(hp).replace(rule,divider+'<br>'.repeat(breaks)+manual+'<br>');
+test('Mirage • le bandeau adverse garde sa valeur publiée et son séparateur texte',()=>{
+  for(const [id,hp,breaks,total] of [[166838,'869',3,160],[167170,'863',2,600]]){
+    replayArchive(7333,id,announced(hp,breaks).replace('600',String(total)),(post,[owner,copy,first,second])=>{
+      checkDouble(copy,hp);
+      assert.deepEqual([owner,copy,first,second].map(c=>cardList(c).length),[1,1,0,0]);
+      const banner=post.querySelector('[data-fdc-team]');
+      assert.equal(banner.textContent,'Vitesse des Kirins : '+total);
+      assert.equal(banner.hasAttribute('data-calcul'),false);
+      const nodes=[...copy.parentNode.childNodes];
+      assert.deepEqual(nodes.slice(nodes.indexOf(copy)+1,nodes.indexOf(banner)).map(n=>n.data||n.localName),
+        ['br','br',divider,...Array(breaks).fill('br')]);
+      assert.ok(banner.compareDocumentPosition(first)&4);
+      const warnings=[...post.querySelectorAll('.fdc-warning-title')].map(n=>n.textContent);
+      assert.deepEqual(warnings,total===160?[]:['Vitesse d’équipe · Écart à vérifier']);
+    },{data:registry,expected:4});
+  }
+});
+test('Mirage • une annonce isolée, dissimulée ou ambiguë ne valide pas le camp adverse',()=>{
+  const source=announced('869',2);
+  for(const html of [source.replace(divider,'_______'),source.replace(divider,divider+' suite'),
+    source.replace('des Kirins','du voyage'),source.replace('600','auto'),source.replace('600','600 (+5)'),
+    source.replace('600','<s>600</s>'),source.replace('class="vitesse">600','hidden class="vitesse">600'),
+    source.replace(manual,'<blockquote>'+manual+'</blockquote>'),source.replace(manual,manual+'<br>Note'),
+    source.slice(0,source.indexOf(enemy)),source.replace(created,''),source.replace("d'Holith","d'Aube"),
+    source.replace('Subit','Imagine')]){
+    replayArchive(7333,166838,html,(post,cards)=>{
+      assert.ok(!cards.some(c=>c.dataset.healthOnly));
+      assert.ok(post.textContent.includes('Image d'));
+    });
+  }
+});
+
+test('Mirage • la nouvelle borne tient compte de la date du tour',()=>{
+  for(const [date,expected] of [['Dim 31 Déc 2023 - 23:59',0],['Lun 1 Jan 2024 - 0:00',4]])
+    replayArchive(7333,166838,datedArchive(announced('869',2),date),null,{expected});
 });

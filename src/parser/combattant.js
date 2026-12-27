@@ -142,6 +142,7 @@
     }
     let tail=adjacent?{none:true,last:prior}:
       (!fiche&&(armyRoles.get(hp)?.powers||sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)||enclosedDeck(root,head,label)))||abilities(label,prior,!fiche);
+    if(!fiche&&tail?.partial)tail=dashedDuelRows(root,head,label,fields)||tail;
     if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&
@@ -152,6 +153,8 @@
       head.parents.push(label);
       tail={label:heading,last:label,rows:[{unknown:true,parts:Array.from(label.childNodes)}]};
     }
+    const capture=!tail&&!fiche&&lassoGauge(root,head.name,health,fields,label);
+    if(capture)tail={last:label,list:label};
     if(!tail&&!fiche)tail=actorDetails(root,label,prior,interstitial);
     if(round&&(!tail||tail.none&&is(label,'u')))tail=roundDetails(root,head,label,prior,interstitial)||tail;
     // Dans le répertoire, une liste trop mal structurée peut rester native sous
@@ -200,7 +203,7 @@
         tail=abilities(next,outer,!fiche);
       }
     }
-    const rate=!fiche&&tameRate(root,head.name,health,fields);
+    const rate=capture||!fiche&&tameRate(root,head.name,health,fields);
     return {...head,...tail,health:rate||health,fields,nodes,note,interstitial,legacyMirage};
   }
 
@@ -251,4 +254,46 @@
       !n.firstChild.attributes.length&&bareName(n.firstChild.firstChild)&&is(step(n.firstChild.firstChild),vital);
     if(!rows.length||n&&!boundary(n)&&!nextBar)return;
     return {label,last,rows};
+  }
+
+  // Deux listes à tirets d'un duel. La première s'arrête aux notes
+  // d'équipement, la seconde décrit le cumul des dégâts dans l'aura.
+  function dashedDuelRows(root,head,label,fields){
+    if(!abilityHeading(label)||!line(label.previousSibling)||!abilityText(label.nextSibling,/^:$/)||label.closest('li,ul,ol')||
+       !combatDetail(label)||publishedBefore2024(root)||head.name.parentElement!==label.parentElement)return;
+    const block=label.parentElement,first=step(label),title=block.querySelector('div.titre');
+    const sep=block.querySelector('div.bestiaire-séparation');
+    if(!title||title.parentElement!==block||!visibleMarker(title,root)||!/^\[duel\].+\bT\d{1,3}$/i.test(title.textContent.trim())||
+       !sep||sep.parentElement!==block||sep.childNodes.length||!visibleMarker(sep,root)||
+       !line(first?.previousSibling)||!range(title,head.name).length)return;
+    if(is(first,'i,em')&&visibleMarker(first,root)){
+      const notes=step(first),equipment=step(notes),potion=step(equipment);
+      if(!abilityText(notes,/^[aà] noter\s*:$/i)||!abilityText(equipment,/^[eé]quipement\s*:\s*\S/i)||
+         !line(equipment.nextSibling)||!abilityText(potion,/^consommable\s*:\s*\S/i)||
+         !line(sep.previousSibling)||!range(potion,sep).length||[notes,equipment,potion].some(n=>rawProtected?.has(n)))return;
+      const other=legacyTriplet(step(step(sep)));
+      if(!other||step(sep)!==other.name||range(other.name,other.last).some(n=>n.nodeType===1&&!visibleMarker(n,root)))return;
+      let end=potion;
+      if(is(end.nextSibling,'font[color]')){
+        const color=end.nextSibling;
+        if(color.attributes.length!==1||color.childNodes.length!==1||!is(color.firstChild,'strong')||
+           color.firstChild.attributes.length||color.firstChild.children.length||!visibleMarker(color,root)||
+           color.nextSibling?.nodeType!==3)return;
+        end=color.nextSibling;
+      }
+      if(step(end)!==sep)return;
+      return archiveExplicitRows(label,first,trim(label.textContent),false,notes);
+    }
+    // « Cumul de dégâts » se termine comme une statistique. Ne lever
+    // cette ambiguïté que sur la ligne décrivant explicitement l'aura.
+    if(step(sep)!==head.name||!fields.some(f=>f.kind==='aura')||
+       !range(title,sep).some(n=>is(n,'[data-fdc]')&&originals.has(n))||
+       !abilityText(first,/^[-–—]\s+Affaiblissement\s*:\s*\S/i))return;
+    const middle=step(first),last=step(middle),bar=step(last);
+    if(!abilityText(middle,/^[-–—]\s+Cumul de dégâts\s*:\s*Les dégâts .+dans l['’]aura\b/i)||
+       !abilityText(last,/^[-–—]\s+Compte à rebours\s*:\s*\S/i)||
+       ![first,middle,last].every(n=>line(n.previousSibling)&&!n.previousSibling.attributes.length&&
+         !rawProtected?.has(n)&&n.data.length<=1600&&!n.data.includes('\n'))||
+       bar&&(!abilityText(bar,/^_{3,}$/)||!line(bar.previousSibling)||step(bar)))return;
+    return {label,last,rows:[first,middle,last].map(n=>({parts:[n],...legacyStateFlags(n.data)}))};
   }

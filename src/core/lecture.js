@@ -1,3 +1,13 @@
+  // Les avertissements d’état inconnu ou de vitesse ne suffisent pas à
+  // disqualifier une lecture complète. Ne se fier ni aux textes ni aux
+  // marqueurs de carte que pourrait avoir écrits l’auteur.
+  function keepNativeArchive(root){
+    if(!publishedBefore2024(root))return false;
+    return partialArchives.has(root)||ownedCards(root).some(c=>c.dataset.partial)||
+      unconvertedFighters(root).length>0||
+      Array.from(root.querySelectorAll('[data-fdc-powers]')).some(n=>originals.has(n));
+  }
+
   function enhancePost(root,options){
     if(displayHidden(root))return 0;
     return withArchiveRules(root,rules=>{

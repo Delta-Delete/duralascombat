@@ -29,7 +29,7 @@ try {
   // Aucun accès à Dùralas, aucun portrait distant, aucun profil utilisateur.
   const source = `<!doctype html><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; font-src data:; img-src data:">
-    <style>.postbody .humain { color: rgb(135,101,43) }</style>
+    <style>.postbody .humain { color: rgb(135,101,43) } .limite-masquee { opacity:0 }</style>
     <link rel="stylesheet" href="hud.css">
     <script data-simulateur src="hud.js"></script>
     <body><script src="mesure.js"></script></body>`;
@@ -51,10 +51,10 @@ try {
   }
   writeFileSync(join(folder, 'mesure.js'), test);
   const dom = render(source);
-  if (!dom.includes('>HUD_OK/26/9</body>')) {
+  if (!dom.includes('>HUD_OK/29/9</body>')) {
     throw Error('Contrôle Chrome incomplet • ' + dom.slice(-950));
   }
-  console.log(version + ' • 26 scénarios réversibles, 9 largeurs de 320 à 810 px');
+  console.log(version + ' • 29 scénarios réversibles, 9 largeurs de 320 à 810 px');
   // Un clone partiel sans images peut encore servir à contrôler le moteur.
   // La CI et la commande de validation Chrome exigent le jeu complet.
   if (explicit || process.env.GITHUB_ACTIONS === 'true' || existsSync(new URL('../webp/', import.meta.url)))

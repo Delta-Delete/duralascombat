@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { replayArchive } from '../archive.mjs';
+import { datedArchive, replayArchive } from '../archive.mjs';
 import { message } from '../helpers.mjs';
 
 // Schémas synthétiques. Le relecteur vérifie également la deuxième lecture
@@ -35,6 +35,56 @@ test('Ma’ui conserve Piège, les invocations et le butin retrouvent chacun leu
       assert.match(post.textContent,/fiole/);
     },{expected:4});
   }
+});
+
+const emptyBonus='<strong class="stat-bonus"></strong>';
+const pitiponk=title.replace('Combat','Gealbhan contre Pitiponk')+health('humain','Gealbhan',120)+' '+emptyBonus+
+  '<br>'+stats(24,16,' '+emptyBonus)+'<br>'+cap+'<ul>'+power('Mirage')+
+  '<li class="capacité_spéciale_imblocable"><em>Élan</em> : effet [Imblocable]</li></ul><br>'+
+  health('humain','Mirage de Gealbhan',60)+'<br><br>'+versus+'<br>Vitesse de Pitiponk: 21<br><br>'+
+  actor('Pitiponk','bestiaire-nom')+'<br>'+cap+'<ul>'+power('Brume',' utilisée')+'</ul>'+
+  '<br><br>Récit de la rencontre.<br>Récapitulatif : <strong class="dégâts">8</strong>';
+
+test('Pitiponk • les deux bonus vides ne changent ni la classe du Mirage ni le texte après le combat',()=>{
+  for(const id of [163862,163864]){
+    const body=id===163862?pitiponk:pitiponk.replace('Pitiponk</div>','Pitiponk [T2]</div>').replace('>60<','>47<');
+    replayArchive(7173,id,body,(post,[a,b,c])=>{
+      assert.deepEqual([a,b,c].map(count),[2,0,1]);
+      assert.equal(a.querySelector('li.capacité_spéciale_imblocable').dataset.fdcState,'shield');
+      assert.equal(b.dataset.fdcEffect,'auxiliaire');
+      assert.equal(b.querySelector('.fdc-head > strong').className,'humain');
+      assert.equal(b.querySelector('.vitalité').textContent,id===163862?'60':'47');
+      assert.equal(b.querySelector('.vitesse,.dégâts,.fdc-art img'),null);
+      assert.equal(c.querySelector('li').dataset.fdcState,'used');
+      assert.doesNotMatch(c.textContent,/Récit|Récapitulatif/);
+      assert.match(post.textContent,/Récit de la rencontre\.Récapitulatif : 8/);
+      assert.equal(post.querySelector('[data-ko],.fdc-warning-title'),null);
+    },{expected:3});
+  }
+});
+
+test('Pitiponk • laisser le tour antérieur à 2024 dans sa présentation originale',()=>{
+  for(const [date,expected] of [['Dim 31 Déc 2023 - 23:59',0],['Lun 1 Jan 2024 - 0:00',3]])
+    replayArchive(7173,163862,datedArchive(pitiponk,date),null,{expected});
+});
+
+for(const [kind,body,topic=7173,id=163862] of [
+  ['autre sujet',pitiponk,7174],['autre tour',pitiponk,7173,163863],
+  ['bonus réel',pitiponk.replace(emptyBonus,'<strong class="stat-bonus">+50</strong>')],
+  ['autre classe',pitiponk.replace('stat-bonus','stat-bonus masqué')],
+  ['capacité absente',pitiponk.replace('>Mirage<','>Écho<')],
+  ['capacité cachée',pitiponk.replace('<em>Mirage','<em hidden>Mirage')],
+  ['propriétaire différent',pitiponk.replace('Mirage de Gealbhan','Mirage de Nuit')],
+  ['PV masqués',pitiponk.replace('>60<',' hidden>60<')],
+  ['vitesse du double',pitiponk.replace(versus,stats(12,6)+'<br>'+versus)],
+  ['adversaire absent',pitiponk.replace('>Pitiponk<','>Brouillard<')],
+  ['bloc réservé','<blockquote>'+pitiponk+'</blockquote>']
+])test('Pitiponk • aucune qualification du double avec '+kind,()=>{
+  replayArchive(topic,id,body,post=>{
+    assert.equal(post.querySelector('[data-fdc-effect]'),null);
+    assert.equal(post.querySelectorAll('strong.stat-bonus').length,2);
+    if(kind==='bonus réel')assert.equal(post.querySelector('strong.stat-bonus').textContent,'+50');
+  });
 });
 
 test('Les deux notes de terrain ne retirent ni la furtivité ni le rôle de Diagoras',()=>{

@@ -1,8 +1,34 @@
+  // Seul le double attesté avant la conversion peut garder la classe
+  // humain de son porteur tout en étant lu comme une protection.
+  const pitiponkMirrors=new WeakSet();
+  function preparePitiponk(root,frame,extras,owner){
+    if(publishedBefore2024(root)||extras.some(e=>e.className!=='stat-bonus'||step(e.previousElementSibling)!==e))return;
+    const title=frame.firstElementChild;
+    const damage=step(step(extras[1])),label=step(damage),list=step(label);
+    if(!is(title,'div.titre')||!visibleMarker(title,root)||!/^gealbhan contre pitiponk(?: \[t2\])?$/.test(key(title.textContent))||
+       !is(owner,'strong.humain')||!visibleMarker(owner,root)||stat(damage)!=='dégâts'||!visibleMarker(damage,root)||
+       !abilityHeading(label)||!visibleMarker(label,root)||!is(list,'ul')||list.attributes.length||displayHidden(list)||
+       !Array.from(list.children).some(n=>is(n,liSelector)&&mirageAbility(n)&&!concealed(n,root,true)))return;
+    const name=step(list),hp=step(name),sep=step(hp),text=step(sep),foe=step(text);
+    if(!is(name,'strong.humain')||name.className!=='humain'||name.attributes.length!==1||name.children.length||
+       key(name.textContent)!=='mirage de gealbhan'||!visibleMarker(name,root)||
+       !/^\s*:\s*$/.test(name.nextSibling?.data||'')||name.nextSibling.nextSibling!==hp||
+       !is(hp,'strong.vitalité')||hp.children.length||!visibleMarker(hp,root)||!/^[1-9]\d*$/.test(hp.textContent)||
+       !line(hp.nextSibling)||!is(sep,'div.combat-séparation')||!versus(sep.textContent)||!visibleMarker(sep,root)||
+       text?.nodeType!==3||!/^vitesse de pitiponk\s*:\s*\d+$/.test(key(text.data))||
+       !is(foe,'strong.bestiaire-nom')||key(foe.textContent)!=='pitiponk'||!visibleMarker(foe,root)||
+       !legacyTriplet(step(foe)))return;
+    rememberChildren(root,frame);
+    for(const n of extras)n.remove();
+    pitiponkMirrors.add(name);
+    saveRepair(root,()=>pitiponkMirrors.delete(name));
+  }
+
   // La fin du quatrième pouvoir de Ma’ui contient parfois le butin et
   // toutes les invocations. Garder la première partie dans la liste.
   function repairTroupe(root){
-    const lion=exactTurn(root,'saltimbanquesLion');
-    if(!lion&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
+    const lion=exactTurn(root,'saltimbanquesLion'),pitiponk=exactTurn(root,'pitiponk');
+    if(!lion&&!pitiponk&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
     let frame=root.firstElementChild;
     if(!is(frame,'div')||frame.attributes.length||unsafe([frame])||frame.querySelector('blockquote,code,pre,form'))return;
     const extras=lion?[]:Array.from(frame.children).filter(e=>is(e,'strong.stat-bonus'));
@@ -17,6 +43,7 @@
       const hp=extras[0].previousElementSibling,speed=extras[1].previousElementSibling;
       if(stat(hp)!=='vitalité'||stat(speed)!=='vitesse'||key(hp.previousElementSibling?.textContent||'')!=='gealbhan'||
          !visibleMarker(hp,root)||!visibleMarker(speed,root)||step(step(extras[0]))!==speed)return;
+      if(pitiponk)return preparePitiponk(root,frame,extras,hp.previousElementSibling);
     }
     const actors=Array.from(frame.children).filter(e=>is(e,'strong.abyssal'));
     const boss=lion?actors.at(-1):actors[0];
@@ -70,12 +97,13 @@
 
   function sandMirror(card){
     const root=card.closest('.postbody');
-    if(!exactTurn(root,'saltimbanques',true))return false;
     const outer=step(card),bar=outer?.firstChild;
+    const pitiponk=pitiponkMirrors.has(outer);
+    if(!pitiponk&&!exactTurn(root,'saltimbanques',true))return false;
     const crossed=is(outer,'span')&&!outer.attributes.length&&outer.childNodes.length===1&&is(bar,'strike')&&
       !bar.attributes.length&&bar.childNodes.length===3;
     const name=crossed?bar.firstChild:outer,hp=name?.nextSibling?.nextSibling;
-    if(!is(name,'strong.invocation')||name.children.length||key(name.textContent)!=='mirage de gealbhan'||
+    if(!is(name,pitiponk?'strong.humain':'strong.invocation')||name.children.length||key(name.textContent)!=='mirage de gealbhan'||
        !/^\s*:\s*$/.test(name.nextSibling?.data||'')||!is(hp,'strong.vitalité')||hp.children.length||
        !(crossed?hp.textContent==='K.O':/^\d+$/.test(hp.textContent))||
        displayHidden(name)||displayHidden(hp)||unsafe([outer]))return false;

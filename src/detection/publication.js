@@ -17,13 +17,3 @@
     const days=[31,+match[4]%4===0?29:28,31,30,31,30,31,31,30,31,30,31];
     return +match[2]>=1&&+match[2]<=days[month];
   }
-
-  // Les avertissements d’état inconnu ou de vitesse ne suffisent pas à
-  // disqualifier une lecture complète. Ne se fier ni aux textes ni aux
-  // marqueurs de carte que pourrait avoir écrits l’auteur.
-  function keepNativeArchive(root){
-    if(!publishedBefore2024(root))return false;
-    return partialArchives.has(root)||ownedCards(root).some(c=>c.dataset.partial)||
-      unconvertedFighters(root).length>0||
-      Array.from(root.querySelectorAll('[data-fdc-powers]')).some(n=>originals.has(n));
-  }

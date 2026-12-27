@@ -1,4 +1,30 @@
   // @include legacy/duels-alternatifs.js
+  // En fin de combat, le juge a parfois collé les trois libellés d'une
+  // fiche de profil. Exiger l'autre camp, le séparateur et la vitesse
+  // d'équipe publiés dans le même bloc avant d'en lire les statistiques.
+  function opposingForm(root,name,hp,label,speed,damageLabel,damage){
+    const block=hp.parentElement,team=step(name,'previousSibling'),divider=step(team,'previousSibling');
+    if(block!==root&&block.parentElement!==root||!line(name.previousSibling)||
+       !scopeRaces.has(name.className)&&!is(name,'.bestiaire-nom,.invocation,.pnj')||
+       !is(divider,'div.combat-séparation')||!simpleRule(divider)||!versus(divider.textContent)||
+       !visibleMarker(divider,root)||!is(team,'em,i')||team.attributes.length||team.childNodes.length!==2||
+       team.firstChild.nodeType!==3||!official.test(trim(team.firstChild.data))||stat(team.lastChild)!=='vitesse'||
+       !/^\d+$/.test(team.lastChild.textContent)||!visibleMarker(team,root))return;
+    const cap=step(damage),answer=cap?.nextSibling;
+    if(![label,damageLabel,cap].every(n=>is(n,'strong')&&n.className==='fiche-champ')||
+       !line(cap.previousSibling)||trim(cap.textContent)!=='capacités spéciales'||!abilityText(answer,/^:\s*\/$/)||
+       step(answer)||!bareName(name)||siegeEngine(name.textContent)||stat(hp)!=='vitalité'||
+       [hp,speed,damage].some(n=>!/^\d+$/.test(n.textContent))||
+       label.nextSibling.nextSibling!==speed||damageLabel.nextSibling.nextSibling!==damage||
+       !range(name,cap).every(n=>n.nodeType===3||n.nodeType===1&&!n.children.length&&
+         n.attributes.length===(line(n)?0:1)&&visibleMarker(n,root)))return;
+    for(const node of block.children){
+      if(node===divider)break;
+      if(!is(node,vital))continue;
+      const other=legacyTriplet(node);
+      if(other&&range(other.name,other.last).every(n=>n.nodeType!==1||visibleMarker(n,root)))return cap;
+    }
+  }
   function repairDuelForms(root){
     if(!archiveContext(root)||!newFormatAllowed(root))return;
     if(!archiveProof(root)){
@@ -42,6 +68,16 @@
         if(is(name,'span.bestiaire-nom[id]')&&name.attributes.length===2&&/^[a-z][\w-]{0,60}$/i.test(name.id)||
            is(name,'a[href]')&&name.attributes.length===1&&/^https:\/\/www\.lemondededuralas\.org\/t\d+[-\w]*#[\w-]+$/i.test(name.getAttribute('href')))
           wrap(name,'bestiaire-nom');
+        continue;
+      }
+      if(is(label,'strong.fiche-champ')&&!publishedBefore2024(root)){
+        const cap=opposingForm(root,name,hp,label,speed,damageLabel,damage);
+        if(cap)for(const n of [label,damageLabel,cap]){
+          // Les copies portent la classe du HUD, les originaux gardent celle du forum.
+          const copy=root.ownerDocument.createElement('strong');
+          copy.className='bestiaire-champ';copy.textContent=n.textContent;
+          saveRepair(root,()=>copy.replaceWith(n));n.replaceWith(copy);
+        }
         continue;
       }
       // Le juge a repris la classe de la race pour les deux intitulés,

@@ -17,6 +17,14 @@ export function snapshot(post, ref = '') {
   };
 }
 
+// Le thème place la date dans la première ligne du tableau du message.
+export const datedArchive = (html, date) => (doc, id) => {
+  doc.body.innerHTML = '<table><tbody><tr class="post" id="p' + id + '"><td><table><tbody><tr><td>' +
+    '<span class="postdetails"><img>Sujet <img>' + date + '</span></td></tr>' +
+    '<tr><td><div class="postbody"><div>' + html + '</div></div></td></tr></tbody></table></td></tr></tbody></table>';
+  return doc.querySelector('.postbody');
+};
+
 export function replayArchive(topic, id, html, inspect, {expected, data = emptyRegistry, fiche = false} = {}) {
   const ref = 't' + topic + ' #' + id;
   const {hud, document} = preview(data, '/t' + topic + 'p25-essai');

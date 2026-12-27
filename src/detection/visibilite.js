@@ -136,6 +136,9 @@
   }
   function maskedField(el,masked){
     if(!masked||!el)return false;
+    // Un séparateur en texte hérite de son parent. Ne pas sonder ses
+    // frères, qui peuvent contenir des détails volontairement masqués.
+    if(el.nodeType===3)return !el.parentElement||masked(el.parentElement);
     if(masked(el))return true;
     for(const child of el.querySelectorAll('*')){
       if(child.textContent.trim()&&masked(child))return true;

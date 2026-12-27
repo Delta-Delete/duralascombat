@@ -9,7 +9,7 @@
     const matches=n=>is(n,'[data-fdc]')&&originals.has(n)&&n.dataset.personnage===key(match[1])&&
       is(n.querySelector('.fdc-head > strong'),'.invocation');
     if(!embedded)return matches(next);
-    // Une rubrique « Malus » appartient au message et reste autonome.
+    // Dégager la rubrique « Malus » du spoiler sans lui attribuer d'état.
     const malus=is(embedded,header)&&trim(embedded.textContent)==='malus'&&!embedded.children.length&&
       embedded.attributes.length===1&&!displayHidden(embedded)&&abilityText(embedded.nextSibling,/^:$/)&&
       nativeContinuation(next)&&matches(step(next));
@@ -38,8 +38,16 @@
     const nodes=range(card.nextSibling,item);
     if(!nodes.every(n=>n===item||neutralBreak(n)))return;
     const attr=item.attributes[0],next=step(item);
+    let penalty;
     if(/^class["']capacité_spéciale["']$/i.test(attr.name)&&!attr.value){
       if(!orphanSummon(root,item,item.firstChild.nextSibling))return;
+      // Le titre seul reste hors carte. Le juge peut avoir marqué le malus
+      // actif entre l'annonce et l'invocation concordante déjà vérifiées.
+      const caption=step(item);
+      if(is(caption,header)&&is(next,'li.capacité_spéciale.active')&&next.classList.length===2&&
+         next.childNodes.length===2&&oldDescription(next.firstChild,next.lastChild)&&
+         visibleMarker(caption,root)&&!publishedBefore2024(root))
+        penalty={caption,after:caption.nextSibling};
     }else{
       // Des guillemets hétérogènes ne déterminent aucun état.
       const turn=is(next,'a.mentiontag')?next.nextSibling:next;
@@ -51,6 +59,7 @@
     for(const n of nodes)n.remove();
     decorate(item,'data-fdc-legacy-state','unknown');
     list.append(item);
+    if(penalty)addAbilityRun(root,card,originals.get(card),penalty);
     return true;
   }
 

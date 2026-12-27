@@ -3,11 +3,6 @@
   // prochaine fiche ou à la fin du camp. Une vitesse isolée reste une erreur.
   const effect=n=>ornaments.get(n)?.attr==='data-fdc-effect'||
     (originals.has(n)&&n.dataset?.fdcEffect==='auxiliaire');
-  function mirageAbility(li){
-    const title=li.firstElementChild;
-    return is(title,'em')&&!title.children.length&&trim(title.textContent)==='mirage'&&
-      !displayHidden(title)&&!title.closest('.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]');
-  }
   function hasMirage(card){
     for(const li of card.querySelectorAll(liSelector)){
       if(li.parentElement?.parentElement===card&&is(li.parentElement,'ol,ul')&&mirageAbility(li))return true;
@@ -35,6 +30,17 @@
     // Seule la ligne de soulignés validée entre l'image et le rival borne la vitesse.
     if(ruled)originals.get(copy).mirageEnd=sep;
   }
+  // Les bandeaux sont créés après les protections. Lire la seule annonce
+  // chiffrée, sur sa propre ligne, sans déplacer le texte ni la vitesse.
+  function mirageTeamSpeed(label,root){
+    if(label?.nodeType!==3||!line(label.previousSibling)||!/^\s*vitesse des [^:]+:\s*$/i.test(label.data)||
+       !root?.querySelector('.titre')||publishedBefore2024(root)||!groupLabel(label.data,false,root))return;
+    const speed=label.nextSibling;
+    if(!is(speed,'strong.vitesse')||speed.attributes.length!==1||speed.classList.length!==1||
+       speed.children.length||speed.textContent.length>48||integer(speed.textContent)===null||
+       !visibleMarker(speed,root)||!line(speed.nextSibling))return;
+    return speed;
+  }
   function directNamedMirage(card){
     const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
@@ -57,14 +63,17 @@
     if(!line(end.nextSibling)||loss&&zero&&!out&&!crossed)return false;
     const li=step(end);
     if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
-    const sep=step(li),rival=step(sep);
+    const sep=step(li),next=step(sep),root=card.closest('.postbody');
     // Le séparateur du forum peut être centré. N'en faire une frontière
     // qu'entre le Mirage prouvé et une véritable carte adverse.
     const centered=is(sep,'div[align="center"]')&&sep.attributes.length===1&&!sep.children.length&&
-      visibleMarker(sep,card.closest('.postbody'));
-    const rule=(sep?.nodeType===3||centered)&&/^_{8,}$/.test(sep.textContent.trim())&&
-      is(rival,'[data-fdc]')&&originals.has(rival);
-    if((centered||loss)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
+      visibleMarker(sep,root);
+    const ruled=(sep?.nodeType===3||centered)&&/^_{8,}$/.test(sep.textContent.trim());
+    const team=ruled&&!centered&&mirageTeamSpeed(next,root);
+    const rival=team?step(team):next;
+    const rule=ruled&&is(rival,'[data-fdc]')&&originals.has(rival)&&
+      (!team||rival.querySelector('.fdc-head > .fdc-stats > .vitesse'));
+    if((centered||loss||team)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
        !readableChildren(li)||displayHidden(li)||
        !/^Mirage\s*:\s*subit (?:toutes )?les attaques à l['’]encontre de son porteur\b/i.test(li.textContent.trim())))return false;
     const peer=is(sep,'[data-fdc]')&&originals.has(sep);

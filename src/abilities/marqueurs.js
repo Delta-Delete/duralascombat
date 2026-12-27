@@ -14,3 +14,8 @@
   const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
     /^capacités? spéciales?$/.test(trim(n.textContent));
   const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());
+  function mirageAbility(li){
+    const title=li.firstElementChild;
+    return is(title,'em')&&!title.children.length&&trim(title.textContent)==='mirage'&&
+      !displayHidden(title)&&!title.closest('.spoiler,.spoiler_content,blockquote,[data-fdc-ignore]');
+  }

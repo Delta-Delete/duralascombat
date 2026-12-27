@@ -13,6 +13,20 @@ Cette révision poursuit la [politique de la 5.31](PHASE531.md). Le [suivi sur G
 | [Ma’ui à zéro](../../tests/archives/fiches-barrees.test.mjs) | Dix fiches et trois K.O. sur le tour du 29 juillet 2026. La valeur publiée reste « 0 (+60/t) ». | La liste doit suivre directement le triplet barré. Les deux Lions restent distincts. La fermeture littérale `[/strike]` reste visible avec une alerte sur l’un des Lions. |
 | [Nagas primitifs](../../tests/portraits/identites-historiques.test.mjs) | Cinq portraits d’événement pour le même nom affiché. | Le sujet détermine la région. Hors des cinq sujets, le nom seul ne donne aucun portrait. Voir les [images et crédits](../portraits.md#crédits). |
 
+## Deuxième passe sur les combats récents
+
+| Cas | Résultat attendu | Garde-fou |
+| --- | --- | --- |
+| [Holith le déboiseur](../../tests/controles-dom.mjs) | Les six tours affichent 36 fiches, 90 lignes et six K.O. Le total publié reste à 259. | Chromium lit le style du parent du séparateur texte. Un soulignement isolé, une limite masquée ou une zone réservée ne valident aucune somme. |
+| [Dartiques](../../tests/archives/dartiques.test.mjs) | Sur les six tours touchés, 60 fiches et 96 lignes. Douze fiches à zéro sont K.O. et 18 retraits à PV positifs restent barrés. | La rayure commune doit contenir des fiches complètes. L’état de Férocité reste inconnu. |
+| [Spectre perdu](../../tests/archives/profil-adverse.test.mjs) | Dix fiches et 24 lignes. Le Spectre garde les valeurs 330, 1 et 66, sans portrait inventé. | Les trois rubriques exigent un camp adverse et un bandeau. Le [malus explicite](../../tests/capacites/puces.test.mjs) reste à Eyara. Les deux états d’Oracle naturel restent inconnus. |
+| [Holith et les Banshees](../../tests/archives/protections-530.test.mjs) | Quatre fiches par tour. L’image d’Holith conserve 869 puis 863 PV, la vitesse adverse reste à 600. | Le séparateur peut précéder un bandeau chiffré suivi d’un adversaire identifié. Aucune vitesse ni attaque ajoutée au double. |
+| [Gealbhan et Pitiponk](../../tests/archives/groupes-nord.test.mjs) | Trois fiches par tour. Le Mirage conserve sa classe d’origine et ses 1 000 puis 925 PV. Le récit et le récapitulatif restent séparés. | Deux adresses du registre. Seuls les deux bonus entièrement vides sont écartés du rendu. La capacité et son propriétaire doivent être attestés. |
+| [Capture de la Panthère](../../tests/archives/panthere.test.mjs) | Trois fiches par tour et 32 lignes sur les quatre tours. Seule la Hyène passe K.O. aux trois derniers tours. | Le lasso et la liste contiguë permettent de lire le compteur de capture « 2 vies » puis « 1 vie » séparément des PV. |
+| [Zev et l’Érudit](../../tests/archives/effets-anciens.test.mjs) | Six effets par tour dont quatre imblocables explicites et deux états inconnus. L’Érudit reste à 1 PV quelle que soit son aura. | La première liste s’arrête aux notes d’équipement. Le cumul de dégâts décrit un effet sur l’aura. |
+
+Le [lecteur de date](../../src/detection/publication.js) se limite au bandeau du message. La [décision de conserver une archive native](../../src/core/lecture.js) intervient après la lecture du tour. Ces deux opérations sont séparées pour que la détection des Mirages puisse consulter la date sans dépendre des diagnostics du rendu.
+
 ## K.O. en zone réservée
 
 Le [test de restitution](../../tests/archives/ko-listes-imbriquees.test.mjs) utilise des personnages et des valeurs fictifs. Il distingue les listes correctement refermées, les sous-listes et les listes encore ouvertes à l’arrivée du combattant suivant. Une désinvocation ne suffit jamais à établir un K.O.

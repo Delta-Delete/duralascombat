@@ -181,7 +181,7 @@
           });
           ul.prepend(...items);
         }
-        wrap.append(label);
+        if(label)wrap.append(label);
         if(card.preface)wrap.append(card.preface);
         wrap.append(ul);
       }

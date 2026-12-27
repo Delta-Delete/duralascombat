@@ -178,7 +178,7 @@
     }
   }
   const retiredBoundaries=new WeakSet();
-  function archiveExplicitRows(label,first,title,extended=false){
+  function archiveExplicitRows(label,first,title,extended=false,notes=null){
     // Dans les fragments d’archives, une seule indentation peut être
     // répartie entre plusieurs nœuds de texte (espaces, &nbsp;, etc.).
     let before=label.previousSibling;
@@ -318,7 +318,7 @@
       const raw=textOf(ns);
       if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×•]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
       rows.push(...r);last=ns.at(-1);at=step(last);
-      if(terminal(at)||wrapped&&ns.length===1&&dashedTeamEnd(label,last,r,at))break;
+      if(terminal(at)||wrapped&&ns.length===1&&dashedTeamEnd(label,last,r,at,notes))break;
       // A clearly marked separate legacy note after an already bounded wrapper is not a new effect.
       if(wrapped&&is(at,'font[color]')&&!at.querySelector('br,li')&&!/^\s*[-–—*×x]\s+/i.test(at.textContent))break;
       if(!at)break;
@@ -433,13 +433,15 @@
 
   // Les tirets constituent une liste quand chaque ligne a son propre
   // intitulé. Le trait et l'annonce du camp suivant restent dans le message.
-  function dashedTeamEnd(label,box,entries,bar){
-    if(!abilityText(bar,/^_{3,}$/)||!line(bar.previousSibling)||!line(bar.nextSibling)||
+  function dashedTeamEnd(label,box,entries,bar,notes){
+    if((notes?bar!==notes:!abilityText(bar,/^_{3,}$/))||!line(bar.previousSibling)||!line(bar.nextSibling)||
        !is(box,'i,em')||box.attributes.length||!line(box.previousSibling)||!line(box.nextSibling)||
        !abilityHeading(label)||!combatDetail(label)||!entries.every(r=>r.legacy&&r.li))return false;
-    const announcement=step(bar),opponent=step(announcement);
-    if(!abilityText(announcement,/^contre (?:la |l['’])?(?:team|équipe) [\p{L} ’'-]{1,60}$/iu)||
-       !line(announcement.nextSibling)||!bareName(opponent)||!legacyTriplet(step(opponent)))return false;
+    if(!notes){
+      const announcement=step(bar),opponent=step(announcement);
+      if(!abilityText(announcement,/^contre (?:la |l['’])?(?:team|équipe) [\p{L} ’'-]{1,60}$/iu)||
+         !line(announcement.nextSibling)||!bareName(opponent)||!legacyTriplet(step(opponent)))return false;
+    }
     const lines=[''];
     for(const n of box.childNodes){
       if(line(n)&&!n.attributes.length)lines.push('');
@@ -450,6 +452,7 @@
       /^\s*[-–—]\s+[\p{Lu}][\p{L} ’'-]{0,88}\s*:\s*\S/u.test(s)&&
       !/^\s*[-–—]\s+(?:note|récit|butin|tour|condition|suite|exemple)\s*:/iu.test(s));
   }
+
   // Une liste de cibles colorées n'ouvre aucune fiche. Accepter uniquement
   // l'énoncé complet de Rapidité, entre son intitulé et le point final.
   function rapidityLine(label,heading){
