@@ -1,3 +1,13 @@
+  // Ces sujets distinguent des portraits homonymes, sans activer de lecteur de tour.
+  const nagaTopics=new Map([
+    ['6203','naga primitif du nord'],
+    ['6204',"naga primitif de l'ouest"],
+    ['6205','naga primitif du centre'],
+    ['6206','naga primitif du sud'],
+    ['6207',"naga primitif de l'est"]
+  ]);
+  const nagaNames=new Set(nagaTopics.values());
+
   // Un sujet, la liste exacte des messages et les seules règles autorisées.
   // Une adresse peut activer plusieurs règles. Aucune règle par défaut.
   const archiveTargets=[
@@ -146,6 +156,7 @@
     [6598,[154216,154219,154222],'captureCompteur'],
     [6606,[154429,154440,154529,154532],'chasseGnome'],
     [6619,[154920,154923],'archers'],
+    [6822,[160627],'saltimbanquesLion'],
     [6870,[160629,161896,162404],'saltimbanques'],
     [6957,[160279,161581,162909,163584],'listeAlyena'],
     [7024,[162468,162783],'listeGuivres'],

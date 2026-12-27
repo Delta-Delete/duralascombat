@@ -157,3 +157,63 @@ for(const [kind,tail] of [
     assert.match(post.textContent,/Suggestion/);
   });
 });
+
+const seal=item().replace('capacité_spéciale','capacité_spéciale inactive');
+const split='<div class="bestiaire-séparation"></div>';
+const team='<em>Vitesse de l’équipe : 73</em>';
+const opponent=actor('Givre',85,'bestiaire-nom');
+const retired=bar(actor('Épine',110,'bestiaire-nom'));
+const openList=title+actor('Vent')+skills+'<ul>'+seal+'<br><br>'+split+'<br>'+team+'<br>'+
+  opponent+skills+'/<br><br>'+retired+skills+'/</ul>';
+
+test('Une liste restée ouverte conserve ses puces et libère tout le camp après le séparateur vide',()=>{
+  let original;
+  check((doc,id)=>{
+    const post=message(doc,openList.replace(seal,item('','Veille')+'<br>'+seal),id);
+    original=post.querySelector('li.inactive');
+    return post;
+  },['Vent','Givre','Épine'],(post,[owner,,out])=>{
+    assert.equal(owner.querySelectorAll('li').length,2);
+    assert.equal(owner.querySelector('li.inactive'),original);
+    assert.equal(original.dataset.fdcState,'inactive');
+    assert.equal(post.querySelector('ul [data-fdc],ul [data-fdc-team],ul .bestiaire-séparation'),null);
+    const banner=post.querySelector('[data-fdc-team]');
+    assert.equal(banner.querySelector('.vitesse').textContent,'73');
+    assert.equal(banner.dataset.calcul,undefined);
+    assert.equal(out.dataset.retired,'1');
+    assert.equal(out.dataset.ko,undefined);
+    assert.equal(out.querySelector('.vitalité').textContent,'110');
+  });
+});
+
+for(const [kind,source] of [
+  ['liste ordinaire',openList.replace(seal,'<li>Note</li>')],
+  ['sous-liste',openList.replace(seal,item('<ul><li>Rappel</li></ul>'))],
+  ['citation',openList.replace(opponent,'<blockquote>'+opponent+'</blockquote>')],
+  ['citation BBCode',openList.replace(opponent,'[quote]'+opponent+'[/quote]')],
+  ['spoiler',openList.replace(seal,item('<span class="spoiler">Indice</span>'))],
+  ['zone réservée',openList.replace(retired,'<div data-fdc-ignore>'+retired+'</div>')],
+  ['exemple annoncé',openList.replace('Garde','Exemple')],
+  ['bandeau incertain',openList.replace(team,'<em>Vitesse possible : 73</em>')],
+  ['acteur incomplet',openList.replace(retired,bar(name('Épine',110,'bestiaire-nom')))],
+  ['propriétaire incertain',openList.replace('405','405 ou 10')],
+  ['PV ambigus',openList.replace('110','110 ou 65')],
+  ['valeur masquée',openList.replace(opponent,opponent.replace('class="dégâts"','hidden class="dégâts"'))],
+  ['note non attribuée',openList.replace('</ul>','<br>Hors combat ?</ul>')]
+])test('Séparateur vide dans une liste, ne rien extraire avec '+kind,()=>{
+  replayArchive(9792,979201,source,post=>{
+    assert.ok(post.querySelector('ul > .bestiaire-séparation'));
+    assert.equal(post.querySelector('[data-personnage="vent"]'),null);
+  });
+});
+
+test('Liste mal fermée, respecter le retrait du HUD partiel avant 2024',()=>{
+  for(const [date,expected] of [['Dim 31 Déc 2023 - 23:59',0],['Lun 1 Jan 2024 - 0:00',3]]){
+    replayArchive(9792,979202,(doc,id)=>{
+      doc.body.innerHTML='<table><tbody><tr class="post" id="p'+id+'"><td><table><tbody><tr><td>'+
+        '<span class="postdetails"><img>Sujet <img>'+date+'</span></td></tr><tr><td>'+
+        '<div class="postbody"><div>'+openList+'</div></div></td></tr></tbody></table></td></tr></tbody></table>';
+      return doc.querySelector('.postbody');
+    },null,{expected});
+  }
+});

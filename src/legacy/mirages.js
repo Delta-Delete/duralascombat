@@ -22,7 +22,6 @@
 
   // Sur d’autres tours, l’image est une fiche sans vitesse ni dégâts.
   // La fin de son unique effet doit précéder précisément le changement de camp.
-  const afterimageRows=new WeakMap();
   function repairAfterimage(root){
     if(!archiveHas(root,'imageRemanente')||!archiveContext(root)||!newFormatAllowed(root))return;
     const frame=root.firstElementChild;
@@ -42,7 +41,7 @@
     if(!is(divider,'div.combat-séparation')||!simpleRule(divider)||!versus(divider.textContent)||!visibleMarker(divider,root))return;
     const headerNode=root.ownerDocument.createElement('span'),colon=root.ownerDocument.createTextNode(' : ');
     headerNode.className='bestiaire-champ';headerNode.textContent='Capacités spéciales';
-    if(!item)afterimageRows.set(headerNode,{label:headerNode,last:text,rows:[{parts:[title,text],unknown:true}]});
-    saveRepair(root,()=>{afterimageRows.delete(headerNode);headerNode.remove();colon.remove()});
+    if(!item)preparedAbilityRows.set(headerNode,{label:headerNode,last:text,rows:[{parts:[title,text],unknown:true}]});
+    saveRepair(root,()=>{preparedAbilityRows.delete(headerNode);headerNode.remove();colon.remove()});
     effect.before(headerNode,colon);
   }

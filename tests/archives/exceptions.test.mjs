@@ -134,7 +134,10 @@ const version530 = [
   { topic:4238, posts:[114010], rule:'captureCorbeau', reason:'Identité mixte de Corbeau et image rémanente en fin de capture' },
   { topic:4837, posts:[125841,126635,130770], rule:'pierreCarnivore', reason:'Rencontre à durée limitée sans vitesse ni dégâts' }
 ];
-const additions = [...version522, ...version525, ...version526, ...version527, ...version530];
+const version532 = [
+  { topic:6822, posts:[160627], rule:'saltimbanquesLion', reason:'Butin et deux acteurs dans le dernier effet de Ma’ui' }
+];
+const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -146,7 +149,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27 et 5.30', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30 et 5.32', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -169,7 +172,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   assert.equal(version526.flatMap(g => g.posts).length, 127);
   assert.equal(version527.flatMap(g => g.posts).length, 98);
   assert.equal(version530.flatMap(g => g.posts).length, 4);
-  assert.equal(extra.length, 295);
+  assert.equal(version532.flatMap(g => g.posts).length, 1);
+  assert.equal(extra.length, 296);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -203,10 +207,10 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
   return rules;
 }
 
-test('Ciblage • les 127 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 128 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 127);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 417);
+  assert.equal(keys.size, 128);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 418);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

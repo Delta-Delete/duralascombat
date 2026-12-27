@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.32](PHASE532.md) | Listes de capacités, duels, apprivoisement, K.O. barrés et portraits des cinq Nagas |
 | [5.31](PHASE531.md) | Seuil de 2024 par message, retour au texte d’origine et sélection des lecteurs d’archives. |
 | [5.30](PHASE530.md) | AUD-040 et AUD-041. Durées, capacités, Mirages, autogestion et portraits des Rabclaws. |
 | [5.29](PHASE529.md) | AUD-041 et AUD-017. Bonus et malus de terrain, mentions et manœuvres des capitaines. |

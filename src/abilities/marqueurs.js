@@ -4,6 +4,9 @@
   const marker=t=>noSkills.test(t)||/^\s*:?\s*\/(?:\s*\/)+\s*$/.test(t)||/^\s*:?\s*(?:\.{2,}|…|\/|[-–—]|aucune\.?)\s*(?::\s*(?:\.{2,}|…|\/)?)?\s*$/i.test(t);
   const liSelector='li.capacité_spéciale,li.capacité_spéciale_active,li.capacité-spéciale,li.capacité_spéciale_utilisée,li.capacité_spéciale_imblocable';
   const duplicateLabels=new WeakMap();
+  // Certaines limites ne sont vérifiables qu'avant la conversion du premier
+  // combattant. Chaque préparation retire ses entrées à la restauration.
+  const preparedAbilityRows=new WeakMap();
   const legacyTag=n=>is(n,'span.fdc-legacy-line')||/^li=(["'])capacité-spéciale\1$/iu.test(n?.localName||'');
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();

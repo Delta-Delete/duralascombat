@@ -164,7 +164,7 @@
       if(is(label,'ul,ol,li')||stat(label))return;
       return {last:prior,none:true};
     }
-    if(afterimageRows.has(label))return afterimageRows.get(label);
+    if(preparedAbilityRows.has(label))return preparedAbilityRows.get(label);
     let first=direct?label:step(label);
     if(!direct&&combat&&is(label,header)&&/^capacités? spéciales?$/.test(trim(label.textContent))&&is(first,"div[style]")&&inlineRule(first)&&versus(first.textContent)&&simpleRule(first)&&line(first.previousSibling)&&combatDetail(label))return {last:first.previousSibling,none:true};
     if(direct){

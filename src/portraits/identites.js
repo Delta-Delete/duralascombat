@@ -57,6 +57,8 @@
       // Une ambiguïté ou une catégorie incompatible suspend la recherche.
       // Un compte de joueur n'est jamais une solution de repli.
       const category=presets.get(id)?.category;
+      // Les PNJ régionaux de l'événement n'ont aucune variante numérotée.
+      if(category==='pnj'&&nagaNames.has(id))return name;
       if(hasLetter&&category!=='pnj'&&category!=='bestiaire')return name;
       if(hasRally&&category!=='pnj')return name;
       if(category==='bestiaire'&&role!=='pnj'&&!(role&&summonedSpecies.has(id)))return id;

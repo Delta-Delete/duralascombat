@@ -129,6 +129,16 @@
         return {profile,scoped:true,selected:mention};
       return {profile:null,scoped:true};
     }
+    // Les cinq adversaires portent exactement le même nom. Le sujet
+    // choisit la fiche régionale, jamais la vitesse ni les PV du tour.
+    if(id==='naga primitif'){
+      const selected=nagaTopics.get(idSujet(name.ownerDocument.location?.pathname));
+      if(!selected||card.role||card.ownership||card.auxiliary||card.archiveKey||
+         !is(name,'strong')||name.className!=='naga'||name.children.length)return {profile:null,scoped:true};
+      const profile=getProfile(selected);
+      if(profile?.category==='pnj'&&key(profile.name)===selected)return {profile,scoped:true,selected};
+      return {profile:null,scoped:true};
+    }
     let base=id;
     if(/^sous-fifre (?:[a-z]|[1-9]\d{0,2})$/u.test(base))base='sous-fifre';
     const rule=scopeRules.get(base);
@@ -136,6 +146,10 @@
       const special=numberedCreaturePortrait(card,id)||summonedPortrait(card,id);
       if(special)return special;
       const profile=getProfile(id);
+      // Les légendes régionales complètes servent aux aperçus du registre.
+      if(profile?.category==='pnj'&&nagaNames.has(key(profile.name))&&
+         (idSujet(name.ownerDocument.location?.pathname)||id!==key(profile.name)||name.className!=='pnj'||name.children.length))
+        return {profile:null,scoped:true};
       if(profile?.category==='bestiaire'&&/^(?:archer|eclaireur) rabclaw(?: |$)/.test(fold(id))&&
          (card.role||card.ownership||!is(name,'.bestiaire-nom,.bestiole')||name.classList.length!==1||
           name.querySelector('a,.mentiontag,.invocation,.compagnon,.familier,.pnj')))return {profile:null,scoped:true};

@@ -20,6 +20,42 @@
     saveRepair(root,()=>rule.replaceWith(sep));sep.replaceWith(rule);
   }
 
+  // Le code à copier ou la note du juge borne le duel. Laisser ce bloc
+  // entier hors des deux fiches, même si sa copie contient des chiffres.
+  function prepareDuelEffects(root,heads,sep){
+    const [left,right]=heads;
+    if(step(sep)!==right.previousElementSibling||!heads.every(hp=>/\d/.test(hp.textContent)))return;
+    function sequence(hp){
+      const field=legacyTriplet(hp,true),label=step(field?.last);
+      if(!abilityHeading(label)||!combatDetail(label)||!abilityText(label.nextSibling,/^:$/)||
+         !range(field.name,field.last).every(n=>n.nodeType!==1||visibleMarker(n,root)))return;
+      const rows=[];
+      let n=label.nextSibling.nextSibling,last;
+      while(plainEmphasis(n)&&!n.children.length&&rows.length<60){
+        const entry=legacyTextEntry(n.textContent);
+        if(!entry||entry.note||!visibleMarker(n,root)||!line(n.nextSibling))return;
+        const {text,...flags}=entry;
+        rows.push({parts:[n],...flags});
+        last=n;
+        do{n=n.nextSibling}while(neutralBreak(n));
+      }
+      if(rows.length)return {effects:{label,last,rows},next:n};
+    }
+    const b=sequence(right),tail=b?.next;
+    if(!tail||displayHidden(tail)||publishedBefore2024(root))return;
+    const code=is(tail,'code,pre,dl.codebox')&&!is(tail,'.spoiler,.quote')&&
+      (!tail.attributes.length||tail.attributes.length===1&&tail.className==='codebox');
+    const note=is(tail,'div')&&!tail.attributes.length&&!tail.children.length&&tail.textContent.trim()&&
+      visibleMarker(tail,root)&&!step(tail);
+    if(!code&&!note)return;
+    const a=sequence(left);
+    if(a?.next!==sep)return;
+    for(const {effects} of [a,b]){
+      preparedAbilityRows.set(effects.label,effects);
+      saveRepair(root,()=>preparedAbilityRows.delete(effects.label));
+    }
+  }
+
   function repairDuelPair(root){
     const heads=Array.from(root.querySelectorAll(vital));
     if(heads.length===3)return repairMisspelledList(root,heads);
@@ -62,6 +98,7 @@
       return;
     }
     if(heads.some(hp=>hp.parentNode!==sep.parentNode))return;
+    prepareDuelEffects(root,heads,sep);
     // Deux anciens modèles placent les dégâts avant la vitesse ou réutilisent
     // par erreur la classe de vitesse. Vérifier les deux adversaires à la fois.
     const simple=n=>is(n,'span,strong')&&n.attributes.length===1&&!n.children.length&&valid(n);

@@ -215,7 +215,8 @@ test('Atelier • les nouvelles fiches et graphies historiques migrent sans rest
   const online = F.fromSite(R.validate({...registry,portraits:absolute}),R);
   const local = JSON.parse(JSON.stringify(online));
   const get = (data,id) => data.portraits.find(p => p.id === id);
-  const missing = ['dragoholt-campbell','cleo'];
+  const missing = ['dragoholt-campbell','cleo','naga-primitif-nord','naga-primitif-ouest',
+    'naga-primitif-centre','naga-primitif-sud','naga-primitif-est'];
   local.portraits = local.portraits.filter(p => !missing.includes(p.id) && ![17,18].includes(p.lot));
   local.seenPlayers = local.seenPlayers.filter(id => !missing.includes(id));
   local.seenAdditions = local.seenAdditions.filter(s => !missing.some(id => s === 'portrait:' + id ||

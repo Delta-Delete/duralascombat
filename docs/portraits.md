@@ -10,8 +10,8 @@ La [5.26](versions/PHASE526.md) ajoute 39 identités sans illustration et 30 ali
 | --- | ---: | ---: | ---: |
 | Joueurs | 487 | 397 | 125 |
 | Bestiaire | 332 | 295 | 225 |
-| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 202 | 48 | 41 |
-| **Total de référence** | **1 021** | **740** | **391** |
+| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 207 | 53 | 41 |
+| **Total de référence** | **1 026** | **745** | **391** |
 
 La [5.27](versions/PHASE527.md) ajoute douze fiches neutres et cinq graphies. Lalwon est rattaché à Lalwon Arya. Seuls les libellés complets « Askafroa 1 » et « Gjenganger 1 » ont été ajoutés aux deux espèces. Le rôle d’invocation exclut le portrait sauvage. Les deux anciens intitulés de cartes du Maître des Runes et de L’Inébranlable gardent les entrées d’invocation.
 
@@ -56,7 +56,7 @@ La galerie et l’atelier montrent le relevé régional du 27 décembre 2026. **
 | [Kastalinn](https://www.lemondededuralas.org/t17-description-des-lieux-et-monstres-presents#27) | Pigeon, Citoyen (PnJ), Voleur, Cambrioleur, Multi-élémentaire | [Novawuff](https://www.deviantart.com/novawuff/art/A-pigeon-379203039) pour le Pigeon. Les autres auteurs ne sont pas indiqués. |
 | [Kanaan](https://www.lemondededuralas.org/t21-description-des-lieux-et-monstres-presents#35) | Guerrier du clan Rektimus, Bulette, Thrynn, dit « Le frappé glacé », Élémentaire de feu, Cuirassé de basalte, Soldat spectral | [Guild Wars 2, ArenaNet](https://wiki.guildwars2.com/wiki/Ascalonian_ghost) pour le Soldat spectral. Les autres auteurs ne sont pas indiqués. |
 
-Les 13 liens HTTPS du [registre](../data/portraits.json) reprennent ceux des volets « Image » du forum. Les originaux restent chez leurs hébergeurs. Leur disponibilité peut varier. Le HUD retire le cadre de l’image en cas d’erreur et conserve la carte. Le lien du Paysan renvoie une image de remplacement. Sa fiche ne reprend pas l’illustration du Paysan nordien.
+Le [registre](../data/portraits.json) contient 18 liens HTTPS. Treize proviennent des volets « Image » des fiches régionales et cinq des événements des [Nagas primitifs](#crédits). Les originaux restent chez leurs hébergeurs. Leur disponibilité peut varier. Le HUD retire le cadre de l’image en cas d’erreur et conserve la carte. Le lien du Paysan renvoie une image de remplacement. Sa fiche ne reprend pas l’illustration du Paysan nordien.
 
 ## Vérifier les cadrages du bestiaire
 
@@ -177,6 +177,16 @@ Les originaux des portraits locaux restent dans [art/](https://github.com/Delta-
 Conserver les anciennes adresses pour les sauvegardes et les liens directs. Le registre utilise aussi directement `art/vahresh.webp`. Sur une copie complète du dépôt, `npm run test:domaine -- portraits` vérifie les fichiers de l’[index historique de l’atelier](../outils/editeur/donnees/originaux.json), leur format et les empreintes disponibles. Le contrôle dans Chrome décode les portraits locaux du registre actif.
 
 ## Crédits
+
+Les cinq batailles contre le **Naga Primitif** utilisent le même nom. Le HUD le conserve sur chaque carte et choisit le portrait d’après le sujet de l’événement. Ailleurs, le nom seul reste sans portrait. Les illustrations proviennent des messages d’ouverture et restent hébergées sur Servimg.
+
+| Bataille | Illustration du forum | Atelier |
+| --- | --- | --- |
+| [Nord](https://www.lemondededuralas.org/t6203-event-bataille-contre-le-naga-primitif-du-nord#147819) | [naga110.jpg](https://i.servimg.com/u/f14/20/37/11/25/naga110.jpg) | [Cadrage](https://delta-delete.github.io/duralascombat/editeur/?portrait=naga-primitif-nord) |
+| [Ouest](https://www.lemondededuralas.org/t6204-event-bataille-contre-le-naga-primitif-de-l-ouest#147820) | [naga510.jpg](https://i.servimg.com/u/f14/20/37/11/25/naga510.jpg), signée BrittMartinArt | [Cadrage](https://delta-delete.github.io/duralascombat/editeur/?portrait=naga-primitif-ouest) |
+| [Centre](https://www.lemondededuralas.org/t6205-event-bataille-contre-le-naga-primitif-du-centre#147821) | [naga210.jpg](https://i.servimg.com/u/f14/20/37/11/25/naga210.jpg) | [Cadrage](https://delta-delete.github.io/duralascombat/editeur/?portrait=naga-primitif-centre) |
+| [Sud](https://www.lemondededuralas.org/t6206-event-bataille-contre-le-naga-primitif-du-sud#147822) | [naga410.jpg](https://i.servimg.com/u/f14/20/37/11/25/naga410.jpg) | [Cadrage](https://delta-delete.github.io/duralascombat/editeur/?portrait=naga-primitif-sud) |
+| [Est](https://www.lemondededuralas.org/t6207-event-bataille-contre-le-naga-primitif-de-l-est#147823) | [naga310.jpg](https://i.servimg.com/u/f14/20/37/11/25/naga310.jpg) | [Cadrage](https://delta-delete.github.io/duralascombat/editeur/?portrait=naga-primitif-est) |
 
 Les [originaux et crédits des PNJ](https://delta-delete.github.io/duralascombat/renforts/sources/) reprennent les attributions indiquées dans le bestiaire. Les images des compagnons proviennent des publications du forum sur [Lyllith](https://www.lemondededuralas.org/t5310-les-secrets-de-carmina), [Zu’kun Gal](https://www.lemondededuralas.org/t5975-fiche-gig-gal-nam-kal) et [Ki-Gar](https://www.lemondededuralas.org/t1384p100-atelier-de-fusion). [Dougal Keane](https://www.lemondededuralas.org/u9rpgsheet) et [Circaën](https://www.lemondededuralas.org/u952) utilisent les images de leurs profils. Anor est représenté par son emblème.
 

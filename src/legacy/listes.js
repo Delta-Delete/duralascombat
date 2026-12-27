@@ -73,3 +73,49 @@
       if(list&&decorate(split,'data-fdc-versus'))compactEdges(split);
     }
   }
+
+  // Un séparateur vide ne prouve pas une opposition. Exiger un total
+  // d'équipe explicite puis uniquement des fiches complètes jusqu'à la
+  // fin de la liste. Une barre sur le triplet ne vaut pas un K.O.
+  function freeListedTeam(root){
+    const sep=root.querySelector('ul > div.bestiaire-séparation');
+    if(!sep||publishedBefore2024(root)||!visibleMarker(sep,root))return;
+    const list=sep.parentElement,label=step(list,'previousSibling'),damage=step(label,'previousSibling');
+    if(list.attributes.length||list.parentElement.closest('li,ul,ol,.notice,.titre,.titre2,.titrerace,'+strike)||
+       !active(list)||unsafe([list])||!abilityHeading(label)||
+       !visibleMarker(label,root)||!is(damage,'strong.dégâts'))return;
+    if(sep.className!=='bestiaire-séparation'||sep.attributes.length!==1||sep.childNodes.length||
+       !line(sep.previousSibling)||step(list)||list.querySelector('ul,ol,li li,[hidden],[inert],[aria-hidden],[style],'+untouched))return;
+    const before=range(list.firstChild,sep).slice(0,-1),last=step(sep,'previousSibling');
+    if(!is(last,liSelector)||actorExample(before)||!before.every(n=>neutralBreak(n)||is(n,liSelector)&&
+       n.attributes.length===1&&n.textContent.trim()&&!n.querySelector('.bestiaire-champ,.vitalité,.titre,.combat-séparation')))return;
+    let owner=damage.previousElementSibling;
+    while(owner&&!is(owner,vital))owner=owner.previousElementSibling;
+    if(legacyTriplet(owner)?.last!==damage)return;
+    const team=step(sep);
+    if(!is(team,'em,i')||team.attributes.length||team.children.length||!line(team.previousSibling))return;
+    const total=team.textContent.trim().match(plainTeam);
+    if(!total||!official.test(trim(total[1]))||integer(total[2])===null)return;
+    const complete=card=>card&&!card.partial&&[card.health,...card.fields].every(f=>
+      !f.val.children.length&&integer(f.val.textContent)!==null);
+    const heads=list.querySelectorAll(vital);
+    let next=step(team);
+    for(const hp of heads){
+      const row=legacyTriplet(hp,true),card=row&&parse(hp,root);
+      if(!complete(card)||card.nodes[0]!==next||!line(next.previousSibling))return;
+      const heading=step(card.crossed?next:row.last),none=step(heading);
+      if(!abilityHeading(heading)||!visibleMarker(heading,root)||none?.nodeType!==3||!marker(none.data))return;
+      next=step(none);
+    }
+    if(!heads.length||next)return;
+    // Garder les puces et leurs nœuds. N'engager le déplacement qu'après
+    // validation de la fiche du propriétaire avec sa liste ainsi refermée.
+    const tail=range(last.nextSibling,list.lastChild),undo=()=>list.append(...tail);
+    let valid=false;
+    try{
+      list.after(...tail);
+      const card=parse(owner,root);
+      valid=card?.list===list&&complete(card);
+      if(valid)saveRepair(root,undo);
+    }finally{if(!valid)undo()}
+  }

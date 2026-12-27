@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { replayArchive } from '../archive.mjs';
+import { message } from '../helpers.mjs';
 
 // Schémas synthétiques. Le relecteur vérifie également la deuxième lecture
 // puis la remise en place des objets d'origine, y compris les nœuds texte.
@@ -100,5 +101,60 @@ test('Deux archers retirés conservent 350 PV et deux effets chacun, avec le nom
   replayArchive(6619,154920,html.replace('Gobelin archer 4','Autre'),post=>{
     assert.equal(post.querySelector('[data-personnage="autre"]'),null);
     assert.match(post.textContent,/strong class="bestiaire">Autre/);
+  });
+});
+
+// Cas distinct des tours de Gealbhan. Une autre Abyssale figure aussi
+// sous les italiques englobants, avant le véritable camp de Ma’ui.
+const deck='<dl class="codebox spoiler"><dt>Effet</dt><dd><div class="spoiler_content" hidden>Invoque un Chagrin.</div></dd></dl>';
+const prize='<span class="bestiaire-champ">Butin</span> : 1 fiole d’eau élémentaire et un indice';
+const lion=actor('Lion géant','bestiaire')+'<br>'+cap+'/';
+const sorrow=actor('Chagrin sournois 1','invocation')+'<br>'+cap+'/';
+const party=title+'<em>Vitesse de l’équipe : <strong class="vitesse">73</strong></em><br>'+actor('Vent')+
+  '<br><em><em><br>'+actor('Lune','abyssal')+'<br><div align="center"><div class="titre2">Contre</div></div><br>'+
+  actor("Ma'ui - L'Arlequine maudite",'abyssal')+'<br>'+cap+'<ul>'+power('Abyssal')+
+  item('<em>Télépathie</em> : Invoque un lion géant (500 / 400 / 200).',' utilisée')+
+  item('<em>Deck</em> : effets<br>'+deck+deck+deck)+
+  item('<em><em>Piège<em> : gel<br><br>'+prize+'<br><br>'+lion+'<br><br>'+sorrow+'</em></em></em>')+'</ul></em></em>';
+
+test('Piège de Ma’ui, le butin précède le Lion et le Chagrin, les trois decks restent avec leur propriétaire',()=>{
+  let original;
+  replayArchive(6822,160627,(doc,id)=>{
+    const post=message(doc,party,id);
+    original=[...post.querySelectorAll('dl')].map(n=>[n,n.outerHTML]);
+    return post;
+  },(post,cards)=>{
+    const boss=cards[2];
+    assert.deepEqual(cards.map(c=>c.dataset.personnage),['vent','lune',"ma'ui - l'arlequine maudite",'lion géant','chagrin sournois 1']);
+    assert.equal(count(boss),4);
+    assert.equal(boss.querySelector('li.utilisée').dataset.fdcState,'used');
+    assert.equal(boss.querySelector('li:last-child').textContent,'Piège : gel');
+    for(const [n,markup] of original){assert.ok(boss.contains(n));assert.equal(n.outerHTML,markup)}
+    assert.ok(!post.querySelector('[data-ko],[data-partial],.fdc-warning-title,li [data-fdc]'));
+    assert.equal(post.querySelector('[data-fdc-team] .vitesse').textContent,'73');
+    const loot=post.querySelector('[data-fdc-loot]');
+    assert.match(loot.textContent,/fiole d’eau élémentaire et un indice/);
+    assert.equal(loot.closest('[data-fdc],li,ul'),null);
+    assert.ok(boss.compareDocumentPosition(loot)&4);
+    assert.ok(loot.compareDocumentPosition(cards[3])&4);
+  },{expected:5});
+});
+
+for(const [kind,source,topic=6822,id=160627] of [
+  ['autre sujet',party,6823],['autre tour',party,6822,160628],['duel de Gealbhan',party,6870,160629],
+  ['butin cité',party.replace(prize,'<blockquote>'+prize+'</blockquote>')],
+  ['butin dans un spoiler',party.replace(prize,'<span class="spoiler">'+prize+'</span>')],
+  ['invocation en note seule',party.replace(lion,'')],
+  ['invocation incomplète',party.replace(sorrow,health('invocation','Chagrin sournois 1',100))],
+  ['citation brute',party.replace(lion,'[quote]'+lion+'[/quote]')],
+  ['carte personnalisée',party.replace(sorrow,'<div class="FdCBase">'+sorrow+'</div>')],
+  ['branche masquée',party.replace(lion,lion.replace('class="bestiaire"','hidden class="bestiaire"'))],
+  ['mention dans la suite',party.replace(sorrow,sorrow+'<br>À confirmer.')],
+  ['note après les italiques',party.replace(sorrow+'</em>',sorrow+'</em>À confirmer.')]
+])test('Piège de Ma’ui, aucune extraction avec '+kind,()=>{
+  replayArchive(topic,id,source,(post,cards)=>{
+    assert.ok(!cards.some(c=>['lion géant','chagrin sournois 1'].includes(c.dataset.personnage)));
+    assert.ok([...post.querySelectorAll('li .bestiaire-champ')].some(n=>n.textContent==='Butin'));
+    assert.equal(post.querySelectorAll('dl').length,3);
   });
 });

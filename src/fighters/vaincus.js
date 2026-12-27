@@ -2,8 +2,11 @@
   // « combat-vaincu », ou rouvrir la rayure au titre puis dans la liste.
   // Exiger les trois valeurs et des limites nettes avant de déplacer le bloc.
   function crossedArchive(hp,root){
-    if(!hp.parentElement||hp.textContent.trim()!=='0'||hp.children.length||stat(hp)!=='vitalité'||hp.closest('li,ul,ol'))return;
-    const block=hp.parentElement;
+    const block=hp.parentElement,value=hp.textContent.trim();
+    if(!block||!zeroEffect.test(value)||hp.children.length||stat(hp)!=='vitalité'||hp.closest('li,ul,ol'))return;
+    // Un zéro annoté n'élargit pas les anciens formats sans liste sœur.
+    const adjacent=is(block,strike)&&is(block.nextElementSibling,'ul')?block.nextElementSibling:null;
+    if(value!=='0'&&!adjacent)return;
     const colored=is(block,'font[color]')&&/^#ff0000$/i.test(block.getAttribute('color'));
     const nested=colored||is(block,'div')&&block.className==='combat-vaincu';
     const bar=nested?block.parentElement:block,outer=bar?.parentElement;
@@ -38,12 +41,30 @@
     if([health,...fields].some(f=>f.after.length&&!/^\s*\(\s*[-−]\s*\d+\s+par\s+tour\s*\)\s*$/i.test(f.after.map(n=>n.textContent).join(''))))return;
     let tail={none:true},nodes=[outer];
     const end=step(prior.end);
-    if(colored){
+    if(adjacent){
+      // La rayure peut s'arrêter après le libellé et reprendre sur quelques
+      // puces. Le SPAN peut aussi contenir les combattants suivants.
+      nodes=range(bar,adjacent);
+      if(publishedBefore2024(root)||!is(end,header)||end.children.length||trim(end.textContent)!=='capacités spéciales'||
+         !visibleMarker(end,root)||!line(prior.end.nextSibling)||step(end)||
+         adjacent.attributes.length||concealed(adjacent,root,true)||adjacent.querySelector('ul,ol,li li')||
+         rawOpening.test(adjacent.textContent)||
+         nodes.slice(1,-1).some(n=>n.nodeType!==3||n.data.trim()))return;
+      // Ne pas interpréter le contenu des volets de deck, masqués par le
+      // thème. En dehors de ces volets, exiger des puces lisibles.
+      if(Array.from(adjacent.querySelectorAll('*')).some(n=>!n.closest('dl.codebox.spoiler')&&
+         concealed(n,n.parentElement,true)))return;
+      const entry=n=>neutralBreak(n)||is(n,liSelector)&&visibleForHUD(n,true)&&n.textContent.trim();
+      if(!Array.from(adjacent.childNodes).every(n=>entry(n)||is(n,strike)&&!n.attributes.length&&
+         Array.from(n.childNodes).every(entry)))return;
+      tail=readAbilityList(end,adjacent,trim(end.textContent),{combat:true,wrapped:true});
+      if(!tail||tail.none||tail.partial||tail.last!==adjacent)return;
+    }else if(colored){
       if(!is(end,header)||trim(end.textContent)!=='capacités spéciales'||!visibleMarker(end,root))return;
       tail=abilities(end,prior.end,true);
       if(!tail||tail.none||step(tail.last))return;
     }else if(end)return;
-    if(!nested){
+    if(!nested&&!adjacent){
       const box=bar.nextSibling;
       if(!is(box,'div')||box.className!=='sans_br'||box.attributes.length!==1)return;
       const title=box.firstChild,label=title?.firstChild,list=step(title);

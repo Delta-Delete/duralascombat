@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { preview, registry } from '../helpers.mjs';
 import { replayArchive } from '../archive.mjs';
 
-const acteur = (nom, classe = 'bestiaire-nom') =>
-  '<strong class="' + classe + '">' + nom + '</strong> : <strong class="vitalité">40</strong><br>' +
-  '<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">12</strong><br>' +
-  '<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">9</strong><br>';
+const acteur = (nom, classe = 'bestiaire-nom', pv = 40, vitesse = 12, degats = 9) =>
+  '<strong class="' + classe + '">' + nom + '</strong> : <strong class="vitalité">' + pv + '</strong><br>' +
+  '<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">' + vitesse + '</strong><br>' +
+  '<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">' + degats + '</strong><br>';
 const titre = '<div class="titre">[DUEL] Équipe A contre B</div><br>';
 const contre = '<div class="combat-séparation">Contre</div><br>';
 const rival = acteur('Adversaire', 'humain');
 const art = card => card.querySelector('.fdc-art img')?.src.split('/').pop().split('?')[0];
-function verifier(html, attendu) {
-  replayArchive(995, 741, titre + html, (_, cartes) => {
+function verifier(html, attendu, sujet = 995) {
+  replayArchive(sujet, 741, titre + html, (_, cartes) => {
     assert.deepEqual(cartes.map(art), attendu);
   }, { data:registry, expected:attendu.length });
 }
@@ -38,6 +38,52 @@ test('Portraits • les graphies attestées retrouvent les bonnes fiches, même 
     assert.equal(hud.getProfile(nom), undefined, nom);
   assert.notEqual(hud.identify('Charlotte'), hud.identify('Roseline'));
   assert.notEqual(hud.identify('Jack'), hud.identify("Jack aux mains d'argent"));
+});
+
+test('Naga Primitif • le sujet distingue cinq portraits sous un nom identique, y compris à zéro PV', () => {
+  const {hud} = preview();
+  const nom = 'Naga Primitif', allie = acteur('Kli-Cti', 'naga');
+  assert.equal(hud.getProfile(nom),undefined);
+  for (const [sujet,region,image,tours] of [
+    [6203,'du Nord','naga110.jpg',[[147819,'7900','952'],[150781,'5969','952'],[152523,'2277','952']]],
+    [6204,'de l’Ouest','naga510.jpg',[[147820,'10 000','1056'],[150780,'1588','950'],[152524,'0','950']]],
+    [6205,'du Centre','naga210.jpg',[[147821,'7500','526'],[150777,'4887','526'],[152525,'0','526']]],
+    [6206,'du Sud','naga410.jpg',[[147822,'12 500','851'],[150775,'16 092','851'],[152527,'15 570','851']]],
+    [6207,'de l’Est','naga310.jpg',[[147823,'12 600','561'],[150776,'3034','561'],[152526,'0','561']]]
+  ]) {
+    const fiche = hud.getProfile(nom+' '+region);
+    assert.equal(fiche.category,'pnj');
+    assert.equal(fiche.src,'https://i.servimg.com/u/f14/20/37/11/25/'+image);
+    for (const [id,pv,vitesse] of tours) {
+      const naga = acteur(nom, 'naga', pv, vitesse, '-');
+      const bloc = pv === '0' ? '<span><strike>'+naga+'</strike></span>' : naga;
+      replayArchive(sujet, id, titre + allie + contre + bloc, (_, [joueur,pnj]) => {
+        assert.equal(art(joueur),'kli-cti.webp');
+        assert.equal(art(pnj),image);
+        assert.equal(pnj.dataset.fdcPortrait,hud.key(fiche.name));
+        assert.equal(pnj.querySelector('.fdc-head > strong').textContent,nom);
+        assert.equal(pnj.querySelector('.vitalité').textContent,pv);
+        assert.equal(pnj.querySelector('.vitesse').textContent,vitesse);
+        assert.equal(pnj.querySelector('.dégâts').textContent,'-');
+      }, {data:registry,expected:2});
+    }
+  }
+});
+
+test('Naga Primitif • aucun choix hors sujet, sur une variante ou pour un renfort homonyme', () => {
+  const {hud} = preview();
+  const refus = [undefined,undefined];
+  for (const sujet of [6202,6208,62040])
+    verifier(rival + contre + acteur('Naga Primitif','naga','10 000','1056','-'), refus, sujet);
+  for (const classe of ['pnj','invocation','naga invocation','compagnon','familier','bestiaire-nom','humain'])
+    verifier(rival + contre + acteur('Naga Primitif',classe), refus, 6204);
+  for (const nom of ['Naga','Naga Primitif A','Naga Primitif 2','Naga Primitif (invocation)',
+    'Naga Primitif du Nord 1','<a class="mentiontag" href="/u12">Naga Primitif</a>']) {
+    assert.equal(hud.getProfile(nom),undefined,nom);
+    verifier(rival + contre + acteur(nom,'naga'), refus, 6205);
+  }
+  verifier(rival + contre + acteur('Naga Primitif de l’Est','naga'), refus, 6205);
+  verifier(rival + contre + acteur('Naga Primitif du Centre','pnj'), refus);
 });
 
 test('Portraits • les six Kelpis gardent des noms et des fiches distincts', () => {

@@ -221,3 +221,63 @@ test('Anciennes puces • le marqueur entre accolades doit être explicite, visi
     });
   }
 });
+
+const triplet = (name, hp, role = 'abyssal') =>
+  '<strong class="' + role + '">' + name + '</strong> : <strong class="vitalité">' + hp + '</strong><br>' +
+  '<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">50</strong><br>' +
+  '<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">20</strong><br>' +
+  '<span class="bestiaire-champ">Capacités spéciales</span> : ';
+const power = (state, text) => '<li class="capacité_spéciale ' + state + '"><em>' + text + '</em> : effet.</li>';
+const spells = '<ul><strike>' + power('imblocable','A') + power('utilisée','B') + '</strike>' +
+  '<li class="capacité_spéciale imblocable"><em>C</em> : effet.' + decks + '</li>' + power('bloquée','D') + '</ul>';
+const crossedTurn = hp => pvp + triplet('Aube',100) + '/<br>' + triplet('Renfort',0,'invocation') +
+  '/' + vs + '<span><strike>' + triplet('Nuit',hp) + '<br></strike>' + spells +
+  '<em><em><br>' + triplet('Renfort',0,'invocation') + '/[/strike]<br><br>' +
+  triplet('Brume','60 (+5/t)','bestiaire-nom') + '/</em></em></span>';
+
+test('Triplet barré • rattacher seulement la liste sœur au zéro annoté', () => {
+  for (const [topic,id,hp] of [[995,222,'0 (+5/t)'],[996,333,'0 (+5/t)'],[995,334,'0']]) {
+    replayArchive(topic,id,crossedTurn(hp),(post,cards) => {
+      assert.deepEqual(names(cards), ['Aube','Renfort','Nuit','Renfort','Brume']);
+      assert.deepEqual(cards.map(c => !!c.dataset.ko), [false,true,true,true,false]);
+      const boss = cards[2];
+      assert.deepEqual([...boss.querySelectorAll('.fdc-stats strong')].map(n => n.textContent),[hp,'50','20']);
+      assert.deepEqual([...boss.querySelectorAll('li')].map(n => n.dataset.fdcState),['shield','used','shield','blocked']);
+      assert.equal(boss.querySelectorAll('ul > strike > li').length,2);
+      assert.equal(boss.querySelector('dl a').textContent,'Carte');
+      assert.ok(boss.querySelector('.spoiler_content[hidden]'));
+      assert.doesNotMatch(boss.textContent,/Renfort|Brume/);
+      assert.match(post.textContent,/\/\[\/strike\]/);
+      assert.equal(cards[3].dataset.partial,'1');
+      assert.ok(!boss.dataset.partial);
+    },{expected:5});
+  }
+});
+
+test('Triplet barré • refuser le zéro éventuel, la valeur positive ou la liste sans frontière', () => {
+  const turn = crossedTurn('0 (+5/t)');
+  for (const html of ['45 (+5/t)','0 si échec','0 (+5/t) si Aube gagne','0 → 40','<s>0</s>','0 (ralliement)'].map(hp => crossedTurn(hp)).concat([
+    turn.replace('0 (+5/t)</strong>','0 (+5/t)</strong> si échec'),
+    turn.replace('</strike><ul>', '</strike>Note : <ul>'),
+    turn.replace('Aube contre Nuit', 'Récit'),turn.replace('<ul>', '<ul hidden>'),turn.replace('<ul>', '<ul><li>Récit</li>'),
+    turn.replace('<li class=', '<li hidden class='), turn.replace('<em>A</em>', '<em hidden>A</em>'),
+    turn.replace('<em>A</em>', '[code]A[/code]'),turn.replace('<em>A</em>', '<code>A</code>'),
+    turn.replace('0 (+5/t)','<span hidden>0</span>'),
+    turn.replace('0 (+5/t)</strong><br>','0 (+5/t)</strong><br><span hidden>suite</span>'),
+    turn.replace(' : <br></strike>',' : si échec<br></strike>'),
+    turn.replace('D</em> : effet.', 'D</em> : ' + triplet('Autre',5)),
+    '<blockquote>' + turn + '</blockquote>'
+  ])) replayArchive(995,222,html,(_,cards) => assert.ok(!cards.some(c => c.dataset.personnage==='nuit' && c.dataset.ko)));
+});
+
+test('Triplet barré • ne pas ouvrir une nouvelle lecture avant 2024', () => {
+  const turn = crossedTurn('0 (+5/t)').replace('/[/strike]', '/');
+  for (const [date, count] of [['Dim 31 Déc 2023 - 23:59',0],['Lun 1 Jan 2024 - 0:00',5]]) {
+    replayArchive(995,222,(doc,id) => {
+      doc.body.innerHTML = '<table><tbody><tr class="post" id="p' + id + '"><td><table><tbody><tr><td>' +
+        '<span class="postdetails"><img>Sujet <img>' + date + '</span></td></tr>' +
+        '<tr><td><div class="postbody"><div>' + turn + '</div></div></td></tr></tbody></table></td></tr></tbody></table>';
+      return doc.querySelector('.postbody');
+    },null,{expected:count});
+  }
+});
