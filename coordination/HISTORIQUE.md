@@ -114,3 +114,15 @@ En session membre, les 17 tours publics corrigés ont été comparés avec les m
 ## Vérification membre 5.35 par I.D.A. — 27 décembre 2026 à 11 h 12 CET
 
 [Filet final avant FONT face](../signalements/HUD-RESERVE-separation-finale.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : validé sur les trois tours réels. 39 cartes, 87 effets, six bandeaux, neuf spoilers intacts, 124 valeurs (annotation source Exaltée conservée), deux K.O., aucune alerte. La 5.35 est effectivement servie. Les autres dossiers réservés ne sont pas clos : un tour SOC-017 a retrouvé ses 11 cartes mais une puce finale reste native, le second a 11/14 ; double barré 12/14 ; deux Mirages 1/3 chacun. La comparaison native conserve le texte, les valeurs et spoilers. Aucun identifiant réservé publié.
+
+
+## Vérification finale I.D.A. 5.36 — 27 décembre 2026 à 11 h 22 CET
+
+Version [5.36](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745f1319bb4b9b277e7fb80273620de) effectivement servie en session membre. Les huit tours de la 5.35 sont conformes : 84 cartes, 175 effets individuels et deux effets collectifs, 13 K.O., 11 bandeaux, 260 valeurs originales (dont la note Exaltée conservée), 31 spoilers identiques en HTML interne et texte. Aucun avertissement partiel, débordement ou image cassée constaté. Les codes restent intacts.
+
+- [SOC-017](../audits/AUD-017-cycle-1800-v522.md#validation-finale-ida-536--27-décembre-2026-à-11-h-22-cet) : 11/14 cartes respectivement, 13 effets individuels chaque tour, 2/6 K.O., vitesse manuelle K.O conservée. Deux désinvocations sans K.O. ; les deux encadrés collectifs sont visibles et strictement identiques.
+- [Double barré](../signalements/HUD-RESERVE-deux-fiches-barrees.md#validation-finale-ida-536--27-décembre-2026-à-11-h-22-cet) : 14/14 cartes, 30 effets et 3 K.O. ; libellé singulier géré.
+- [Mirages nommés](../audits/HUD-7156-163693.md#validation-finale-ida-536--27-décembre-2026-à-11-h-22-cet) : deux tours à 3/16 et état du double préservé ; signature entière identique et aucune carte dedans.
+- [Séparation finale](../signalements/HUD-RESERVE-separation-finale.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : trois tours de la 5.35 inchangés, 39 cartes/87 effets/six bandeaux, aucune alerte.
+
+Les trois dossiers encore ouverts sur ce lot sont validés ; aucun contenu réservé publié, aucune modification moteur/production par I.D.A.
