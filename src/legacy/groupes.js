@@ -1,8 +1,12 @@
-  function repairGroups(root){
+  function repairGroups(root,dividers){
     const doc=root.ownerDocument;
     const skip=n=>line(n)&&!n.attributes.length||n?.nodeType===3&&!n.data.trim();
     const separators=Array.from(root.querySelectorAll('div.combat-séparation,div.bestiaire-séparation')).filter(n=>active(n)&&!n.closest('li,ul,ol'));
-    if(!separators.length)return;
+    // detectEncounter a déjà vérifié des triplets des deux côtés de ce
+    // séparateur. Ne pas modifier le DIV ni les vitesses manuelles.
+    const centered=!separators.length&&dividers.length===1&&dividers[0];
+    if(!separators.length&&(!centered||!/^---contre---$/i.test(centered.textContent.trim())||
+       !newFormatAllowed(root)||!archiveContext(root)||publishedBefore2024(root)))return;
     // Deux vitesses et l'initiative avant la première fiche : le trait vide
     // est ornemental. La vraie séparation reste soumise au contrôle des camps.
     const [rule,between]=separators;
@@ -49,6 +53,13 @@
       const raw=Array.from(bar.childNodes);
       raw.forEach(collect);source.slice(1).forEach(collect);
       const names=flat.filter(starts);
+      // Sur les Rédempteurs, une seule fiche à zéro et son propre butin
+      // sont rayés ensemble dans le camp suivant.
+      if(centered){
+        const hp=names.length===1&&step(names[0]);
+        if(frame.parentElement!==centered.parentElement||!(centered.compareDocumentPosition(frame)&4)||
+           end!==frame||saved.length||!hp||hp.children.length||hp.textContent.trim()!=='0'||!legacyTriplet(hp,true))continue;
+      }
       if(!names.length||names.length===1&&end===frame&&!saved.length&&
          !flat.some(reward))continue;
       if(names.length>80||unsafe(source)||frame===root||

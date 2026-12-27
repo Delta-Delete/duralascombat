@@ -1,3 +1,34 @@
+  // Le trait souligné ne prouve rien à lui seul. Dans le duel du Vautour,
+  // deux traits identiques encadrent le triplet en vies et son unique effet.
+  function vultureDuel(root,[owner,mirror,counter]){
+    const block=owner.parentElement;
+    if(!is(block,'div')||block.attributes.length||block.parentElement!==root||
+       ![owner,mirror,counter].every(n=>n.parentElement===block&&is(n,'strong.vitalité')&&
+         n.attributes.length===1&&n.classList.length===1&&!n.children.length)||
+       !/^(?:1 vie|2 vies)$/.test(counter.textContent.trim())||!newFormatAllowed(root)||
+       !archiveContext(root)||publishedBefore2024(root))return;
+    const player=legacyTriplet(owner),bird=legacyTriplet(counter),copy=mirror.previousElementSibling;
+    if(!player||!bird||!is(bird.name,'strong.bestiole')||key(bird.name.textContent)!=='vautour géant'||
+       !is(copy,'strong.invocation')||copy.classList.length!==1||!visibleMarker(copy,root)||
+       ![player,bird].every(row=>range(row.name,row.last).every(n=>n.nodeType!==1||visibleMarker(n,root))))return;
+    const title=step(player.name,'previousSibling'),divider=step(bird.name,'previousSibling');
+    const call=step(bird.last),end=step(call);
+    if(![title,divider,end].every(n=>is(n,'div[align="center"]')&&n.attributes.length===1&&
+       !n.children.length&&visibleMarker(n,root))||!/^_{8,}$/.test(divider.textContent.trim())||
+       divider.textContent!==end.textContent)return;
+    const turn=/^(.+) - vautour \/ t[12]$/.exec(key(title.textContent));
+    if(!turn||turn[1]!==key(player.name.textContent)||!is(call,'li.capacité_spéciale.bloquée')||
+       !simpleTitle(call.firstChild)||key(call.firstChild.textContent)!=='appel charognard'||
+       !description(call.firstChild.nextSibling)||displayHidden(call)||!readableChildren(call))return;
+    const heading=step(player.last),rows=range(heading,copy).slice(1,-1).filter(n=>!blank(n)&&!line(n));
+    if(!abilityHeading(heading)||!visibleMarker(heading,root)||!rows.every(n=>is(n,liSelector)&&
+       !displayHidden(n)&&readableChildren(n))||!rows.some(mirageAbility)||unsafe(range(title,end)))return;
+    const value=mirror.textContent.trim(),suffix=mirror.nextSibling;
+    if(value==='0'){
+      if(!copy.children.length||!abilityText(suffix,/^KO$/)||step(suffix)!==divider)return;
+    }else if(copy.children.length||!/^[1-9]\d{0,7}$/.test(value)||step(mirror)!==divider)return;
+    return {mirror,counter,divider,effects:rows.length};
+  }
   // Ne pas modifier le message pendant la recherche des indices. Les marqueurs
   // centrés sont réexaminés après conversion, entre deux cartes reconnues.
   function detectEncounter(root,fiche,preview){
@@ -49,5 +80,7 @@
       completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&4))&&completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&2)));
     const allowed=fiche||expeditionProof(root,heads,separators)||proof||oldDuelProof(root,heads)||heads.length>=2&&captureProof(root)||legacyEncounter||
       centeredArchive||heads.length>=2&&centeredHunt(root);
-    return allowed?{gallery,dividers:centeredArchive?separators:[]}:null;
+    if(allowed)return {gallery,dividers:centeredArchive?separators:[]};
+    const vulture=heads.length===3&&candidates.length===3&&vultureDuel(root,heads);
+    return vulture?{gallery,dividers:[],vulture}:null;
   }

@@ -14,7 +14,7 @@
       if(fiche)titresFiche(root);
       return 0;
     }
-    const count=enhance(root,{showLegend:!encounter.gallery,fiche,legacyPartial});
+    const count=enhance(root,{showLegend:!encounter.gallery,fiche,legacyPartial},encounter);
     if(!count&&!refused.has(root))restore(root);
     if(count&&encounter.dividers.length)decorateCenteredDividers(root,encounter.dividers);
     if(fiche)titresFiche(root);

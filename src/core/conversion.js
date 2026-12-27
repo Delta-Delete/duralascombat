@@ -1,4 +1,4 @@
-  function enhance(root,{showLegend=false,fiche=false,legacyPartial=false}={}){
+  function enhance(root,{showLegend=false,fiche=false,legacyPartial=false}={},{dividers=[],vulture}={}){
     if(!root||root.closest?.(excluded))return 0;
     const done=ownedCards(root);
     if(done.length)return done.length;
@@ -8,7 +8,7 @@
       // et les récompenses. Ne jamais transformer le contenu de l’attribut en HTML.
       if(Array.from(root.querySelectorAll('li[class]')).some(li=>active(li.parentElement)&&
          /(?:<|&lt;)(?:em|strong|span|br|div)\b/i.test(li.getAttribute('class'))))return reject(root);
-      if(!repairDuels(root)||repairLists(root)===false||repairGroups(root)===false)return reject(root);
+      if(!repairDuels(root)||repairLists(root)===false||repairGroups(root,fiche?[]:dividers)===false)return reject(root);
       repairQuests(root);
       for(const list of root.querySelectorAll('ul,ol')){
         if(!active(list)||!is(step(list,'previousSibling'),header)||!/^capacités? spéciales?$/.test(trim(step(list,'previousSibling').textContent)))continue;
@@ -27,7 +27,7 @@
         for(const sep of rules)if(!active(sep)&&freeDuel(root,sep)===false)return reject(root);
       }
       const hunt=centeredHunt(root);
-      const count=render(root,hunt,fiche,legacyPartial);
+      const count=render(root,hunt,fiche,legacyPartial,vulture);
       if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root);
       if((!fiche&&count&&incomplete(root)&&!partialArchives.has(root))||(rules.some(n=>!ornaments.has(n))&&!partialArchives.has(root)))return reject(root);
       const cards=ownedCards(root);

@@ -41,7 +41,7 @@
        !visibleMarker(speed,root)||!line(speed.nextSibling))return;
     return speed;
   }
-  function directNamedMirage(card){
+  function directNamedMirage(card,vulture){
     const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
        !line(name.previousSibling)||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(hp,vital)||hp.attributes.length!==1||hp.children.length||
@@ -62,6 +62,16 @@
     if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&zero&&line(suffix.nextSibling)){end=suffix;out=true;}
     if(!line(end.nextSibling)||loss&&zero&&!out&&!crossed)return false;
     const li=step(end);
+    // Ce double n'a pas de capacité propre. Les deux combattants et les
+    // bornes ont été contrôlés avant le déplacement des nœuds de la fiche.
+    if(vulture?.mirror===hp&&vulture.divider===li){
+      const rival=step(li),nodes=range(name,end);
+      if(!originals.has(rival)||effect(rival)||!rival.querySelector('[data-fdc-gauge="vies"]')||!nodes.length||unsafe(nodes))return false;
+      const copy=build({name,healthOnly:true,auxiliary:true,noPortrait:true,out:out||crossed,
+        health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,none:true});
+      originals.get(copy).mirageEnd=li;
+      return true;
+    }
     if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
     const sep=step(li),next=step(sep),root=card.closest('.postbody');
     // Le séparateur du forum peut être centré. N'en faire une frontière
@@ -124,10 +134,10 @@
     build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed||hp.textContent.trim()==='0',health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:crossed?[n,bar]:[],nodes,none:!rows,label,rows});
     return true;
   }
-  function readProtections(card){
+  function readProtections(card,vulture){
     if(!originals.has(card)||card.closest('[hidden],[inert],li,ul,ol,s,del,strike'))return;
     if(card.dataset.personnage==='gealbhan'&&hasMirage(card)&&sandMirror(card))return;
-    if(directNamedMirage(card)||partyMirage(card))return;
+    if(directNamedMirage(card,vulture)||partyMirage(card))return;
     if(archiveMirage(card)||explorerMirage(card))return;
     const rows=[];
     let name=step(card);

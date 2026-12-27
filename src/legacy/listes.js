@@ -1,3 +1,69 @@
+  // La classe en deux mots est commune aux effets et aux récompenses.
+  // Chaque Butin, sauf le dernier, enferme aussi le triplet du loup suivant.
+  // Valider toute la chaîne avant de toucher à la moindre puce.
+  function repairPackLists(root){
+    const first=root.querySelector('li.capacité.spéciale');
+    if(!first||publishedBefore2024(root)||!newFormatAllowed(first)||!archiveContext(root))return;
+    const frame=first.parentElement,owner=step(first,'previousSibling');
+    if(!is(frame,'div')||frame.parentElement!==root||frame.attributes.length||
+       !is(owner,'li.capacité_spéciale')||owner.attributes.length!==1||owner.className!=='capacité_spéciale'||
+       unsafe([owner])||owner.querySelector(untouched+','+strike)||
+       displayHidden(owner)||rawOpening.test(frame.textContent))return;
+    const title=frame.querySelector('.titre'),sep=owner.querySelector('div.bestiaire-séparation');
+    if(!visibleMarker(title,root)||frame.querySelectorAll('.titre').length!==1||title.parentElement!==frame||!/\bcontre alpha t\d+$/.test(key(title.textContent))||
+       !sep||sep.parentElement!==owner||sep.children.length||sep.attributes.length!==1||
+       !versus(sep.textContent)||frame.querySelectorAll('.bestiaire-séparation').length!==1)return;
+    const label=step(sep),speed=step(label),alpha=step(speed);
+    if(!is(label,'em')||label.attributes.length||label.children.length||key(label.textContent)!=="vitesse de l'équipe"||
+       !is(speed,'strong.vitesse')||speed.attributes.length!==1||speed.children.length||
+       integer(speed.textContent)===null||!is(alpha,'strong.thérianthrope')||key(alpha.textContent)!=='alpha')return;
+    const names=new Set(),effects=[],loot=[];
+    function fighter(name){
+      if(!is(name,'strong.thérianthrope')||names.has(key(name.textContent)))return false;
+      const triplet=legacyTriplet(step(name));
+      if(triplet?.name!==name||!is(triplet.last,'strong.dégâts')||step(triplet.last))return false;
+      for(const node of range(name,name.parentNode.lastChild)){
+        if(neutralBreak(node)||node.nodeType===3&&/^\s*:\s*$/.test(node.data))continue;
+        if(!is(node,'strong,span.bestiaire-champ')||node.children.length||node.attributes.length!==1||
+           node!==name&&!is(node,'span.bestiaire-champ')&&integer(node.textContent)===null)return false;
+      }
+      names.add(key(name.textContent));
+      return true;
+    }
+    if(!fighter(alpha))return;
+    let item=first;
+    // Alpha et Bêta ont quatre effets, le meneur et chacun des six loups en ont un.
+    for(let index=0;index<9;index++){
+      const count=index<2?4:1;
+      for(let i=0;i<=count;i++){
+        if(!is(item,'li')||item.className!=='capacité spéciale'||item.attributes.length!==1||
+           !visibleMarker(item,root)||unsafe([item]))return;
+        const [heading,text,...rest]=item.childNodes;
+        if(!is(heading,'em')||heading.attributes.length||heading.children.length||!heading.textContent.trim()||
+           text?.nodeType!==3||!/^\s*:\s*\S/.test(text.data))return;
+        const isLoot=trim(heading.textContent)==='butin';
+        if(isLoot!==(i===count))return;
+        if(!isLoot){
+          if(rest.length!==1||!line(rest[0])||!neutralBreak(rest[0])||/\bbutin\s*:/i.test(text.data))return;
+          effects.push(item);
+        }else if(index<8){
+          if(!neutralBreak(rest[0])||!neutralBreak(rest[1])||!fighter(rest[2]))return;
+          loot.push(item);
+        }else if(rest.length)return;
+        item=item.nextSibling;
+        while(neutralBreak(item))item=item.nextSibling;
+      }
+    }
+    if(item)return;
+    rememberChildren(root,frame,...loot);
+    for(const li of loot)li.after(...Array.from(li.childNodes).slice(2));
+    for(const li of effects){
+      saveRepair(root,()=>{li.className='capacité spéciale';li.removeAttribute('data-fdc-legacy-state')});
+      li.className='capacité_spéciale';
+      if(legacyStateFlags(li.textContent).unknown)li.dataset.fdcLegacyState='unknown';
+    }
+  }
+
   function repairLists(root){
     const protectedBlock='[hidden],[inert],blockquote,q,.spoiler,.spoiler_content,.quote,.signature_div,.post-signature,.notice,code,pre,.titre,.titre2,.titrerace,.bestiaire-fiche,.bestiaire-séparation';
     const skipBreak=n=>line(n)&&!n.attributes.length;

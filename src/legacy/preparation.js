@@ -18,6 +18,7 @@
       repairWrittenStats(root);
       repairCaptureTail(root);
     }
+    repairPackLists(root);
     repairAbilityTokens(root);
     if(targeted){
       repairFieldNames(root);

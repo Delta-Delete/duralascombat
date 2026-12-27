@@ -33,7 +33,11 @@
         if(f.wrapper)saved.push([f.wrapper,[f.crossed]]);
         f.crossed.replaceChildren(...children);
         v.append(f.crossed);
-        if(auraType){const note=doc.createElement('span');note.className='fdc-note fdc-caption';note.textContent=' '+auraType[0][0].toUpperCase()+auraType[0].slice(1).toLowerCase();v.append(note);wrap.dataset.annotated='1';}
+        if(auraType){
+          const note=doc.createElement('span');note.className='fdc-note fdc-caption';
+          note.append(' '+auraType[0][0].toUpperCase()+auraType[0].slice(1).toLowerCase(),...f.after);
+          v.append(note);wrap.dataset.annotated='1';
+        }
       }else if(rich){
         const inner=doc.createElement('span');
         inner.className='fdc-reading';

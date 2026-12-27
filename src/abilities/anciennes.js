@@ -8,6 +8,56 @@
     return is(n,'strong[class],span.bestiaire-nom')&&!stat(n)&&!n.children.length&&
       !!n.textContent.trim()&&!displayHidden(n)&&stat(step(n))==='vitalité';
   }
+  // Sur deux formats sans puces, la fiche suivante doit être complète.
+  // La cible et les lignes du combattant suivant restent hors de l'effet.
+  function isolatedItalicPowers(root,head,label,fields){
+    const first=step(label),name=head.name;
+    if(!is(first,'i')||first.attributes.length||!line(label.previousSibling)||!abilityText(label.nextSibling,/^:$/)||
+       !combatDetail(label)||!visibleMarker(first,root)||publishedBefore2024(root)||label.closest('li,ul,ol')||
+       name.parentElement!==label.parentElement||name.children.length||name.attributes.length!==1||
+       fields.length!==2||fields[0].kind!=='vitesse'||fields[1].kind!=='dégâts'||
+       legacyTriplet(step(name),true)?.last!==fields[1].val)return;
+    function nextActor(after){
+      if(!line(after.nextSibling))return;
+      const actor=step(after),row=legacyTriplet(step(actor));
+      if(row&&row.name===actor&&!actor.children.length&&actor.attributes.length===1&&
+         range(actor,row.last).every(n=>n.nodeType!==1||visibleMarker(n,root)))return actor;
+    }
+    // Charge est publiée sans deux-points. La barre éventuelle concerne
+    // le combattant, elle ne donne aucun état à sa capacité.
+    if(is(name,'strong.bestiaire-nom')&&key(name.textContent)==='phacochère'){
+      const desc=first.nextSibling,bar=head.crossed,after=bar?bar.parentElement:desc;
+      if(label.nextSibling.nextSibling!==first||first.children.length||key(first.textContent)!=='charge'||
+         desc?.nodeType!==3||rawProtected?.has(desc))return;
+      const sentence=/^ +La première attaque inflige \d{1,8} de dégâts\.([\s\S]*)$/i.exec(desc.data);
+      if(!sentence)return;
+      // Un « Butin : … » sur la même ligne n'est pas le titre de la capacité.
+      if(sentence[1].trim()||desc.nextSibling&&!line(desc.nextSibling))
+        return {none:true,last:fields[1].val,partial:true};
+      if(bar&&bar.lastChild!==desc||!is(nextActor(after),'strong.bestiaire-nom'))return;
+      return {label,last:desc,rows:[{parts:[first,desc],unknown:true}]};
+    }
+    // Le Seigneur de guerre donne un ordre de ciblage après ses deux
+    // effets. Vérifier la cible déjà lue et le renfort annoncé juste après.
+    if(!is(name,'strong.humain')||key(name.textContent)!=="seigneur de guerre swen'jah"||head.crossed||
+       !line(first.previousSibling)||!line(first.nextSibling)||
+       !abilityText(first.firstChild,/^[-–—]\s+Ralliement Swen['’]gah\s*:\s*\S/iu)||
+       !abilityText(first.querySelector('br')?.nextSibling,/^[-–—]\s+Pluie de flèches\s*:\s*\S/iu))return;
+    const target=first.nextSibling.nextSibling,frame=name.parentElement;
+    if(!abilityText(target,/^Cible [\p{L} ’'-]{1,60}$/iu)||rawProtected?.has(target))return;
+    const foe=key(target.data.trim().slice(6)),reinforcement=nextActor(target);
+    if(!is(reinforcement,'strong.humain')||!/^pillard swen'jah \d+ \(ralliement\)$/.test(key(reinforcement.textContent))||
+       !Array.from(frame.children).some(n=>is(n,'[data-fdc]')&&originals.has(n)&&n.dataset.personnage===foe))return;
+    const result=archiveExplicitRows(label,first,trim(label.textContent),false,target);
+    if(result?.last!==first||result.list?.children.length!==2)return;
+    // Vérifier la ligne entière, même si une balise sépare le titre ajouté
+    // de sa ponctuation. Seul le triplet du renfort comporte des deux-points.
+    const [rally,arrows]=result.list.children;
+    const stats=/\(vie\s*:\s*\d{1,8}\s*;\s*dégâts\s*:\s*\d{1,8}\s*;\s*vitesse\s*:\s*\d{1,8}\)/i;
+    const single=text=>/^[^:]+:[^:]+$/.test(text)&&!/\s[-–—]\s/.test(text.trim());
+    if(single(rally.textContent.replace(stats,''))&&single(arrows.textContent))return result;
+  }
+
   // Dans ces tours, les rubriques en italique finissent sur trois tirets
   // isolés, juste avant le combattant suivant. Le bloc barré se termine
   // avant les tirets. Son état de combat ne donne aucun état à sa capacité.
