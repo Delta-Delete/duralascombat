@@ -69,7 +69,12 @@ select{max-width:100%;width:100%;background:#272523;padding-block:9px;text-overf
 .frame::before{top:5px;left:5px;border-width:1px 0 0 1px}
 .frame::after{bottom:5px;right:5px;border-width:0 1px 1px 0}
 .empty{text-align:center;padding:35px 20px;font:italic 17px/1.5 var(--serif);color:var(--gold)}
-.feedback{margin:0 auto 12px;font-size:13px;color:#f5d6a0;background:#30261c;border-left:2px solid #be904b;padding:9px 13px;overflow-wrap:anywhere}
+.diagnostic{margin:0 auto 10px;max-width:962px;font-size:13px;overflow-wrap:anywhere}
+.diagnostic p{margin:3px 0 0;color:#d0c8b9}
+.diagnostic strong{font-weight:600;color:#b9d8bd}
+.diagnostic strong::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 2px 0;border-radius:50%;background:currentColor}
+.diagnostic.review strong{color:var(--gold)}
+.feedback{margin:0 auto 12px;max-width:962px;font-size:13px;color:#f5d6a0;background:#30261c;border-left:2px solid #be904b;padding:9px 13px;overflow-wrap:anywhere}
 .feedback p{margin:0}
 .feedback p+p{margin-top:5px}
 .feedback button{margin:5px 0 1px;padding:5px 9px}
@@ -172,7 +177,7 @@ header nav{max-width:100%}
 }
 @media(forced-colors:active){#paint{display:none}.code.ready #source{color:CanvasText}}
 </style>
-<script defer src="./demarrage.js?v=5.40"></script>
+<script defer src="./demarrage.js?v=5.45"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -212,6 +217,7 @@ header nav{max-width:100%}
       <div class="tabs" role="group" aria-label="Largeur"><button id="wide" aria-pressed="true"><svg aria-hidden="true"><use href="#monitor"/></svg>Large</button><button id="small" aria-pressed="false"><svg aria-hidden="true"><use href="#phone"/></svg>Mobile</button></div>
     </div>
   </div>
+  <div class="diagnostic" id="diagnostic" role="status" aria-atomic="true" hidden></div>
   <div class="feedback" id="feedback" role="status" hidden></div>
   <div class="frame" id="frame"><div class="empty">Chargement du HUD…</div></div>
   <details id="details" hidden>

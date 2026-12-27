@@ -34,12 +34,15 @@ async function session() {
 
 test('Aperçu • seul le HUD du sujet prend les fichiers locaux, avec la bonne révision', async () => {
   const { request, logs } = await session();
-  for (const path of ['config.json', 'hud.js' + v, 'hud.css' + v, 'data/portraits.json' + v, 'assets/vahresh.svg?v=decor']) {
+  for (const path of ['config.json', 'hud.js' + v, 'moteur.js' + v, 'hud.css' + v, 'data/portraits.json' + v, 'assets/vahresh.svg?v=decor']) {
     await request(path, { url: topic + '?suivi=oui' });
   }
-  assert.equal(logs.length, 5);
+  assert.equal(logs.length, 6);
   assert.ok(logs.every(entry => entry.startsWith(config.revision) && !entry.includes('?')));
+  assert.equal(await request('moteur.js?v=ancien'), 'refus');
   assert.equal(await request('hud.js?v=ancien'), 'refus');
+  assert.equal(logs.length, 8);
+  assert.ok(logs.slice(6).every(entry => entry.startsWith('Révision inattendue')));
 });
 
 test('Aperçu • aucune substitution sur les autres pages, sous-cadres, portraits et écritures', async () => {

@@ -14,28 +14,36 @@
       // Le préfiltre de page décide du chargement. Ici, écarter seulement
       // les messages sans aucun indice, en gardant les couleurs et les K.O.
       if(!options.fiche&&!rules&&!root.querySelector('[data-fdc],.vitalité,strong[class],font[color],u,.titre,.titrerace,.combat-séparation,.bestiaire-séparation,.convergence > h1'))return 0;
-      return withForumContext(root,()=>withRawProtection(root,()=>{
-        const count=readPost(root,options);
-        if(count&&!options.fiche&&keepNativeArchive(root))return reject(root);
-        return count;
-      }));
+      return beforeReading(root,options,readVisiblePost);
     });
+  }
+  function readVisiblePost(root,options){
+    return withForumContext(root,()=>withRawProtection(root,()=>{
+      const count=readPost(root,options);
+      if(count&&!options.fiche&&keepNativeArchive(root))return reject(root,'earlyArchive');
+      return count;
+    }));
   }
   function readPost(root,options){
     const {fiche}=options;
     const count=enhancePostEstablished(root,options);
     if(count||fiche||!root.matches('.postbody')||root.closest(excluded))return count;
     if(repairs.has(root))restore(root);
-    const vessels=scopedVessels(root);if(vessels)return vessels;
-    if(archiveHas(root,'valeursAnciennes')){const early=historicValues(root);if(early)return early}
+    const vessels=scopedVessels(root);if(vessels)return readerResult(root,vessels,'Vaisseaux');
+    if(archiveHas(root,'valeursAnciennes')){const early=historicValues(root);if(early)return readerResult(root,early,'Valeurs anciennes')}
     if(archiveHas(root,'taillesAnciennes'))openTypeSpans(root);
     const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
-    if(archived)return archived;
+    if(archived)return readerResult(root,archived,'Archive en couleurs');
     if(repairs.has(root))restore(root);
-    const managed=readSelfManaged(root);if(managed)return managed;
+    const managed=readSelfManaged(root);if(managed)return readerResult(root,managed,'Combat autogéré');
     const captains=readCaptains(root);
-    if(captains)return captains;
-    return readCapturePair(root)||readCaptureGauges(root)||captureWithColorLabels(root)||
-      repairFieldNames(root,true)||readRitournellePlayers(root)||scopedArchive(root);
+    if(captains)return readerResult(root,captains,'Duel de capitaines');
+    return readerResult(root,readCapturePair(root),'Capture en duo')||
+      readerResult(root,readCaptureGauges(root),'Capture avec jauges')||
+      readerResult(root,captureWithColorLabels(root),'Capture en couleurs')||
+      readerResult(root,repairFieldNames(root,true),'Duel avec libellés anciens')||
+      readerResult(root,readRitournellePlayers(root),'Ritournelle')||
+      readerResult(root,scopedArchive(root),'Archive ciblée')||
+      readerResult(root,readStructuredTurns(root),'Duel ou apprivoisement');
   }
 

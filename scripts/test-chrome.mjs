@@ -23,7 +23,7 @@ try {
 const folder = mkdtempSync(join(tmpdir(), 'duralas-hud-'));
 try {
   const page = join(folder, 'controle.html');
-  for (const file of ['hud.js', 'hud.css']) {
+  for (const file of ['moteur.js', 'hud.css']) {
     copyFileSync(new URL('../' + file, import.meta.url), join(folder, file));
   }
   // Aucun accès à Dùralas, aucun portrait distant, aucun profil utilisateur.
@@ -31,7 +31,7 @@ try {
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; font-src data:; img-src data:">
     <style>.postbody .humain { color: rgb(135,101,43) } .limite-masquee { opacity:0 }</style>
     <link rel="stylesheet" href="hud.css">
-    <script data-simulateur src="hud.js"></script>
+    <script data-simulateur src="moteur.js"></script>
     <body><script src="mesure.js"></script></body>`;
   const test = `${controlesDOM.toString()}
     try {

@@ -283,7 +283,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
   }
   const folder = mkdtempSync(join(tmpdir(), 'duralas-visibilite-'));
   try {
-    for (const file of ['hud.js', 'hud.css']) copyFileSync(new URL('../../' + file, import.meta.url), join(folder, file));
+    for (const file of ['moteur.js', 'hud.css']) copyFileSync(new URL('../../' + file, import.meta.url), join(folder, file));
     const page = join(folder, 'controle.html');
     writeFileSync(page, `<!doctype html><meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; font-src data:; img-src data:">
@@ -299,7 +299,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
         .capacité_spéciale.non_réalisable,.capacité_spéciale.utilisée,.combat-vaincu{text-decoration:line-through}
         .combat-vaincu span:first-child,.combat-vaincu strong:first-child{text-decoration:none}
       </style>
-      <link rel="stylesheet" href="hud.css"><script data-simulateur src="hud.js"></script>
+      <link rel="stylesheet" href="hud.css"><script data-simulateur src="moteur.js"></script>
       <body><script src="mesure.js"></script></body>`);
     writeFileSync(join(folder, 'mesure.js'), `${scenarios.toString()}
       try {

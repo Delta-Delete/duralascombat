@@ -32,7 +32,7 @@
           const url=new URL(path+version,base).href;
           if(style){node.rel='stylesheet';node.href=url}
           else{
-            if(path==='hud.js')node.setAttribute('data-simulateur','');
+            if(path==='moteur.js')node.setAttribute('data-simulateur','');
             node.src=url;
           }
           signal.addEventListener('abort',fail,{once:true});
@@ -44,11 +44,11 @@
         });
       }
       const [engine,reader,ui,data]=await Promise.all([
-        resource('hud.js'),resource('simulateur/lecture.js'),resource('simulateur/simulateur.js'),
+        resource('moteur.js'),resource('simulateur/lecture.js'),resource('simulateur/simulateur.js'),
         json('data/portraits.json'+version,signal),resource('hud.css')
       ]);
       const hud=engine.duralasPreview(data,base.href,cfg.revision);
-      if(signal.aborted||typeof reader.lecture?.lire!=='function'||typeof hud.isReserved!=='function'||typeof hud.isHidden!=='function'||typeof hud.isAbilityClass!=='function')throw Error();
+      if(signal.aborted||typeof reader.lecture?.lire!=='function'||typeof hud.diagnose!=='function'||typeof hud.isReserved!=='function'||typeof hud.isHidden!=='function'||typeof hud.isAbilityClass!=='function')throw Error();
       document.getElementById('version').textContent='Dùralas · V'+cfg.revision;
       for(const control of controls)control.disabled=false;
       ui.demarrer(hud,data,reader.lecture);

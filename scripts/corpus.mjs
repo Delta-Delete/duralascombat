@@ -20,7 +20,7 @@ if (!batch) throw Error('Manifeste inconnu ou altéré');
 const rows = JSON.parse(manifest.toString('utf8')).messages;
 const registry = verified('registre-portraits.json', 'a23c1002741f165f2d00e1268aaeb71ce89d984f0bda31bce712ca1d945470b6');
 const nav = verified('navigation.json', batch.navigation);
-const bundle = () => sha(readFileSync(new URL('../hud.js', import.meta.url)));
+const bundle = () => sha(readFileSync(new URL('../moteur.js', import.meta.url)));
 const engine = bundle();
 if (rows.length !== batch.size || new Set(rows.map(r => r.postid)).size !== batch.size || rows.filter(r => r.fiche).length !== batch.fiches)
   throw Error('Corpus incomplet');

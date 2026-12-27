@@ -15,9 +15,16 @@ const sample = (a, b) => new Map([[entry,a], ...(b === undefined ? [] : [[part,b
 test('Assemblage • fichier réellement distribué et correspondance de chaque ligne', () => {
   const input = sources(fileURLToPath(new URL('../../src', import.meta.url)));
   const { code, origins, included } = assemble(input);
-  const bytes = readFileSync(new URL('../../hud.js', import.meta.url));
-  assert.ok(bytes.equals(Buffer.from(code)), 'Revoir le diff et reconstruire hud.js');
-  assert.equal(included.size, input.size);
+  const bytes = readFileSync(new URL('../../moteur.js', import.meta.url));
+  assert.ok(bytes.equals(Buffer.from(code)), 'Revoir le diff et reconstruire moteur.js');
+  const filter = assemble(input,'core/filtre.js');
+  assert.equal(readFileSync(new URL('../../hud.js', import.meta.url),'utf8'),filter.code);
+  assert.ok(Buffer.byteLength(filter.code)<20000);
+  assert.ok(!filter.included.has('core/moteur.js'));
+  for(const name of ['detection/activation.js','detection/candidat.js','detection/exclusions.js']){
+    assert.ok(filter.included.has(name) && included.has(name), name);
+  }
+  assert.equal(new Set([...included,...filter.included]).size,input.size);
   const lines = code.slice(0,-1).split('\n');
   const originals = new Map([...input].map(([name, text]) => [name, text.split('\n')]));
   assert.equal(lines.length, origins.length);
@@ -66,11 +73,11 @@ for (const [label, files, pattern] of [
   ['source inutilisée', sample('agir();\n', 'lire();\n'), /non assemblées/],
   ['source vide', sample(directive, '\n'), /retour LF/],
   ['fins de ligne incohérentes', sample('agir();\r\n'), /retour LF/],
-  ['chemin sortant', sample('// @include ../hud.js\n'), /introuvable/],
+  ['chemin sortant', sample('// @include ../moteur.js\n'), /introuvable/],
   ['inclusion répétée', sample(directive.repeat(2), 'lire();\n'), /répétée/],
   ['référence circulaire', sample(directive, '// @include core/pilote.js\n'), /circulaire/],
   ['source non autonome', sample(directive, 'if (true) {\n'), /stats\/lecture.js/],
-  ['conflit de déclarations', sample('const a=0;\n'+directive, 'const a=1;\n'), /hud.js/],
+  ['conflit de déclarations', sample('const a=0;\n'+directive, 'const a=1;\n'), /moteur.js/],
   ['fonction remplacée en silence', sample('function ko(){}\n'+directive, 'function ko(){}\n'),
     /ko.*core\/pilote.js L1.*stats\/lecture.js L1/]
 ]) test('Assemblage • rejet • ' + label, () => assert.throws(() => assemble(files), pattern));
@@ -85,7 +92,8 @@ test('Assemblage • vérification sans écriture et conservation du dernier ré
   t.after(() => rmSync(root, {recursive:true, force:true}));
   mkdirSync(join(root, 'src/core'), {recursive:true});
   const source = join(root, 'src', entry);
-  const output = join(root, 'hud.js');
+  writeFileSync(join(root, 'src/core/filtre.js'), 'console.log(1);\n');
+  const output = join(root, 'moteur.js');
   const valid = 'function agir(){} agir();\n';
   writeFileSync(source, valid);
   writeFileSync(output, 'ancien();\n');

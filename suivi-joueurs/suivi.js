@@ -169,7 +169,7 @@
   // interpréteur local qui donnerait un état différent à une capacité.
   async function script(name,signal){
     const node=document.createElement('script');
-    if(name==='hud.js')node.setAttribute('data-simulateur','');
+    if(name==='moteur.js')node.setAttribute('data-simulateur','');
     node.src=new URL(name+'?v='+registry.revision,site).href;
     let timer,cancel;
     try{
@@ -190,7 +190,7 @@
   }
 
   async function loadReader(signal){
-    const [driver]=await Promise.all([script('hud.js',signal),script('sources-fiches.js',signal)]);
+    const [driver]=await Promise.all([script('moteur.js',signal),script('sources-fiches.js',signal)]);
     const api=window.DuralasSources;
     if(typeof api?.playerReport!=='function'||typeof api.readPage!=='function')throw Error();
     api.useHUD(driver.duralasPreview({version:1,portraits:[]},site.href,registry.revision));

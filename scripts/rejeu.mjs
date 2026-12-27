@@ -13,7 +13,7 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 const base = 'https://delta-delete.github.io/duralascombat/';
 const config = JSON.parse(read('config.json'));
 const css = read('hud.css');
-const source = read('hud.js');
+const source = read('moteur.js');
 const load = new Function('document', 'location', 'window', 'DOMParser', 'fetch', source);
 const clean = text => String(text || '').replace(/\s+/gu, ' ').trim();
 

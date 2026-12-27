@@ -57,7 +57,8 @@ test('Portée • consultation sans écriture et conservation du dernier moteur 
   t.after(() => rmSync(root, {recursive:true, force:true}));
   for (const dir of ['core','legacy']) mkdirSync(join(root, 'src', dir), {recursive:true});
   for (const [name,text] of fixture('console.log(local);')) writeFileSync(join(root, 'src', name), text);
-  const output = join(root, 'hud.js');
+  writeFileSync(join(root, 'src/core/filtre.js'), 'console.log(1);\n');
+  const output = join(root, 'moteur.js');
   writeFileSync(output, 'ancien();\n');
   assert.equal(build(root, ['--uses', 'src/' + reader]), 'src/core/pilote.js • local');
   assert.match(build(root, ['--uses', pilot]), /aucune dépendance/);
@@ -77,7 +78,7 @@ test('Portée • titres, PV et archives lisent leurs règles communes hors du p
   const { imports } = assemble(sources(fileURLToPath(new URL('../../src', import.meta.url))));
   const candidate = 'detection/candidat.js';
   for (const name of [candidate, 'legacy/couleurs.js', 'legacy/captures.js']) {
-    assert.ok(imports.get(name).get('legacy/reperes.js')?.has('archiveMarkers'), name);
+    assert.ok(imports.get(name).get('detection/reperes.js')?.has('archiveMarkers'), name);
   }
   for (const name of ['stats/statut.js','render/titres.js']) {
     assert.ok(imports.get(name).get('core/libelles.js')?.has('outsideCombat'), name);
@@ -124,10 +125,11 @@ test('Portée • inspecter les dépendances dans les deux sens sans reconstruir
     mkdirSync(join(root, 'src', file.split('/')[0]), {recursive:true});
     writeFileSync(join(root, 'src', file), text);
   }
-  const output = join(root, 'hud.js');
+  writeFileSync(join(root, 'src/core/filtre.js'), 'console.log(1);\n');
+  const output = join(root, 'moteur.js');
   writeFileSync(output, 'précédent');
   assert.deepEqual(JSON.parse(build(root, ['--source','--graphe'])), {
-    [pilot]: {}, [reader]: {[pilot]: ['local']}
+    'core/filtre.js': {}, [pilot]: {}, [reader]: {[pilot]: ['local']}
   });
   assert.equal(build(root, ['--source','--used-by', 'src/' + pilot]), 'src/' + reader + ' • local');
   assert.match(build(root, ['--source','--used-by',reader]), /aucune dépendance/);
@@ -136,4 +138,18 @@ test('Portée • inspecter les dépendances dans les deux sens sans reconstruir
   writeFileSync(join(root, 'src', pilot), fixture('').get(pilot).replace('})();','console.log(total);\n})();'));
   assert.throws(() => build(root, []), /Dépendance circulaire/);
   assert.equal(readFileSync(output,'utf8'), 'précédent');
+});
+
+test('Formats • les lecteurs réutilisables restent indépendants des adresses ciblées', () => {
+  const { imports, included } = assemble(sources(fileURLToPath(new URL('../../src', import.meta.url))));
+  const common = [...included].filter(name => name.startsWith('formats/'));
+  assert.ok(common.includes('formats/tournoi.js'));
+  for (const name of [...common,'detection/autonomie.js','detection/libelles.js','detection/triplets.js',
+    'abilities/limites-texte.js','abilities/listes-libres.js',
+    'abilities/effets-explicites.js','abilities/texte-brut.js','abilities/bonus-replies.js']) {
+    assert.ok(included.has(name));
+    for (const dependency of imports.get(name)?.keys() ?? []) {
+      assert.ok(!['legacy/adresses.js','legacy/ciblage.js'].includes(dependency),name+' → '+dependency);
+    }
+  }
 });

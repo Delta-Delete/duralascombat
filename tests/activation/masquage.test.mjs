@@ -20,7 +20,7 @@ function replay(html, expected = []) {
 
 // Le lecteur de l'éditeur s'exécute sans préfiltre. Vérifier également l'entrée
 // du moteur utilisée par le lanceur du forum en l'absence de tout autre combat.
-const load = new Function('window', 'document', 'location', 'fetch', read('hud.js'));
+const load = new Function('window', 'document', 'location', 'fetch', read('moteur.js'));
 async function launch(body, expected, requests) {
   const {document} = parseHTML('<html><head></head><body><div class="postbody"><div>' + body + '</div></div></body></html>');
   const script = document.createElement('script');

@@ -22,7 +22,7 @@ Dans **Panneau d’administration → Modules → HTML & Javascript → Gestion 
 - Copier le JavaScript brut de l’outil d’installation. Le fichier `forumactif.js` contient ce même code pour l’adresse par défaut. L’installer une seule fois, sans balises HTML et sans ajouter de CSS. Éviter de garder un ancien pilote actif en parallèle.
 - Valider, puis comparer le [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan#159929) et [le même duel sans HUD](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan?hud=off#159929). Sans installation sur le forum, les deux adresses gardent le rendu habituel.
 
-Le lanceur intégré au forum consulte la configuration avant de charger le moteur. En mode essai, le lien permet aux lecteurs déjà autorisés de prévisualiser le HUD. Ce paramètre ne protège aucune donnée privée. Pour restreindre strictement le test au staff, utiliser les autorisations du forum et prévoir de les élargir plus tard.
+Le lanceur V2.6 reste inchangé. Il consulte la configuration et charge le filtre `hud.js` si le sujet est autorisé. Le filtre vérifie la page et charge `moteur.js` uniquement en présence d’indices. Ces deux scripts doivent être servis sous la même racine et avec la même révision. Pour un aperçu personnalisé utilisant `data-simulateur`, charger directement `moteur.js`. Actualiser les outils déjà ouverts après la mise à jour. En mode essai, le lien permet aux lecteurs déjà autorisés de prévisualiser le HUD. Ce paramètre ne protège aucune donnée privée. Pour restreindre strictement le test au staff, utiliser les autorisations du forum et prévoir de les élargir plus tard.
 
 ## Travail du staff
 
@@ -50,7 +50,7 @@ npm run apercu:forum
 
 La commande ouvre le duel d’Holith dans un profil temporaire distinct. Se connecter directement sur Dùralas et rouvrir le duel **dans le même onglet**. Le forum reste en ligne. Les actions habituelles comme poster une réponse auraient leur effet réel. Une consultation suffit.
 
-Le [script de test](../scripts/apercu-forum.mjs) laisse le lanceur du forum en place. Dans cet onglet seulement, il sert la configuration du clone, le moteur, la feuille de style, le registre et le décor de Vahresh. Les portraits individuels, le thème et les autres scripts viennent du site habituel. Le terminal affiche la révision et les fichiers substitués. Si la révision attendue et les quatre premiers fichiers ne s’affichent pas sur le duel, le contrôle est incomplet.
+Le [script de test](../scripts/apercu-forum.mjs) laisse le lanceur du forum en place. Dans cet onglet seulement, il sert la configuration du clone, le filtre, le moteur, la feuille de style, le registre et le décor de Vahresh. Les portraits individuels, le thème et les autres scripts viennent du site habituel. Le terminal affiche la révision et les fichiers substitués. Si la révision attendue et les cinq premiers fichiers ne s’affichent pas sur le duel, le contrôle est incomplet.
 
 - Vérifier les six cartes, les deux bandeaux, les quatre portraits et la légende du [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan). Vérifier que les commandes du membre fonctionnent toujours.
 - Ouvrir un sujet ordinaire, puis une fiche de statistiques. Vérifier les exclusions et les signatures.

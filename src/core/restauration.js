@@ -30,7 +30,8 @@
     repairs.delete(root);
   }
 
-  function reject(root){
+  function reject(root,reason=''){
+    previewRejection(root,reason);
     restore(root);refused.add(root);
     return 0;
   }

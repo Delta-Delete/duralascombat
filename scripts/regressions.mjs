@@ -75,7 +75,7 @@ export function publication(post) {
 
 // Les scripts et ressources des captures ne sont jamais exécutés ou chargés.
 // Seul le moteur local est initialisé, avec une clé de cache fixe.
-const initialize = new Function('document','location','window','DOMParser','fetch',read('hud.js'));
+const initialize = new Function('document','location','window','DOMParser','fetch',read('moteur.js'));
 export function verifyPublic(document, page) {
   const links = document.head.querySelectorAll('link[rel="canonical"]');
   check(links.length === 1 && /^https:\/\/www\.lemondededuralas\.org\/t(\d+(?:p\d+)?)(?:-|$)/.exec(links[0].href)?.[1] === page,

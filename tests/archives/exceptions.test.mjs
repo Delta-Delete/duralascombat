@@ -158,7 +158,10 @@ const version538 = [
   { topic:6726, posts:[156439,156442,156445,156448], rule:'requinBarre', reason:'Nom et triplet barrés avant le Renfort' },
   { topic:6960, posts:[166930,167591,168434], rule:'antreLiche', reason:'Rôles, retraits et balise de la Fée' }
 ];
-const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532, ...version534, ...version537, ...version538];
+const version544 = [
+  { topic:7067, posts:[162276,162284,162287,162290,162293,162296,162299], rule:'mirageCrabes', reason:'Double humain de Gealbhan devant les crabes géants, retour sous la rayure du zéro' }
+];
+const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532, ...version534, ...version537, ...version538, ...version544];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -170,7 +173,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30, 5.32, 5.34, 5.37 et 5.38', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30, 5.32, 5.34, 5.37, 5.38 et 5.44', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -197,7 +200,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   assert.equal(version534.flatMap(g => g.posts).length, 3);
   assert.equal(version537.flatMap(g => g.posts).length, 3);
   assert.equal(version538.flatMap(g => g.posts).length, 49);
-  assert.equal(extra.length, 353);
+  assert.equal(version544.flatMap(g => g.posts).length, 7);
+  assert.equal(extra.length, 360);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -231,10 +235,10 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
   return rules;
 }
 
-test('Ciblage • les 135 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 136 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 135);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 475);
+  assert.equal(keys.size, 136);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 482);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));
@@ -268,7 +272,7 @@ test('Les adresses des tours restent dans le registre unique', () => {
     ['core/pilote.js', '// @include legacy/adresses.js\n'],
     ['legacy/adresses.js', read('src/legacy/adresses.js')]
   ]));
-  const js = read('hud.js');
+  const js = read('moteur.js');
   assert.equal(js.split(file).length, 2);
   const rest = js.replace(file, '');
   const ids = new Set(reference.flatMap(g => g.posts));

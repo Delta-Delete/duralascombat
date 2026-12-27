@@ -4,7 +4,7 @@ La [cartographie 5.39](PHASE539.md) repérait 142 tours structurés sans HUD. Pa
 
 ## Lecture du duel
 
-Le [lecteur](../../src/legacy/tournoi.js) vérifie le titre de la manche, la consigne de début du tour et deux fiches complètes séparées par « VERSUS ». Chaque fiche contient une illustration centrée, un nom, les trois statistiques et le dé. Le lecteur valide les deux côtés avant de modifier l’affichage. Il ne contient aucun numéro de sujet ou de message.
+Le [lecteur](../../src/formats/tournoi.js) vérifie le titre de la manche, la consigne de début du tour et deux fiches complètes séparées par « VERSUS ». Chaque fiche contient une illustration centrée, un nom, les trois statistiques et le dé. Le lecteur valide les deux côtés avant de modifier l’affichage. Il ne contient aucun numéro de sujet ou de message.
 
 Le nom provient de la fiche. Dans 11 tours, le titre emploie une autre forme. Le HUD conserve le titre, les mentions du juge et les passages narratifs. Il reprend chaque image d’origine en médaillon, sans chercher de personnage actuel par pseudonyme. Le dé reste visible sous les statistiques de son propriétaire, hors des pouvoirs. Le HUD affiche les calculs, les arrondis, les valeurs barrées et les pertes séparées tels que le juge les a écrits.
 

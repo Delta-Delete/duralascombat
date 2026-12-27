@@ -7,7 +7,7 @@ import { versionMoteur, versionnerPage } from '../../scripts/versions.mjs';
 
 const base='https://galerie.invalid/duralascombat/';
 const resources=new Map(['config.json','data/portraits.json','data/fiches.json',
-  'galeries.js','navigation-galeries.js','sources-fiches.js','hud.js','hud.css'].map(path=>[path,read(path)]));
+  'galeries.js','navigation-galeries.js','sources-fiches.js','moteur.js','hud.css'].map(path=>[path,read(path)]));
 const records=new Map(registry.portraits.map(p=>[p.id,p]));
 
 // Charger la page distribuée, ses scripts et sa feuille réels. Seuls les fichiers
@@ -161,7 +161,7 @@ for(const [page,size] of [['joueurs',12],['bestiaire',24],['renforts',12]]){
     }
     assert.deepEqual(ids.sort(),expected.map(p=>p.id).sort());
     assert.equal(get('pages').querySelectorAll('button')[1].disabled,true);
-    for(const path of ['hud.js','hud.css','data/portraits.json','data/fiches.json']){
+    for(const path of ['moteur.js','hud.css','data/portraits.json','data/fiches.json']){
       assert.deepEqual(calls.filter(s=>s.split('?')[0]===path),[path+'?v='+config.revision]);
     }
   });
@@ -208,7 +208,7 @@ test('Galeries • le relevé reste facultatif et une entrée sans portrait gard
   assert.equal(get('tools').disabled,false);
 });
 
-for(const fail of ['galeries.js','navigation-galeries.js','config.json','data/portraits.json','hud.css','hud.js']){
+for(const fail of ['galeries.js','navigation-galeries.js','config.json','data/portraits.json','hud.css','moteur.js']){
   test('Galeries • échec de '+fail+' sans grille vide présentée comme prête',async t=>{
     const {get}=await open(t,'renforts',{fail});
     assert.equal(get('tools').disabled,true);

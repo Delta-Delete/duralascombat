@@ -39,7 +39,7 @@
       if(cfg?.schema!==1||typeof cfg.revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(cfg.revision))throw Error();
       const version='?v='+cfg.revision;
       script.setAttribute('data-simulateur','');
-      script.src=new URL('hud.js'+version,base).href;
+      script.src=new URL('moteur.js'+version,base).href;
       style.rel='stylesheet';
       style.href=new URL('hud.css'+version,base).href;
       const [registry,source]=await Promise.all([

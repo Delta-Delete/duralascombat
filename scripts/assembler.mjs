@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'acorn';
 import { dependencies } from './portee.mjs';
 
-// Le forum exécute un script classique unique. On conserve une portée privée
+// Le filtre et le moteur sont deux scripts classiques. Chacun a sa portée privée
 // par moteur, son ordre d'initialisation et le texte de chaque ligne de code.
 const namePattern = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*\.js$/;
 const options = { ecmaVersion: 2023, locations: true, ranges: true };
@@ -51,7 +51,9 @@ function checkDeclarations(node, origins) {
   }
 }
 
-export function assemble(files) {
+export function assemble(files, entry = 'core/pilote.js') {
+  const filter = entry === 'core/filtre.js';
+  if (!filter && entry !== 'core/pilote.js') throw Error('Entrée inconnue ' + entry);
   const included = new Set();
   const origins = [];
   const output = [];
@@ -92,11 +94,15 @@ export function assemble(files) {
     });
   }
 
-  include('core/pilote.js');
-  const unused = [...files.keys()].filter(file => !included.has(file));
-  if (unused.length) throw Error('Sources non assemblées ' + unused.join(', '));
+  include(entry);
+  // Toute source commune appartient au moteur complet. La seule exception
+  // est le point d'entrée qui décide si ce moteur doit être téléchargé.
+  if (!filter) {
+    const unused = [...files.keys()].filter(file => file !== 'core/filtre.js' && !included.has(file));
+    if (unused.length) throw Error('Sources non assemblées ' + unused.join(', '));
+  }
   const code = output.join('\n') + '\n';
-  const ast = syntax('hud.js', code);
+  const ast = syntax(filter ? 'hud.js' : 'moteur.js', code);
   checkDeclarations(ast, origins);
   const imports = dependencies(ast, origins, options.ecmaVersion);
   return { code, ast, origins, included, imports };

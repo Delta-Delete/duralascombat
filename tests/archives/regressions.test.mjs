@@ -27,6 +27,18 @@ test('Régressions • les 74 duels du tournoi gardent leurs deux fiches sans po
   assert.ok(tournament.every(r => r.expected.cards === 2 && r.expected.lines === 0));
 });
 
+test('Régressions • les duels, les apprivoisements et les crabes gardent leurs fiches et leurs effets', () => {
+  const turns = all.slice(125,154);
+  assert.equal(digest(JSON.stringify(turns)),'b190c54b4482c80437be54b70b6ee3086d9b8ae0322bb3d5bb46c952a3d5733b');
+  assert.equal(new Set(turns.map(r => r.topic)).size,8);
+  const totals = key => turns.reduce((sum,r) => sum + r.expected[key],0);
+  assert.deepEqual(['cards','lines','ko','retired','portraits','banners','unknown','invalid'].map(totals),
+    [98,80,20,0,29,23,4,0]);
+  const crabs = turns.filter(r => r.topic === 7067);
+  assert.ok(crabs.every(r => r.expected.cards === 7 && r.expected.lines === 7));
+  assert.deepEqual(crabs.map(r => r.expected.ko),[0,1,1,3,4,4,6]);
+});
+
 test('Régressions • le registre refuse doublons, texte libre, attentes incomplètes et dates incertaines', () => {
   const row = all[0], e = row.expected;
   for (const invalid of [[],[row,row],[{...row,html:'copie'}],[{...row,source:'incorrect'}],

@@ -183,7 +183,7 @@ test('JcJ • palette ancienne, noms colorés et puces BBCode littérales en fin
   document.head.append(script);
   document.currentScript = script;
   const post = document.querySelector('.postbody'),restore = snapshot(post);
-  const load = new Function('window', 'document', 'location', 'fetch', read('hud.js'));
+  const load = new Function('window', 'document', 'location', 'fetch', read('moteur.js'));
   load(scope, document, new URL('https://forum.invalid/t123-essai'), async () =>
     ({ok:true, text:async () => read('hud.css'), json:async () => emptyRegistry}));
   assert.equal(await script.duralasStart('https://hud.invalid/', 'test'), true);

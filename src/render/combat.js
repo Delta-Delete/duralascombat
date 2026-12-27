@@ -8,11 +8,11 @@
     }
     const cards=buildRoster(root,{block:hunt?.block,fiche,round,vulture});
     if(vulture&&(cards.length!==3||!effect(cards[1])||cards[0].querySelectorAll('li').length!==vulture.effects||
-       cards[1].querySelector('li')||cards[2].querySelectorAll('li').length!==1))return reject(root);
+       cards[1].querySelector('li')||cards[2].querySelectorAll('li').length!==1))return reject(root,'vulture');
     detachedAbilities(root,cards,fiche);
     if(!fiche)turnDetails(root,cards);
     recognizeZeroKO(cards,fiche);
-    if(!decorateEncounter(root,hunt,cards))return reject(root);
+    if(!decorateEncounter(root,hunt,cards))return reject(root,'emptySide');
     if(cards.length)readLoot(root,cards);
     const teams=teamBanners(root,cards);
     for(const card of cards){

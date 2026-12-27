@@ -37,7 +37,7 @@ export async function openStaff(t,path,{site,record,beasts,book,offline=false,no
       assert.ok(url.href.startsWith(root));
       if(noModule&&url.pathname.endsWith('/liens-atelier.js'))continue;
       const file=url.pathname.slice(new URL(root).pathname.length);
-      assert.ok(['hud.js','sources-fiches.js','simulateur/lecture.js','editeur/apercu.js','liens-atelier.js'].includes(file),file);
+      assert.ok(['moteur.js','sources-fiches.js','simulateur/lecture.js','editeur/apercu.js','liens-atelier.js'].includes(file),file);
       source=read(file);
     }
     Object.defineProperty(doc,'currentScript',{value:script,configurable:true});

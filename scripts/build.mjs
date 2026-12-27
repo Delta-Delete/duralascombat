@@ -4,15 +4,18 @@ import { fileURLToPath } from 'node:url';
 import { assemble, sources } from './assembler.mjs';
 
 export function build(root, args) {
-  // La commande de consultation ne doit jamais recréer hud.js, même sans argument.
+  // La commande de consultation ne doit jamais recréer moteur.js, même sans argument.
   if (args[0] === '--source') {
     if (['--uses','--used-by'].includes(args[1]) && args.length === 3) args = args.slice(1);
     else if (args[1] === '--graphe' && args.length === 2) args = args.slice(1);
     else if (args.length === 2) args = ['--line', args[1]];
     else throw Error('Usage • npm run source -- <ligne | --graphe | --uses chemin | --used-by chemin>');
   }
-  const bundle = join(root, 'hud.js');
-  const { code, included, origins, imports } = assemble(sources(join(root, 'src')));
+  const files = sources(join(root, 'src'));
+  const { code, included, origins, imports } = assemble(files);
+  const gate = assemble(files, 'core/filtre.js');
+  included.add('core/filtre.js');
+  imports.set('core/filtre.js',gate.imports.get('core/filtre.js') ?? new Map());
   if (args[0] === '--graphe' && args.length === 1) {
     const graph = {};
     for (const file of [...included].sort()) {
@@ -39,25 +42,26 @@ export function build(root, args) {
     const n = Number(args[1]);
     if (!Number.isInteger(n) || !origins[n - 1]) throw Error('Ligne attendue entre 1 et ' + origins.length);
     const { name, line } = origins[n - 1];
-    return 'hud.js L' + n + ' → src/' + name + ' L' + line;
+    return 'moteur.js L' + n + ' → src/' + name + ' L' + line;
   }
+  const outputs = [['moteur.js', code], ['hud.js', gate.code]];
   if (args.length === 1 && args[0] === '--check') {
-    if (!readFileSync(bundle).equals(Buffer.from(code))) {
-      throw Error('hud.js diffère des sources. Vérifier les modifications puis exécuter npm run build.');
+    for (const [file, text] of outputs) {
+      if (!readFileSync(join(root,file)).equals(Buffer.from(text)))
+        throw Error(file + ' diffère des sources. Vérifier les modifications puis exécuter npm run build.');
     }
   } else if (args.length === 0) {
-    // Une erreur avant le renommage laisse le dernier fichier exploitable en place.
+    // Valider et écrire les deux sorties avant de remplacer les versions précédentes.
     const temp = mkdtempSync(join(root, '.hud-build-'));
     try {
-      const file = join(temp, 'hud.js');
-      writeFileSync(file, code);
-      renameSync(file, bundle);
+      for (const [file,text] of outputs) writeFileSync(join(temp,file),text);
+      for (const [file] of outputs) renameSync(join(temp,file),join(root,file));
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }
   } else throw Error('Arguments attendus pour build.mjs [--check | --line N | --graphe | --uses chemin | --used-by chemin]');
-  return 'hud.js ' + (args.length ? 'vérifié' : 'reconstruit') +
-    ' • ' + included.size + ' sources • ' + origins.length + ' lignes • ' + Buffer.byteLength(code) + ' octets';
+  return 'moteur.js ' + (args.length ? 'vérifié' : 'reconstruit') +
+    ' • ' + included.size + ' sources • ' + origins.length + ' lignes • ' + Buffer.byteLength(code) + ' octets • filtre hud.js ' + Buffer.byteLength(gate.code) + ' octets';
 }
 
 if (import.meta.main) {

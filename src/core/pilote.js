@@ -19,7 +19,7 @@
     const type=typePage(),fiche=type==='fiche';
     if(!type||!candidat(fiche))return false;
     const pageInitiale=pageSujet(location.pathname);
-    const memePage=()=>pageSujet(location.pathname)===pageInitiale&&typePage()===type;
+    const memePage=()=>pageSujet(location.pathname)===pageInitiale&&typePage(style)===type;
     enCours=true;
     let style,hud,controleur,delai;
     const visites=[];
@@ -49,6 +49,7 @@
       ]);
       verifier(!controleur.signal.aborted&&typeof css==='string'&&!/^\s*</.test(css));
       verifier(css.trimEnd().endsWith('/* duralas-hud:2.6 */')&&css.includes('div[data-fdc]')&&css.includes('.fdc-head')&&css.includes('.fdc-stats'));
+      clearTimeout(delai);
       const portraits=lireRegistre(registre,racine,revision);
       // Vérifier à nouveau au retour du réseau, avant de toucher à la page.
       if(!memePage())return false;
@@ -61,9 +62,18 @@
       style.textContent=css.replaceAll('url("assets/',()=>'url("'+assets);
       document.head.append(style);
       verifier(style.sheet?.cssRules?.length);
-      let total=0;
+      // Ne pas suspendre une conversion au milieu d’un message. Rendre
+      // la main entre deux messages coûteux, puis revalider la page.
+      const clock=()=>window.performance?.now?.()||0;
+      let total=0,debut=clock();
       for(const post of document.querySelectorAll('.postbody')){
-        if(!eligiblePost(post))continue;
+        if(visites.length&&clock()-debut>=32){
+          if(typeof window.scheduler?.yield==='function')await window.scheduler.yield();
+          else await new Promise(resolve=>setTimeout(resolve,0));
+          if(!memePage())throw new Error('Navigation pendant la lecture');
+          debut=clock();
+        }
+        if(!document.body.contains(post)||!eligiblePost(post))continue;
         visites.push(post);
         total+=hud.enhancePost(post,{fiche});
       }

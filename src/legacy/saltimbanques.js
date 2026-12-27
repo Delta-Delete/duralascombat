@@ -1,35 +1,51 @@
   // Seul le double attesté avant la conversion peut garder la classe
   // humain de son porteur tout en étant lu comme une protection.
   const humanMirrors=new WeakSet();
-  function prepareHumanMirror(root,frame,extras,owner,desert){
+  function prepareHumanMirror(root,frame,extras,owner,format){
     if(publishedBefore2024(root)||extras.some(e=>e.className!=='stat-bonus'||step(e.previousElementSibling)!==e))return;
+    const desert=format==='mirageDesert',crabs=format==='mirageCrabes';
     const title=desert?frame.querySelector(':scope > div.titre'):frame.firstElementChild;
-    // Le dernier tour du désert reprend le titre [T2]. Seule la rayure du zéro atteste la défaite.
-    const heading=desert?/^aventuriers contre groupe de zombie \[t[12]\]$/:/^gealbhan contre pitiponk(?: \[t2\])?$/;
+    // Deux titres de manche sont répétés. Seule la rayure du zéro atteste la défaite.
+    const heading=desert?/^aventuriers contre groupe de zombie \[t[12]\]$/:
+      crabs?/^gealbhan contre la famille des crabes géants(?: \[t[2-6]\])?$/:/^gealbhan contre pitiponk(?: \[t2\])?$/;
     const damage=step(step(extras[1])),label=step(damage),list=step(label);
     if(!is(title,'div.titre')||!visibleMarker(title,root)||!heading.test(key(title.textContent))||
        !is(owner,'strong.humain')||!visibleMarker(owner,root)||stat(damage)!=='dégâts'||!visibleMarker(damage,root)||
        !abilityHeading(label)||!visibleMarker(label,root)||!is(list,'ul')||list.attributes.length||displayHidden(list)||
        !Array.from(list.children).some(n=>is(n,liSelector)&&mirageAbility(n)&&!concealed(n,root,true)))return;
     const outer=step(list),mirror=sandMirrorParts(root,outer,true);
-    if(!mirror||!is(mirror.sep,'div.combat-séparation')||mirror.crossed&&!desert)return;
+    if(!mirror||!is(mirror.sep,'div.combat-séparation')||mirror.crossed&&format==='pitiponk')return;
     const text=step(mirror.sep);
     if(text?.nodeType!==3)return;
-    let foe;
+    let foe,expected;
     if(desert){
       // La vitesse est publiée dans un élément séparé. Le premier
       // Zombie peut déjà être barré, indépendamment de l'état du Mirage.
       const speed=step(text);
       if(!/^vitesse de groupe de zombie\s*:$/.test(key(text.data))||!is(speed,'strong.vitesse')||
          !visibleMarker(speed,root)||!/^\d+$/.test(speed.textContent)||!line(speed.nextSibling))return;
-      foe=step(speed);
-      if(is(foe,'span')&&is(foe.firstChild,'strike'))foe=foe.firstChild.firstChild;
+      foe=step(speed);expected='zombie 1';
+    }else if(crabs){
+      // Les vitesses sont des textes du juge, y compris le zéro du dernier tour.
+      const lead=step(owner,'previousSibling');
+      if(frame.querySelector(reservedZones)||rawOpening.test(frame.textContent)||title.children.length||
+         lead?.nodeType!==3||!/^vitesse de gealbhan\s*:\s*\d+$/.test(key(lead.data))||!line(lead.nextSibling)||
+         mirror.sep.children.length||key(mirror.sep.textContent)!=='contre'||
+         !/^vitesse des crabes géants\s*:\s*\d+$/.test(key(text.data))||!line(text.nextSibling))return;
+      foe=step(text);expected='crabe géant';
     }else{
       if(!/^vitesse de pitiponk\s*:\s*\d+$/.test(key(text.data)))return;
-      foe=step(text);
+      foe=step(text);expected='pitiponk';
     }
-    if(!is(foe,'strong.bestiaire-nom')||key(foe.textContent)!==(desert?'zombie 1':'pitiponk')||
-       !visibleMarker(foe,root)||!legacyTriplet(step(foe),desert))return;
+    if((desert||crabs)&&is(foe,'span')&&is(foe.firstChild,'strike'))foe=foe.firstChild.firstChild;
+    if(!is(foe,'strong.bestiaire-nom')||key(foe.textContent)!==expected||
+       !visibleMarker(foe,root)||!legacyTriplet(step(foe),desert||crabs))return;
+    // Sans numéro de manche, le nom collectif du titre ne correspond pas
+    // à la fiche du premier crabe. Le titre confirmé valide le second bandeau.
+    if(crabs){
+      questTitles.add(title);
+      saveRepair(root,()=>questTitles.delete(title));
+    }
     rememberChildren(root,frame);
     for(const n of extras)n.remove();
     humanMirrors.add(outer);
@@ -39,9 +55,9 @@
   // La fin du quatrième pouvoir de Ma’ui contient parfois le butin et
   // toutes les invocations. Garder la première partie dans la liste.
   function repairTroupe(root){
-    const lion=exactTurn(root,'saltimbanquesLion'),pitiponk=exactTurn(root,'pitiponk');
-    const desert=exactTurn(root,'mirageDesert');
-    if(!lion&&!pitiponk&&!desert&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
+    const lion=exactTurn(root,'saltimbanquesLion');
+    const mirror=['pitiponk','mirageDesert','mirageCrabes'].find(rule=>exactTurn(root,rule));
+    if(!lion&&!mirror&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
     let frame=root.firstElementChild;
     if(!is(frame,'div')||frame.attributes.length||unsafe([frame])||frame.querySelector('blockquote,code,pre,form'))return;
     const extras=lion?[]:Array.from(frame.children).filter(e=>is(e,'strong.stat-bonus'));
@@ -56,7 +72,7 @@
       const hp=extras[0].previousElementSibling,speed=extras[1].previousElementSibling;
       if(stat(hp)!=='vitalité'||stat(speed)!=='vitesse'||key(hp.previousElementSibling?.textContent||'')!=='gealbhan'||
          !visibleMarker(hp,root)||!visibleMarker(speed,root)||step(step(extras[0]))!==speed)return;
-      if(pitiponk||desert)return prepareHumanMirror(root,frame,extras,hp.previousElementSibling,desert);
+      if(mirror)return prepareHumanMirror(root,frame,extras,hp.previousElementSibling,mirror);
     }
     const actors=Array.from(frame.children).filter(e=>is(e,'strong.abyssal'));
     const boss=lion?actors.at(-1):actors[0];
@@ -110,8 +126,12 @@
 
   function sandMirrorParts(root,outer,human){
     const bar=outer?.firstChild;
+    // Chez les crabes, le retour terminal fait partie de la rayure. Garder
+    // ses quatre nœuds ensemble pour la restauration, sans ouvrir les autres formes.
+    const crabs=human&&archiveHas(root,'mirageCrabes');
     const crossed=is(outer,'span')&&!outer.attributes.length&&outer.childNodes.length===1&&is(bar,'strike')&&
-      !bar.attributes.length&&bar.childNodes.length===3;
+      !bar.attributes.length&&(crabs?bar.childNodes.length===4&&line(bar.lastChild)&&!bar.lastChild.attributes.length:
+        bar.childNodes.length===3);
     const name=crossed?bar.firstChild:outer,hp=name?.nextSibling?.nextSibling;
     if(!is(name,human?'strong.humain':'strong.invocation')||name.children.length||key(name.textContent)!=='mirage de gealbhan'||
        !/^\s*:\s*$/.test(name.nextSibling?.data||'')||!is(hp,'strong.vitalité')||hp.children.length||

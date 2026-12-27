@@ -18,7 +18,7 @@ Les 123 messages modifiés apportent 141 cartes, 428 lignes et trois bandeaux su
 - Dans les [archives en couleur](../../src/legacy/couleurs.js), une faute telle que « Vitese » ou « Dégats » exige une valeur de la couleur ou de la classe attendue. Un modèle de code présent dans le message empêche cette tolérance. Les deux orthographes sont également prévues dans la [détection du forum](../../src/detection/candidat.js).
 - Les [anciens duels](../../src/legacy/duels-alternatifs.js) peuvent inverser vitesse et dégâts. Quand la classe vitesse a été recopiée sur les dégâts, les libellés, les deux adversaires et leur ordre dans le titre doivent tous concorder. Seule la vitesse contribue à la somme. La restauration rend les classes du message à l’identique.
 - Les [puces anciennes](../../src/abilities/anciennes.js) gardent les effets, les pictogrammes et les volets du forum. Une correction barrée à l’intérieur d’une phrase ne suffit pas à déclarer la capacité utilisée. Un état non documenté reste signalé. Les balises littérales `[break]` ne créent aucun état.
-- La [reprise des tours](../../src/legacy/tours.js) vérifie les limites des listes, les retraits, les auras et les invocations. Une image rémanente liée à une capacité de Mirage garde ses propres PV sans recevoir de vitesse fictive.
+- La [reprise des tours](../../src/formats/tours.js) vérifie les limites des listes, les retraits, les auras et les invocations. Une image rémanente liée à une capacité de Mirage garde ses propres PV sans recevoir de vitesse fictive.
 
 Ces règles ne dépendent d’aucun nouveau numéro de sujet ou de message. Les identifiants de contrôle figurent uniquement dans le [rejeu des tests](../../scripts/corpus.mjs).
 

@@ -1,5 +1,4 @@
 div[data-fdc-team]{
-  --fdc-asset:url("../assets/vitesse.png");
   box-sizing:border-box;max-width:900px; margin:10px 0 6px;
   background:linear-gradient(90deg,rgba(187,143,54,.125),rgba(176,143,67,.045) 58%,transparent);
   border-block:1px solid transparent;
@@ -16,7 +15,7 @@ div[data-fdc-team] :is(strong,span).vitesse{
 }
 div[data-fdc-team] :is(strong,span).vitesse::before {
   content:""!important;display:inline-block;flex:none;width:25px;height:25px;
-  background:var(--fdc-asset) center/contain no-repeat!important;
+  background:var(--fdc-plume) center/contain no-repeat!important;
 }
 div[data-fdc] + br + br + br + [data-fdc-sep],
 [data-fdc-sep]{font-size:0;display:block;width:100%;margin:1px 0 5px;height:1px;background:linear-gradient(to right,#af905970,transparent 83%)}

@@ -10,7 +10,7 @@ Les commandes se lancent à la racine avec Node.js 24 après `npm ci --ignore-sc
 
 | Étape | Source à modifier | Résultat |
 | --- | --- | --- |
-| [Moteur](build.mjs) | [Fragments JavaScript](../src/README.md), ordonnés par [l’assembleur](assembler.mjs) avec [contrôle de portée](portee.mjs) | [hud.js](../hud.js) |
+| [Moteur](build.mjs) | [Fragments JavaScript](../src/README.md), ordonnés par [l’assembleur](assembler.mjs) avec [contrôle de portée](portee.mjs) | [Filtre hud.js](../hud.js) et [moteur.js](../moteur.js) |
 | [Styles](styles.mjs) | [Feuilles CSS](../styles/README.md) et [ressources](../assets/) | [hud.css](../hud.css) |
 | [Outils](outils.mjs) | [Modèles et fragments](../outils/README.md) | [Éditeur](../editeur/index.html) et [maintenance](../maintenance/index.html) |
 | [Révisions](versions.mjs) | [Manifeste](../config.json) et liste des pages dépendantes | Clés de cache du site et modèle de l’installateur |

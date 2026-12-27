@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,27 @@ import { config, read } from '../helpers.mjs';
 const path = 'installation/index.html';
 const original = read(path);
 const marker = /^const revisionInitiale="[^"]+";$/m;
+
+test('Installation • le lanceur reste identique et sa racine exclut les deux scripts', t => {
+  const { window } = new JSDOM(original, {
+    url: 'https://delta-delete.github.io/duralascombat/installation/', runScripts: 'outside-only'
+  });
+  t.after(() => window.close());
+  const doc = window.document;
+  for (const script of doc.querySelectorAll('script:not([src])')) window.eval(script.textContent);
+  const root = doc.getElementById('root'), launcher = doc.getElementById('launcher');
+  assert.equal(launcher.value, read('forumactif.js'));
+  const base = root.value;
+  for (const path of ['hud.js','moteur.js','moteur%2Ejs','MOTEUR.JS/','config.json']) {
+    root.value = new URL(path,base).href;
+    root.dispatchEvent(new window.Event('input'));
+    assert.equal(launcher.value, '', path);
+    assert.ok(doc.getElementById('downloadLauncher').disabled);
+  }
+  root.value = base;
+  root.dispatchEvent(new window.Event('input'));
+  assert.equal(launcher.value, read('forumactif.js'));
+});
 
 // Le contrôle et la reconstruction s'exécutent sur une copie. Les autres
 // pages ne contiennent aucune référence à réviser, pour isoler l'installation.

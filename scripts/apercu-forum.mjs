@@ -1,5 +1,5 @@
 // Test manuel. Le lanceur effectivement installé sur le forum reste seul
-// responsable de l’activation. Les cinq ressources sont figées au démarrage.
+// responsable de l’activation. Les six ressources sont figées au démarrage.
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
@@ -9,6 +9,7 @@ const duel = forum + '/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan';
 const files = new Map([
   ['config.json', 'application/json'],
   ['hud.js', 'text/javascript; charset=utf-8'],
+  ['moteur.js', 'text/javascript; charset=utf-8'],
   ['hud.css', 'text/css; charset=utf-8'],
   ['data/portraits.json', 'application/json'],
   ['assets/vahresh.svg', 'image/svg+xml']

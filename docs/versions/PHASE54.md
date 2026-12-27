@@ -20,7 +20,7 @@ Dix messages de l’échantillon combat restent au format du forum. Cinq contien
 ## Entretien du lecteur
 
 - [Revue des exceptions](REVUE54.md) avec suppression de la règle de fin de rubrique sur trois tours. Il reste 27 règles pour 99 adresses distinctes, sans ajout de sujet. Les essais sur les HTML originaux couvrent 98 des 113 adresses historiques. Pour les 15 autres, seuls les essais synthétiques sont disponibles.
-- [Zones réservées](../../src/detection/exclusions.js) partagées entre les lecteurs. Une [fiche autonome](../../src/legacy/ciblage.js) peut jouxter un fragment ignoré. Les lecteurs qui reconstituent un combat entier refusent ce cas. Le moteur reconnaît les cartes qu’il vient de produire par leur identité.
+- [Zones réservées](../../src/detection/exclusions.js) partagées entre les lecteurs. Une [fiche autonome](../../src/detection/autonomie.js) peut jouxter un fragment ignoré. Les lecteurs qui reconstituent un combat entier refusent ce cas. Le moteur reconnaît les cartes qu’il vient de produire par leur identité.
 - Les [anciens séparateurs](../../src/core/message.js) déclenchent la vérification des triplets complets seulement si leur forme est présente.
 
 ## Vérification

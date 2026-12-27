@@ -352,12 +352,13 @@ script.demarrer=function(hud,data,lecture){
   }
   input.onscroll=sync;
   if(window.ResizeObserver)new window.ResizeObserver(sync).observe(input);
-  const messages=$('feedback');
+  const messages=$('feedback'),diagnostic=$('diagnostic');
   function note(text){messages.hidden=false;add(messages,'p',text)}
   let portraitObserver;
   function reset(){
     portraitObserver?.disconnect();
     portraitObserver=null;
+    diagnostic.replaceChildren();diagnostic.hidden=true;
     messages.replaceChildren();messages.hidden=detail.hidden=true;
     for(const id of ['teams','matches','counts'])$(id).replaceChildren();
     detail.classList.remove('warn');
@@ -372,6 +373,58 @@ script.demarrer=function(hud,data,lecture){
     groupe:'Aucun groupe de combattants identifiable.',
     fiche:'Une fiche est incomplète.',valeur:'La somme est trop élevée.'
   };
+  const refusals={
+    markup:'Une balise de capacité semble mal fermée. Vérifie ses guillemets.',
+    duel:'Les limites du duel sont ambiguës. Vérifie les deux fiches et leur séparation.',
+    list:'Une liste ne permet pas de séparer les capacités des fiches.',
+    group:'Le lecteur ne peut pas délimiter les groupes de combattants.',
+    divider:'Le séparateur du bestiaire ne délimite pas correctement les deux camps.',
+    emptySide:'Un côté du séparateur ne contient aucune fiche lisible.',
+    earlyArchive:'Un tour antérieur à 2024 doit pouvoir être lu en entier pour recevoir le HUD.',
+    vulture:'Le duel du Vautour exige trois fiches et les effets prévus pour chaque combattant.',
+    hunt:'Des points de vie restent isolés dans le bloc de chasse.',
+    incomplete:'Une ligne de statistiques reste sans fiche. Le HUD conserve le message entier.'
+  };
+  const hints={
+    tag:'Place la vitalité dans une balise strong ou span.',
+    health:'Vérifie la valeur des PV et conserve une seule classe de statistique.',
+    name:'Le nom avant les PV est illisible ou absent. Vérifie aussi les deux-points.',
+    mismatch:'Le libellé et la classe de la statistique ne correspondent pas.',
+    duplicate:'Une même statistique apparaît deux fois.',
+    hidden:'Un libellé ou une valeur est masqué.',
+    speed:'Vitesse non lue. Vérifie le libellé et la classe vitesse.',
+    action:'Après la vitesse, vérifie les dégâts, les soins ou l’absorption.',
+    order:'Place la vitesse avant les dégâts.',
+    tail:'Vérifie la fin de la fiche et les capacités qui suivent les statistiques.'
+  };
+  function report({zones,ignorees,visible},{count,isolated,declined,reader,reason,remaining,labelsLeft,partial,unconverted}){
+    diagnostic.hidden=false;
+    diagnostic.classList.toggle('review',!count||isolated||partial||!!(remaining.length||labelsLeft||unconverted.length));
+    const status=isolated?'Lecture isolée':declined?'Lecture refusée':!count?'Aucune fiche reconnue':
+      reader?'Lecteur · '+reader:'Fiches reconnues · Format non identifié';
+    add(diagnostic,'strong',status);
+    if(zones.length)add(diagnostic,'p','Hors lecture · '+zones.map(([kind,n])=>kind+' × '+n).join(' · '));
+    if(ignorees>zones.reduce((sum,[,n])=>sum+n,0))add(diagnostic,'p','Aperçu simplifié. Les liens restent inactifs et certains éléments sont ignorés.');
+    if(declined)note(refusals[reason]||'Structure ambiguë. Le motif précis du refus reste indéterminé. Le message garde sa présentation d’origine.');
+    else if(isolated)note('Aperçu isolé. Vérifie le contexte du combat, par exemple un séparateur « Contre » ou une vitesse d’équipe.');
+    else if(visible&&!count&&!remaining.length&&!labelsLeft){
+      note(zones.length?'Aucune fiche lisible en dehors des zones protégées.':'Colle le HTML d’un tour avec le nom et les statistiques. Le texte seul ne suffit pas.');
+    }
+    if(partial)note('Lecture partielle. Des blocs du message gardent leur présentation d’origine.');
+    if(unconverted.length)note('Fiches restées en place · '+unconverted.slice(0,4).join(', ')+(unconverted.length>4?'…':'.'));
+    if(remaining.length||labelsLeft){
+      const parts=[];
+      if(remaining.length)parts.push(plural(remaining.length,'valeur')+' de vitalité');
+      if(labelsLeft)parts.push(plural(labelsLeft,'libellé')+' de statistique');
+      add(diagnostic,'p','Hors fiche · '+parts.join(' · '));
+      const known=remaining.filter(r=>hints[r.reason]);
+      for(const field of known.slice(0,3))note((field.position?'Vitalité n° '+field.position+' · ':'')+hints[field.reason]);
+      if(known.length>3)note(format(known.length-3)+(known.length===4?' autre valeur':' autres valeurs')+' à vérifier.');
+      if(!known.length&&!declined)note(!count&&!remaining.length?
+        'Vérifie la balise de vitalité et le nom du combattant avant ces statistiques.':
+        'Le lecteur ne peut pas rattacher ces champs avec certitude. Vérifie leur ordre dans le message.');
+    }
+  }
   function analyse(post){
     const cards=Array.from(post.querySelectorAll('[data-fdc]'));
     const teams=Array.from(post.querySelectorAll('[data-fdc-team]'));
@@ -429,8 +482,6 @@ script.demarrer=function(hud,data,lecture){
         }
       }
     }
-    const orphan=[...post.querySelectorAll('strong.vitalité,span.vitalité')].filter(n=>!n.closest('[data-fdc],[data-fdc-effect],code,blockquote,.code,pre,li'));
-    if(orphan.length)note(plural(orphan.length,'valeur')+' de vitalité hors fiche. Vérifie le nom, les classes et l’ordre des statistiques.');
     let warning;
     function summary(){
       if(missing.size){
@@ -473,8 +524,7 @@ script.demarrer=function(hud,data,lecture){
     let parsed;
     try{parsed=lecture.lire(document,input.value,{hud,images:true})}
     catch(e){note(e.message);add(frame,'p','Aperçu indisponible pour cet extrait.','empty');return}
-    const {post,ignorees}=parsed;
-    if(ignorees)note('Aperçu simplifié. Les liens sont inactifs et les attributs ou contenus non pris en charge sont ignorés.');
+    const {post}=parsed;
     for(const image of post.querySelectorAll('img.image-combat')){
       image.onerror=()=>{
         // Le médaillon garde le nœud du juge et pilote sa propre image de secours.
@@ -486,23 +536,12 @@ script.demarrer=function(hud,data,lecture){
       };
     }
     try{
-      const strict=hud.enhancePost(post);
-      if(!strict){
-        const isolated=!hud.refused(post)&&!post.querySelector('.bestiaire-séparation')&&hud.enhance(post,{showLegend:true});
-        if(hud.refused(post)){
-          note('Structure ambiguë. Le HUD laisse tout le message dans sa présentation d’origine. Vérifie les séparations et les lignes de statistiques.');
-          frame.append(post);
-          return;
-        }else if(isolated){
-          note('Aperçu isolé. Pour activer le HUD sur le forum, le message doit aussi contenir un repère de combat, par exemple un séparateur « Contre » ou une vitesse d’équipe.');
-        }else{
-          hud.restore(post);
-          note('Aucune fiche reconnue. Colle le HTML de l’arbitre avec le nom, la vitalité, la vitesse puis les dégâts. Les citations et les blocs de code sont ignorés.');
-        }
-      }
+      const result=hud.diagnose(post);
+      report(parsed,result);
       analyse(post);
       if(!draw)hud.restore(post);
-      if(post.textContent.trim())frame.append(post);else add(frame,'p','Aucun contenu à afficher.','empty');
+      if(parsed.visible||result.count)frame.append(post);
+      else add(frame,'p',parsed.zones.length?'Aucun contenu visible hors des zones protégées.':'Aucun contenu à afficher.','empty');
     }catch{
       reset();note('Ce message n’a pas pu être interprété. Vérifie les balises ou essaie un seul tour.');
       add(frame,'p','Aperçu indisponible.','empty');

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {message,preview} from '../helpers.mjs';
-import {emptyRegistry,snapshot} from '../archive.mjs';
+import {datedArchive,emptyRegistry,replayArchive,snapshot} from '../archive.mjs';
 
 const {document,hud}=preview(emptyRegistry);
 const title='<div class="titre">Combat contre deux groupes</div><br>';
@@ -49,6 +49,60 @@ function duel(source,total,names=['Alpha','Beta'],out=[]){
     });
   }
 }
+
+const formula='Vitesse team @Astre : 100+50=150<br><br>';
+const allies=fighter('Astre',150,100)+fighter('Soleil',100,70);
+const lune=fighter('Lune',100,80);
+const named=value=>'Vitesse Lune : '+value+'<br><br>';
+const namedTurn=title+formula+allies+versus+named(90)+lune;
+const gap=root=>root.querySelector('.fdc-warning-list')?.textContent||'';
+
+test('Un bandeau individuel en tête de tour ne désigne pas le groupe adverse qui le suit',()=>{
+  for(const v of [80,90])check(title+formula+named(v)+allies+versus+lune,([team],root)=>{
+    assert.equal(team.textContent,'Vitesse Lune : '+v);
+    assert.ok(root.textContent.includes('Vitesse team @Astre : 100+50=150'));
+    assert.doesNotMatch(gap(root),/Écart à vérifier/);
+  });
+  check(title+'Vitesse de la team Astre : 150<br>'+allies+versus+named(80)+lune,([team],root)=>{
+    verifyTeam(team,'150',170,['Astre','Soleil']);
+    assert.match(gap(root),/Vitesse d’équipe · Écart à vérifier/);
+  });
+});
+
+test('Après Contre, une seule fiche du bon nom permet de signaler son écart sans changer le bandeau',()=>{
+  for(const caption of [named(90),'Vitesse de Lune : '+speed(90)+'<br>']){
+    check(namedTurn.replace(named(90),caption),([team],root)=>{
+      verifyTeam(team,'90',80,['Lune']);
+      assert.match(gap(root),/Lune · Écart à vérifier.*vitesse publiée \(90\).*fiche \(80\)/);
+      assert.doesNotMatch(gap(root),/Somme|170/);
+      assert.ok(root.textContent.includes('Vitesse team @Astre : 100+50=150'));
+    });
+  }
+});
+
+test('Vitesse annoncée avant le titre • un pourcentage peut expliquer la différence sur la fiche',()=>{
+  const turn=namedTurn.replace(named(90),named(80)).replace(lune,fighter('Lune',100,120));
+  for(const intro of ['Lune augmente sa vitesse de 50%.','<em>Vitesse</em> augmentée de <b>50 %</b>.']){
+    check(intro+'<br>'+turn,([team],root)=>{
+      verifyTeam(team,'80',120,['Lune']);
+      assert.doesNotMatch(gap(root),/Écart à vérifier/);
+    });
+  }
+  check('Lune perd 50 % de ses PV.<br>'+turn,(_,root)=>assert.match(gap(root),/Lune · Écart à vérifier/));
+});
+
+test('Une valeur conforme ou une attribution incertaine ne justifie aucune alerte individuelle',()=>{
+  for(const source of [
+    namedTurn.replace(named(90),named(80)),namedTurn.replace(named(90),named('auto')),
+    namedTurn.replace('Vitesse Lune','Vitesse de l’équipe'),namedTurn.replace('Vitesse Lune','Vitesse Nuit'),
+    namedTurn.replace('>Soleil<','>Lune<'),namedTurn.replace(lune,fighter('Lune',100,80,'invocation')),
+    namedTurn.replace(lune,fighter('Lune',100,'80 (+10%)')),namedTurn.replace(lune,fighter('Lune','K.O.',80)),
+    namedTurn.replace(lune,fighter('Lune',100,80,'compagnon')),namedTurn.replace(versus,named(85)+versus),
+    title+alpha+versus+named(90)+lune+beta
+  ])check(source,(_,root)=>assert.doesNotMatch(gap(root),/Écart à vérifier/,source));
+  replayArchive(999,1000,datedArchive(namedTurn,'Dim 31 Déc 2023 - 23:59'),
+    root=>assert.doesNotMatch(gap(root),/Écart à vérifier/),{expected:3});
+});
 
 // t5861. Le bloc du titre se ferme après le premier acteur, avant son invocation.
 const start=value=>'<div>Résumé du tour précédent.<br>'+title+'<em>Vitesse de l’équipe</em> : '+

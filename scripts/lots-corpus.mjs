@@ -42,7 +42,7 @@ export function validateAll(args, execute = run) {
       throw Error('Manifeste incorrect dans ' + batch.directory);
     return folder;
   });
-  const engine = new URL('../hud.js', import.meta.url);
+  const engine = new URL('../moteur.js', import.meta.url);
   const initial = readFileSync(engine);
   for (const folder of folders) {
     const code = execute(folder);

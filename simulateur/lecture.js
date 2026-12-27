@@ -52,13 +52,25 @@
     if(typeof texte!=='string')throw Error('Colle le texte ou le HTML d’un seul message de combat.');
     if(texte.length>100000)throw Error('Le message dépasse 100 000 caractères. Essaie un seul tour de combat.');
     const complexe='Cet extrait contient trop de balises ou de lignes. Essaie une partie du message.';
-    let ignorees=0,budget=12000,messages=0,images=0;
+    let ignorees=0,budget=12000,messages=0,images=0,texteVisible=false;
+    // Compter la zone extérieure uniquement. Ne garder ni son contenu, ni ses attributs.
+    const zones=new Map();
+    function protection(src){
+      if(src.matches('.spoiler,.spoiler_content'))return 'spoiler';
+      if(src.matches('blockquote,q,.quote,.quotecontent'))return 'citation';
+      if(src.matches('code,pre,.code,.codebox,.FdCCode'))return 'bloc de code';
+      if(src.matches('.signature,.sig,.post-signature,.signature_div'))return 'signature';
+      if(hud.isHidden(src))return 'élément masqué';
+      if(src.matches('[data-fdc],[data-fdc-team],.FdCBase,.FdCVahresh'))return 'bloc HUD existant';
+      return 'zone réservée';
+    }
     const html=texte.replace(/\[img(?:=[^\]\n]{0,255})?\]([^\[\n]*)\[\/img\]/gi,
       (tout,valeur)=>'<img src="'+sourceImage(valeur)+'">')
       .replace(/\[(\/?)(\w+|\*)(?:=([^\]\n]{0,255}))?\]/g,(tout,fin,nom,option)=>{
         const cle=nom.toLowerCase();
         if(!Object.hasOwn(bb,cle))return tout;
         if(!fin&&cle==='url')ignorees++;
+        if(!fin&&cle==='spoiler')return '<blockquote class="spoiler">';
         // Garder la coupure d'une valeur masquée sans réinjecter l'option.
         if(!fin&&option&&(cle==='size'||cle==='color')){
           const value=option.trim().replace(/^["']|["']$/g,'').trim();
@@ -122,6 +134,7 @@
     }
     function lignes(parent,s,avant,apres){
       if(!s)return;
+      if(s.trim())texteVisible=true;
       const parties=s.split(/\r\n?|\n/);
       const paire=apres?.classList?.contains('vitalité')&&/^[\s:]*$/.test(s);
       // Une vitesse écrite sans balise doit conserver son début de ligne après « Contre ».
@@ -155,6 +168,10 @@
         if(retirer.has(tag)||src.namespaceURI!=='http://www.w3.org/1999/xhtml'||
            hud.isHidden(src)||hud.isReserved(src)){
           ignorees++;
+          if(!retirer.has(tag)&&src.namespaceURI==='http://www.w3.org/1999/xhtml'){
+            const zone=protection(src);
+            zones.set(zone,(zones.get(zone)||0)+1);
+          }
           // Un détail après un retour termine la capacité. Préserver cette
           // limite pour le lecteur sans jamais importer le contenu du volet.
           const detail=cible.localName==='li'&&src.matches('dl.codebox');
@@ -228,7 +245,7 @@
     }
     const fermetureBarre=/\[\/(?:s|strike)\]/i.test(texte);
     enfants(fragment,post,0);
-    return {post,ignorees};
+    return {post,ignorees,zones:Array.from(zones),visible:texteVisible||images>0};
   }
   const reader=Object.freeze({lire});
   global.LectureCombat=reader;

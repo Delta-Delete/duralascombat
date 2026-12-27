@@ -8,7 +8,7 @@ import { versionMoteur } from '../../scripts/versions.mjs';
 const site='https://suivi.invalid/duralascombat/', forum='https://www.lemondededuralas.org/';
 const version=versionMoteur(config.revision);
 const revision=version+'-p0123456789abcdef';
-const files=new Map(['suivi-joueurs/suivi.js','hud.js','sources-fiches.js'].map(name=>[name,read(name)]));
+const files=new Map(['suivi-joueurs/suivi.js','moteur.js','sources-fiches.js'].map(name=>[name,read(name)]));
 const member=(id,name,group=1)=>'<tr><td class="avatar"><a href="/u'+id+'"></a></td>'+
   '<td><a class="gen" href="/u'+id+'"><span class="usr_grp_clr group-'+group+'">'+name+'</span></a></td></tr>';
 const sheet=effect=>'<table>'+['Race','Classe','Vitalité','Vitesse','Dégâts','Capacités spéciales'].map((field,i)=>
@@ -102,7 +102,7 @@ test('Suivi • le relevé JSON et le lecteur des fiches conservent les mêmes �
   };
   const {window,get,hits,requests,scan,exported}=await open(t,{answers});
   assert.equal(hits('suivi-joueurs/suivi.js')[0].href,site+'suivi-joueurs/suivi.js?v='+version);
-  for(const name of ['hud.js','sources-fiches.js'])assert.equal(hits(name).length,0);
+  for(const name of ['moteur.js','sources-fiches.js'])assert.equal(hits(name).length,0);
   assert.equal(get('list').querySelectorAll('article').length,2);
   assert.equal(get('list').querySelectorAll('article[data-done]').length,1);
   assert.match(get('list').querySelector('a[href*="editeur/"]').href,/portrait=aube$/);
@@ -123,7 +123,7 @@ test('Suivi • le relevé JSON et le lecteur des fiches conservent les mêmes �
     assert.equal(row.error,undefined);
   }
   await scan();
-  for(const name of ['hud.js','sources-fiches.js','data/portraits.json','data/fiches.json']){
+  for(const name of ['moteur.js','sources-fiches.js','data/portraits.json','data/fiches.json']){
     assert.deepEqual(hits(name).map(r=>r.href),[site+name+'?v='+revision]);
   }
   for(const name of ['u1rpgsheet','u2rpgsheet']){
@@ -340,7 +340,7 @@ test('Suivi • une panne ou un profil désactivé remplace le relevé partiel d
   assert.match(get('status').textContent,/2 \/ 2/);
 });
 
-for(const name of ['hud.js','sources-fiches.js'])test('Suivi • indisponibilité de '+name+' et relance',async t=>{
+for(const name of ['moteur.js','sources-fiches.js'])test('Suivi • indisponibilité de '+name+' et relance',async t=>{
   const failures=new Set([name]);
   const {get,hits,scan,exported}=await open(t,{failures});
   await scan();
@@ -376,7 +376,7 @@ test('Suivi • arrêt pendant une lecture et reprise des seules fiches restante
   await scan();
   assert.equal(hits('u1rpgsheet').length,1);
   assert.equal(hits('u2rpgsheet').length,2);
-  assert.equal(hits('hud.js').length,1);
+  assert.equal(hits('moteur.js').length,1);
   assert.match(get('status').textContent,/2 \/ 2/);
 });
 

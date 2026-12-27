@@ -1,6 +1,6 @@
 # Développer le HUD de combat
 
-Le lanceur Forumactif démarre le [pilote](core/pilote.js). Le simulateur partage son moteur. Consulter les [guides d’utilisation](../docs/README.md), les [bilans par version](../docs/versions/README.md) ou les [tests par domaine](../tests/README.md#choisir-un-domaine).
+Le lanceur Forumactif appelle le [filtre](core/filtre.js) dans `hud.js`. Sur les pages candidates, il charge [le pilote](core/pilote.js) et ses lecteurs dans `moteur.js`. Le simulateur, les galeries, le suivi et les outils du staff utilisent directement `moteur.js` avec `data-simulateur`. Consulter les [guides d’utilisation](../docs/README.md), les [bilans par version](../docs/versions/README.md) ou les [tests par domaine](../tests/README.md#choisir-un-domaine).
 
 ## Préparer une modification
 
@@ -12,8 +12,8 @@ npm run check
 ```
 
 1. Reproduire le défaut sur un exemple réduit et ajouter un témoin qui doit conserver son comportement. Pour un cas d’archive, déplacer le même contenu sur un autre message et sur un autre sujet.
-2. Modifier les sources dans `src/`. Pour retrouver la ligne 4040 du script assemblé, utiliser `npm run source -- 4040` sur la révision exacte concernée.
-3. Mettre à jour la révision de cache dans `config.json` si le moteur ou ses outils changent. Exécuter `npm run build` et examiner `git diff`. La commande assemble `hud.js` et [synchronise la version du moteur](../scripts/versions.mjs) dans l’installateur et les adresses des dépendances des pages concernées. Le suffixe d’une publication de portraits seule reste dans la configuration publiée. Garder les retouches de portraits et le mode de diffusion.
+2. Modifier les sources dans `src/`. Pour retrouver la ligne 4040 de `moteur.js`, utiliser `npm run source -- 4040` sur la révision exacte concernée.
+3. Mettre à jour la révision de cache dans `config.json` si le moteur ou ses outils changent. Exécuter `npm run build` et examiner `git diff`. La commande assemble `hud.js` et `moteur.js`, puis [synchronise la version du moteur](../scripts/versions.mjs) dans l’installateur et les adresses des dépendances des pages concernées. Le suffixe d’une publication de portraits seule reste dans la configuration publiée. Garder les retouches de portraits et le mode de diffusion.
 4. Lancer `npm run check`. Le contrôle compare les octets sans réécrire le fichier puis lance les [tests](../tests/README.md). Inclure dans le même commit les sources, le fichier reconstruit, les tests et la configuration éventuelle.
 5. Avant de valider la révision, exécuter `npm run validate` avec le [corpus privé](../tests/README.md#corpus-privé). Conserver le résultat associé à la révision exacte.
 6. Pour vérifier visuellement la branche, servir le dépôt en local et ouvrir son simulateur. Le simulateur public utilise la version publiée. Consigner ce qui a été réellement vérifié et le commit dans le suivi.
@@ -33,6 +33,7 @@ La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `ass
 | [abilities](abilities) | Lecture des capacités, marqueurs et états combinés |
 | [portraits](portraits) | Identités, homonymes, illustration et réglages |
 | [render](render) | Fiches, titres, butins, séparateurs et légende |
+| [formats](formats) | Modèles de combat réutilisables sans dépendance directe aux adresses du registre |
 | [legacy](legacy) | Compatibilité des anciens formats et cas ciblés |
 | [diagnostics](diagnostics) | Détection des anomalies de lecture |
 
@@ -48,7 +49,7 @@ Pour suivre un message ordinaire, partir de la [lecture](core/lecture.js) puis d
 
 L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `// @include dossier/fichier.js` par son fichier. Les lignes de commentaires de développement isolées (`//`) sont omises du fichier livré. Acorn les identifie avant le découpage. Les commentaires de bloc, les notices de licence, les directives spéciales, les textes des chaînes et chaque ligne de code restent intacts. La commande `npm run source -- 4040` retrouve le fichier et la ligne de départ après cette réduction.
 
-Chaque fragment contient du JavaScript syntaxiquement complet et se termine par un retour LF. Un ajout doit figurer une seule fois dans l’arbre. Les chemins sont relatifs à `src/`. La liste d’inclusions reste visible dans les deux points d’entrée. Aucun chargement de fragment, outil de développement ou accès réseau supplémentaire dans le navigateur.
+Chaque fragment contient du JavaScript syntaxiquement complet et se termine par un retour LF. Un fragment apparaît au plus une fois par arbre. Seul le point d’entrée du filtre peut être absent de l’arbre du moteur. Les chemins sont relatifs à `src/`. La liste d’inclusions reste visible dans les deux points d’entrée. Le filtre ajoute une requête de script sur les pages candidates. Les fragments restent assemblés à la construction.
 
 Les vérifications refusent une inclusion absente, répétée, circulaire, un fichier oublié, une syntaxe invalide et des déclarations de fonctions homonymes dans le même bloc. La correspondance des lignes est calculée en mémoire. Pour annuler une modification, suivre la [procédure de reprise](../tests/README.md#référence-et-reprise).
 

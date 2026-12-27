@@ -183,12 +183,12 @@ test('SOC-006 • Chrome • 47 scénarios, 224 contrôles de largeur et de coul
   }
   const folder = mkdtempSync(join(tmpdir(), 'duralas-soc006-'));
   try {
-    for (const file of ['hud.js', 'hud.css']) copyFileSync(new URL('../../' + file, import.meta.url), join(folder, file));
+    for (const file of ['moteur.js', 'hud.css']) copyFileSync(new URL('../../' + file, import.meta.url), join(folder, file));
     const page = join(folder, 'controle.html');
     writeFileSync(page, `<!doctype html><meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; font-src data:; img-src data:">
       <style>.postbody .humain{color:rgb(135,101,43)}.postbody .masque{display:none}</style>
-      <link rel="stylesheet" href="hud.css"><script data-simulateur src="hud.js"></script>
+      <link rel="stylesheet" href="hud.css"><script data-simulateur src="moteur.js"></script>
       <body><script src="mesure.js"></script></body>`);
     writeFileSync(join(folder, 'mesure.js'), `${measure.toString()}
       try {

@@ -14,6 +14,12 @@ Le thème de Dùralas barre certains blocs entiers. Sur la branche de développe
 
 Le simulateur charge le moteur et les portraits publiés. Le texte saisi reste dans l’onglet. Il ne modifie ni le registre ni les messages du forum. Les couleurs sont simulées. Les liens restent inactifs dans l’aperçu et seuls les formats BBCode courants sont interprétés. Le simulateur accepte jusqu’à 100 000 caractères. Une fiche isolée peut être prévisualisée même si le message n’a pas encore de repère de combat. Un avertissement le précise. Le rendu final dépend aussi des transformations et des réglages de Forumactif.
 
+### Comprendre le diagnostic
+
+Le simulateur indique le lecteur qui a produit les fiches. **Lecture isolée** signifie que les statistiques sont lisibles dans l’aperçu, sans garantir l’activation sur le forum. Le collage ne recrée ni la rubrique, ni la date de publication, ni tout le thème du forum.
+
+**Hors lecture** compte les zones protégées, comme une citation ou un spoiler, sans en afficher le contenu. **Hors fiche** compte les vitalités et les libellés de statistiques restés dans le texte. Pour retrouver « Vitalité n° 2 », cherche la deuxième balise de vitalité du collage nettoyé. Vérifie la ligne indiquée avant de modifier le message. Une valeur isolée peut être volontaire.
+
 ### Noms et équipes
 
 Les noms et alias exacts sont prioritaires. Une variante d’accent, d’apostrophe ou de tiret doit donner un résultat unique. Les indicateurs tels que `Loup du Nord 2`, `Loup du Nord n° 3`, `[Invocation] Œil volant` ou `Aigle (Familier)` peuvent retrouver une illustration existante. Le nom de l’arbitre reste affiché tel quel. Un nom inconnu ou ambigu conserve sa fiche sans portrait. Un numéro ajouté à un pseudo ne suffit jamais à lui associer le portrait d’un joueur.

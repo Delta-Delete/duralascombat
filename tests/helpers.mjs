@@ -4,7 +4,7 @@ import { parseHTML } from './dom.mjs';
 export const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 export const config = JSON.parse(read('config.json'));
 export const registry = JSON.parse(read('data/portraits.json'));
-const initialize = new Function('document', 'location', read('hud.js'));
+const initialize = new Function('document', 'location', read('moteur.js'));
 
 // Nouvel état par moteur pour isoler les réglages et les cartes déjà traitées.
 export function preview(data = registry, path = '/t999-test') {

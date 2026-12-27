@@ -1,5 +1,5 @@
   // @include core/libelles.js
-  // @include legacy/reperes.js
+  // @include detection/reperes.js
   function captureCandidate(post){
     const allowed=n=>!n.closest(excluded)&&!displayHidden(n);
     if(!post.querySelector('div.vitalité')){

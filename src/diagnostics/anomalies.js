@@ -29,10 +29,42 @@
     }
     return found;
   }
-  function verifiedSpeedGap(root,team){
+  // « Vitesse Lune » peut précéder les alliés alors que Lune est en face.
+  // Ne pas confondre une personne nommée avec la somme du camp qui suit.
+  function namedSpeed(team){
+    const label=key(team.textContent.split(':',1)[0]);
+    if(official.test(label)||sideSpeed.test(label)||/^vitesse (?:totale |des |du |de la team )/.test(label))return;
+    return /^vitesse (?:de |d')?([\p{L}][\p{L}\d' .-]{1,60})$/u.exec(label)?.[1];
+  }
+  // Un taux annoncé dans le récit peut expliquer la différence entre le
+  // bandeau initial et la fiche. Ne pas interpréter la prose comme un calcul.
+  function speedModifierBefore(team){
+    let text='';
+    for(let n=team.parentNode.firstChild;n&&n!==team;n=n.nextSibling){
+      if(n.nodeType===3)text+=n.data;
+      else if(is(n,'b,em,i,strong,span,u')&&!n.children.length&&active(n)&&!is(n,'[data-fdc-team]'))text+=n.textContent;
+      else text='';
+      if(/\bvitesse\b/i.test(text)&&/\d\s*%/.test(text))return true;
+    }
+    return false;
+  }
+  function verifiedSpeedGap(root,team,cards){
     const state=originals.get(team),comparison=compare(team),published=integer(comparison.published);
     if(!state||comparison.automatic||published===null||comparison.total===null||comparison.total===published||
-       comparison.members.length<2||comparison.members.some(m=>m.out))return;
+       comparison.members.some(m=>m.out))return;
+    const solo=comparison.members.length===1;
+    const name=namedSpeed(team);
+    if(name&&!publishedBefore2024(root)&&newFormatAllowed(root)){
+      const matches=cards.filter(c=>key(c.querySelector('.fdc-head > strong')?.textContent||'')===name);
+      if(!solo&&matches.length)return;
+      if(solo){
+        const card=matches[0],divider=step(team,'previousSibling');
+        // Une autre annonce peut rester en texte libre devant le séparateur.
+        if(matches.length!==1||step(team)!==card||!opposition(divider)||!ornaments.has(divider)||
+           !versus(divider.textContent)||!simpleSpeed(state.value)||card.querySelector('.fdc-role')||speedModifierBefore(team)||
+           Array.from(team.parentNode.childNodes).some(t=>t!==team&&namedSpeed(t)===name))return;
+      }
+    }else if(solo)return;
     const scope=teamScope(team,root);
     // Un écart affichable demande un camp simple, entièrement borné et sans membre auxiliaire.
     if(team.parentElement!==scope||scope!==root&&scope.parentElement!==root)return;
@@ -42,6 +74,7 @@
       if(is(n,'[data-fdc-team]')&&originals.has(n)||opposition(n)&&versus(n.textContent)&&ornaments.has(n)){ended=true;break;}
       if(teamLoot(n)||is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]')){ended=true;break;}
       if(boundary(n))return;
+      if(solo&&effect(n))return;
       if(skip(n))continue;
       if(!is(n,'[data-fdc]')||!originals.has(n)||n.dataset.ko||n.dataset.retired||n.dataset.partial||n.dataset.fdcEffect||n.dataset.healthOnly)return;
       const actor=n.querySelector('.fdc-head > strong'),profile=getProfile(n.dataset.personnage);
@@ -54,7 +87,7 @@
       for(let n=scope.nextSibling;n;n=n.nextSibling)if(!blank(n)&&!line(n)&&!is(n,'.clear,.signature,.signature_div,.post-signature,.gensmall,.edited,[data-fdc-legend]'))return;
     }
     if(members.length!==comparison.members.length||members.some((name,i)=>name!==comparison.members[i].name))return;
-    return {published,total:comparison.total};
+    return {published,total:comparison.total,actor:solo?members[0]:null};
   }
   // Un indice répété sur deux fiches consécutives mérite une vérification.
   // Une coupure de camp, du texte ou une autre enveloppe termine la série.
@@ -95,9 +128,11 @@
     if(!fiche&&!residual.length){
       const teams=root.querySelectorAll('[data-fdc-team]');
       function checkGap(name,gap){
-        if(gap)issues.push({kind:'Écart à vérifier',name,description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
+        if(!gap)return;
+        if(gap.actor)issues.push({kind:'Écart à vérifier',name:gap.actor,description:'La vitesse publiée ('+gap.published+') diffère de celle de la fiche ('+gap.total+'). La valeur de l’arbitre est conservée.'});
+        else issues.push({kind:'Écart à vérifier',name,description:'Valeur publiée : '+gap.published+'. Somme des vitesses affichées : '+gap.total+'. La valeur de l’arbitre est conservée.'});
       }
-      for(const team of teams)checkGap('Vitesse d’équipe',verifiedSpeedGap(root,team));
+      for(const team of teams)checkGap('Vitesse d’équipe',verifiedSpeedGap(root,team,cards));
       if(!teams.length)checkGap('Vitesse des ennemis',archiveEnemyGap(root,cards));
     }
     for(const team of root.querySelectorAll('[data-fdc-team][data-calcul="indisponible"]')){

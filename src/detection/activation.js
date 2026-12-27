@@ -41,8 +41,9 @@
     const initial=lien&&idSujet(cheminInterne(lien));
     return !initial||initial===actuel;
   }
-  function typePage(){
-    if(window.DuralasHUD||document.head.querySelector('[data-duralas-pilote]')||
+  function typePage(ownStyle){
+    const installed=document.head.querySelectorAll('[data-duralas-pilote]');
+    if(window.DuralasHUD||(ownStyle?installed.length!==1||installed[0]!==ownStyle:installed.length)||
        new URLSearchParams(location.search).get('hud')==='off'||!memeSujet())return;
     const fils=filsAriane(document);
     if(fils.some(fil=>fil.some(id=>['2','67','46','342'].includes(id))))return;

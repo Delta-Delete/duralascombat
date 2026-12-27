@@ -5,10 +5,11 @@ import { setImmediate as flush } from 'node:timers/promises';
 import { parseHTML, DOMParser } from '../dom.mjs';
 import { preview as makePreview } from '../helpers.mjs';
 
-// Exécuter les deux scripts livrés au navigateur, sans réseau ni réécriture du moteur.
+// Exécuter les trois scripts livrés au navigateur, sans réseau ni réécriture du moteur.
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
 const launch = new Function('window', 'document', 'fetch', 'location', read('forumactif.js'));
-const loadHUD = new Function('window', 'document', 'fetch', 'location', 'DOMParser', 'console', 'setTimeout', read('hud.js'));
+const gate = new Function('window', 'document', 'location', read('hud.js'));
+const loadHUD = new Function('window', 'document', 'fetch', 'location', 'DOMParser', 'console', 'setTimeout', read('moteur.js'));
 const css = read('hud.css');
 const config = JSON.parse(read('config.json'));
 const forum = 'https://www.lemondededuralas.org';
@@ -112,17 +113,34 @@ async function render(input) {
       return type === 'navigation' ? [{ name: initialURL }] : [];
     }
   };
+  let pauses = 0;
+  if (input.pause) {
+    let ms = 0;
+    scope.performance = { now: () => (ms += 35) };
+    scope.scheduler = { async yield() {
+      pauses++;
+      assert.ok(document.querySelector('#p1000 [data-fdc]'));
+      assert.ok(!document.querySelector('#p2000 [data-fdc]'));
+      if (input.pause !== true) location.href = new URL(input.pause, location).href;
+    }};
+  }
   const append = document.head.appendChild.bind(document.head);
   document.head.appendChild = script => {
     append(script);
     if (script.localName === 'script') {
       requests.push(script.src);
       queueMicrotask(() => {
-        if (input.fail === 'hud.js') return script.onerror();
+        const path = new URL(script.src).pathname.split('/').at(-1);
+        assert.ok(['hud.js','moteur.js'].includes(path));
+        assert.equal(script.referrerPolicy,'no-referrer');
+        assert.equal(script.crossOrigin,'anonymous');
+        if (input.fail === path) return script.onerror();
+        if (input.beforeBody && path === 'moteur.js') location.href = new URL(input.beforeBody, location).href;
         if (input.beforeEngine) location.href = new URL(input.beforeEngine, location).href;
         document.currentScript = script;
         // Déclencher le délai d’annuaire sans attendre 6,5 secondes ni modifier les horloges globales.
-        loadHUD(scope, document, fetch, location, DOMParser, log, input.interruptDirectory ? queueMicrotask : setTimeout);
+        if (path === 'hud.js') gate(scope,document,location);
+        else loadHUD(scope, document, fetch, location, DOMParser, log, input.interruptDirectory ? queueMicrotask : setTimeout);
         document.currentScript = null;
         script.onload();
       });
@@ -154,6 +172,7 @@ async function render(input) {
   }
   // Toutes les réponses simulées se résolvent dans la file des microtâches.
   await flush();
+  if (input.pause) assert.equal(pauses, 1);
   if (input.interrupt) assert.ok(interrupted, 'Le premier message devait déjà être rendu');
   if (input.repeat) {
     start();
@@ -181,6 +200,7 @@ function check(label, input = {}, expected = duel) {
     const wanted = [];
     if (stage !== 'none') wanted.push(assets + 'config.json');
     if (stage === 'engine' || stage === 'resources') wanted.push(versioned('hud.js'));
+    if (pages || stage === 'resources' || expected.body) wanted.push(versioned('moteur.js'));
     for (let i = 0; i < pages; i++) wanted.push(i ? `/f332p${25 * i}-fiche-de-statistiques` : directory);
     if (stage === 'resources') wanted.push(versioned('hud.css'), versioned('data/portraits.json'));
     assert.deepEqual(requests.sort(), wanted.sort(), 'Ressources, révision, pagination et chargement unique');
@@ -309,7 +329,17 @@ check('Deux combats distincts', { raw: post(combat) + post(combat, 2000) }, {
   names: [...duel.names, ...duel.names], titles: 2, legends: 2,
 });
 
+check('Lecture interrompue entre deux messages puis reprise', { raw: post(combat) + post(combat, 2000), pause: true }, {
+  names: [...duel.names, ...duel.names], titles: 2, legends: 2,
+});
+for (const pause of ['/t6920p25-suite', '/t7171-autre', '/t6920-test?hud=off']) {
+  check('Restaurer le premier message si la page change pendant la pause • ' + pause,
+    { raw: post(combat) + post(combat, 2000), pause }, { ...native, warning: /Navigation pendant la lecture/ });
+}
+
 check('Configuration inaccessible', { fail: 'config.json' }, disabled);
+check('Moteur inaccessible après présélection', { fail:'moteur.js' }, {...excluded,body:true});
+check('Navigation pendant le téléchargement du moteur', { beforeBody:'/t6920p25-test' }, {...excluded,body:true});
 check('Script inaccessible', { fail: 'hud.js' }, excluded);
 for (const fail of ['hud.css', 'data/portraits.json']) {
   check('Ressource inaccessible · ' + fail, { fail }, { ...native, warning: /interruption simulée/ });
@@ -591,6 +621,7 @@ test('Le mode aperçu reste propre à chaque instance, même après retrait du s
   const forumHUD = scope.DuralasHUD;
   assert.ok(forumHUD);
   assert.equal(forumHUD.abilityClasses, undefined);
+  assert.equal(forumHUD.diagnose, undefined);
   const a = makePreview(), b = makePreview();
   a.document.currentScript.removeAttribute('data-simulateur');
   a.document.currentScript.remove();
@@ -621,4 +652,36 @@ test('Une capture dont seuls les libellés sont colorés peut activer le HUD à 
     const {requests}=await page(sample);
     assert.ok(!requests.some(url=>url.includes('hud.css')));
   }
+});
+
+test('Filtre • origine, révision, chargement unique, expiration et réponse tardive', async () => {
+  const { document } = parseHTML('<html><head></head><body>' + post(combat) + '</body></html>');
+  const location = new URL(topic, forum), scope = {};
+  const script = document.createElement('script');
+  script.src = assets + 'hud.js?v=' + config.revision;
+  Object.defineProperty(document, 'currentScript', {value:script});
+  let expire, engine, hits = 0;
+  const append = document.head.appendChild.bind(document.head);
+  document.head.appendChild = node => { hits++; engine = node; return append(node) };
+  const filter = new Function('window','document','location','setTimeout','clearTimeout',read('hud.js'));
+  filter(scope,document,location,(fn, delay) => {assert.equal(delay,8000);expire=fn;return 5},
+    handle => assert.equal(handle,5));
+  const start = () => script.duralasStart(assets,config.revision);
+  assert.equal(await script.duralasStart('https://autre.invalid/',config.revision),false);
+  assert.equal(await script.duralasStart(assets,'1-ancien'),false);
+  assert.equal(hits,0);
+  const started = start();
+  assert.equal(await start(),false);
+  assert.equal(hits,1);
+  assert.equal(engine.src,assets+'moteur.js?v='+config.revision);
+  expire();
+  assert.equal(await started,false);
+  assert.equal(engine.parentNode,null);
+  assert.equal(engine.onload,null);
+  assert.equal(engine.onerror,null);
+  const retry = start();
+  assert.equal(hits,2);
+  engine.onload();
+  assert.equal(await retry,false);
+  assert.equal(document.querySelector('[data-fdc]'),null);
 });

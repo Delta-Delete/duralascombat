@@ -4,7 +4,7 @@ Le HUD du forum reste un script classique unique. Les commentaires `// @include`
 
 ## Retrouver la source d’un nom
 
-Depuis la racine du dépôt, ces commandes consultent les sources sans écrire dans `hud.js`.
+Depuis la racine du dépôt, ces commandes consultent les sources sans écrire dans `hud.js` ou `moteur.js`. La recherche par numéro de ligne porte sur `moteur.js`.
 
 ```sh
 npm run source -- --uses legacy/couleurs.js
@@ -25,7 +25,7 @@ Un lien représente un couple orienté de fichiers, quel que soit le nombre d’
 | Besoin | Source de référence | Utilisateurs |
 | --- | --- | --- |
 | Reconnaître « hors combat » et ses variantes | [Libellés du combat](../src/core/libelles.js) | Le préfiltre et le rendu écartent la mention narrative. Dans les PV, le lecteur de statut reconnaît une défaite lorsque le champ l’établit. |
-| Reconnaître les couleurs, le titre d’un duel en texte ou les indices de capture | [Repères des anciens tours](../src/legacy/reperes.js) | Le préfiltre et les lecteurs des archives consultent les mêmes repères. Chaque lecteur vérifie ensuite le contenu du message. |
+| Reconnaître les couleurs, le titre d’un duel en texte ou les indices de capture | [Repères des anciens tours](../src/detection/reperes.js) | Le préfiltre et les lecteurs des archives consultent les mêmes repères. Chaque lecteur vérifie ensuite le contenu du message. |
 | Décider si une page mérite d’être examinée | [Préfiltre](../src/detection/candidat.js) | Seul le pilote dépend directement de ce fichier. |
 
 Pour ajouter une graphie utilisée par plusieurs lecteurs, modifier la règle partagée et tester les contextes qui l’emploient. Conserver les cas où la lecture doit rester native.
@@ -36,6 +36,6 @@ L’[assembleur](../scripts/assembler.mjs) transmet l’arbre Acorn du moteur co
 
 Une référence inconnue ou une réaffectation d’un nom global autorisé produit un diagnostic avec le nom, le chemin du fragment et la ligne. Vérifier d’abord l’orthographe, la déclaration et son emplacement dans les inclusions. Une nouvelle API standard du navigateur nécessite un ajout explicite à la liste des noms globaux.
 
-Une dépendance circulaire entre fragments arrête aussi l’assemblage, même si les inclusions sont valides. Le diagnostic suit la boucle d’un fichier à l’autre et indique les noms concernés à chaque étape. Le dernier `hud.js` valide reste en place. Déplacer une règle commune vers son domaine ou laisser l’appelant coordonner les étapes. La récursion à l’intérieur d’un seul fichier reste permise.
+Une dépendance circulaire entre fragments arrête aussi l’assemblage, même si les inclusions sont valides. Le diagnostic suit la boucle d’un fichier à l’autre et indique les noms concernés à chaque étape. Les deux scripts précédemment assemblés restent en place. Déplacer une règle commune vers son domaine ou laisser l’appelant coordonner les étapes. La récursion à l’intérieur d’un seul fichier reste permise.
 
 Cette analyse vérifie les identifiants et leurs déclarations. Elle ne déduit ni les propriétés d’un objet, ni l’ordre réel des appels, ni la validité des règles de combat. Compléter les [tests de portée](../tests/assemblage/dependances.test.mjs) par les [tests du HUD](../tests/README.md) et le rejeu privé des archives.

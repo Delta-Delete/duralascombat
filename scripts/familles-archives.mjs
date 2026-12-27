@@ -24,7 +24,7 @@ const causes = {
     tourellesArretees`,
   'Doubles et protections': `
     captureCorbeau discipleMirage doubleElijah imageRemanente liberationKaina marqueVarnas
-    mirageAra mirageAvantContre mirageDesert mirageEhawee mirageTexte noteEhawee pitiponk`,
+    mirageAra mirageAvantContre mirageCrabes mirageDesert mirageEhawee mirageTexte noteEhawee pitiponk`,
   'Captures et apprivoisement': `
     apprivoisement captureCompagnon captureCompteur captureFamilier captureFilet captureLibelles
     captureManta captureSphinx captureTexte captureVenin captureVictoire paralysie`,

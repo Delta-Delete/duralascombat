@@ -177,7 +177,7 @@ test('t4098 #114023 • les deux exceptions coexistent sur un même tour', () =>
 
 // Le simulateur saute la détection initiale. Charger ici le moteur en mode forum,
 // avec des ressources locales, pour vérifier la portée réelle de cette exception.
-const launch = new Function('document', 'location', 'window', 'fetch', read('hud.js'));
+const launch = new Function('document', 'location', 'window', 'fetch', read('moteur.js'));
 const legacyActor = name => '<strong>' + name + '</strong> : <div class="vitalité">14</div><br>' +
   'Vitesse : <div class="vitesse">12</div><br>Dégâts : <div class="dégâts">11</div>';
 const capture = '<div align="center">[CAPTURE] Défi du cerf</div><br>' + legacyActor('Aube') +

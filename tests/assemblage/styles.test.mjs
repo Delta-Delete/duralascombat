@@ -13,7 +13,10 @@ const read = path => readFileSync(new URL('../../' + path, import.meta.url));
 
 test('Styles • la feuille livrée est reproductible et ne réintègre pas le décor', () => {
   assert.equal(css, read('hud.css').toString());
-  assert.ok(gzipSync(css).length < 100_000, 'Surveiller le poids des images embarquées');
+  const plume = read('assets/vitesse.png').toString('base64');
+  assert.equal(css.split(plume).length,2,'Une seule copie de la plume');
+  assert.equal(css.split('var(--fdc-plume)').length,3,'Statistiques et équipes');
+  assert.ok(gzipSync(css).length < 65_000, 'Surveiller le poids des images embarquées');
   assert.match(css, /\/\* duralas-hud:2\.6 \*\/\s*$/);
   const external = [...css.matchAll(/url\("(?!data:)([^"]+)"\)/g)].map(m => m[1]);
   const hash = createHash('sha256').update(read('assets/vahresh.svg')).digest('hex').slice(0,16);

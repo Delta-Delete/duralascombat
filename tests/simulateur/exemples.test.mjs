@@ -53,7 +53,7 @@ async function simulator(failPath='') {
       const file = node.src.slice(root.href.length).split('?')[0];
       if (file === failPath) return node.onerror?.();
       try {
-        assert.ok(['hud.js','simulateur/simulateur.js','simulateur/lecture.js'].includes(file));
+        assert.ok(['moteur.js','simulateur/simulateur.js','simulateur/lecture.js'].includes(file));
         Object.defineProperty(document, 'currentScript', { value: node, writable: true });
         run(file)(scope, document, location, fetch);
       } catch (error) {
@@ -72,7 +72,7 @@ async function simulator(failPath='') {
   run('simulateur/demarrage.js')(scope, document, location, fetch);
   await flush();
   if (scriptError) throw scriptError;
-  const expected = ['config.json', ...['hud.js', 'simulateur/lecture.js', 'simulateur/simulateur.js', 'data/portraits.json', 'hud.css']
+  const expected = ['config.json', ...['moteur.js', 'simulateur/lecture.js', 'simulateur/simulateur.js', 'data/portraits.json', 'hud.css']
     .map(name => name + '?v=' + config.revision)].map(name => root.href + name);
   if (!failPath) assert.deepEqual(calls, expected);
   const select = id => {
@@ -232,7 +232,7 @@ test('Simulateur • Hors combat reste un aperçu isolé, le même extrait avec 
   }
 });
 
-for (const path of ['config.json','hud.css','hud.js','simulateur/lecture.js','simulateur/simulateur.js','data/portraits.json']) {
+for (const path of ['config.json','hud.css','moteur.js','simulateur/lecture.js','simulateur/simulateur.js','data/portraits.json']) {
   test('Simulateur • récupération après erreur sur ' + path, async () => {
     const app = await simulator(path);
     const { $, retry } = app;
@@ -287,4 +287,35 @@ test('Tournoi • le secours du HUD remplace une image cassée, le bilan suit un
   await flush();
   assert.match($('counts').textContent, /1 portrait/);
   assert.equal($('source').value, html);
+});
+
+test('Simulateur • diagnostic actualisé lors du collage, du changement de vue et de l’effacement', async () => {
+  const { $, select } = await simulator();
+  const status = $('diagnostic');
+  const render = source => {
+    $('source').value = source;
+    $('source').oninput();
+    $('draw').click();
+    assert.equal($('source').value, source);
+  };
+  select('solo');
+  assert.match(status.textContent,/Lecture isolée/);
+  const duel = '<div class="titre">Duel</div>' + $('source').value;
+  render(duel);
+  assert.match(status.textContent,/Lecteur · Combat standard/);
+  assert.doesNotMatch(status.textContent,/Hors fiche/);
+  $('native').click();
+  assert.match(status.textContent,/Combat standard/);
+  render('[spoiler]Ne pas afficher[/spoiler]<div class="vitalité">40</div>');
+  assert.match(status.textContent,/Hors lecture · spoiler × 1/);
+  assert.match(status.textContent,/Hors fiche · 1 valeur de vitalité/);
+  assert.match($('feedback').textContent,/Vitalité n° 1.*strong ou span/);
+  assert.doesNotMatch(status.textContent + $('feedback').textContent + $('frame').textContent,/Ne pas afficher/);
+  render('[quote]Ne pas afficher[/quote]');
+  assert.match($('frame').textContent,/Aucun contenu visible hors des zones protégées/);
+  assert.doesNotMatch($('frame').textContent,/Ne pas afficher/);
+  render('');
+  assert.equal(status.hidden,true);
+  assert.equal(status.textContent,'');
+  assert.equal($('feedback').textContent,'');
 });

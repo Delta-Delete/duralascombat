@@ -153,7 +153,7 @@ Par défaut, fermer la fenêtre de publication efface son accès en mémoire. Su
 
 Si le dépôt a changé depuis l’ouverture, sauvegarde tes retouches localement, attends la publication du site puis rouvre l’atelier. Vérifie les fiches signalées avant de les inclure. Si la connexion coupe après la mise à jour de `main`, relance **Vérifier sur GitHub**. L’atelier propose **Terminer sur gh-pages** uniquement pour un commit de portraits reconnu. Vérifie le lien du commit avant de confirmer. Une autre divergence des branches bloque l’envoi.
 
-Avant une livraison du moteur, vérifier les dernières retouches sur les branches publiées, y compris les ajouts à `uploads/`. La reconstruction de `hud.js` laisse les portraits et la configuration en place. Conserver les changements du staff lors de la préparation de la version.
+Avant une livraison du moteur, vérifier les dernières retouches sur les branches publiées, y compris les ajouts à `uploads/`. La reconstruction de `hud.js` et `moteur.js` laisse les portraits et la configuration en place. Conserver les changements du staff lors de la préparation de la version.
 
 ## Mettre à jour un portrait
 

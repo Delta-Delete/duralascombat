@@ -9,7 +9,7 @@ import { expectedPages } from './perimetre.mjs';
 import { read, config, registry } from '../tests/helpers.mjs';
 
 const base = 'https://delta-delete.github.io/duralascombat/';
-const engine = read('hud.js'), style = read('hud.css');
+const engine = read('moteur.js'), style = read('hud.css');
 const start = new Function('document','location','window','DOMParser','fetch',engine);
 const sha = value => createHash('sha256').update(value).digest('hex');
 const ignored = 'blockquote,q,code,pre,form,script,style,textarea,.codebox,.quote,.spoiler,.signature,.signature_div,.post-signature,.sig,[hidden],[inert],[aria-hidden="true"],[data-fdc-ignore]';

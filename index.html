@@ -132,7 +132,7 @@ header nav a{padding-inline:10px}
    // forum vérifie l’adresse du sujet et ne s’applique pas à cette page.
    const version='?v='+config.revision;
    script.setAttribute('data-simulateur','');
-   script.src='./hud.js'+version;
+   script.src='./moteur.js'+version;
    style.rel='stylesheet';style.href='./hud.css'+version;
    const [registry]=await Promise.all([json('./data/portraits.json'+version),attach(script),attach(style)]);
    if(!style.sheet?.cssRules?.length)throw Error();

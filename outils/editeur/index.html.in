@@ -286,7 +286,7 @@
 <button id="verifyGit" class="primary">Vérifier sur GitHub</button>
 <button id="sendGit" class="primary" hidden>Publier la sélection</button></div>
 </dialog>
-<script data-simulateur id="atelier-moteur" src="../hud.js"></script>
+<script data-simulateur id="atelier-moteur" src="../moteur.js"></script>
 <script src="../sources-fiches.js"></script>
 <script src="../simulateur/lecture.js"></script>
 <script src="./apercu.js"></script>

@@ -158,7 +158,7 @@ test('Le pilote du forum déclenche aussi la lecture quand les deux adversaires 
   document.head.append(script);
   document.currentScript=script;
   const post=message(document,text,20012),restore=snapshot(post);
-  const init=new Function('window','document','location','fetch',read('hud.js'));
+  const init=new Function('window','document','location','fetch',read('moteur.js'));
   init(scope,document,new URL('https://forum.invalid/t80012-essai'),async()=>
     ({ok:true,text:async()=>read('hud.css'),json:async()=>({version:1,portraits:[]})}));
   assert.equal(await script.duralasStart('https://hud.invalid/','test'),true);

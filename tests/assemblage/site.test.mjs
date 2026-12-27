@@ -35,7 +35,7 @@ async function accueil(t, { query = '', panne = '' } = {}) {
   const base = 'https://site.invalid/duralascombat/';
   const fichiers = new Map([
     ['config.json', 'application/json'], ['data/portraits.json', 'application/json'],
-    ['hud.js', 'application/javascript'], ['hud.css', 'text/css']
+    ['moteur.js', 'application/javascript'], ['hud.css', 'text/css']
   ]);
   function servir(input) {
     const url = new URL(input, base);

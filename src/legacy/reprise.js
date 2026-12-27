@@ -23,7 +23,7 @@
     // Deux triplets indépendants sont la preuve d'un combat, pas d'un inventaire.
     const heads=Array.from(root.querySelectorAll(vital)).filter(n=>archivedTriplet(n,root));
     if(heads.length<2)return reject(root);
-    return enhancePostNative(root,{...options,legacyPartial:true})||archiveSubset(root);
+    return enhancePostNative(root,{...options,legacyPartial:true})||readerResult(root,archiveSubset(root),'Fiches indépendantes d’archive');
   }
 
   function archivedTriplet(hp,root){
