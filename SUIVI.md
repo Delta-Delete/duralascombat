@@ -36,6 +36,8 @@
 | [Mön : rubrique répétée active et Butin](signalements/HUD-7129-163242.md) | 30 juin 2026 | À prendre | t7129#163242 : deux fiches, trois effets de Mön natifs et Butin Rabclaw faussement marqué ; 17 rejeux. Deux diagnostics isolés rendent 2/3 effets sans partiel, conserver état du Trèfle inconnu et deux mentions Imblocable. |
 | [Exploding Kitten : effet de Zev en I et Balrog barré](signalements/HUD-6174-148657.md) | Juin–septembre 2025 | À prendre | Trois tours publics : 6/7,6/7,5/7 → 7/7,7/7,7/7 sur 24 rejeux ; 34 effets chacun. Garder Imblocable, K.O. Balrog, rayure, deux effets, Mode hardcore, Butin et bandeaux publiés. |
 
+| [Gealbhan – sept tours contre les crabes géants](audits/HUD-6870-160629.md#sept-nouveaux-tours-gealbhan-contre-les-crabes-géants--27-décembre-2026-à-15-h-32-cet) | 9 juin 2026 | À prendre | t7067, 5/7 fiches et 1/7 effets sur sept tours ; 51 rejeux. Deux bonus vides : 6/7 et 7 effets, trois Mirages positifs récupérables (45/49 fiches), quatre 0 barrés avec BR interne restent natifs. Étendre uniquement la preuve du lecteur existant ; préserver 133 valeurs, 49 effets, 19 K.O. attendus, signature et bandeaux. Les trois tours 5.37 restent validés. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
@@ -74,6 +76,9 @@
 **11 h 18 CET : trois causes restantes isolées et quatre tours sur huit validés.** Le premier SOC-017 est intégral : la puce finale appartient à un bloc collectif coloré, pas à une fiche ; HTML identique et visible dans les deux tours. Les deux Mirages sont bloqués par une signature terminale, le double barré par le singulier `Dégât:`, le second SOC-017 par la vitesse d'équipe `K.O`. Trois séries de huit relectures fictives ciblées établissent les causes, avec restauration exacte. Tous les dossiers existants complétés ; aucune modification de production par I.D.A.
 
 **11 h 22 CET : 5.36 réellement servie, les huit tours du lot sont validés en session membre.** 84 cartes, 175 effets individuels + deux effets collectifs, 13 K.O., 11 bandeaux, 260 valeurs originales, 31 spoilers identiques en HTML interne et texte, codes intacts. Aucun avertissement partiel, débordement/image cassée observé. Les deux signatures sont intégralement identiques et sans carte interne ; les deux désinvocations n'ont pas de K.O., et le bandeau écrit K.O demeure. [Décisions archivées](coordination/HISTORIQUE.md#vérification-finale-ida-536--27-décembre-2026-à-11-h-22-cet). Les trois dossiers du lot sont retirés de la file active. Aucun changement de production par I.D.A.
+
+
+**Contrôle membre d’I.D.A. à 15 h 29 CET.** Session membre disponible à nouveau, 5.38 confirmée. 14 sujets (Sylfaën, Ishtar, Van Hallen), 165 messages datés depuis 2024, 44 HUD, 216 cartes, 299 effets, 28 K.O. Aucun débordement/image cassée/intrusion observé. Sept tours Thalwë déjà documentés : équipe rendue, bestiaire copié natif, ne pas inventer les PV courants. Trois tours de la quête maritime : deux témoins déjà documentés, noms floutés protégés, pas de démasquage. Sept nouveaux tours Gealbhan (14 fiches et 42 effets non montés), regroupés dans son dossier historique ; diagnostics sur 51 copies, aucun changement de production. 
 
 ## Passer le relais
 
