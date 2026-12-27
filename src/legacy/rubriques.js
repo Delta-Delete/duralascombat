@@ -39,7 +39,11 @@
       }else if(!heading&&number)return false;
       const effect=part?text.slice(part[0].length):text;
       if(/^(?:(?:tour|t)\s*\d+|condition|effet|durée|coût|exemple|description|note|butin|rappel|bonus|malus)s?\s*:/i.test(effect))return false;
-      const flags=oldBonusEntry(effect)||(!heading||heading===bonus)&&modifier(text)&&legacyStateFlags(text);
+      // Ces deux indications sans nom de capacité ne sont valides que dans
+      // leur rubrique. Le pourcentage décrit le calcul déjà fait par le juge.
+      const terrain=heading===bonus&&/^\+[1-9]\d?\s*% stats$/i.test(text)||
+        heading===malus&&/^En cas de combat, la vitalité des combattants baisse de [1-9]\d?\s*%, que le combat soit un combat membre contre membre ou membre contre ennemi\.$/i.test(text);
+      const flags=oldBonusEntry(effect)||(terrain||(!heading||heading===bonus)&&modifier(text))&&legacyStateFlags(text);
       if(!flags||flags.note)return false;
       const parts=row.nodes.map(archiveCopy);
       // « Malus » est une précision de l'arbitre, pas un état de blocage.

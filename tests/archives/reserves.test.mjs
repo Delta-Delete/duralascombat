@@ -161,3 +161,41 @@ test('Ralliement • les chiffres du butin ne font pas partie de la condition',(
     assert.ok(post.textContent.includes(line));
   });
 });
+
+const captainLink=(id,name)=>'<a class="mentiontag tooltipstered" href="/u'+id+'" rel="nofollow" data-id="'+id+'">@'+name+'</a>';
+const captainTitle='COMBAT &nbsp;'+captainLink(9001,'Aube')+' Vs. &nbsp;'+captainLink(9002,'Crépuscule')+' T.1';
+const captainNote='Capitaine Aube commence la traversée.';
+const markedFleet=fleet.replace('Combat à la jetée',captainTitle)
+  .replace('Les navires attendent l’initiative du combat.','<div style="text-align: left"><br><em>Combat des navires</em> :<br>Choisissez vos ordres.<br></div>')
+  .replaceAll(team,"vitesse de l'équipe : "+value('vitesse',' 60 ')+'<br><br>')
+  .replaceAll('Ordre 1','Ordre de <strong>'+value('abyssal','la vigie')+'</strong>')
+  .replaceAll('Ordre 2','Ordre de '+value('humain','la barre'))
+  .replaceAll('Ordre 3','Ordre de <strong>'+value('entomothrope','la garde')+'</strong>')
+  .replaceAll('Ordre 4','<strong>Repli</strong>')
+  .replace('Annonce de fin de tour.',captainNote);
+test('Capitaines • mentions du forum, manœuvres en gras et initiative finale',()=>{
+  for(const [html,blocked] of [[markedFleet.replace(' bloquée',''),0],[markedFleet.replace('T.1','T.2'),1]]){
+    play(html,2,(post,cards)=>{
+      assert.deepEqual(cards.map(c=>c.querySelectorAll('li').length),[4,4]);
+      assert.equal(post.querySelectorAll('[data-fdc-team]').length,2);
+      assert.equal(post.querySelectorAll('li.bloquée').length,blocked);
+      assert.equal(post.querySelectorAll('.titre a.mentiontag').length,2);
+      assert.equal(post.querySelectorAll('[data-fdc] a.mentiontag').length,0);
+      assert.deepEqual(cards.map(c=>c.querySelector('.fdc-head .dégâts').textContent),['-','-']);
+      assert.ok(cards.every(c=>!c.textContent.includes(captainNote)));
+      assert.ok(post.textContent.includes(captainNote));
+      assert.doesNotMatch(post.textContent,/Lecture partielle|Tour partiellement/);
+    });
+  }
+});
+test('Capitaines • refuser les mentions incertaines, les titres de manœuvre ambigus et les notes étrangères',()=>{
+  for(const html of [markedFleet.replace('/u9001','/t9001'),markedFleet.replace('9001" rel','9002" rel'),
+    markedFleet.replace('@Aube','@Inconnu'),markedFleet.replace(' Vs. ',' et '),markedFleet.replace('T.1','en récit'),
+    markedFleet.replace('href','hidden href'),markedFleet.replace('>Repli<','><em>Repli</em><'),
+    markedFleet.replace('class="abyssal">la vigie','class="vitalité">la vigie'),
+    markedFleet.replace('<strong>Repli','<strong hidden>Repli'),
+    markedFleet.replace(captainNote,'Capitaine Intrus commence la traversée.'),
+    markedFleet.replace(captainNote,'Capitaine Aube change de rôle.'),
+    markedFleet.replace('align="center">'+captainNote,'hidden align="center">'+captainNote),
+    '<blockquote>'+markedFleet+'</blockquote>','[quote]'+markedFleet+'[/quote]'])play(html,0);
+});

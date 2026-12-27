@@ -1,3 +1,10 @@
+  // La classe ajoutée par le thème ne change pas la mention de profil.
+  function forumMention(mention,root){
+    return is(mention,'a.mentiontag')&&visibleMarker(mention,root)&&!mention.children.length&&
+      Array.from(mention.classList).every(c=>['mentiontag','tooltipstered'].includes(c))&&
+      Array.from(mention.attributes).every(a=>['class','href','rel','data-id'].includes(a.name))&&
+      /^@\S.{0,75}$/.test(mention.textContent.trim())&&/^\/u[1-9]\d*$/.test(mention.getAttribute('href')||'');
+  }
   // Une seule lecture du fil d'Ariane par message, même sur les longs tours.
   // Une prévisualisation ultérieure peut appartenir à un autre forum.
   let currentForums;

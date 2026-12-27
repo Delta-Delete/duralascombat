@@ -100,3 +100,43 @@ test('Rubriques • une suite incertaine garde les lignes et les alertes sur le 
     },{expected:2});
   }
 });
+
+const ground='Malus : En cas de combat, la vitalité des combattants baisse de 20%, '+
+  'que le combat soit un combat membre contre membre ou membre contre ennemi.';
+const terrain=(name,ko,bonus='/')=>actor(name,ko?'K.O':'80')+'Bonus : '+bonus+'<br>'+ground+'<br><br>';
+test('Terrain • trois tours, bonus de statistiques, malus commun et Rapidité du seul archer',()=>{
+  for(const [id,ko] of [[96971,0],[97492,2],[98203,5]]){
+    const opponent=(name,out,skills)=>actor(name,out?'K.O':'90')+skills+'Butin : une plume.<br><br>';
+    const html=title+'Vitesse de la première équipe : <font color="orange">958</font><br><br>'+
+      terrain('Arkos',false)+terrain('Ziel',ko===5)+
+      terrain('Urua',false,'+10% stats').replace('80</font>','80</font> (90-20%+10%)').replace('90</font>','90</font> +10%')+
+      '<u>Ennemis :</u><br><br>Vitesse cumulée de l’équipe B : <font color="orange">750</font><br><br>'+
+      [1,2,3,4].map(n=>opponent('Éclaireur '+n,n===1&&ko>=2||n>=3&&ko===5,'Bonus :<br>Malus :<br>')).join('')+
+      opponent('Archer',ko>0,'Bonus : <i>Rapidité</i> : attaque deux fois.<br>Malus :<br>');
+    replayArchive(3454,id,html,(post,cards)=>{
+      assert.deepEqual(cards.map(contents),[[ground],[ground],['+10% stats',ground],[],[],[],[],['Rapidité : attaque deux fois.']]);
+      assert.equal(cards.filter(c=>c.hasAttribute('data-ko')).length,ko);
+      assert.equal(cards[2].querySelector('.vitalité').textContent,'80 (90-20%+10%)');
+      assert.equal(cards[2].querySelector('.dégâts').textContent,'90 +10%');
+      assert.equal(post.querySelectorAll('li[data-fdc-legacy-state="unknown"]').length,5);
+      assert.equal(post.querySelectorAll('li[data-fdc-state]').length,0);
+      assert.equal(post.textContent.match(/Butin : une plume/g)?.length,5);
+      assert.ok(cards.every(c=>!c.textContent.includes('Butin')));
+      assert.match(post.textContent,/958/);
+      assert.match(post.textContent,/750/);
+      assert.equal(partial(post),0);
+    },{expected:8});
+  }
+});
+test('Terrain • ne pas détacher un bonus isolé de son contexte incertain',()=>{
+  for(const text of ['Bonus : +10% stats si possible<br>'+ground,'Bonus : +10% stats<br>'+ground+' (sauf exception)',
+    'Bonus : +10% stats<br>'+ground.replace('combattants','spectateurs'),
+    'Bonus : +10% stats<br>'+ground.replace('20%','200%'),'Bonus : /<br>Malus : +10% stats',
+    'Bonus : <i hidden>+10% stats</i><br>'+ground,'Bonus : +10% stats<br>'+ground+'<br>Passage du récit']){
+    replayArchive(33,771,scene(text),(post,[first])=>{
+      assert.deepEqual(contents(first),[]);
+      assert.ok(partial(post));
+      assert.ok(post.textContent.includes('Malus :'));
+    },{expected:2});
+  }
+});
