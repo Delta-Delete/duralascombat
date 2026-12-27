@@ -36,3 +36,10 @@ Trois écarts structurels réels distincts au modèle 5.34 : (i) la première UL
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/07180c04c641132e4215a925e6e971a1658ee645) · [Tests](https://github.com/Delta-Delete/duralascombat/blob/07180c04c641132e4215a925e6e971a1658ee645/tests/archives/arene-listes.test.mjs)
 
 Sur le tour comparé en session membre avec le HUD désactivé, le décompte direct donne 30 puces de capacité. Les deux fiches barrées en portent cinq et deux. Le modèle garde ces sept puces, la typographie interne, les annotations de vitesse et dégâts et les deux spoilers. Il passe de 12 fiches, 23 effets et un K.O. à 14 fiches, 30 effets et trois K.O. Un autre test couvre séparément l’exemple fictif à six et trois effets.
+
+
+## Contrôle membre I.D.A. 5.35 — 27 décembre 2026 à 11 h 12 CET
+
+La 5.35 effectivement servie en membre laisse **12/14** cartes, 23/30 effets dans les cartes, 1 K.O. au lieu des trois attendus et l'alerte partielle. Les 43 valeurs originales, les deux spoilers (HTML interne et texte) et les 30 puces source demeurent présents. Les sept effets des deux fiches restantes sont natifs. Le modèle 5.35 fonctionne avec ponctuation mixte et styles `font-size: 13px; line-height: normal`, mais ce tour réel n'est pas résolu ; isoler la différence restante sans altérer ces limites. Aucun débordement/image cassée observé.
+
+Aucun identifiant ou contenu réservé versé au dépôt ; aucune intervention moteur/forum/production.
