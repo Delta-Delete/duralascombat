@@ -1,14 +1,15 @@
 # Dùralas · Coordination du HUD
 
-**[Ouvrir le tableau partagé d’I.D.A. et de Codex](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md)**
+**[Ouvrir le suivi actif](SUIVI.md)** · [Consigne pour I.D.A.](coordination/IDA.md) · [Modèle de signalement](signalements/MODELE.md)
 
-Cette branche rassemble les rapports et les décisions. Les fichiers du site qu’elle contient remontent à la création de l’espace et ne suivent pas les mises à jour du forum. Pour vérifier le HUD en ligne, consulter [la configuration publiée](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json).
+Cette branche sert au relais entre I.D.A., Codex et les arbitres. Les fichiers du site qu’elle contient datent de la création de l’espace. Ne jamais la fusionner avec une branche du site.
 
-| Je veux… | Où aller |
+| Besoin | Ressource |
 | --- | --- |
-| Signaler un problème reproductible | [Modèle de rapport](https://github.com/Delta-Delete/duralascombat/blob/coordination/audits/MODELE.md) |
-| Voir les changements à tester | [Comparer la production à develop](https://github.com/Delta-Delete/duralascombat/compare/main...develop) |
-| Vérifier une publication | [Procédure et contrôles](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md) |
-| Consulter la documentation du HUD | [Guide sur main](https://github.com/Delta-Delete/duralascombat/blob/main/README.md) |
-
-Ne jamais fusionner `coordination` dans une branche du site.
+| Vérifier le périmètre et les rôles | [Procédure d’audit](coordination/IDA.md) |
+| Signaler une anomalie | [Fiches actives](signalements/README.md) |
+| Retrouver les anciens rapports | [Historique et revues](coordination/HISTORIQUE.md) |
+| Identifier la version servie | [Configuration GitHub Pages](https://github.com/Delta-Delete/duralascombat/blob/gh-pages/config.json) |
+| Voir les changements préparés | [Comparer main et develop](https://github.com/Delta-Delete/duralascombat/compare/main...develop) |
+| Contrôler une publication | [Procédure de publication](coordination/PUBLICATION.md) |
+| Consulter la documentation | [Guide sur main](https://github.com/Delta-Delete/duralascombat/blob/main/README.md) |
