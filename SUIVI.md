@@ -26,6 +26,8 @@ La version publiée le 27 décembre 2026 réunit les sept corrections de la 5.33
 | [Gealbhan et Mirage – bonus vides](audits/HUD-6870-160629.md#trois-nouveaux-témoins-publics--27-décembre-2026-à-10-h-13-cet) | Mai–juillet 2026 | À prendre | Trois nouveaux tours 11/13. Deux bonus vides puis Mirage PV seul ; 13 cartes récupérées sur deux copies et 20/20 effets de Gealbhan confirmés ; seule alerte de vitesse subsiste, totaux publiés à conserver. Dernier Mirage barré zéro à traiter. |
 | [Korbal – Infecté en ligne](signalements/HUD-4700-142810.md) | 14 janvier 2025 | À prendre | 6/8 → 8 cartes sur copie ciblée aux deux Korbal, 16→18 effets, 1 K.O., aucun avertissement ; rejeter une généralisation à tous les marqueurs. Deux témoins 2022 inchangés ; état du marqueur autonome non attesté. |
 
+| [Rubrique de capacité : point isolé](audits/HUD-4103-116023-aud002.md#deux-témoins-récents-du-point-isolé--ida-27-décembre-2026-à-10-h-58-cet) | Février et septembre 2024 | À prendre | Deux préparations récentes : 2 cartes chacune, un point après la rubrique finale et une fausse alerte. 48 permutations fictives, comparaison slash diagnostic sans perte ; ne reconnaître que le marqueur exact, garder le texte et les zones protégées. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
