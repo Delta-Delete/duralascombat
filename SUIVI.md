@@ -42,6 +42,7 @@
 | [Mön : rubrique répétée active et Butin](signalements/HUD-7129-163242.md) | 30 juin 2026 | À prendre | t7129#163242 : deux fiches, trois effets de Mön natifs et Butin Rabclaw faussement marqué ; 17 rejeux. Deux diagnostics isolés rendent 2/3 effets sans partiel, conserver état du Trèfle inconnu et deux mentions Imblocable. |
 | [Exploding Kitten : effet de Zev en I et Balrog barré](signalements/HUD-6174-148657.md) | Juin–septembre 2025 | À prendre | Trois tours publics : 6/7,6/7,5/7 → 7/7,7/7,7/7 sur 24 rejeux ; 34 effets chacun. Garder Imblocable, K.O. Balrog, rayure, deux effets, Mode hardcore, Butin et bandeaux publiés. |
 | [Gealbhan – sept tours contre les crabes géants](audits/HUD-6870-160629.md#sept-nouveaux-tours-gealbhan-contre-les-crabes-géants--27-décembre-2026-à-15-h-32-cet) | 9 juin 2026 | À prendre | t7067, 5/7 fiches et 1/7 effets sur sept tours ; 51 rejeux. Deux bonus vides : 6/7 et 7 effets, trois Mirages positifs récupérables (45/49 fiches), quatre 0 barrés avec BR interne restent natifs. Étendre uniquement la preuve du lecteur existant ; préserver 133 valeurs, 49 effets, 19 K.O. attendus, signature et bandeaux. Les trois tours 5.37 restent validés. |
+| [Zev – Érudit de l’Ouest : I multiligne des deux camps](audits/HUD-6930-159689.md#érudit-de-louest--deux-nouveaux-tours--27-décembre-2026-à-15-h-45-cet) | 4 février 2026 | À prendre | t6830#157945/157947 : 2 cartes, 0→6 effets chacun sur 10 rejeux ; 4 Imblocables, 2 états inconnus, PV ∞, aucune défaite inventée et notes séparées. Étendre le lecteur des Érudits, préserver 5 tours du Centre déjà traités. |
 
 ## Décisions réservées aux arbitres
 
@@ -84,6 +85,9 @@
 
 
 **Contrôle membre d’I.D.A. à 15 h 29 CET.** Session membre disponible à nouveau, 5.38 confirmée. 14 sujets (Sylfaën, Ishtar, Van Hallen), 165 messages datés depuis 2024, 44 HUD, 216 cartes, 299 effets, 28 K.O. Aucun débordement/image cassée/intrusion observé. Sept tours Thalwë déjà documentés : équipe rendue, bestiaire copié natif, ne pas inventer les PV courants. Trois tours de la quête maritime : deux témoins déjà documentés, noms floutés protégés, pas de démasquage. Sept nouveaux tours Gealbhan (14 fiches et 42 effets non montés), regroupés dans son dossier historique ; diagnostics sur 51 copies, aucun changement de production. 
+
+
+**Contrôle membre d’I.D.A. à 15 h 45 CET.** 18 sujets (forêt de sapins, Fresha, Maenor, Hirador et Tour Blanche), 207 messages datés depuis 2024, 31 HUD, 108 cartes, 230 effets, 10 K.O. Aucun débordement/image cassée/intrusion observé. Deux tours de l'Érudit de l'Ouest (12 effets non montés), même famille que les listes de Zev déjà connue, dossier historique enrichi. Quatre tours Corbeau/Nymeris affichent un code de présentation personnalisé avec CSS et récit : laissés natifs, conformément à la consigne de préserver Nymeris ; aucune demande de correction. Production 5.38 durant le contrôle.
 
 ## Passer le relais
 
