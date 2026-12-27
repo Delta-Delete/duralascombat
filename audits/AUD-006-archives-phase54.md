@@ -31,7 +31,7 @@ Candidate [b448df84 (5.0.0-dev.5.4)](https://github.com/Delta-Delete/duralascomb
 | t4022 [#109649](https://www.lemondededuralas.org/t4022-combat-contre-pnj-ziggy-zolero-contre-khali#109649) | 2 |
 | t4023 [#109112](https://www.lemondededuralas.org/t4023-duel-ziggy-zolero-contre-urua#109112) | 2 |
 | t4023 [#109689](https://www.lemondededuralas.org/t4023-duel-ziggy-zolero-contre-urua#109689) | 2 |
-| t4025 [#109114](https://www.lemondededuralas.org/t4025p50-duel-holy-contre-urua#109114) | 2 |
+| t4025 [#109114](https://www.lemondededuralas.org/t4025p25-duel-holy-contre-urua#109114) | 2 |
 | t4025 [#109691](https://www.lemondededuralas.org/t4025-duel-holy-contre-urua#109691) | 2 |
 | t4025 [#110375](https://www.lemondededuralas.org/t4025p25-duel-holy-contre-urua#110375) | 5 |
 | t4025 [#110686](https://www.lemondededuralas.org/t4025p25-duel-holy-contre-urua#110686) | 6 |

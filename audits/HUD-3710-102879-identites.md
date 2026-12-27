@@ -1,7 +1,7 @@
 # HUD-3710-102879 · Quatre identités historiques sans portrait
 
 [Suivi](../SUIVI.md) · 5.22/5.24 (7e5a52da).
-[t3710 T1](https://www.lemondededuralas.org/t3710-#102879) et [T2](https://www.lemondededuralas.org/t3710-#103267).
+[t3710 T1](https://www.lemondededuralas.org/t3710-recrutement-de-compagnonazriel-pnj#102879) et [T2](https://www.lemondededuralas.org/t3710-recrutement-de-compagnonazriel-pnj#103267).
 Technophile raté est le PNJ adverse ; il annonce dans ses capacités Oracle Naturel → Arbre mécanique, Tarot Toro → Dame Robot, Deck d’invocation → Robot sournois. Proposition de quatre entrées distinctes : technophile-rate (PNJ), arbre-mecanique, dame-robot, robot-sournois (invocations), race non précisée, src vide. 10 occurrences sur les deux tours. Robot sournois a trois exemplaires distincts au second tour.
 Autres alias confirmés, sans art : 
 - Monarque → Le Monarque, deux témoins supplémentaires t3941 #107751/#107887, invocation de Linea attestée (AUD-024).

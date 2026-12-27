@@ -25,7 +25,7 @@
 
 Les 4 967 cartes et 12 487 lignes concordent avec PHASE56 sur AUD-003. **1 465/1 465 doubles rendus identiques et restaurations exactes ; 0 erreur.** Les 1 732 blocs protégés extérieurs surveillés sont inchangés ; les 4 388 liens et images d'origine surveillés gardent leur nœud et leur adresse pendant le rendu. (Ce décompte indépendant inclut les liens/images de signature, et n'est pas le même périmètre que les tests Codex de clic.) Les 561 totaux manuels préexistants sont tous conservés.
 
-Le seul retrait d'une carte 4.20 est intentionnel : l'intrusion Zap'py de la carte personnalisée [Kli-Cti t5925 #155802](https://www.lemondededuralas.org/t5925#155802) est supprimée, sans toucher à la carte native. Les autres 4 740 cartes sont retrouvées, 227 cartes nouvelles apparaissent. Sur les cartes appariées, deux différences non liées aux capacités : [Sournoiserie A](https://www.lemondededuralas.org/t5449#134299) reçoit enfin le KO ; [Sournoiserie C](https://www.lemondededuralas.org/t3868#106431) retrouve le suffixe de dégâts réellement écrit (+3/tour). Noms, valeurs, portraits et états comparés conservés sur les autres cartes appariées. Aucune invention de portrait.
+Le seul retrait d'une carte 4.20 est intentionnel : l'intrusion Zap'py de la carte personnalisée [Kli-Cti t5925 #155802](https://www.lemondededuralas.org/t5925-fiche-kli-cti#155802) est supprimée, sans toucher à la carte native. Les autres 4 740 cartes sont retrouvées, 227 cartes nouvelles apparaissent. Sur les cartes appariées, deux différences non liées aux capacités : [Sournoiserie A](https://www.lemondededuralas.org/t5449-combat-caelan-contre-carmina-von-darken#134299) reçoit enfin le KO ; [Sournoiserie C](https://www.lemondededuralas.org/t3868-duel-neivin-contre-thauthaudarmafur#106431) retrouve le suffixe de dégâts réellement écrit (+3/tour). Noms, valeurs, portraits et états comparés conservés sur les autres cartes appariées. Aucune invention de portrait.
 
 - Les 60 cartes des neuf tours entièrement natifs dans V5 phase 4/5 sont rétablies, dont le tour de guerre t4840 avec 38 cartes. Les deux tours dinos p114871/p120496 ont 13 et 15 cartes ; les 25 lignes t5201 #132322 et les deux bandeaux t4098 #114023 sont à nouveau dans le HUD.
 - Les 73 capacités hors fiche d'AUD-005 (31 tours du corpus principal) sont désormais retrouvées sous le label attendu dans la carte du propriétaire attendu, y compris les six « Vitesse » du Paria. Ce contrôle par label ne prétend pas résoudre une attribution ambiguë. Les 11 marqueurs vides relevés ont bien un état vide, aucun faux picto.
@@ -36,8 +36,8 @@ Le seul retrait d'une carte 4.20 est intentionnel : l'intrusion Zap'py de la car
 
 | Sujet / message | Attendu | Observé |
 |---|---|---|
-| [t2683 #76915](https://www.lemondededuralas.org/t2683#76915) | Rabclaw 100 / 120 / 19 et Lonann 109 / 121 / 38 | Seul Lonann devient carte ; Rabclaw reste natif, aucune alerte. |
-| [t2683 #77979](https://www.lemondededuralas.org/t2683#77979) | Rabclaw 33 / 120 / 19 et Lonann 90 / 121 / 38 | Seul Lonann devient carte ; Rabclaw reste natif, aucune alerte. |
+| [t2683 #76915](https://www.lemondededuralas.org/t2683-pnj-mercenaire-rabclaw-contre-lonann#76915) | Rabclaw 100 / 120 / 19 et Lonann 109 / 121 / 38 | Seul Lonann devient carte ; Rabclaw reste natif, aucune alerte. |
+| [t2683 #77979](https://www.lemondededuralas.org/t2683-pnj-mercenaire-rabclaw-contre-lonann#77979) | Rabclaw 33 / 120 / 19 et Lonann 90 / 121 / 38 | Seul Lonann devient carte ; Rabclaw reste natif, aucune alerte. |
 
 Cas historiquement déjà signalé en AUD-004 ; ce n'est pas une nouvelle régression. Le titre du combat est explicite, le séparateur aussi. La première identité est un `strong` sans classe, suivie de trois valeurs en `span`, avec libellés `u` pour vitesse et dégâts, et un butin textuel. Le préfiltre est positif. Reproduction minimale à adapter pour le test :
 
@@ -61,7 +61,7 @@ Résultat identique à V5.4 sur tous les instantanés comparés (cartes, noms, v
 
 ## Vitesses / masquage
 
-Les quatre anciennes sommes tronquées SOC-008 ont été rejouées sur leur HTML réel, puis sur copies avec le seul total remplacé par auto : t4734 #123171, #123528, #123629 donnent 495 ; t5861 #141312 donne 1915. Aucune valeur écrite à la main modifiée. [Renards 600](https://www.lemondededuralas.org/t5228#131212) reste 600, comparaison 603 ; sur copie auto, 603. Les 56 différences internes entre total numérique publié et somme calculée dans l'ensemble du corpus principal ne suffisent pas à établir des erreurs arbitre.
+Les quatre anciennes sommes tronquées SOC-008 ont été rejouées sur leur HTML réel, puis sur copies avec le seul total remplacé par auto : t4734 #123171, #123528, #123629 donnent 495 ; t5861 #141312 donne 1915. Aucune valeur écrite à la main modifiée. [Renards 600](https://www.lemondededuralas.org/t5228-rencontre-fortuite-dans-les-bois-pw-melhyndiltermine#131212) reste 600, comparaison 603 ; sur copie auto, 603. Les 56 différences internes entre total numérique publié et somme calculée dans l'ensemble du corpus principal ne suffisent pas à établir des erreurs arbitre.
 
 Sur 13 témoins synthétiques de visibilité, les anciens masquages par attribut hidden, display:none, visibility:hidden, opacity:0 et font-size:0, y compris descendant hidden, ne deviennent pas visibles. Les cas inert et aria-hidden restent natifs. En revanche deux styles CSS **dépendants du conteneur** réapparaissent dans le calcul de style jsdom après déplacement des nœuds du HUD :
 

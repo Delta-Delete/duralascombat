@@ -37,7 +37,7 @@ Sur les mêmes 1 887 fragments avec navigation, exécution du préfiltre de 5.10
 - 15 243 lignes de capacités, mêmes contenus, états, classes et propriétaires que le rejeu 5.10.
 - 18 témoins de KO : KO/K.O., zéro, zéro sur maximum, vies épuisées et correction barrée interprétés ; PV négatifs, pourcentage sans contexte et valeur inconnue donnent un total indéterminé, non une mort inventée. Le zéro accompagné d'une variation reste distinct, conformément à la règle existante. Les 18 témoins sont restaurés.
 - 143 copies de messages avec bandeaux manuels mutés en `auto` : 207 bandeaux distincts reconnus, 99 sommes numériques et 108 indéterminées ; 211 appels instrumentés de mutation, quatre correspondant à des reprises d'un même bandeau. Aucun changement de composition d'équipe, de résultat de comparaison ni de nombre de cartes entre lecture manuelle et automatique ; 143 restaurations exactes.
-- Deux différences par rapport à la 5.10 : [t7208 #164811](https://www.lemondededuralas.org/t7208#164811) et [#165101](https://www.lemondededuralas.org/t7208#165101). Fungulvérisateur est explicitement « Hors combat » ; son équipe passe de somme indéterminée à 0, sans toucher à la valeur de vitesse 1 annoncée par l'arbitre. Correctif attendu.
+- Deux différences par rapport à la 5.10 : [t7208 #164811](https://www.lemondededuralas.org/t7208-fungulverisateur-vs-lepidoptere#164811) et [#165101](https://www.lemondededuralas.org/t7208-fungulverisateur-vs-lepidoptere#165101). Fungulvérisateur est explicitement « Hors combat » ; son équipe passe de somme indéterminée à 0, sans toucher à la valeur de vitesse 1 annoncée par l'arbitre. Correctif attendu.
 
 ## 6. Identités et portraits
 
@@ -84,6 +84,6 @@ Aucune erreur JS ni perte de carte ; deuxième rendu ≤ 3 ms et restauration �
 
 ## Bilan et limites avant diffusion
 
-**Aucune nouvelle régression bloquante confirmée sur la 5.16.** Tous les correctifs AUD-009 sont vérifiés. Un tour reste partiel : [Azriel contre Zayn, t3165 #89743](https://www.lemondededuralas.org/t3165#89743), cinq cartes présentes, lecture partielle d'Azriel. Quatre tours restent volontairement natifs : #143060 (Kli-Cti/Varnas, préserver les cartes particulières), #88601 et #88637 (Thauthau), #99081 (Thauthau/Eldarian). Ne pas forcer ces formats ambigus. Stàralas hors périmètre.
+**Aucune nouvelle régression bloquante confirmée sur la 5.16.** Tous les correctifs AUD-009 sont vérifiés. Un tour reste partiel : [Azriel contre Zayn, t3165 #89743](https://www.lemondededuralas.org/t3165-duelazriel-zayn-awarth#89743), cinq cartes présentes, lecture partielle d'Azriel. Quatre tours restent volontairement natifs : #143060 (Kli-Cti/Varnas, préserver les cartes particulières), #88601 et #88637 (Thauthau), #99081 (Thauthau/Eldarian). Ne pas forcer ces formats ambigus. Stàralas hors périmètre.
 
 La candidate n'est pas publiée ; le poste Windows est hors ligne et aucun test de la candidate dans une session de membre réelle avec les scripts tiers actifs n'a été exécuté. Ce dernier contrôle reste recommandé avant publication, ainsi qu'une vérification finale du live après feu vert du propriétaire. La présente validation ne se substitue pas à sa décision.

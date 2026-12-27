@@ -18,14 +18,14 @@ Les 35 messages restés natifs ont été relus individuellement. 34 contiennent 
 
 ### Cas distincts à étudier en priorité
 
-- **[t3664 #101434](https://www.lemondededuralas.org/t3664#101434) (4 tours)** : champ « Dégâts » portant la classe HTML `vitesse` pour les deux combattants ; le libellé et la position sont explicites, la classe est erronée. Ne pas additionner ces dégâts comme une seconde vitesse. Ciblage ou règle étroite avec deux triplets et séparation ; aucun changement des valeurs originales.
-- **[t3042 #86809](https://www.lemondededuralas.org/t3042#86809) (3 tours)** : dégâts placés avant vitesse, libellés en strong.bestiaire-champ et vie normale. Examiner l'ordre des champs et les listes utilisant ×.
-- **[t3192 #90244](https://www.lemondededuralas.org/t3192#90244) (4 tours)** : PV annotés avec span.bonus-stat et ancien format × ; texte de correction officielle distinct sur #90347.
-- **[t3514 #97897](https://www.lemondededuralas.org/t3514#97897)** : classe de race/PNJ aussi sur les libellés (span.humain / bestiaire-Lexshia) ; les statistiques et l'ordre sont attestés.
-- **[t2115 #65072](https://www.lemondededuralas.org/t2115#65072)** : anciennes fiches colorées dont chaque élément comporte un span de taille 12px. Deux triplets et séparation VERSUS, mais aucune carte rendue.
-- **[t5917 #142619](https://www.lemondededuralas.org/t5917#142619)** : ligne PV de Varnas à la fin d'un div, vitesse/dégâts après sa fermeture ; valeur publiée 729/1458. Préserver le ratio et ne pas séparer la fiche.
-- **[t5944 #143060](https://www.lemondededuralas.org/t5944#143060)** : véritables triplets Varnas / Kli-Cti en format natif, avec spoilers « calc » dans certains champs. Laisser ces spoilers tels quels et ne pas transformer une éventuelle carte personnalisée. Ne pas inférer un accès au contenu caché.
-- **[t3098 #88601](https://www.lemondededuralas.org/t3098#88601)** : plusieurs instantanés et invocations répétées dans une page ; ne pas dédoublonner par nom seul.
+- **[t3664 #101434](https://www.lemondededuralas.org/t3664-duel-doppel-contre-greil#101434) (4 tours)** : champ « Dégâts » portant la classe HTML `vitesse` pour les deux combattants ; le libellé et la position sont explicites, la classe est erronée. Ne pas additionner ces dégâts comme une seconde vitesse. Ciblage ou règle étroite avec deux triplets et séparation ; aucun changement des valeurs originales.
+- **[t3042 #86809](https://www.lemondededuralas.org/t3042-duel-equinoxe-contre-dougal-keane#86809) (3 tours)** : dégâts placés avant vitesse, libellés en strong.bestiaire-champ et vie normale. Examiner l'ordre des champs et les listes utilisant ×.
+- **[t3192 #90244](https://www.lemondededuralas.org/t3192-pnj-orion-contre-garran#90244) (4 tours)** : PV annotés avec span.bonus-stat et ancien format × ; texte de correction officielle distinct sur #90347.
+- **[t3514 #97897](https://www.lemondededuralas.org/t3514-pnjgreil-lexshia#97897)** : classe de race/PNJ aussi sur les libellés (span.humain / bestiaire-Lexshia) ; les statistiques et l'ordre sont attestés.
+- **[t2115 #65072](https://www.lemondededuralas.org/t2115-pnjelderion-rabclaw#65072)** : anciennes fiches colorées dont chaque élément comporte un span de taille 12px. Deux triplets et séparation VERSUS, mais aucune carte rendue.
+- **[t5917 #142619](https://www.lemondededuralas.org/t5917-varnas-vs-ceinwynn-termine#142619)** : ligne PV de Varnas à la fin d'un div, vitesse/dégâts après sa fermeture ; valeur publiée 729/1458. Préserver le ratio et ne pas séparer la fiche.
+- **[t5944 #143060](https://www.lemondededuralas.org/t5944-auto-duel-kli-cti-vs-varnas-termine#143060)** : véritables triplets Varnas / Kli-Cti en format natif, avec spoilers « calc » dans certains champs. Laisser ces spoilers tels quels et ne pas transformer une éventuelle carte personnalisée. Ne pas inférer un accès au contenu caché.
+- **[t3098 #88601](https://www.lemondededuralas.org/t3098-pnjthauthaudarmafur-compagnon#88601)** : plusieurs instantanés et invocations répétées dans une page ; ne pas dédoublonner par nom seul.
 
 ### Inventaire complet des 35 sans HUD
 
@@ -80,7 +80,7 @@ Les trois Abigaël (t5946) restent un cas de mécanique particulière : ne pas t
 
 ## 3. Vitesses automatiques : 576 bandeaux en copies
 
-390 messages du corpus principal possédant 576 bandeaux manuels ; 575 valeurs remplacées par auto dans leur **nœud source** après restitution de l'original, puis conversion à nouveau. Une valeur composite (« 4463 5588 », t5709 #139195) a été laissée telle quelle par le test. 573 bandeaux auto reconnus : 342 numériques et 231 indéterminés. Aucune dérive de membres ou de somme entre le comparateur du bandeau manuel et son équivalent auto. Aucun total numérique vide de membres. Les quatre repros incorrectes SOC-008 restent corrigées. Les 56 différences avec les totaux écrits par l'arbitre sont des différences de comparaison, pas des erreurs prouvées. Deux bandeaux Vynotyx [t4098 #114023](https://www.lemondededuralas.org/t4098#114023) redeviennent natifs lorsque forcés en auto ; aucune somme fausse n'est alors générée. Vérifier ce cas de compatibilité, ne jamais modifier le vrai total publié. 390 restaurations exactes sur les copies modifiées.
+390 messages du corpus principal possédant 576 bandeaux manuels ; 575 valeurs remplacées par auto dans leur **nœud source** après restitution de l'original, puis conversion à nouveau. Une valeur composite (« 4463 5588 », t5709 #139195) a été laissée telle quelle par le test. 573 bandeaux auto reconnus : 342 numériques et 231 indéterminés. Aucune dérive de membres ou de somme entre le comparateur du bandeau manuel et son équivalent auto. Aucun total numérique vide de membres. Les quatre repros incorrectes SOC-008 restent corrigées. Les 56 différences avec les totaux écrits par l'arbitre sont des différences de comparaison, pas des erreurs prouvées. Deux bandeaux Vynotyx [t4098 #114023](https://www.lemondededuralas.org/t4098-en-quete-de-tungstene-part-ii-termine#114023) redeviennent natifs lorsque forcés en auto ; aucune somme fausse n'est alors générée. Vérifier ce cas de compatibilité, ne jamais modifier le vrai total publié. 390 restaurations exactes sur les copies modifiées.
 
 ## 4. KO / vitalité incertaine : 18 variantes synthétiques
 

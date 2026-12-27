@@ -68,7 +68,7 @@ Base 4.21 locale non publiée. Les alertes ne prouvent pas toutes une carte manq
 
 | Message | Cartes | Indicateurs | Blocs natifs candidats |
 |---|---:|---|---|
-| [t4087 #110118](https://www.lemondededuralas.org/t4087p25-duel-azriel-contre-urua#110118) | 9 | Azriel · Lecture partielle; Sous-fifre 1 · Lecture partielle; Linea · Lecture partielle; Sous-fifre A · Lecture partielle; Urua · Lecture partielle | voir source |
+| [t4087 #110118](https://www.lemondededuralas.org/t4087-duel-azriel-contre-urua#110118) | 9 | Azriel · Lecture partielle; Sous-fifre 1 · Lecture partielle; Linea · Lecture partielle; Sous-fifre A · Lecture partielle; Urua · Lecture partielle | voir source |
 | [t4087 #110155](https://www.lemondededuralas.org/t4087-duel-azriel-contre-urua#110155) | 13 | Azriel · Lecture partielle; Sous-fifre 1 · Lecture partielle; Linea · Lecture partielle; Urua · Lecture partielle | voir source |
 | [t4087 #110277](https://www.lemondededuralas.org/t4087-duel-azriel-contre-urua#110277) | 10 | Azriel · Lecture partielle; Sous-fifre 1 · Lecture partielle; Urua · Lecture partielle; Lecture des archives · Tour partiellement converti | Linea 994 (-141/tour) / 511 (-141/tour) / 301 (-120/tour) |
 | [t4087 #110373](https://www.lemondededuralas.org/t4087-duel-azriel-contre-urua#110373) | 14 | Azriel · Lecture partielle; Sous-fifre 1 · Lecture partielle; Urua · Lecture partielle; Lecture des archives · Tour partiellement converti | Linea 994 (-141/tour) / 511 (-141/tour) / 301 (-120/tour) |

@@ -5,9 +5,9 @@
 Sur la 5.22, cartes intitulées @Garràn, @Equinoxe, @Dougal Keane et @Axe, images absentes. Le même défaut existe en 5.24 ; les noms sans @ se résolvent déjà vers les profils et les portraits existants. Liens publics directs sur les titres : @Garràn /u407, @Equinoxe /u388, @Dougal Keane /u9, @Axe /u291. Correspondances confirmées par les auteurs et identifiants des fiches de jeu dans les mêmes topics.
 
 ## Reproduction et contrôle
-- [t2897 #83189](https://www.lemondededuralas.org/t2897-#83189) : trois cartes ; #87880 : deux.
-- [t3005 #86252](https://www.lemondededuralas.org/t3005-#86252), #87290 : Axe.
-- [t3075 #87507](https://www.lemondededuralas.org/t3075-#87507), #87834, #88337 : Garràn.
+- [t2897 #83189](https://www.lemondededuralas.org/t2897-combat-en-equipe-garran-equinoxe-contre-dougal-thauthaudarmafur#83189) : trois cartes ; #87880 : deux.
+- [t3005 #86252](https://www.lemondededuralas.org/t3005-pnjaxe-eldarian#86252), #87290 : Axe.
+- [t3075 #87507](https://www.lemondededuralas.org/t3075-pnjgarran-eldarian#87507), #87834, #88337 : Garràn.
 Ajout en mémoire des quatre alias exacts au registre, sans modifier la mention HTML : 10 portraits retrouvés sur 7 replays ; aucune différence de statistiques, capacité, légende, total, KO ou structure. 1218 résolutions existantes (identité/source/catégorie) inchangées. t3007 : deux @Equinoxe supplémentaires visibles live mais replays isolés natifs, ne pas compter comme rétablis. t2897 #87978 native sur les deux versions, contient MORT et vitesse maintenue : à isoler lors d'un prochain audit, ne pas changer les calculs sans preuve.
 
 ## Correction

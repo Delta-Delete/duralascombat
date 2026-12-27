@@ -3,7 +3,7 @@
 
 ## Observation
 5.22 live, 5.24 candidate. Deux identités prouvées et quatre variantes de texte.
-- [t2498 #72742](https://www.lemondededuralas.org/t2498-dueluma-grabuge#72742), t2451 #71157, t2453 #71159 : @Uma est un mentiontag /u394 et auteur actuel Uma Despina /u394 ; [t2356 #68530](https://www.lemondededuralas.org/t2356-#68530) : Uma sans @, dans l'équipe d'Axe.
+- [t2498 #72742](https://www.lemondededuralas.org/t2498-dueluma-grabuge#72742), t2451 #71157, t2453 #71159 : @Uma est un mentiontag /u394 et auteur actuel Uma Despina /u394 ; [t2356 #68530](https://www.lemondededuralas.org/t2356-equipeaxe-uma-songe-undvik-saigo-dragoholt#68530) : Uma sans @, dans l'équipe d'Axe.
 - [t2692 #77099](https://www.lemondededuralas.org/t2692-pnjlexshia-darro#77099), #77977 : Darrö, en-tête Darrö Aldhren et auteur /u396 ; associer à Darrö Aldhren.
 Ajouter alias exacts @Uma/Uma et Darrö (en mémoire) donne 6 portraits, aucune création de nouveau portrait. Les alias @Garràn, @Equinoxe, @Dougal de AUD-028 réapparaissent sur 12 cartes, mais ces cartes colorées ont déjà leur image grâce au lien/lecteur historique : pas de nouvelle restauration à comptabiliser.
 
