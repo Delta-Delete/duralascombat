@@ -6,9 +6,11 @@
 
 **Production [5.32](https://github.com/Delta-Delete/duralascombat/commit/1d451467f8bef55f64dd211bc7f038f9d3bac63c)** · [Déploiement réussi](https://github.com/Delta-Delete/duralascombat/actions/runs/52079212696) · [Vérification GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52079210619) · [Bilan du lot](https://github.com/Delta-Delete/duralascombat/blob/1d451467f8bef55f64dd211bc7f038f9d3bac63c/docs/versions/PHASE532.md)
 
-Le 27 décembre 2026, Codex a retrouvé les six tours d’Holith en session membre avec 36 fiches et six K.O. Les vérifications détaillées se poursuivent. I.D.A. peut contrôler la version en ligne dès maintenant. Priorité aux deux témoins réservés devant un bloc de code, à SOC-017 et aux autres dossiers marqués « À vérifier ». Aucun contenu réservé à publier.
+Le 27 décembre 2026, Codex a contrôlé en session membre Holith (36 fiches, 90 effets, six K.O. et six totaux à 259), les Dartiques, le Spectre, Melhyndil et le Cerf. I.D.A. a [validé 52 tours publics en session membre](coordination/HISTORIQUE.md), dont les quinze tours des Nagas. Les deux tours de SOC-017, la fiche complexe de 2024 et les trois Mirages de l’Est restent ouverts.
 
-**En préparation sur develop · 5.33** — Guêpes, aura de Sslozmek, Swen’jah, Phacochère, Vautour, Rédempteurs et Alpha. Ces sept cas restent distincts des vérifications de la 5.32.
+**[Candidate 5.33 sur develop](https://github.com/Delta-Delete/duralascombat/commit/0416fe7e332680578573bf45100b6bea702e5de6)** · [Sept corrections et précautions](https://github.com/Delta-Delete/duralascombat/blob/0416fe7e332680578573bf45100b6bea702e5de6/docs/versions/PHASE533.md) · [Contrôles GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52080740732)
+
+Les tests ciblés passent. Le contrôle général et la comparaison avec la production se poursuivent. La version diffusée reste la 5.32. Réserver la validation finale de ces sept corrections à la session membre après publication.
 
 ## À vérifier en session membre
 
@@ -21,13 +23,13 @@ Le 27 décembre 2026, Codex a retrouvé les six tours d’Holith en session memb
 | Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
 | [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md#contrôle-de-la-production-532) | 2024–2026 | À prendre | Duel 2026 corrigé ; complexe 2024 reste 1/2. Dix codes identiques, forme du dernier bloc à isoler. |
-| [Essaim de Guêpes](audits/HUD-5465-134198-aud002.md#nouveau-témoin--essaim-de-guêpes-19-février-2024-au-15-janvier-2025) | 22 avril 2024 au 15 janvier 2025 | À prendre | Trois tours de t5158. Préserver les trois retraits barrés à 200 PV et distinguer les douze zéros. Maintenir les spoilers et la vitesse publiée. |
+| [Essaim de Guêpes](audits/HUD-5465-134198-aud002.md#nouveau-témoin--essaim-de-guêpes-19-février-2024-au-15-janvier-2025) | 22 avril 2024 au 15 janvier 2025 | En cours | Trois tours de t5158. Préserver les trois retraits barrés à 200 PV et distinguer les douze zéros. Maintenir les spoilers et la vitesse publiée. |
 | [Avatar de la guerrière de Magnésie (Naga Est)](audits/HUD-6204-147820-identites.md#vérification-des-cinq-régions) | 2025 | À prendre | [Cause isolée le 27 décembre à 09 h 19](audits/HUD-6204-147820-identites.md#cause-du-mirage-de-lest-isolée-le-27-décembre-2026-à-09-h-19-cet) : activer `mirageAra` sur ces trois messages. 11 cartes, Mirage 1000 PV seul, aucun portrait/KO, 38/39/38 effets préservés en Chromium. Contrôles négatifs inchangés. Codex : intégrer puis I.D.A. vérifier en membre. |
-| [Aura exaltée à zéro barrée](audits/HUD-4141-113074.md#nouveau-témoin--aura-exaltée-à-zéro-barrée) | 20 novembre 2024 et 15 janvier 2025 | À prendre | Deux fiches Sslozmek récupérables, garder le zéro d’aura barré, la note et les six effets par tour sans faux K.O. |
-| [Swen’jah et Phacochère](audits/HUD-6930-159689.md#nouveaux-témoins-swenjah-et-phacochère) | 7 octobre 2025 et 13 avril 2026 | À prendre | Distinguer les deux lignes, le ciblage et le pendentif barré. Pour Charge, vérifier la description et les deux K.O. |
-| [Holith et le Vautour](audits/HUD-7156-163693.md#nouveau-témoin-vautour-25-juin-2026) | 25 juin 2026 | À prendre | Étudier les séparateurs centrés et le double à zéro sans ligne d’effet. Préserver le compteur de vies. |
-| [Rédempteurs – Contre centré](audits/HUD-5127-158091.md#nouveau-témoin-rédempteurs-30-mai-2025) | 30 mai 2025 | À prendre | 12 fiches, 35 effets et trois K.O. récupérables par la borne existante ; conserver le spoiler. |
-| [Alpha – classe de capacité avec espace](signalements/HUD-6118-153603.md) | 15 septembre 2025 | À prendre | 15 fiches et 47 vrais effets ; ne pas traiter neuf Butin comme capacités. |
+| [Aura exaltée à zéro barrée](audits/HUD-4141-113074.md#nouveau-témoin--aura-exaltée-à-zéro-barrée) | 20 novembre 2024 et 15 janvier 2025 | En cours | Deux fiches Sslozmek récupérables, garder le zéro d’aura barré, la note et les six effets par tour sans faux K.O. |
+| [Swen’jah et Phacochère](audits/HUD-6930-159689.md#nouveaux-témoins-swenjah-et-phacochère) | 7 octobre 2025 et 13 avril 2026 | En cours | Distinguer les deux lignes, le ciblage et le pendentif barré. Pour Charge, vérifier la description et les deux K.O. |
+| [Holith et le Vautour](audits/HUD-7156-163693.md#nouveau-témoin-vautour-25-juin-2026) | 25 juin 2026 | En cours | Étudier les séparateurs centrés et le double à zéro sans ligne d’effet. Préserver le compteur de vies. |
+| [Rédempteurs – Contre centré](audits/HUD-5127-158091.md#nouveau-témoin-rédempteurs-30-mai-2025) | 30 mai 2025 | En cours | 12 fiches, 35 effets et trois K.O. récupérables par la borne existante ; conserver le spoiler. |
+| [Alpha – classe de capacité avec espace](signalements/HUD-6118-153603.md) | 15 septembre 2025 | En cours | 15 fiches et 47 vrais effets ; ne pas traiter neuf Butin comme capacités. |
 
 ## Décisions réservées aux arbitres
 
