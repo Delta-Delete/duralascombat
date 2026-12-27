@@ -10,15 +10,22 @@
 
 ## À vérifier en session membre
 
-Aucun dossier du lot 5.34 en attente.
+**Candidate [5.37 sur `develop`](https://github.com/Delta-Delete/duralascombat/commit/d40ae24dfc146461e1d3b06f1823d1df5efe6702)** · [Contrôles GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52100793757) · [Détail des corrections](https://github.com/Delta-Delete/duralascombat/blob/d40ae24dfc146461e1d3b06f1823d1df5efe6702/docs/versions/PHASE537.md)
+
+Les 2 868 tests GitHub ont réussi, suivis des 29 scénarios dans Chrome et du contrôle des 727 fichiers de portraits. Sur les copies des trois pages publiques, seuls les quatre tours visés changent. Ils récupèrent huit fiches et 22 effets. Les duels réservés ont été reproduits sur des exemples fictifs avec le contrôle de sélection du forum.
+
+La 5.36 reste en production. Les trois dossiers ci-dessous seront à contrôler en session membre après la mise en ligne de la 5.37.
+
+| Référence | État | Qui | Prochaine action |
+| --- | --- | --- | --- |
+| [Gealbhan et son Mirage](audits/HUD-6870-160629.md#candidate-537-sur-develop) | À vérifier | Codex et I.D.A. | Trois tours de 13 fiches, 33/33/35 effets, Mirage à 747/207/0 PV. Vérifier le dernier K.O. et conserver l’écart de vitesse. |
+| [Les deux Korbal](signalements/HUD-4700-142810.md#candidate-537-sur-develop) | À vérifier | Codex et I.D.A. | 8 fiches, 18 effets et un K.O. Confirmer les deux états non renseignés et la vitesse de 1 047. |
+| [Point avant le bloc de code](audits/HUD-4103-116023-aud002.md#candidate-537-sur-develop) | À vérifier | Codex et I.D.A. | Deux duels à contrôler sur les originaux. Vérifier le point visible, l’absence de fausse alerte et la sélection complète du code. |
 
 ## Corrections et vérifications
 
 | Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
-| [Gealbhan et Mirage – bonus vides](audits/HUD-6870-160629.md#trois-nouveaux-témoins-publics--27-décembre-2026-à-10-h-13-cet) | Mai–juillet 2026 | En cours | Codex sur `develop` (5.37). Trois nouveaux tours 11/13. Deux bonus vides puis Mirage PV seul ; 13 cartes récupérées sur deux copies et 20/20 effets de Gealbhan confirmés ; seule alerte de vitesse subsiste, totaux publiés à conserver. [Dernier Mirage à zéro barré](audits/HUD-6870-160629.md#dernier-mirage-barré-à-zéro--27-décembre-2026-à-12-h-12-cet) isolé : 13/13, 35 effets avec adresse/classification et K.O diagnostiques ; garder 0 barré, aucun portrait ou VD inventé. 10 rejeux exacts. |
-| [Korbal – Infecté en ligne](signalements/HUD-4700-142810.md) | 14 janvier 2025 | En cours | Codex sur `develop` (5.37). 6/8 → 8 cartes sur copie ciblée aux deux Korbal, 16→18 effets, 1 K.O., aucun avertissement ; rejeter une généralisation à tous les marqueurs. Deux témoins 2022 inchangés ; état du marqueur autonome non attesté. |
-| [Rubrique de capacité : point isolé](audits/HUD-4103-116023-aud002.md#affiner-le-correctif-du-point-final-copiable--27-décembre-2026-à-11-h-26-cet) | Février et septembre 2024 | En cours | Codex sur `develop` (5.37). 5.36 confirmée : deux cartes par préparation, point visible mais fausse alerte avant code. 20 variantes complémentaires : `none:true` détache le point, protection du code OK. Test membre : deux sélections de code exactes. Corriger uniquement devant code attesté, garder point lisible et contrôle Sélectionner intact. |
 | [Homme-requin : nom et stats rayés séparément](signalements/HUD-6726-156439.md) | 8 décembre 2025 | À prendre | 4 tours publics 3/4, 4/5 effets ; aplatir les deux enveloppes sur copie rétablit 4/5 sans alerte mais perd la rayure. 24 rejeux exacts. Préserver 800/400/400 rayés, Renfort imblocable et défaite explicitée avant T2 ; ne pas inventer de zéro. |
 | [Mirages de Dame Ara sous-marins](audits/HUD-5912-152555-identites.md#mirage-de-dame-ara--trois-tours-récents-cause-isolée-en-536-à-11-h-39-cet) | Avril–novembre 2025 | À prendre | 3 tours 6/7, 8/9, 8/9 ; lecteur ciblé `mirageAra` ne comprend pas ces adresses. 9 rejeux ; adresse diagnostique déjà reconnue récupère les deux 1000 PV ; le dernier K.O écrit est bloqué par `integer()`. Préserver le K.O littéral, aucune VD/image inventée. |
 | [Stégosaure dans la puce du Talos](signalements/HUD-6898-159221.md) | 31 mars 2026 | À prendre | Tour natif 0/4. Sortir triplet complet de la LI Embrochement sur copie → 4 cartes, 14 effets, deux vitesses manuelles, aucune alerte. 9 rejeux exacts ; préserver Queue piquante et malus de terrain. [Magnum Lycanum](signalements/HUD-6898-159221.md#magna-lycanum--deux-fins-de-li-icône-et-enveloppe-em-27-décembre-2026-à-12-h-03-cet) : deux fins de LI + icône blessure entre nom/PV ; 1/4 → 4/4 et 4/15 → 15/15 effets, 29 rejeux, icône intacte sur copie. | 
