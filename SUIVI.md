@@ -35,6 +35,8 @@ La 5.36 reste en production. Les trois dossiers ci-dessous seront à contrôler 
 | [Ruche – reine et Mimics barrés](audits/HUD-5465-134198-aud002.md#ruche-deux-mimics-et-reine--27-décembre-2026-à-12-h-02-cet) | 3 juin 2026 | À prendre | 21/24 → 24/24 cartes, 33→38 effets, 17 rejeux. Deux rayures imbriquées et une partielle ; préserver O littéral (pas zéro), deux Mimics à zéro K.O., icône BOSS et totaux 5789/300. Deux tours voisins complets. |
 | [Manoir Lunatique : dés, malus et fiche de bestiaire](signalements/HUD-5732-138864.md) | Octobre–novembre 2024 | À prendre | 13 tours, six sujets, 135 rejeux stables. Quatre 5/7 → 7/7 (zéro barré ou PV positifs rayés) ; phrases de dé comme notes sans état inventé ; vitesse « totale des Lunatiques » 240 ; 139076 4/9 → 9/9 sur copie, cinq spoilers d’apparence et statistiques de base à conserver. [Complément pagination 12 h 34](signalements/HUD-5732-138864.md#complément-pagination--27-décembre-2026-à-12-h-34-cet) : 13 pages, 19 témoins distincts supplémentaires, 19 rejeux publics exacts, 33 spoilers préservés ; 43 rubriques de base et 20 triplets natifs dont 18 zéros rayés, annotations de dégâts à préserver. |
 
+| [L’Éveil : deux tours suivants de la meute](signalements/HUD-6118-153603.md#deux-tours-suivants--contrôle-ida-du-27-décembre-2026-à-12-h-54-cet) | Septembre–octobre 2025 | À prendre | 153764 et 154483 : 13/15 → 15/15, 31→39 effets, 2/5→2/7 K.O. sur 18 rejeux. Étendre le lecteur de meute existant aux deux témoins ; garder les rayures et les Butins hors cartes. Le tour initial 153603 demeure validé. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
