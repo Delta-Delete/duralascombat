@@ -33,6 +33,7 @@
 | [Zev – neuf Pages vierges avec KO extérieur aux PV](audits/HUD-5956-143100.md#pages-vierges-de-zev--27-décembre-2026-à-14-h-14-cet) | 11 février 2026 | À prendre | 158106 et 158107 : 9/12 et 11/17 fiches, trois puis six suffixes KO après PV 1. Dix rejeux : suffixe déplacé donne 12 et 17 fiches mais 0 K.O. ; remplacer par zéro invalide les valeurs. Reconnaître suffixe explicite à cet emplacement, préserver 1/1/0 et liens de tag. |
 | [Fée Bacarosse : adversaire non balisé](audits/HUD-2828-81321.md#fée-bacarosse--quatre-duels-autogérés-récents--27-décembre-2026-à-14-h-17-cet) | 12 juin 2024 | À prendre | Quatre tours publics 134283/134286/134289/134292 : 0/2 cartes, 44 rejeux. Nom brut attesté par titre [DUEL] et triplet ; rubriques vides et phrase de dés doivent rester lisibles, sans effet ni portrait inventé. |
 | [Ingvar et Salomon : Armure de pierre et annotation post-PV](signalements/HUD-5633-159335.md) | 2 avril 2026 | À prendre | 4/6 cartes, 10/19 effets ; 27 rejeux. Champ aura Armure de pierre distinct + chaîne (+200/t) [BOSS] reconnue. Conserver 20 valeurs, rôle, spoiler et butin, jamais renommer l'Armure de pierre en Aura exaltée. |
+| [Heldrik : insigne BOSS dans le conteneur du nom](signalements/HUD-4909-133301.md) | Mai 2024–juillet 2025 | À prendre | Cinq tours publics, 69 rejeux : récupère Heldrik dans chacun en conservant l'insigne (deux caractères > parasites à borner ; K.O. barré intact). Deux Mirages nommés du t4909 et des effets historiques restent à traiter sans invention d'état. |
 
 ## Décisions réservées aux arbitres
 
