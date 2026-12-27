@@ -1,0 +1,5 @@
+# Dossier d'audit HUD · Rabclaws, inversion de l'ordre des mots
+
+[Premier groupe](https://www.lemondededuralas.org/t3069-intrusion-sur-le-territoire-des-bondisseurs-pw-arhiann#88846), #88968 et [suite](https://www.lemondededuralas.org/t3069p25-intrusion-sur-le-territoire-des-bondisseurs-pw-arhiann#89307) · [Guerre des lapins](https://www.lemondededuralas.org/t3454p25-ce-matin-un-lapin-a-tue-un-chasseur-pw-arkos-urua-ziel#100750), #101406.
+
+Sur cinq tours de la 5.27, 42 cartes existantes sans photo des mêmes espèces (6×3 et 12×2). L'ordre officiel est `Rabclaw Archer` et `Rabclaw Eclaireur` : mêmes espèces et mêmes stats de base (250/350/200 et 195/250/150), butins correspondants dans les sources. Alias exacts `Archer Rabclaw` et `Éclaireur Rabclaw` sur une copie de registre : 42 portraits récupérés, aucune carte/KO/ligne/nombre modifié et 1 404 résolutions antérieures inchangées. L'alias Archer apporte 2 témoins supplémentaires à AUD-040 (déjà proposé). Pas de création de portrait pour Arkos, Ziel, Baguera, Greil (Elincia) ou autres noms neutres ; ne pas assimiler un compagnon à une espèce par ressemblance.
