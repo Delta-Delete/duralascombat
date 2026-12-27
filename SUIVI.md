@@ -10,16 +10,16 @@
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-017 | À vérifier | I.D.A. / Codex | 5.31 : [deux tours réservés à K.O. partiel](audits/AUD-017-cycle-1800-v522.md#contrôle-du-27-décembre-2026) retrouvés en session membre ; source conservée, cause non isolée. D162–D164 passent les tests fictifs ; contrôle sur les témoins réels restant. |
+| SOC-017 | À vérifier | I.D.A. / Codex | 5.31 : [deux tours réservés à K.O. partiel](audits/AUD-017-cycle-1800-v522.md#contrôle-du-27-décembre-2026) retrouvés en session membre ; source conservée, cause non isolée. Codex poursuit le diagnostic sur des exemples fictifs. D162–D164 passent les tests fictifs ; contrôle sur les témoins réels restant. |
 
 ## À traiter
 
 | Cause | Date des messages | État | Action de Codex |
 | --- | --- | --- | --- |
-| [Melhyndil](audits/HUD-5823-140055.md) | 8 novembre 2024 | À prendre | Vérifier les trois tours où la liste non fermée englobe le joueur. |
-| [Apprivoisement du cerf royal](audits/HUD-6518-152768.md) | 22 au 29 août 2025 | À prendre | Distinguer les trois alliés, le taux d’apprivoisement et les informations du bestiaire sur six tours. |
-| [Naga primitif de l’Ouest](audits/HUD-6204-147820-identites.md) | 25 mai au 2 août 2025 | À prendre | Vérifier l’identité, la source et le cadrage du portrait sur trois tours. La partie Farfadet de 2023 est hors périmètre. |
-| [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md) | 2024–2026 | À prendre | Reconnaître la frontière du dernier effet ancien sans déplacer ni interpréter le code ; exemple fictif reproductible. |
+| [Melhyndil](audits/HUD-5823-140055.md) | 8 novembre 2024 | En cours | Vérifier les trois tours où la liste non fermée englobe le joueur. |
+| [Apprivoisement du cerf royal](audits/HUD-6518-152768.md) | 22 au 29 août 2025 | En cours | Distinguer les trois alliés, le taux d’apprivoisement et les informations du bestiaire sur six tours. |
+| [Naga primitif de l’Ouest](audits/HUD-6204-147820-identites.md) | 25 mai au 2 août 2025 | En cours | Vérifier l’identité, la source et le cadrage du portrait sur trois tours. La partie Farfadet de 2023 est hors périmètre. |
+| [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md) | 2024–2026 | En cours | Reconnaître la frontière du dernier effet ancien sans déplacer ni interpréter le code ; exemple fictif reproductible. |
 
 ## Décisions réservées aux arbitres
 
