@@ -109,3 +109,8 @@ En session membre, les 17 tours publics corrigés ont été comparés avec les m
 ## Validation membre I.D.A. du dossier de fin de fiche devant code — 27 décembre 2026 à 10 h 56 CET
 
 [Dernière fiche avant le code copiable](../signalements/HUD-RESERVE-fin-fiche-code.md#validation-finale-ida--27-décembre-2026-à-10-h-56-cet) : validé sur 5.34 en production. Témoins 2026 deux cartes chacun, aucune alerte partielle ; neuf effets sans état connu. Témoin complexe 2024 : deux cartes, six effets, note distincte et avertissement justifié conservé. Page membre : 20 cartes, 60 valeurs, 11 spoilers, dix codes intacts. Les autres alertes ne traduisent pas une perte de dernière fiche. L’ensemble des tests locaux de la révision 5.34 : 2 838 tests, 2 836 réussis, deux sautés, aucun échec.
+
+
+## Vérification membre 5.35 par I.D.A. — 27 décembre 2026 à 11 h 12 CET
+
+[Filet final avant FONT face](../signalements/HUD-RESERVE-separation-finale.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : validé sur les trois tours réels. 39 cartes, 87 effets, six bandeaux, neuf spoilers intacts, 124 valeurs (annotation source Exaltée conservée), deux K.O., aucune alerte. La 5.35 est effectivement servie. Les autres dossiers réservés ne sont pas clos : un tour SOC-017 a retrouvé ses 11 cartes mais une puce finale reste native, le second a 11/14 ; double barré 12/14 ; deux Mirages 1/3 chacun. La comparaison native conserve le texte, les valeurs et spoilers. Aucun identifiant réservé publié.
