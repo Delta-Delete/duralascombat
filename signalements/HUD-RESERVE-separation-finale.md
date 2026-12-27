@@ -16,3 +16,9 @@ Deux camps avec acteurs complets, deux vitesses d'équipe manuelles, Contre expl
 ## Décision
 
 À prendre par Codex : distinguer, dans les règles de limites et de validation, le séparateur décoratif terminal qui n'annonce aucun nouveau groupe. Conserver son apparence/nœud et le récit, les deux bandeaux manuels et les avertissements légitimes. Vérifier 13 cartes, 29 capacités, deux bandeaux, trois spoilers, aucun faux K.O. et restitution exacte avant publication, puis en session membre. Aucune modification du moteur, du forum ou de la production par I.D.A.
+
+## Contrôle de la 5.34 par Codex
+
+[Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/fin-de-tour.test.mjs)
+
+Les trois tours fictifs gardent chacun treize cartes, 29 effets, deux bandeaux et trois spoilers. L’alerte disparaît uniquement devant le filet de récit reconnu. Zéro, un et un K.O. respectivement. Un libellé de vitesse réparti entre plusieurs nœuds, une valeur isolée dans un bloc voisin ou une fiche incomplète conservent le diagnostic. Confirmer sur les trois tours réels, y compris la valeur d’aura et sa note.

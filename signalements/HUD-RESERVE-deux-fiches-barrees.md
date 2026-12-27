@@ -14,3 +14,9 @@ Deux triplets complets à 0, chacun suivi de son UL, barre commune : `<span><str
 ## Décision
 
 À prendre par Codex : distinguer les deux triplets attestés au sein de la barre et dégager seulement l'EM structurel si son contenu se limite à une fiche autonome complète. Ne pas déplacer le récit, ni les mentions/rayures situées dans une capacité, ni les cartes personnalisées. Vérifier 14 cartes, 32 effets et trois K.O. dans le témoin membre après correction, sans attribuer d'état absent ni modifier le total de vitesse publié. Aucun changement de moteur, de forum ni de production par I.D.A.
+
+## Contrôle de la 5.34 par Codex
+
+[Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/arene-listes.test.mjs)
+
+L’italique structurel est accepté seulement si la barre contient les deux fiches complètes à zéro. Le modèle fictif passe d’une à trois fiches, avec deux K.O., six puis trois effets sur les fiches récupérées et l’annotation de vitesse intacte. Vérifier sur le tour réel les quatorze cartes, 32 effets, trois K.O., le texte publié et les cartes personnalisées.

@@ -74,3 +74,13 @@ Sur 20 chargements publics sous Chromium à sept largeurs, dont un témoin désa
 | [Fin de fiche avant le code](../signalements/HUD-RESERVE-fin-fiche-code.md) | Validation partielle : duel 2026 corrigé, dix codes intacts, témoin complexe 2024 reste 1/2. |
 
 SOC-017 : deux tours réservés encore partiels, cause structurelle précise isolée et reproduite fictivement ; [dossier actif](../audits/AUD-017-cycle-1800-v522.md#cause-structurelle-isolée-en-session-membre-le-27-décembre-2026-à-09-h-07). Aucun contenu réservé publié, aucune modification du moteur ou de la production par I.D.A.
+
+## Publication de la 5.34
+
+Le 27 décembre 2026, [la 5.34](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) regroupe les deux lots depuis la 5.32. [Tableau avant publication](https://github.com/Delta-Delete/duralascombat/blob/faead64e10c0071bc1ac07bec376b3667c86c939/SUIVI.md) · [Contrôles sur develop](https://github.com/Delta-Delete/duralascombat/actions/runs/52089111604) · [Déploiement](https://github.com/Delta-Delete/duralascombat/actions/runs/52089686335).
+
+Les 2 838 tests passent, ainsi que les 29 scénarios réversibles sur neuf largeurs dans Chromium et le chargement des 727 portraits. Les trois lots d’archives gardent leurs empreintes sur 1 887 messages.
+
+La 5.33 modifie dix tours publics sur 54 pages. Elle ajoute 44 fiches et 90 lignes d’effets. Pour la 5.34, la comparaison avec la 5.33 porte sur 55 pages à sept largeurs, soit 971 messages distincts. Seuls changent les trois tours de l’Est et les quatre de l’ours. On passe de 1 106 à 1 117 fiches et de 2 100 à 2 132 lignes d’effets. Les 375 messages antérieurs à 2024 conservent leur rendu. Aucun débordement des fiches ni écart de restauration observé.
+
+Les cinq dossiers réservés passent sur modèles fictifs. Leur validation dépend du contrôle des originaux en session membre.

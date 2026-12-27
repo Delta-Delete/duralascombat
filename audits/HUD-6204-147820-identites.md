@@ -58,3 +58,9 @@ Vérifier les cinq régions en session membre, y compris les pages suivantes.
 ## Contrôle distinct de l’Avatar sur la candidate 5.33
 
 La [5.33](https://github.com/Delta-Delete/duralascombat/commit/0416fe7e332680578573bf45100b6bea702e5de6) conserve les portraits et les trois rendus à dix fiches de l’Est. Sur les copies des trois tours, un essai en mémoire acceptant le second intitulé du Mirage restitue les trois auxiliaires à 1 000 PV, avec 38, 39 et 38 effets. Contrôler séparément le malus « Coup fantomatique » d’Asha, qui reste en texte même quand l’alerte disparaît. Conserver les intitulés publiés et les autres valeurs. Le diagnostic reste hors du moteur diffusé et de la candidate.
+
+## Contrôle de la 5.34 par Codex
+
+[Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/exceptions.test.mjs)
+
+La règle de l’Avatar s’applique désormais aux trois messages concernés du Naga de l’Est. Sur les copies publiques, les tours 147823, 150776 et 152526 passent de dix à onze cartes chacun, avec 38, 39 et 38 effets. Le double de Dame Ara garde ses 1 000 PV, sans portrait, K.O., vitesse ou dégâts. Le portrait du Naga reste régional. L’observation sur le malus distinct d’Asha reste indépendante de cette correction.
