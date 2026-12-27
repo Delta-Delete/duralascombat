@@ -1,0 +1,16 @@
+# HUD-RESERVE · Deux fiches à zéro dans une même barre, seconde fiche en EM
+
+[Suivi](../SUIVI.md) · [Règles](../coordination/IDA.md)
+
+## Témoin
+
+- Message réservé d’octobre 2026, vérifié en session membre le 27 décembre 2026 à 09 h 38 CET, version effectivement servie 5.32 ; source comparée avec HUD désactivé. Douze cartes au lieu de quatorze, 23 effets rattachés, un K.O. Les deux combattants restants sont à zéro de vitalité avec V/D et six puis trois capacités. Alerte partielle justifiée. Le premier est dans SPAN/STRIKE, le second a un EM sans attribut après le premier UL, mais dans la même barre. Récit en EM distinct après l'enveloppe. Les vitesses d’équipe restent celles annoncées, même si non calculées. Aucun portrait inventé ; ne toucher à aucune carte personnalisée.
+- Dossier distinct de SOC-017, qui concerne un LI après son spoiler. Ici la barre commune est valide, mais l'EM enferme le second triplet. Aucun identifiant, nom, valeur privée ni HTML d'origine reproduit.
+
+## Reproduction fictive
+
+Deux triplets complets à 0, chacun suivi de son UL, barre commune : `<span><strike>[fiche fictive A + UL six effets]<em><br><br>[fiche fictive B + UL trois effets]</em></strike></span><br><em>Récit fictif.</em>`, précédés d'un vrai triplet adverse et d'une séparation. Les valeurs d'attaque/vitesse de B peuvent comporter une annotation. Sur 5.32 et 5.33 : 1 carte et alerte partielle au lieu de 3. Enlever uniquement l'enveloppe EM sur copie diagnostique, sans toucher à la barre ni au récit, donne 3 cartes, deux K.O., six puis trois effets. Scinder en deux SPAN/STRIKE ou laisser l'EM autour d'une barre autonome donne le même résultat. Contrôle positif à PV non nuls hors barre : 3 cartes, un seul K.O. Les dix variantes DOM sont stables et les restaurations HTML et identité des nœuds exactes.
+
+## Décision
+
+À prendre par Codex : distinguer les deux triplets attestés au sein de la barre et dégager seulement l'EM structurel si son contenu se limite à une fiche autonome complète. Ne pas déplacer le récit, ni les mentions/rayures situées dans une capacité, ni les cartes personnalisées. Vérifier 14 cartes, 32 effets et trois K.O. dans le témoin membre après correction, sans attribuer d'état absent ni modifier le total de vitesse publié. Aucun changement de moteur, de forum ni de production par I.D.A.
