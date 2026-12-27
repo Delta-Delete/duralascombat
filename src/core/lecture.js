@@ -26,24 +26,9 @@
   }
   function readPost(root,options){
     const {fiche}=options;
-    const count=enhancePostEstablished(root,options);
+    const count=enhancePostNative(root,options);
     if(count||fiche||!root.matches('.postbody')||root.closest(excluded))return count;
-    if(repairs.has(root))restore(root);
-    const vessels=scopedVessels(root);if(vessels)return readerResult(root,vessels,'Vaisseaux');
-    if(archiveHas(root,'valeursAnciennes')){const early=historicValues(root);if(early)return readerResult(root,early,'Valeurs anciennes')}
-    if(archiveHas(root,'taillesAnciennes'))openTypeSpans(root);
-    const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
-    if(archived)return readerResult(root,archived,'Archive en couleurs');
-    if(repairs.has(root))restore(root);
-    const managed=readSelfManaged(root);if(managed)return readerResult(root,managed,'Combat autogéré');
-    const captains=readCaptains(root);
-    if(captains)return readerResult(root,captains,'Duel de capitaines');
-    return readerResult(root,readCapturePair(root),'Capture en duo')||
-      readerResult(root,readCaptureGauges(root),'Capture avec jauges')||
-      readerResult(root,captureWithColorLabels(root),'Capture en couleurs')||
-      readerResult(root,repairFieldNames(root,true),'Duel avec libellés anciens')||
-      readerResult(root,readRitournellePlayers(root),'Ritournelle')||
-      readerResult(root,scopedArchive(root),'Archive ciblée')||
+    // Les duels autonomes n'interviennent qu'après épuisement des reprises.
+    return retryIndependentArchive(root,options)||readArchiveFallbacks(root)||
       readerResult(root,readStructuredTurns(root),'Duel ou apprivoisement');
   }
-

@@ -33,9 +33,9 @@ La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `ass
 | [abilities](abilities) | Lecture des capacités, marqueurs et états combinés |
 | [portraits](portraits) | Identités, homonymes, illustration et réglages |
 | [render](render) | Fiches, titres, butins, séparateurs et légende |
-| [formats](formats) | Modèles de combat réutilisables sans dépendance directe aux adresses du registre |
+| [formats](formats) | Modèles réutilisables, sans inclusion ni référence directe à un fragment de `legacy/` |
 | [legacy](legacy) | Compatibilité des anciens formats et cas ciblés |
-| [diagnostics](diagnostics) | Détection des anomalies de lecture |
+| [diagnostics](diagnostics) | Validation des conversions, anomalies de lecture et explications du simulateur |
 
 Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L’apparence reste dans `hud.css`. Le registre et les fiches sont dans `data/`. Ces ressources ne sont pas régénérées par l’assemblage.
 
@@ -45,7 +45,17 @@ La commande `npm run source -- --uses legacy/couleurs.js` énumère les dépenda
 
 Le [pilote](core/pilote.js) construit une instance du [moteur](core/moteur.js) par registre. Il fixe le mode forum ou aperçu à la création. Le simulateur, les galeries et le suivi peuvent ainsi réutiliser les lecteurs sans activer le HUD du forum. Les fragments partagent des noms dans une portée privée.
 
-Pour suivre un message ordinaire, partir de la [lecture](core/lecture.js) puis de la [conversion du message](core/message.js). La [préparation des archives](legacy/preparation.js) applique les corrections réversibles avant la [détection du combat](detection/rencontre.js). Le [rendu](render/combat.js) coordonne la [constitution du groupe](fighters/groupe.js), les états, le butin et les équipes. La [restauration](core/restauration.js) conserve les nœuds d’origine pour chaque instance.
+### Parcours d’un message
+
+1. La [lecture](core/lecture.js) garde le contexte du sujet pendant un seul appel. La [voie principale](core/message.js) écarte les zones protégées et les fiches déjà converties. Les formats qui exigent un message intact passent avant les réparations.
+2. La [préparation des archives](legacy/preparation.js) applique les corrections réversibles nécessaires à la [détection](detection/rencontre.js). Les fiches de personnage suivent leur propre voie.
+3. La [conversion](core/conversion.js) enchaîne la [normalisation des listes et séparateurs](legacy/normalisation.js), le [rendu](render/combat.js) et la [validation du résultat](diagnostics/validation.js). Une cause de refus déclenche la [restauration](core/restauration.js) des mêmes nœuds. Les marqueurs d’effet et la légende du combat standard viennent après validation.
+4. Si la voie principale échoue sur un combat, la [reprise](legacy/reprise.js) peut essayer les fiches indépendantes après un refus explicite, puis les autres lecteurs dans leur ordre de priorité. Le [duel autonome](formats/tours-structures.js) reste le dernier recours. La première lecture réussie arrête la recherche.
+5. Pour un collage, le [diagnostic](diagnostics/apercu.js) expose le lecteur retenu ou la cause du refus. Utiliser les [tests de conversion](../tests/rendu/conversion.test.mjs) pour contrôler les refus et les nouvelles tentatives sur un même élément.
+
+### Assemblage des sources
+
+Le [point d’entrée du moteur](core/moteur.js) regroupe les inclusions par domaine. L’[index des archives](legacy/index.js) réunit les fragments de compatibilité. Pour ajouter un lecteur, distinguer son inclusion dans le script de sa place dans l’ordre des tentatives. Une simple déclaration de fonction ne provoque aucune lecture.
 
 L’[assembleur](../scripts/assembler.mjs) remplace chaque commentaire isolé `// @include dossier/fichier.js` par son fichier. Les lignes de commentaires de développement isolées (`//`) sont omises du fichier livré. Acorn les identifie avant le découpage. Les commentaires de bloc, les notices de licence, les directives spéciales, les textes des chaînes et chaque ligne de code restent intacts. La commande `npm run source -- 4040` retrouve le fichier et la ligne de départ après cette réduction.
 

@@ -1,3 +1,20 @@
+  // Ces deux familles ne doivent pas déclencher une lecture partielle
+  // sur un tour ancien, même si ce tour contient aussi un dé ou un compteur.
+  function keepOriginalTurn(root){
+    return (archiveHas(root,'manoir')||archiveHas(root,'taverne'))&&publishedBefore2024(root);
+  }
+
+  // Les lecteurs ciblés exigent le message intact. Ils interviennent avant
+  // les réparations réversibles et uniquement pour les adresses prévues.
+  function readTargetedTurn(root){
+    if(archiveHas(root,'terrainMarin')){
+      const count=readMarine(root);
+      if(count)return readerResult(root,count,'Terrain marin');
+    }
+    if(archiveHas(root,'taverne'))return readerResult(root,readTavern(root),'Taverne');
+    return 0;
+  }
+
   // Un seul point d’entrée pour les corrections réversibles avant la détection.
   // Les enveloppes englobantes passent avant la lecture des puces et des fins de tour.
   // @include legacy/manoir.js

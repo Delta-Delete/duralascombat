@@ -1,6 +1,6 @@
 # Dépendances du moteur
 
-Le HUD du forum reste un script classique unique. Les commentaires `// @include` déterminent l’emplacement des fragments dans les portées privées du pilote. Un fichier peut donc lire une fonction ou une constante déclarée dans un autre fragment.
+Sur le forum, le [filtre](../src/core/filtre.js) distribué dans `hud.js` charge `moteur.js` uniquement sur les pages candidates. Le simulateur et les outils du staff chargent le [moteur](../src/core/pilote.js) directement. Chaque script classique a sa propre portée privée. Les commentaires `// @include` y placent les fragments, qui peuvent donc lire des fonctions et des constantes déclarées dans d’autres fichiers.
 
 ## Retrouver la source d’un nom
 
@@ -30,9 +30,19 @@ Un lien représente un couple orienté de fichiers, quel que soit le nombre d’
 
 Pour ajouter une graphie utilisée par plusieurs lecteurs, modifier la règle partagée et tester les contextes qui l’emploient. Conserver les cas où la lecture doit rester native.
 
+## Séparer les formats communs des exceptions
+
+L’assemblage applique les mêmes règles aux sources existantes et aux nouveaux lecteurs.
+
+- Un fichier de [formats/](../src/formats) ne peut ni inclure un fragment de [legacy/](../src/legacy), ni utiliser directement un de ses identifiants. Si un modèle se retrouve sur plusieurs sujets, placer ses règles communes dans leur domaine et laisser le lecteur historique vérifier les cas particuliers.
+- En dehors de `legacy/`, toute lecture directe du [registre des adresses](../src/legacy/adresses.js) ou du [ciblage](../src/legacy/ciblage.js) est interdite par défaut. Les accès conservés sont définis par fournisseur, identifiant et fichier appelant dans le [contrôle de portée](../scripts/portee.mjs). Un test du graphe complet signale toute dérogation à retirer dès que le dernier usage disparaît.
+- Ainsi, [core/lecture.js](../src/core/lecture.js) peut appeler `withArchiveRules` pour encadrer la lecture d’un message. Il ne peut pas appeler `archiveHas` pour choisir un traitement. Une directive d’inclusion dans le moteur sert à mettre les fragments en place et ne dispense pas de ce contrôle.
+
+Le diagnostic « Dépendance interdite » indique le fichier et la ligne de l’appelant, le fournisseur et le nom concerné ou la directive `@include`. Le contrôle vise les liens directs. Les tests de comportement restent nécessaires pour vérifier qu’un message déplacé ne déclenche pas une exception du sujet d’origine.
+
 ## Quand la construction s’arrête
 
-L’[assembleur](../scripts/assembler.mjs) transmet l’arbre Acorn du moteur complet au [contrôle de portée](../scripts/portee.mjs). La bibliothèque de développement `eslint-scope` résout les identifiants dans leurs portées lexicales. Cette étape s’exécute avant le remplacement du fichier distribué et lors de `npm run check`. Le navigateur ne charge aucune de ces bibliothèques.
+L’[assembleur](../scripts/assembler.mjs) transmet l’arbre Acorn de chaque script au [contrôle de portée](../scripts/portee.mjs). La bibliothèque de développement `eslint-scope` résout les identifiants dans leurs portées lexicales. Cette étape s’exécute avant le remplacement des fichiers distribués et lors de `npm run check`. Le navigateur ne charge aucune de ces bibliothèques.
 
 Une référence inconnue ou une réaffectation d’un nom global autorisé produit un diagnostic avec le nom, le chemin du fragment et la ligne. Vérifier d’abord l’orthographe, la déclaration et son emplacement dans les inclusions. Une nouvelle API standard du navigateur nécessite un ajout explicite à la liste des noms globaux.
 

@@ -19,6 +19,22 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Lire les ressources publiées sur main
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/develop'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          path: coverage/production
+          sparse-checkout: |
+            /config.json
+            /hud.js
+            /moteur.js
+            /hud.css
+          sparse-checkout-cone-mode: false
+      - name: Vérifier les clés de cache du HUD
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/develop'
+        run: node scripts/cache.mjs coverage/production
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - name: Lire les dossiers publics du suivi

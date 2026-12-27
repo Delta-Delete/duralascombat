@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assemble, sources } from '../../scripts/assembler.mjs';
 import { build } from '../../scripts/build.mjs';
+import { checkAccess, unusedAccess } from '../../scripts/portee.mjs';
 
 const pilot = 'core/pilote.js';
 const reader = 'legacy/lecture.js';
@@ -140,16 +141,90 @@ test('Portée • inspecter les dépendances dans les deux sens sans reconstruir
   assert.equal(readFileSync(output,'utf8'), 'précédent');
 });
 
-test('Formats • les lecteurs réutilisables restent indépendants des adresses ciblées', () => {
+function fragments(caller, provider, name, line = 'return ' + name + '();') {
+  return new Map([
+    [pilot, '// @include ' + provider + '\n// @include ' + caller + '\n'],
+    [provider, 'function ' + name + '(){ return 1; }\n'],
+    [caller, '// fragment\nfunction convertir(){\n  ' + line + '\n}\n']
+  ]);
+}
+
+test('Formats • refuser toute référence historique, même dans un nouveau lecteur', () => {
+  const caller = 'formats/nouveau.js';
+  const files = fragments(caller, 'legacy/special.js', 'casParticulier');
+  assert.throws(() => assemble(files), {
+    message: 'Dépendance interdite • src/formats/nouveau.js L3 → src/legacy/special.js • casParticulier'
+  });
+  files.set(pilot, '// @include formats/nouveau.js\n');
+  files.set(caller, '// @include legacy/special.js\n');
+  assert.throws(() => assemble(files), /Dépendance interdite .*nouveau\.js L1 → src\/legacy\/special\.js • @include/);
+  assert.throws(() => checkAccess({ name: 'formats/duels/prive.js', line: 8 }, 'legacy/duels/a.js', 'lire'),
+    /Dépendance interdite/);
+});
+
+test('Formats • autoriser les règles communes, les homonymes locaux et le sens inverse', () => {
+  assert.doesNotThrow(() => assemble(fragments('formats/nouveau.js', 'stats/valeur.js', 'lire')));
+  assert.doesNotThrow(() => assemble(fragments('legacy/nouveau.js', 'formats/duel.js', 'lire')));
+  const files = fragments('formats/nouveau.js', 'legacy/adresses.js', 'archiveHas',
+    'const archiveHas = 2; return archiveHas;');
+  assert.equal(assemble(files).imports.has('formats/nouveau.js'), false);
+});
+
+test('Ciblage • réserver chaque exception à son fichier et à son identifiant', () => {
+  const registry = 'legacy/adresses.js', target = 'legacy/ciblage.js';
+  assert.doesNotThrow(() => assemble(fragments('core/lecture.js', registry, 'withArchiveRules')));
+  assert.doesNotThrow(() => assemble(fragments('legacy/reprise.js', registry, 'archiveHas')));
+  for (const [file, provider, name] of [
+    ['core/lecture.js', registry, 'archiveHas'],
+    ['core/message.js', registry, 'withArchiveRules'],
+    ['core/lecture.js', target, 'withArchiveRules'],
+    ['render/fiche.js', target, 'exactTurn'],
+    ['stats/lecture.js', target, 'autreRegle'],
+    ['detection/futur.js', registry, 'archiveHas'],
+    ['autre/nouveau.js', target, 'exactTurn']
+  ]) {
+    assert.throws(() => assemble(fragments(file, provider, name)), {
+      message: 'Dépendance interdite • src/' + file + ' L3 → src/' + provider + ' • ' + name
+    });
+  }
+});
+
+test('Ciblage • les lecteurs réutilisables restent indépendants des adresses ciblées', () => {
   const { imports, included } = assemble(sources(fileURLToPath(new URL('../../src', import.meta.url))));
+  assert.deepEqual(unusedAccess(imports), [], 'Retirer les dérogations devenues inutiles');
   const common = [...included].filter(name => name.startsWith('formats/'));
   assert.ok(common.includes('formats/tournoi.js'));
-  for (const name of [...common,'detection/autonomie.js','detection/libelles.js','detection/triplets.js',
+  for (const name of common) {
+    for (const dependency of imports.get(name)?.keys() ?? []) {
+      assert.ok(!dependency.startsWith('legacy/'), name + ' → ' + dependency);
+    }
+  }
+  for (const name of ['detection/autonomie.js','detection/libelles.js','detection/triplets.js',
     'abilities/limites-texte.js','abilities/listes-libres.js',
     'abilities/effets-explicites.js','abilities/texte-brut.js','abilities/bonus-replies.js']) {
     assert.ok(included.has(name));
     for (const dependency of imports.get(name)?.keys() ?? []) {
       assert.ok(!['legacy/adresses.js','legacy/ciblage.js'].includes(dependency),name+' → '+dependency);
+    }
+  }
+  const reduced = new Map(imports);
+  reduced.delete('core/lecture.js');
+  assert.deepEqual(unusedAccess(reduced), ['core/lecture.js → legacy/adresses.js • withArchiveRules']);
+});
+
+test('Architecture • les reprises historiques restent orchestrées par leurs points d’entrée', () => {
+  const { imports } = assemble(sources(fileURLToPath(new URL('../../src', import.meta.url))));
+  const entrypoints = new Map([
+    ['core/lecture.js', ['legacy/adresses.js', 'legacy/reprise.js']],
+    ['core/message.js', ['legacy/durees.js', 'legacy/preparation.js']],
+    ['core/conversion.js', ['legacy/normalisation.js']]
+  ]);
+  for (const [file, dependencies] of imports) {
+    if (!file.startsWith('core/')) continue;
+    for (const provider of dependencies.keys()) {
+      if (!provider.startsWith('legacy/')) continue;
+      assert.ok(entrypoints.get(file)?.includes(provider),
+        file + ' → ' + provider + ' • regrouper la règle dans la phase de lecture correspondante');
     }
   }
 });

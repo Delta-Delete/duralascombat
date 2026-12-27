@@ -10,6 +10,49 @@ const globals = new Set([
   'document', 'fetch', 'location', 'setTimeout', 'window'
 ]);
 
+// Accès directs restants au ciblage hors de legacy/. Une exception porte
+// sur un identifiant précis d’un fournisseur, jamais sur tout son fichier.
+const targeting = new Map([
+  ['legacy/adresses.js', new Map([
+    ['withArchiveRules', new Set(['core/lecture.js'])],
+    ['archiveHas', new Set([
+      'abilities/anciennes.js', 'abilities/archives.js', 'detection/visibilite.js',
+      'fighters/groupe.js', 'fighters/vaincus.js', 'teams/bandeau.js'
+    ])]
+  ])],
+  ['legacy/ciblage.js', new Map([
+    ['exactTurn', new Set([
+      'abilities/lecture.js', 'fighters/protections.js', 'fighters/vaincus.js',
+      'parser/combattant.js', 'portraits/homonymes.js', 'stats/lecture.js', 'stats/note-capture.js'
+    ])]
+  ])]
+]);
+
+export function checkAccess({ name, line }, provider, identifier) {
+  if (!provider.startsWith('legacy/') || name.startsWith('legacy/')) return;
+  // Les formats partagés ne doivent ni inclure ni lire de code historique.
+  // Ailleurs, une directive d’assemblage ne donne pas accès aux identifiants.
+  if (!name.startsWith('formats/')) {
+    if (!identifier || !targeting.has(provider)) return;
+    if (targeting.get(provider).get(identifier)?.has(name)) return;
+  }
+  throw Error('Dépendance interdite • src/' + name + ' L' + line + ' → src/' + provider +
+    ' • ' + (identifier ?? '@include'));
+}
+
+// À comparer au graphe du moteur complet, jamais à celui du filtre seul.
+export function unusedAccess(graph) {
+  const unused = [];
+  for (const [provider, symbols] of targeting) {
+    for (const [symbol, readers] of symbols) {
+      for (const reader of readers) {
+        if (!graph.get(reader)?.get(provider)?.has(symbol)) unused.push(reader + ' → ' + provider + ' • ' + symbol);
+      }
+    }
+  }
+  return unused;
+}
+
 // Les fragments se partagent plusieurs portées une fois assemblés. Résoudre
 // les identifiants dans l'arbre final, puis revenir à leur emplacement source.
 export function dependencies(ast, origins, ecmaVersion) {
@@ -34,8 +77,10 @@ export function dependencies(ast, origins, ecmaVersion) {
       if (!id) continue; // arguments implicite d'une fonction
       const from = origins[id.loc.start.line - 1].name;
       for (const ref of variable.references) {
-        const to = origins[ref.identifier.loc.start.line - 1].name;
+        const source = origins[ref.identifier.loc.start.line - 1];
+        const to = source.name;
         if (to === from) continue;
+        checkAccess(source, from, variable.name);
         if (!graph.has(to)) graph.set(to, new Map());
         const imports = graph.get(to);
         if (!imports.has(from)) imports.set(from, new Set());

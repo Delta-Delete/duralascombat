@@ -1,3 +1,5 @@
+  // Un nom rétabli après lecture du titre peut désigner un homonyme précis.
+  const duelMentions=new WeakMap();
   // Un nom nu peut désigner plusieurs identités attestées. Le registre conserve
   // des noms distincts, et le lecteur n'utilise la classe native que pour ces
   // collisions recensées. Une classe de race n'est pas une preuve générale

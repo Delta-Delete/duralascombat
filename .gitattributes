@@ -8,3 +8,10 @@
 *.svg text eol=lf
 *.html.in text eol=lf
 *.html text eol=lf
+
+# Fichiers reconstruits par npm run build. Les sources restent visibles en revue.
+/hud.js linguist-generated=true
+/moteur.js linguist-generated=true
+/hud.css linguist-generated=true
+/editeur/index.html linguist-generated=true
+/maintenance/index.html linguist-generated=true

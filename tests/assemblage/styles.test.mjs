@@ -13,15 +13,30 @@ const read = path => readFileSync(new URL('../../' + path, import.meta.url));
 
 test('Styles • la feuille livrée est reproductible et ne réintègre pas le décor', () => {
   assert.equal(css, read('hud.css').toString());
-  const plume = read('assets/vitesse.png').toString('base64');
-  assert.equal(css.split(plume).length,2,'Une seule copie de la plume');
-  assert.equal(css.split('var(--fdc-plume)').length,3,'Statistiques et équipes');
   assert.ok(gzipSync(css).length < 65_000, 'Surveiller le poids des images embarquées');
   assert.match(css, /\/\* duralas-hud:2\.6 \*\/\s*$/);
   const external = [...css.matchAll(/url\("(?!data:)([^"]+)"\)/g)].map(m => m[1]);
   const hash = createHash('sha256').update(read('assets/vahresh.svg')).digest('hex').slice(0,16);
   assert.deepEqual(external, ['assets/vahresh.svg?v=' + hash]);
   assert.match(css, /div\[data-fdc\]\.FdCVahresh::before\{[^}]*url\("assets\/vahresh\.svg/);
+});
+
+test('Styles • les fiches, boucliers, équipes et légendes partagent chaque image de statistique', () => {
+  for (const [file, field, key] of [
+    ['vitalite.png', '.vitalité', 'v'], ['vitesse.png', '.vitesse', 's'],
+    ['degats.png', '.dégâts', 'd'], ['aura.svg', '.aura', 'a']
+  ]) {
+    const data = read('assets/' + file).toString('base64');
+    const parts = css.split(data);
+    assert.equal(parts.length, 2, 'Une seule copie de ' + file);
+    const [selectors, declaration] = parts[0].split('}').at(-1).split('{');
+    assert.ok(/background(?:-image)?\s*:\s*url\("data:[^"]+;base64,$/.test(declaration), file + ' sans variable héritée');
+    const lines = selectors.split('::before').slice(0, -1);
+    assert.ok(lines.some(line => line.includes('.fdc-stats') && line.includes(field)), 'Valeur ' + field);
+    assert.ok(selectors.includes('.fdc-' + key + '::before'), 'Légende ' + field);
+    if (key !== 'a') assert.ok(selectors.includes('.fdc-ward::after'), 'Protection ' + field);
+    if (key === 's') assert.ok(selectors.includes('[data-fdc-team]'), 'Vitesse d’équipe');
+  }
 });
 
 function copy(t) {

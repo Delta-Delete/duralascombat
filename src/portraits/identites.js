@@ -1,3 +1,13 @@
+  // Ces sujets distinguent des portraits homonymes, sans activer de lecteur de tour.
+  const nagaTopics=new Map([
+    ['6203','naga primitif du nord'],
+    ['6204',"naga primitif de l'ouest"],
+    ['6205','naga primitif du centre'],
+    ['6206','naga primitif du sud'],
+    ['6207',"naga primitif de l'est"]
+  ]);
+  const nagaNames=new Set(nagaTopics.values());
+
   const presets=new Map(), aliases=new Map(), variants=new Map(), profiles=new Map();
   // Les variantes ne servent qu'à trouver l'image. Le texte de la fiche reste intact.
   const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/œ/g,'oe').replace(/æ/g,'ae')

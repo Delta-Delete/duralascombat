@@ -1,13 +1,3 @@
-  // Ces sujets distinguent des portraits homonymes, sans activer de lecteur de tour.
-  const nagaTopics=new Map([
-    ['6203','naga primitif du nord'],
-    ['6204',"naga primitif de l'ouest"],
-    ['6205','naga primitif du centre'],
-    ['6206','naga primitif du sud'],
-    ['6207',"naga primitif de l'est"]
-  ]);
-  const nagaNames=new Set(nagaTopics.values());
-
   // Un sujet, la liste exacte des messages et les seules règles autorisées.
   // Une adresse peut activer plusieurs règles. Aucune règle par défaut.
   const archiveTargets=[

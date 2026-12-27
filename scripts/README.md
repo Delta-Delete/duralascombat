@@ -21,6 +21,7 @@ Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle 
 
 | Commande | Portée |
 | --- | --- |
+| `node scripts/cache.mjs` | [Comparer les clés de cache](cache.mjs) de la candidate reconstruite avec la référence locale `origin/main` |
 | `npm run test:domaine -- stats capacites` | [Sélection des suites](test-domaine.mjs) avec leurs dépendances communes |
 | `npm run check` | Cohérence des fichiers livrés, tests Node et [scénarios Chrome](test-chrome.mjs) avec [décodage des portraits](portraits-chrome.mjs) |
 | `npm run validate:tous -- ..` | Contrôles précédents et [trois lots privés](lots-corpus.mjs) dans le dossier parent. Le [lecteur](corpus.mjs) vérifie les fichiers avant le [rejeu](rejeu.mjs) et le [contrôle des vitesses automatiques](equipes-auto.mjs). |
@@ -30,5 +31,9 @@ Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle 
 | `node scripts/perimetre.mjs ../rubriques` | [Inventaire](perimetre.mjs) des sujets ordinaires à partir des index publics locaux |
 | `node scripts/cartographie.mjs ../captures ../index.json` | [Rejeu du HUD](cartographie.mjs) et [mesure par année](../docs/versions/PHASE539.md) |
 | `node scripts/familles-archives.mjs` | [Répartition des règles ciblées](../docs/versions/FAMILLES.md) et recoupement optionnel avec les anciens lots |
+
+Avant une publication, actualiser la référence locale avec `git fetch origin main`, reconstruire le site et lancer `node scripts/cache.mjs`. Si le contenu de `hud.js`, `moteur.js` ou `hud.css` change, modifier la révision du moteur dans `config.json` et relancer `npm run build`. Le suffixe d’une retouche de portraits conserve la clé de cache des outils.
+
+Sur `develop` et lors d’une demande de fusion, GitHub lit uniquement ces trois ressources et le manifeste de `main` dans un dossier séparé. Pour utiliser une copie de ces quatre fichiers sans Git, passer son dossier en argument, par exemple `node scripts/cache.mjs ../production`.
 
 Garder les [archives privées](../tests/README.md#corpus-privé) hors du dépôt. Si un résultat diffère, identifier le message concerné et reproduire son cas dans les tests avant de modifier une référence.

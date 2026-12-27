@@ -1,6 +1,5 @@
   // Ces duels n'ont ni un balisage commun du nom ni une classe de race
   // fiable. Vérifier les deux identités et les deux triplets avant lecture.
-  const duelMentions=new WeakMap(),duelUnmarked=new WeakSet();
   function repairDuelNames(root){
     const rule=['duelRabclawSobek','duelRabclawLonann','duelMelas','duelLonann','duelHoly','duelGarran','duelAeden']
       .find(name=>archiveHas(root,name));

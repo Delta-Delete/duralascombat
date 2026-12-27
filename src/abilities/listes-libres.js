@@ -1,3 +1,5 @@
+  // Sans classe d'état explicite, ces rubriques conservent leurs effets indéterminés.
+  const duelUnmarked=new WeakSet();
   function oldTitle(n){
     return is(n,'em,i')&&!n.attributes.length&&n.textContent.trim().length>0&&n.textContent.trim().length<=180&&
       Array.from(n.querySelectorAll('*')).every(v=>is(v,'em,i,b,strong,u,span')&&!v.attributes.length);

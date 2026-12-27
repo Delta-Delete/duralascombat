@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'acorn';
-import { dependencies } from './portee.mjs';
+import { checkAccess, dependencies } from './portee.mjs';
 
 // Le filtre et le moteur sont deux scripts classiques. Chacun a sa portée privée
 // par moteur, son ordre d'initialisation et le texte de chaque ligne de code.
@@ -83,6 +83,7 @@ export function assemble(files, entry = 'core/pilote.js') {
       }
       const match = /^\s*\/\/ @include (\S+)$/.exec(lines[line - 1]);
       if (!match || note.type !== 'Line') throw Error('Inclusion incorrecte ' + name + ' L' + line);
+      checkAccess({ name, line }, match[1]);
       directives.set(line, match[1]);
     }
     lines.forEach((value, i) => {

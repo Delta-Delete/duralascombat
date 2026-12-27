@@ -4,14 +4,6 @@ div[data-fdc].FdCVahresh>.fdc-head>strong::after{
   mask:url("../assets/soulignement.svg") center/contain no-repeat;
 }
 
-
-.guide-fdc .FdCLegende{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;max-width:100%;contain:inline-size;overflow-x:auto;box-sizing:border-box;padding:6px 0;white-space:nowrap;font:12px/1.3 Georgia,serif;text-align:left}
-.guide-fdc .FdCLegende>span{display:inline-flex;flex:none;align-items:center;gap:3px}
-.guide-fdc .FdCLegende>span::before{content:"";flex:none;width:15px;height:15px;background:var(--stat,var(--pic,none)) center/contain no-repeat}
-.guide-fdc .FdCLegende>span.fdc-normal{--pic:url("../assets/normal.svg")}
-.guide-fdc .FdCLegende>.fdc-normal{border-inline-start:1px solid #8e724a88;padding-inline-start:8px}
-.guide-fdc .FdCLegende>br{display:none}
-
 div[data-fdc].FdCVahresh::before{
   content:"";
   position:absolute;

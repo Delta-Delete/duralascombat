@@ -4,9 +4,6 @@
   unicode-range:U+003A;
   font-display:block;
 }
-div[data-fdc],div[data-fdc-team],.guide-fdc{
-  --fdc-plume:url("../assets/vitesse.png");
-}
 div[data-fdc]{
   --opacite:.13;
   position:relative;isolation:isolate;container:drpilote / inline-size;
@@ -15,11 +12,6 @@ div[data-fdc]{
   font:14px/1.35 DRPilotePonctuation,Arial,sans-serif;text-shadow:0 1px 2px #000b
 }
 div[data-fdc]>br,div[data-fdc]>:is(ul,ol)>br,div[data-fdc] li:is(.capacité_spéciale,[data-fdc-state])>br:last-child{display:none!important}
-
-div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitalité,.guide-fdc .FdCLegende>.fdc-v{--stat:url("../assets/vitalite.png");--nom:"Vitalité"}
-div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitesse,.guide-fdc .FdCLegende>.fdc-s{--stat:var(--fdc-plume);--nom:"Vitesse"}
-div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):is(.dégâts,.absorption),.guide-fdc .FdCLegende>.fdc-d{--stat:url("../assets/degats.png");--nom:"Dégâts"}
-div[data-fdc] .fdc-stats>:is(strong,span).aura,.guide-fdc .FdCLegende>.fdc-a{--stat:url("../assets/aura.svg");--nom:"Aura"}
 
 div[data-fdc]>:is(span,strong).bestiaire-champ:has(+ :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol), + br + :is(li:is(.capacité_spéciale,[data-fdc-state]),ul,ol)){
   display:inline-flex!important;width:calc(100% - 6px);vertical-align:middle;gap:12px;align-items:center;margin:6px 0 2px!important;

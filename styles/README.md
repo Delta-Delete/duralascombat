@@ -4,4 +4,6 @@ Les onze feuilles de ce dossier sont les sources de [hud.css](../hud.css). L’[
 
 Utiliser une adresse de la forme `url("../assets/vitesse.png")`. Les pictogrammes et la police du [dossier assets](../assets/) sont intégrés dans la feuille finale. Le décor de Vahresh reste séparé. Sa référence contient une empreinte de son contenu, stable après une simple publication de portraits. Une feuille liée le résout depuis le site du HUD. Le [pilote du forum](../src/core/pilote.js) transforme le chemin en adresse absolue avant d’injecter la feuille.
 
+Dans [statistiques.css](statistiques.css), chaque pictogramme de statistique est déclaré une seule fois sur les pseudo-éléments des fiches, des boucliers, de la légende et, pour la vitesse, des équipes. Garder les sélecteurs groupés pour éviter de répéter les données dans la feuille ou de faire hériter leur longue adresse à tous les descendants via une variable CSS.
+
 Après une retouche, exécuter `npm run build` puis `npm run check`. Conserver les sources, les ressources et la feuille produite dans le même commit. Contrôler une carte avec Vahresh, une sans lui et un échec de chargement du décor. Le reste de la carte doit rester lisible dans les trois cas.

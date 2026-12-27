@@ -14,10 +14,10 @@
       return finishArchive(root,cards);
     }catch(error){restore(root);throw error}
   }
-  function enhancePostEstablished(root,options){
-    const {fiche}=options;
-    const count=enhancePostNative(root,options);
-    if(count||fiche||!refused.has(root)||!root.matches('.postbody')||root.closest(excluded)||!independentArchive(root)||!archiveProof(root))return count;
+  // Un deuxième passage n'est justifié qu'après un refus explicite.
+  // La voie ordinaire a déjà écarté les fiches de personnage.
+  function retryIndependentArchive(root,options){
+    if(!refused.has(root)||!independentArchive(root)||!archiveProof(root))return 0;
     repairArchiveExtras(root);
     // Le second essai ne convertit que les cartes que le lecteur normal sait lire.
     // Deux triplets indépendants sont la preuve d'un combat, pas d'un inventaire.
@@ -34,4 +34,26 @@
     if(!active(hp))return false;
     const c=parse(hp,root);
     return !!(c&&c.fields.some(f=>f.kind==='vitesse')&&c.fields.some(f=>['dégâts','absorption','soin'].includes(f.kind)));
+  }
+
+  // Après un échec du lecteur ordinaire, restaurer le message avant le
+  // premier essai et après les éventuelles retouches des anciens chiffres.
+  // Une réussite arrête la chaîne. Le libellé alimente le simulateur.
+  function readArchiveFallbacks(root){
+    if(repairs.has(root))restore(root);
+    const vessels=scopedVessels(root);if(vessels)return readerResult(root,vessels,'Vaisseaux');
+    if(archiveHas(root,'valeursAnciennes')){const early=historicValues(root);if(early)return readerResult(root,early,'Valeurs anciennes')}
+    if(archiveHas(root,'taillesAnciennes'))openTypeSpans(root);
+    const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
+    if(archived)return readerResult(root,archived,'Archive en couleurs');
+    if(repairs.has(root))restore(root);
+    const managed=readSelfManaged(root);if(managed)return readerResult(root,managed,'Combat autogéré');
+    const captains=readCaptains(root);
+    if(captains)return readerResult(root,captains,'Duel de capitaines');
+    return readerResult(root,readCapturePair(root),'Capture en duo')||
+      readerResult(root,readCaptureGauges(root),'Capture avec jauges')||
+      readerResult(root,captureWithColorLabels(root),'Capture en couleurs')||
+      readerResult(root,repairFieldNames(root,true),'Duel avec libellés anciens')||
+      readerResult(root,readRitournellePlayers(root),'Ritournelle')||
+      readerResult(root,scopedArchive(root),'Archive ciblée');
   }

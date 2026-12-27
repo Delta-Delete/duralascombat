@@ -52,10 +52,35 @@ div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ){
   font-variant-numeric:lining-nums tabular-nums!important;
   white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:center;
 }
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitalité{--nom:"Vitalité"}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitesse{--nom:"Vitesse"}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):is(.dégâts,.absorption){--nom:"Dégâts"}
+div[data-fdc] .fdc-stats>:is(strong,span).aura{--nom:"Aura"}
 div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ)::before{
   content:""!important;content:"" / var(--nom)!important;
   display:block;flex:none;width:clamp(19px,3.6cqw,24px);height:clamp(19px,3.6cqw,24px);
-  background:var(--stat) center/contain no-repeat!important;
+}
+/* L'assembleur embarque les images. Une seule déclaration directe par icône
+   évite de transmettre sa longue URL à chaque descendant via une variable. */
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitalité::before,
+div[data-fdc] .fdc-stats>.vitalité>.fdc-ward::after,
+.guide-fdc .FdCLegende>.fdc-v::before{
+  background:url("../assets/vitalite.png") center/contain no-repeat!important;
+}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ).vitesse::before,
+div[data-fdc] .fdc-stats>.vitesse>.fdc-ward::after,
+div[data-fdc-team] :is(strong,span).vitesse::before,
+.guide-fdc .FdCLegende>.fdc-s::before{
+  background:url("../assets/vitesse.png") center/contain no-repeat!important;
+}
+div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):is(.dégâts,.absorption)::before,
+div[data-fdc] .fdc-stats>:is(.dégâts,.absorption)>.fdc-ward::after,
+.guide-fdc .FdCLegende>.fdc-d::before{
+  background:url("../assets/degats.png") center/contain no-repeat!important;
+}
+div[data-fdc] .fdc-stats>:is(strong,span).aura::before,
+.guide-fdc .FdCLegende>.fdc-a::before{
+  background:url("../assets/aura.svg") center/contain no-repeat!important;
 }
 /* Les boucliers entourent le pictogramme sans prendre de place sur la ligne. */
 div[data-fdc] .fdc-stats>:is(strong,span):not(.bestiaire-champ):has(>.fdc-ward)::before{content:none!important;display:none!important}
@@ -71,7 +96,7 @@ div[data-fdc] .fdc-ward[data-ward="upper"],.guide-fdc .wardGuide [data-ward="upp
 div[data-fdc] .fdc-ward[data-ward="closed"],.guide-fdc .wardGuide [data-ward="closed"]{--ward-frame:url("../assets/bouclier-ferme.svg")}
 div[data-fdc] .fdc-ward::before, div[data-fdc] .fdc-ward::after{content:"";position:absolute;display:block}
 div[data-fdc] .fdc-ward::before{inset:-16%;background:var(--ward-frame) center/contain no-repeat}
-div[data-fdc] .fdc-ward::after{inset:4% 5% 10%;background:var(--stat) center/contain no-repeat}
+div[data-fdc] .fdc-ward::after{inset:4% 5% 10%}
 div[data-fdc] .fdc-ward[data-ward="closed"]::after{inset:9% 9% 13%}
 div[data-fdc] .fdc-ward[data-ward="upper"]::after{inset:19% 9% -1%}
 div[data-fdc] .vitalité>.fdc-ward[data-ward="upper"]::after{inset:18% 11% 4%}
