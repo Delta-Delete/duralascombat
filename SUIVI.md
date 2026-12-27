@@ -23,6 +23,8 @@ Aucun dossier du lot 5.34 en attente.
 | [Mirages de Dame Ara sous-marins](audits/HUD-5912-152555-identites.md#mirage-de-dame-ara--trois-tours-récents-cause-isolée-en-536-à-11-h-39-cet) | Avril–novembre 2025 | À prendre | 3 tours 6/7, 8/9, 8/9 ; lecteur ciblé `mirageAra` ne comprend pas ces adresses. 9 rejeux ; adresse diagnostique déjà reconnue récupère les deux 1000 PV ; le dernier K.O écrit est bloqué par `integer()`. Préserver le K.O littéral, aucune VD/image inventée. |
 | [Stégosaure dans la puce du Talos](signalements/HUD-6898-159221.md) | 31 mars 2026 | À prendre | Tour natif 0/4. Sortir triplet complet de la LI Embrochement sur copie → 4 cartes, 14 effets, deux vitesses manuelles, aucune alerte. 9 rejeux exacts ; préserver Queue piquante du Stégosaure et le malus de terrain. |
 
+| [Antre de la Liche – qualificatifs et furtivité](audits/HUD-4545-123878.md#antre-de-la-liche--trois-témoins-2026-audit-536-du-27-décembre-à-11-h-53-cet) | Septembre–novembre 2026 | À prendre | 3 tours 5/9,5/10,4/13. 63 rejeux stables : rôle avant colon + FONT violet Invisible ; 8/9/8 cartes sur copies, 9 au dernier avec Rosy sortie de STRIKE (non sûr). Préserver annotations, identité, spoilers, valeurs et bandeaux. [Fée : balise avalée](audits/HUD-7090-163314-aud002.md#fée-zombifiée-de-la-crypte--27-décembre-2026), ne pas reconstruire effet invisible. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
