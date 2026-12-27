@@ -1,0 +1,18 @@
+# HUD-RESERVE · Séparation finale avant récit, alerte partielle erronée
+
+[Suivi](../SUIVI.md) · [Règles](../coordination/IDA.md)
+
+## Témoin
+
+- Trois tours réservés de septembre 2026 ; 5.32 réellement servie, session membre et HUD désactivé, contrôle du 27 décembre 2026 à 09 h 48 CET. Aucun identifiant ou contenu privé reproduit. Les 13 triplets de chaque tour, 29 capacités, trois spoilers dans chaque tour, les deux bandeaux et les K.O. 0/1/1 sont présents. Les 41/41/42 valeurs natives sont toutes visibles ; l'aura du dernier tour a son nombre et sa note Exaltée dans le même élément. Aucun effet perdu. Les spoilers conservent leurs contenus. Pourtant, une alerte « Tour partiellement converti » apparaît à chaque tour.
+- Un vrai Contre sépare les camps ; **un second DIV vide bestiaire-séparation suit la dernière fiche et précède le récit dans FONT**. Il reste natif. Aucun triplet, pouvoir ou vitesse n'est après ce dernier séparateur. La cause est distincte des Contre non interprétés et des valeurs réellement manquantes.
+
+## Reproduction fictive
+
+Deux camps avec acteurs complets, deux vitesses d'équipe manuelles, Contre explicite, puis à la fin `<div class="bestiaire-séparation"></div><br><br><font color="#987654">Récit fictif.</font><br><br><hr>Note fictive.`. Les 84 permutations DOM de 5.32 et 5.33 (3 ou 13 cartes, 3 ou 29 capacités, aura et K.O. variés) reproduisent exactement l'alerte seulement avec le DIV terminal visible ou une véritable séparation ambiguë. En remplaçant le DIV terminal par HR ou DIV ordinaire dans la copie, les 13 cartes, 29 effets, deux bandeaux, spoilers et récit restent intacts et l'alerte disparaît. Un DIV non vide/ambigu reste partiel. Toutes les restaurations HTML et l'identité des nœuds sont exactes.
+
+**Attention : ne pas simplement neutraliser le test de l'alerte dans `flagPartialArchive`.** 108 permutations DOM supplémentaires montrent qu'un tel diagnostic, même borné à un DIV vide après la dernière carte, conduit dans ces exemples au repli qui enlève les deux bandeaux et conserve l'alerte. Ce n'est pas une solution. Les véritables cas incomplets (acteur sans dégâts ou valeur isolée après la séparation) doivent garder leur alerte.
+
+## Décision
+
+À prendre par Codex : distinguer, dans les règles de limites et de validation, le séparateur décoratif terminal qui n'annonce aucun nouveau groupe. Conserver son apparence/nœud et le récit, les deux bandeaux manuels et les avertissements légitimes. Vérifier 13 cartes, 29 capacités, deux bandeaux, trois spoilers, aucun faux K.O. et restitution exacte avant publication, puis en session membre. Aucune modification du moteur, du forum ou de la production par I.D.A.
