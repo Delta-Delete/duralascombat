@@ -14,7 +14,7 @@ Les [17 tours publics validés](coordination/HISTORIQUE.md#vérification-en-prod
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-017 | En cours | I.D.A. / Codex | [5.35 membre](audits/AUD-017-cycle-1800-v522.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : 11/11 puis 11/14 ; 13/14 puis 11/14 effets, 9 spoilers chacun intacts. Renfort désinvoqué sans K.O. au premier. Isoler la deuxième frontière SPAN au lieu de STRONG et la puce finale native des deux tours. |
+| SOC-017 | À prendre | I.D.A. / Codex | [5.35 membre](audits/AUD-017-cycle-1800-v522.md#cause-de-la-deuxième-conversion-isolée-à-11-h-18-cet) : 11/11 puis 11/14 ; 13/14 puis 11/14 effets, spoilers intacts. Cause du 2e roster prouvée : vitesse d'équipe manuelle `K.O` rejetée par `integer()`. 8 modèles : 14 cartes en numérique, 11 si K.O. Tolérer la mention attestée sans calcul ; puce finale native distincte. |
 
 ## Corrections et vérifications
 
