@@ -31,6 +31,7 @@
   }
   // Les balises d'un K.O. peuvent englober le nom seul ou le couple nom + PV.
   function heading(hp,root,hunt){
+    let qualifier;
     let start=hp.previousElementSibling, end=hp, name=start, role=null,ownership=null,nameMark=null;
     if(!start)return;
     if(is(start,header)&&!bareName(start))return tournamentHeading(hp,start);
@@ -64,6 +65,8 @@
       role=start;
       name=start=start.previousElementSibling;
       if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
+    }else if(frostCompanion(start,hp,root)){
+      qualifier='{Compagnon}';
     }else if(!nameMark&&step(start)!==hp){
       const owner=start.nextSibling;
       if(!bareName(start)||owner?.nodeType!==3||owner.nextSibling!==hp||
@@ -128,5 +131,5 @@
       bareName(start.firstChild.firstChild)&&start.firstChild.lastChild===hp&&
       is(step(start),header)&&trim(step(start).textContent)==='vitesse';
     if(start.parentElement?.closest(strike)||(!out&&parents.some(el=>is(el,strike))&&!partialStrike))return;
-    return {start,end,name,out,parents,role,ownership,colored:colored?start:null,partialStrike,nameMark};
+    return {start,end,name,out,parents,role,ownership,qualifier,colored:colored?start:null,partialStrike,nameMark};
   }

@@ -180,6 +180,10 @@
       Array.from(n.querySelectorAll('*')).every(v=>is(v,'span,s,strike,del,em,i,b')&&!v.attributes.length)&&!n.attributes.length;
     while(empty(first))first=step(first);
     let preface=null;
+    if(!direct&&combat&&title==='capacités spéciales'&&first?.nodeType===3){
+      const effect=effectsAfterSlash(label,first);
+      if(effect)return effect;
+    }
     if(!direct&&first?.nodeType===3&&/^\s*:\s*À chaque tour, une capacité différente s'active dans l'ordre suivant\s*:\s*$/i.test(first.data)&&
        is(step(first),liSelector)){preface=first;first=step(first)}
     let duplicates=0;

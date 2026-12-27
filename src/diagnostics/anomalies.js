@@ -56,13 +56,30 @@
     if(members.length!==comparison.members.length||members.some((name,i)=>name!==comparison.members[i].name))return;
     return {published,total:comparison.total};
   }
+  // Un indice répété sur deux fiches consécutives mérite une vérification.
+  // Une coupure de camp, du texte ou une autre enveloppe termine la série.
+  function repeatedIndex(card,name){
+    if(!/ [A-ZÀ-ÖØ-Þ]$| [1-9]\d{0,2}$/u.test(name))return 0;
+    const same=n=>is(n,'[data-fdc]')&&originals.has(n)&&!n.dataset.fdcRepeatedName&&
+      key(n.querySelector('.fdc-head > strong')?.textContent||'')===key(name);
+    if(same(step(card,'previousSibling')))return 0;
+    let count=1;
+    for(let n=step(card);same(n);n=step(n))count++;
+    return count;
+  }
+
   function legendWarnings(root,cards,fiche){
     const issues=[];
     for(const card of cards){
       if(card.closest(tradingCards))continue;
       const name=card.querySelector('.fdc-head > strong')?.textContent.trim().replace(/\s+/g,' ')||card.dataset.personnage;
       if(card.dataset.fdcWarning==='capacites-double')issues.push({kind:'Doublon',name,description:'Le titre « Capacités spéciales » est répété. Le doublon est masqué, les capacités sont conservées.'});
+      if(card.dataset.fdcDuplicatePrefix)issues.push({kind:'Nom répété',name,description:'La ligne de vitalité répète le même nom. Une seule fiche est conservée.'});
       if(card.dataset.fdcRepeatedName)issues.push({kind:'Nom répété',name,description:'Plusieurs adversaires portent ce nom dans le message. Chaque fiche et ses statistiques sont conservées séparément.'});
+      else if(!fiche){
+        const count=repeatedIndex(card,name);
+        if(count>1)issues.push({kind:'Nom répété',name,description:count+' fiches consécutives portent ce nom. Vérifier leur désignation. Les valeurs d’origine sont conservées.'});
+      }
       if(card.dataset.partial)issues.push({kind:'Lecture partielle',name,description:'Les statistiques sont affichées ; les capacités non reconnues restent dans leur format d’origine.'});
       if(card.dataset.fdcAmbiguousHeading)issues.push({kind:'État contradictoire',name,description:'L’intitulé d’origine indique un blocage, mais les capacités portent leurs propres classes natives. Les états de ces balises restent affichés sans les modifier.'});
       const unknown=card.querySelectorAll(':scope > ul > li[data-fdc-legacy-state="unknown"]').length;

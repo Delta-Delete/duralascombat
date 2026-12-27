@@ -72,6 +72,7 @@
     // @include legacy/capitaines.js
     // @include legacy/capture-duo.js
     // @include legacy/chasses.js
+    // @include stats/apprivoisement.js
     // @include legacy/jauges.js
     // @include legacy/prises.js
     // @include legacy/capture-couleurs.js
@@ -81,7 +82,18 @@
     // @include legacy/fjords.js
     // @include legacy/indications.js
     // @include legacy/mirages.js
+    // @include legacy/nord.js
+    // @include legacy/div-imbriques.js
+    // @include legacy/doubles-anciens.js
+    // @include legacy/renforts-nord.js
+    // @include legacy/tarots.js
+    // @include legacy/capacites-barre.js
+    // @include legacy/paquets-anciens.js
+    // @include legacy/quete-nord.js
+    // @include legacy/saltimbanques.js
+    // @include legacy/tours-maritimes.js
     // @include legacy/preparation.js
+    // @include legacy/clan.js
     // @include legacy/terrain-marin.js
     // @include legacy/valeurs-anciennes.js
     // @include detection/rencontre.js
@@ -91,6 +103,7 @@
     // @include legacy/reprise.js
     // @include legacy/pouvoirs.js
     // @include legacy/bonus-colores.js
+    // @include legacy/bonus-historiques.js
     // @include legacy/lignes-colorees.js
     // @include legacy/couleurs.js
     // @include legacy/archives-ciblees.js

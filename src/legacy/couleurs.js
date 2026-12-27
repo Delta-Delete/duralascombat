@@ -2,7 +2,13 @@
   // porter trois lignes consécutives de statistiques vérifiables.
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
+    repairStyxArchive(root);
+    const marineTitle=readMaritimeHeading(root);
     const rival=ritournelleOpponent(root);
+    const purifiers=archiveHas(root,'purificateurs'),rescue=archiveHas(root,'sauvetageTheodred');
+    const oldStyle=archiveHas(root,'taillesAnciennes'),companion=archiveHas(root,'compagnonFaustus');
+    const clocks=archiveHas(root,'partitionsYuli'),deer=archiveHas(root,'daimsMorts');
+    const hasBonus=purifiers||rescue||companion||['guivreColoree','duelStyx','partitionHoly','cartesAlrun'].some(tag=>archiveHas(root,tag));
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
     const doc=root.ownerDocument;
     const exactValue=(s,kind)=>{
@@ -49,7 +55,9 @@
          n.querySelector('img,ul,ol,li,form,script,style,.bestiaire-fiche')||s.length>200||
          /\bbestiaire\b/i.test(s))return null;
       const prefix=/^(?:\[[^\]\n]{1,30}\]\s*)*(?:début du combat|combat\b|duel\b|capture\b|tour\s*\d+\b)|^\[(?:capture|duel|combat|pnj|entraînement)\]/i;
-      return prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(isCombatTitle(s)||jcjTitle(s))?n:null;
+      if(purifiers&&is(n,'div[align="center"]')&&/^[456]ème tour du combat Harzhan & Azura Khayla - Les Purificateurs$/.test(s))return n;
+      if(rescue&&is(n,'div.titrerace')&&s==='Sauvetage de Théodred')return n;
+      return n===marineTitle||prefix.test(s)||is(n,'div[align="center"]')&&shortDuel.test(s)&&newFormatAllowed(root)||is(n,'.titre,.titrerace')&&(isCombatTitle(s)||jcjTitle(s))?n:null;
     }
     const labelKind=s=>/^vitesse\s*:\s*$/i.test(s)?'vitesse':/^dégâts?\s*:\s*$/i.test(s)?'dégâts':'';
     // Une variante orthographique ou un point-virgule ne vaut que si la
@@ -70,12 +78,15 @@
             /^font-size:\s*(?:1[0-9]|2[0-4])px;\s*line-height:\s*normal;?$/i.test(parts[0].getAttribute('style')))&&
           Array.from(parts[0].childNodes).every(c=>c.nodeType===3);
       };
-      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&archiveMarkers.knownColor(v.color));
+      // Deux anciennes palettes sont documentées sur ces seuls tours.
+      const historic=color=>kind==='vitesse'&&color==='#cc9900'&&deer||
+        kind==='vitalité'&&color==='#009933'&&companion;
+      const known=Array.from(row.nodes).map((n,i)=>({n,i,kind:stat(n),color:is(n,'font[color]')?n.getAttribute('color').toLowerCase():''})).filter(v=>v.kind||v.color&&(archiveMarkers.knownColor(v.color)||historic(v.color)));
       // At most one value-bearing element; note markup may not masquerade as another stat.
       let prefix='',value='',after=[],typed=false,source=null,lead=[];
-      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(archiveMarkers.hasColor(kind,v.color)||
+      let matches=known.filter(v=>(v.kind===kind||!v.kind&&(archiveMarkers.hasColor(kind,v.color)||historic(v.color)||
         kind==='vitalité'&&archiveMarkers.hasColor('dégâts',v.color)&&(/^(?:0|0\s+vies?)$/i.test(v.n.textContent.trim())||ko(v.n.textContent))))&&
-        exactValue(v.n.textContent,kind)&&numericLayer(v.n));
+        exactValue(kind==='dégâts'?v.n.textContent.replace(/(\d)[ \u00a0\u202f](?=%)/,'$1'):v.n.textContent,kind)&&numericLayer(v.n));
       let mismatch=false;
       if(!matches.length&&kind!=='vitalité'&&known.length===1&&known[0].color&&!known[0].kind&&
          exactValue(known[0].n.textContent,kind)&&numericLayer(known[0].n)&&
@@ -88,7 +99,7 @@
         const suffix=row.nodes.slice(i+1);
         if(suffix.length&&text(suffix).trim()){
           const t=text(suffix).trim();
-          if(!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
+          if(!(marineTitle&&marineSuffix(root,kind,prefix,t))&&!/^(?:\([^()]{1,110}\)|\[[^\[\]]{1,70}\]|[-+−]\s*\d[\d .,]*%?(?:\s*\/\s*t(?:our)?)?)\s*$/iu.test(t)&&
              !(kind==='vitalité'&&/^(?:miasme\s*:\s*[-−]\s*\d{1,8}\s*\/\s*t(?:our)?\.?|empoisonné\s*[-–—:]\s*perd\s+\d+\s*(?:de vitalité\s*)?\/\s*t(?:our)?|ressuscitée? par (?:la |le |l['’])?[\p{L}’' -]{1,55}|perdra\s+\d+\s+de vie [aà] la fin du tour)$/iu.test(t)))return null;
           if(suffix.some(v=>v.nodeType===1&&v.querySelector?.('br,div,ul,li,dl,script,form')))return null;
           after=suffix.map(archiveCopy);
@@ -100,6 +111,9 @@
         if(!m||!exactValue(m[2],kind))return null;
         prefix=m[1].trim();value=m[2];lead=row.nodes.slice();
       }else return null;
+      const repeated=kind==='vitalité'&&typed&&is(source,'font[color]')&&lead.length===1&&lead[0].nodeType===3&&
+        /^Uma\s*:\s*Uma\s*:$/.test(prefix)&&archiveHas(root,'umaRepetee');
+      if(repeated)prefix='Uma :';
       if(kind==='vitalité'){
         if(!/:\s*$/.test(prefix)&&(!rival||source!==rival)||!nameOK(archiveName(prefix.replace(/\s*:\s*$/,'').trim())))return null;
       }else if(labelKind(prefix)!==kind){
@@ -109,7 +123,7 @@
       val.className=source&&stat(source)===kind?source.className:kind;
       val.textContent=value;
       const label=doc.createElement('span');label.className='bestiaire-champ';label.textContent=kind==='vitesse'?'Vitesse':'Dégâts';
-      return {kind,val,label,after,typed,source,prefix,lead,mismatch};
+      return {kind,val,label,after,typed,source,prefix,lead,mismatch,repeated};
     }
     function makeName(h){
       let display=archiveName(h.prefix.replace(/\s*:\s*$/,'').trim());
@@ -198,14 +212,17 @@
       return {last,list:ul,label:capLabel(),none:false};
     }
     function abilityTail(seq,index,rowEnd){
-      const legacy=writtenPowers(seq,index,rowEnd)||extraBonus(seq,index);
+      const legacy=hasBonus&&historicalBonus(root,seq,index,safeSkill,capLabel,canList)||
+        writtenPowers(seq,index,rowEnd)||extraBonus(seq,index);
       if(legacy)return legacy;
       const old=oldAbilityTail(seq,index,rowEnd);
       if(!old.partial)return old;
       const battle=exactTurn(root,'bonusBataille'),dart=exactTurn(root,'bonusDartiques'),
         khali=exactTurn(root,'bonusKhali');
-      const previous=archiveHas(root,'taillesAnciennes')?key(seq[index-3]?.text||''):'';
-      const faustus=/^faustus fortuna \(compagnon de styx\) *:/.test(previous),yuli=/^yuli sibly *:/.test(previous);
+      const previous=oldStyle||clocks||companion?key(seq[index-3]?.text||''):'';
+      const faustus=oldStyle&&/^faustus fortuna \(compagnon de styx\) *:/.test(previous)||
+        companion&&/^faustus fortuna \{compagnon de styx\} *:/.test(previous);
+      const yuli=(oldStyle||clocks)&&/^yuli sibly *:/.test(previous);
       if(!battle&&!dart&&!khali&&!faustus&&!yuli)return old;
       const rows=[],opaque=[],interstitial=[];let last=rowEnd,j=index,first=seq[j],explicit=false;
       const spoiler=r=>r?.nodes.length===1&&oldBonusSpoiler(r.nodes[0]);
@@ -238,16 +255,21 @@
           /^\[talent caché\]$/i.test(contents[0].textContent.trim())&&is(contents[2],'i,em');
         // Le dé du compagnon et le délai de la partition ne sont pas
         // des capacités supplémentaires. Exiger leur rubrique et leur porteur.
-        const note=rows.length===2&&(faustus&&key(t)==='lance le dé vampire.'&&
-          /^tarot de märe seille *:/.test(key(seq[j-1].text))||yuli&&key(t)==="- beat'hoven dans 5 tours."&&
-          /^virtuose *:/.test(key(seq[j-1].text)));
+        const note=rows.length===2&&faustus&&key(t)==='lance le dé vampire.'&&
+          /^tarot de märe seille *:/.test(key(seq[j-1].text))||
+          yuli&&(rows.length===2&&key(t)==="- beat'hoven dans 5 tours."&&/^virtuose *:/.test(key(seq[j-1].text))||
+          clocks&&rows.length===3&&key(t)==="- beat'hoven dans 3 tours."&&/^virtuose *:/.test(key(seq[j-1].text))&&
+          /^rapidité *:/.test(key(seq[j-2].text))||
+          clocks&&rows.length===4&&rows[3].note&&key(t)==='- ablution dans 6 tours.');
         const a=note?{note:true}:oldBonusEntry(talent?t.slice(contents[0].textContent.length).trim():t,spoiler(seq[j+1]));
         if(!a)return old;
         rows.push({...a,parts:contents});
       }
       if(!limit(seq[j])||!rows.length&&!opaque.length)return old;
-      if((faustus||yuli)&&(!rows[2]?.note||rows.length>4||
-         !(faustus?/^bonus *: *infernal *:/:/^bonus *: *télépathie *:/).test(key(first.text))))return old;
+      if(faustus||yuli){
+        const note=rows[2]?.note&&rows.length<=4||clocks&&rows.length===5&&rows[3]?.note&&rows[4]?.note;
+        if(!note||!(faustus?/^bonus *: *infernal *:/:/^bonus *: *télépathie *:/).test(key(first.text)))return old;
+      }
       return {last,none:!rows.length,rows,label:capLabel(),partial:false,opaque,interstitial};
     }
     function capLabel(){const n=doc.createElement('span');n.className='bestiaire-champ';n.textContent='Capacités spéciales';return n;}
@@ -321,6 +343,7 @@
       }
     }
     if(rows.length<2||!rows.some(r=>r.legacyWitness)||rival&&!ritournelleBonuses(rows,rival))return 0;
+    if(rescue&&!confirmedRescue(rows,headings))return 0;
     for(const h of headings){
       const duel=jcjTitle(h.textContent.trim());
       if(duel&&!confirmedDuel(h,duel,rows))return 0;
@@ -347,6 +370,7 @@
         used.add(n);
       }
       const cards=rows.map(buildArchive);
+      for(const [i,row] of rows.entries())if(row.health?.repeated)cards[i].dataset.fdcDuplicatePrefix='1';
       recognizeZeroKO(cards,false);
       for(const h of headings){
         if(jcjTitle(h.textContent.trim()))decorate(h,'data-fdc-title');

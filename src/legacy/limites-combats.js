@@ -63,8 +63,10 @@
     for(const {item,parts} of plans){
       saveRepair(root,()=>item.append(...parts));item.after(...parts);
     }
-    if(rule==='poupeesCarmina')goblinAbilities(root,heads.slice(-4));
-    if(rule==='trollsGlaces'||rule==='poupeesCarmina'&&heads.length!==10)partialArchives.add(root);
+    if(rule==='poupeesCarmina'){
+      if(heads.length!==10&&!fallenGoblins(root,block,heads.slice(-2)))partialArchives.add(root);
+      goblinAbilities(root,heads.slice(-4));
+    }
   }
 
   // Les deux noms nus suivent un séparateur vide et un total manuel.
@@ -91,6 +93,33 @@
     }
   }
 
+  // Les deux enveloppes des gobelins C et D se recouvrent. La première
+  // englobe les PV et une seule puce, la deuxième commence à Initiative.
+  // Conserver les rayures des effets et les butins dans leurs propres puces.
+  function fallenGoblins(root,block,heads){
+    const pairs=[];
+    for(const hp of heads){
+      const bar=hp.parentElement,shell=bar.parentElement,first=bar.lastChild,second=bar.nextSibling;
+      const row=legacyTriplet(hp,true),label=step(row?.last);
+      if(!is(bar,'strike')||bar.attributes.length||bar.firstChild!==hp.previousElementSibling||
+         !is(shell,'span')||shell.attributes.length||shell.firstChild!==bar||!line(shell.previousSibling)||
+         shell.parentElement!==(pairs.length?pairs[0].shell:block)||!row||hp.textContent!=='0'||hp.children.length||
+         !is(label,header)||trim(label.textContent)!=='capacités spéciales'||step(label)!==first||
+         ![first,second].every(n=>is(n,'li')&&n.className==='”capacité_spéciale”'&&n.attributes.length===1&&
+           !unsafe([n])&&!n.querySelector('li,ul,ol,dl,blockquote,code,pre,.vitalité,.dégâts,.vitesse')&&
+           !concealed(n,root,true)&&readableChildren(n))||
+         !is(first.firstChild,'em')||trim(first.firstChild.textContent)!=='hordes grouillantes'||
+         !is(second.firstChild,'strike')||!is(second.firstChild.firstChild,'em')||
+         trim(second.firstChild.firstChild.textContent)!=='initiative')return false;
+      pairs.push({bar,shell,second});
+    }
+    const [c,d]=pairs;
+    if(step(c.second)!==d.shell||c.shell.lastChild!==d.shell||d.shell.lastChild!==d.second)return false;
+    rememberChildren(root,block,c.shell,c.bar,d.shell,d.bar);
+    for(const {bar,shell} of pairs.reverse())shell.replaceWith(...bar.childNodes,...Array.from(shell.childNodes).slice(1));
+    return true;
+  }
+
   // Les guillemets typographiques font partie de la classe. N'admettre
   // que la paire contiguë après le triplet du gobelin, sans présumer un état.
   function goblinAbilities(root,heads){
@@ -99,7 +128,8 @@
       if(!row||!is(label,header)||trim(label.textContent)!=='capacités spéciales'||hp.closest('strike,li')||
          ![a,b].every((n,i)=>is(n,'li')&&n.className==='”capacité_spéciale”'&&n.attributes.length===1&&
            !unsafe([n])&&!n.querySelector('li,ul,ol,dl,blockquote,code,pre,.vitalité,.dégâts,.vitesse')&&
-           is(n.firstElementChild,'em')&&trim(n.firstElementChild.textContent)===['hordes grouillantes','initiative'][i]))continue;
+           (is(n.firstElementChild,'em')&&trim(n.firstElementChild.textContent)===['hordes grouillantes','initiative'][i]||
+            i===1&&is(n.firstChild,'strike')&&is(n.firstChild.firstChild,'em')&&trim(n.firstChild.firstChild.textContent)==='initiative')))continue;
       for(const item of [a,b]){
         saveRepair(root,()=>{item.className='”capacité_spéciale”';resolvedAbilities.delete(item);});
         item.className='capacité_spéciale';resolvedAbilities.set(item,'unknown');
@@ -118,5 +148,50 @@
           (players.compareDocumentPosition(hp)&4)&&(hp.compareDocumentPosition(enemy)&4)))return;
     // Un repère de lecture vide évite de changer le titre ou le nom du camp.
     const sep=root.ownerDocument.createElement('div');sep.className='combat-séparation';
-    saveRepair(root,()=>sep.remove());enemy.before(sep);partialArchives.add(root);
+    saveRepair(root,()=>sep.remove());enemy.before(sep);
+    if(!readAquaticEnemy(root,block,enemy))partialArchives.add(root);
+  }
+
+  // Le triplet coloré est une fiche seulement après l'équipe aquatique et
+  // son total publié. Le butin et une éventuelle consigne restent en dehors.
+  function readAquaticEnemy(root,block,enemy){
+    const labels=["vitesse cumulée de l'équipe aquatique",'isonade','vitesse','dégâts'];
+    const colors=['orange','green','orange','red'],rows=[];
+    let cursor=enemy;
+    for(const [i,label] of labels.entries()){
+      const text=step(cursor),font=text?.nextSibling;
+      if(text?.nodeType!==3||!line(text.previousSibling)||trim(text.data)!==label||!/:\s*$/.test(text.data)||
+         !is(font,'font')||font.attributes.length!==1||font.getAttribute('color')!==colors[i]||font.children.length||
+         !visibleMarker(font,root)||!/^\d{1,5}$/.test(font.textContent)||!line(font.nextSibling))return false;
+      rows.push({text,font});cursor=font;
+    }
+    const box=step(cursor),bar=box?.firstChild,mark=box?.nextSibling,storm=step(mark),detail=storm?.nextSibling,loot=step(detail);
+    if(!is(box,'span')||box.attributes.length||box.childNodes.length!==1||!is(bar,'strike')||bar.attributes.length||
+       bar.children.length!==1||!is(bar.firstChild,'em')||trim(bar.firstChild.textContent)!=='caché sous les vagues'||
+       mark?.nodeType!==3||mark.data.trim()!=='[Imblocable]'||!line(mark.nextSibling)||
+       !is(storm,'em')||storm.attributes.length||storm.children.length||trim(storm.textContent)!=='avis de tempête'||
+       detail?.nodeType!==3||!/^\s*:\s*\S/.test(detail.data)||!line(detail.nextSibling)||
+       !is(loot,'em')||loot.children.length||trim(loot.textContent)!=='butin'||
+       loot.nextSibling?.nodeType!==3||!/^\s*:\s*\S/.test(loot.nextSibling.data)||
+       [box,storm,loot].some(n=>!visibleMarker(n,root))||unsafe(range(enemy,loot)))return false;
+    rememberChildren(root,block);
+    const prize=root.ownerDocument.createElement('div');
+    loot.before(prize);prize.append(loot,loot.nextSibling);
+    for(const [i,{text,font}] of rows.entries()){
+      if(i===0)continue;
+      const label=root.ownerDocument.createElement(i===1?'strong':'span');
+      label.className=i===1?'créature':'bestiaire-champ';label.textContent=text.data.split(':')[0].trim();
+      const value=root.ownerDocument.createElement('strong');
+      value.className=['','vitalité','vitesse','dégâts'][i];value.textContent=font.textContent;
+      text.replaceWith(label,' : ');font.replaceWith(value);
+    }
+    const label=root.ownerDocument.createElement('span');
+    label.className='bestiaire-champ';label.textContent='Capacités spéciales';
+    box.before(label,' : ',root.ownerDocument.createElement('br'));
+    for(const parts of [[box,mark],[storm,detail]]){
+      const li=root.ownerDocument.createElement('li');
+      li.className='capacité_spéciale';parts[0].before(li);li.append(...parts);
+      resolvedAbilities.set(li,'unknown');saveRepair(root,()=>resolvedAbilities.delete(li));
+    }
+    return true;
   }

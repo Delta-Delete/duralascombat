@@ -108,3 +108,56 @@ test('Réserves • ne jamais activer une citation, du code ou une zone protég�
       '<div class="signature">'+sample+'</div>','[quote]'+sample+'[/quote]'])play(html,0);
   }
 });
+
+const memberSignal=signal.replace('class="mentiontag"','class="mentiontag tooltipstered" rel="nofollow" data-id="9999"');
+test('Totem • la mention du thème peut suivre une liste ou trois puces libres',()=>{
+  const move='<li class="capacité_spéciale"><em>Effet</em> : agit sur <strong>la cible</strong>.<br></li>';
+  for(const grouped of [true,false]){
+    const lines=grouped?'<ul>'+move.repeat(4)+'</ul>':move.repeat(3);
+    const who=grouped?memberSignal:memberSignal.replace('reprend la main et commence le tour !','commence le tour.');
+    const body=title+value('bestiaire-nom','Totem {Garde}')+' : '+value('vitalité','{1 vie}')+'<br>'+lines+'<br>'+who+team+next;
+    play(body,3,(post,cards)=>{
+      assert.equal(cards[0].querySelectorAll('li').length,grouped?4:3);
+      assert.equal(cards[0].querySelector('.vitalité').textContent,'{1 vie}');
+      assert.equal(post.querySelector('a.mentiontag').closest('[data-fdc]'),null);
+      assert.equal(post.querySelectorAll('[data-fdc-team]').length,1);
+      assert.doesNotMatch(post.textContent,/Lecture partielle|Tour partiellement/);
+    });
+    for(const bad of ['commence le tour sous condition.','commence un autre tour.']){
+      const altered=body.replace(who,memberSignal.replace('reprend la main et commence le tour !',bad));
+      play(altered,2);
+    }
+  }
+});
+
+const fleetOrder=(n,locked=false)=>'<li class="capacité_spéciale'+(locked?' bloquée':'')+'"><em>Ordre '+n+
+  '</em> : effet de '+value(n===3?'vitalité':n===2?'dégâts':'vitesse',n+4)+' sur <strong class="humain">un marin</strong>.</li>';
+const fleetOrders=locked=>'<ul>'+[1,2,3,4].map(n=>fleetOrder(n,locked&&n===1)).join('<br>')+'<br><br>';
+const fleet=title+'<div align="center">Les navires attendent l’initiative du combat.</div><br>'+team+
+  actor('CAPITAINE Aube','-').replace('humain','abyssal')+'<br>'+label('Capacités de CAPITAINE')+fleetOrders(false)+
+  versus+'<br>'+team+actor('CAPITAINE Crépuscule','-')+'<br>'+label('Capacités de CAPITAINE')+fleetOrders(true)+
+  '<div align="center">Annonce de fin de tour.</div></ul></ul>';
+test('Capitaines • deux bandeaux, huit manœuvres, valeurs internes et note finale hors carte',()=>{
+  play(fleet,2,(post,cards)=>{
+    assert.deepEqual(cards.map(c=>c.querySelectorAll('li').length),[4,4]);
+    assert.deepEqual(cards.map(c=>c.querySelector('.fdc-head .dégâts').textContent),['-','-']);
+    assert.equal(post.querySelectorAll('[data-fdc-team]').length,2);
+    assert.equal(post.querySelectorAll('li .vitalité').length,2);
+    assert.equal(post.querySelectorAll('li.bloquée').length,1);
+    assert.ok(!cards.some(c=>c.textContent.includes('fin de tour')));
+    assert.ok(post.textContent.includes('fin de tour'));
+  });
+});
+test('Capitaines • une fiche dans un effet, une note masquée ou un bandeau isolé ne suffisent pas',()=>{
+  for(const bad of [fleet.replace(team,''),fleet.replace('fin de tour','section libre'),
+    fleet.replace('effet de ',actor('Intrus')),fleet.replace('align="center">Annonce','hidden align="center">Annonce'),
+    fleet.replace('class="vitalité">7','class="vitalité">sept')])play(bad,0);
+});
+test('Ralliement • les chiffres du butin ne font pas partie de la condition',()=>{
+  const line='Butin : +12 pièces et +3 objets.';
+  play(old.replace(reward,line),2,(post,cards)=>{
+    assert.equal(cards[1].querySelector('li').textContent,condition);
+    assert.ok(!cards[1].textContent.includes(line));
+    assert.ok(post.textContent.includes(line));
+  });
+});

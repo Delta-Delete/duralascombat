@@ -10,7 +10,7 @@ export const batches = [
   { name: 'AUD003', directory: 'Duralas-Corpus-Public-1465-AUD003', size: 1465, fiches: 82,
     manifest: '3acae3ed2e389ea03fe6939b0ce522fa330f4f13c3d9d2ff1b771df5f51d9ec7',
     navigation: 'cbd18b702591872dbcb753b53d7c48a4e2dc23b29fce94745a289b0aa0bd41ad',
-    expected: 'a9771c5ec319b01604997c472c675d06c56e4ce65e49d0b7d34958f3c9e08bf4' },
+    expected: 'acd423f13b608c64aba79f2077626dd61846327b75fbdcd51e21b654807c960c' },
   { name: 'AUD006', directory: 'Duralas-Corpus-Public-221-AUD005-AUD006', size: 221, fiches: 0,
     manifest: 'b632402a9e96be8aa451cd370d508a6073462dcd7ceefeaf9430352cd1de1b25',
     navigation: '1d52078ff0f6eafea2c00c561afedcdb24c9662de171c003992a70ef57512f04',

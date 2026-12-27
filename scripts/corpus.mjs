@@ -119,6 +119,7 @@ const text = item => item.text.replace(/^:\s*/, '');
 // Compléments contrôlés sur les originaux. Vérifier également l'ancienne
 // valeur pour qu'une autre occurrence ne puisse bénéficier de cette règle.
 const additions = new Map([
+  ['p119569', ['dame ara', '1985Vitesse165Dégâts983', ' (825 pour la prochaine attaque)']],
   ...['p164586','p164939','p165052'].map(id => [id, ['diablotine d', 'K.O (+50/t)', 'Vitesse150 (+50/t)Dégâts150 (+50/t)']]),
   ['p106431', ['sournoiserie c (hélène)', '56Vitesse56Dégâts87', '(+3/tour)']]
 ]);
@@ -129,6 +130,15 @@ const fallenTeams = new Set(['p164811','p165101']);
 // ces ajouts ne doit modifier les deux combattants ni absorber une capacité.
 const finalMirages = new Map([
   ['p116743', '1000'], ['p120118', '1000'], ['p123249', '190'], ['p125081', '1000']
+]);
+// Le Mirage de ces deux tours était collé au dernier pouvoir du premier
+// combattant. L’autre camp et ses éventuels rappels ne changent pas.
+const fallenMirages = new Map([
+  ['p119569', ['dame ara', 'elijah']],
+  ['p121148', ['dame de fer', 'rowtag, la revanche']]
+]);
+const repeatedIndexes = new Map([
+  ['p76004', 'Sournoiserie B'], ['p103267', 'Sous-fifre A'], ['p136369', 'Renard sournois 1']
 ]);
 const blockedSummons = new Set(['p152504', 'p154472', 'p155295']);
 const emptyPowers = new Set(['p86828','p86897','p87285']);
@@ -209,6 +219,20 @@ for (const row of rows) {
         !caster.abilities.some(a => a.state === 'blocked' && a.text === 'Invocation de Sponk'))
       fail('Sponk absent, mal placé ou état de la puce perdu');
   }
+  if (fallenMirages.has(id)) {
+    const [left, right] = fallenMirages.get(id);
+    const [caster, mirage, opponent] = cards;
+    if (cards.length !== 3 || caster.canonical !== left || opponent.canonical !== right ||
+        caster.abilities.at(-1)?.text.endsWith('Mirage : 0') || mirage.canonical !== 'mirage' ||
+        mirage.stats !== '0' || mirage.ko !== '1' || mirage.retired || mirage.art || mirage.abilities.length)
+      fail('Mirage à zéro absent, déplacé ou encore rattaché à un pouvoir');
+  }
+  if (repeatedIndexes.has(id)) {
+    const name = repeatedIndexes.get(id);
+    if (cards.filter(c => c.name === name).length < 2 ||
+        warnings.filter(w => w === name + ' · Nom répété').length !== 1)
+      fail('nom indicé répété sans alerte unique');
+  }
   if (finalMirages.has(id)) {
     const mirage = cards[2];
     if (cards.length !== 3 || mirage.canonical !== 'mirage' || mirage.stats !== finalMirages.get(id) ||
@@ -275,7 +299,14 @@ for (const row of rows) {
         if (ref === prod && id === 'p134299' && prev.canonical === 'sournoiserie a' && field === 'ko') continue;
         if (next[field] !== expectedValue(id, k, field, prev)) fail('variation de ' + field);
       }
-      if (!containsAll(next.abilities.map(text), prev.abilities.map(text))) fail('ligne perdue ou déplacée');
+      const expected = prev.abilities.map(text);
+      if (id === 'p121148' && prev.canonical === 'dame de fer') {
+        // La sixième ligne de chacune des deux références inclut ce suffixe.
+        if (expected.length !== 6 || !expected[5].endsWith('[Confisquée par le totem]Mirage : 0'))
+          fail('ancienne limite du Mirage inattendue');
+        else expected[5] = expected[5].slice(0, -'Mirage : 0'.length);
+      }
+      if (!containsAll(next.abilities.map(text), expected)) fail('ligne perdue ou déplacée');
     }
     if (!containsAll(teams.map(t => t.published), old.teams.map(t => t.published))) fail('vitesse publiée modifiée');
   }

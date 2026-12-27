@@ -71,7 +71,7 @@ const version526 = [
   { topic:4510, posts:[127552,132643,133031,134061], rule:'mirageEhawee', reason:'Double d’Ehawee' },
   { topic:4584, posts:[119350], rule:'captureCompagnon', reason:'Capture du compagnon' },
   { topic:4612, posts:[119575], rule:'duelsSansTour', reason:'Séparateur pris dans une puce au premier duel' },
-  { topic:4898, posts:[126614,128017], rule:'trollsGlaces', reason:'Limites des pouvoirs des trolls' },
+  { topic:4898, posts:[126614,128017], rules:['trollsGlaces','mirageEhawee'], reason:'Limites des pouvoirs des trolls et Mirage d’Ehawee' },
   { topic:5164, posts:[128912,128947,129087], rule:'mirageTexte', reason:'Annotation de Mirage entre les PV et la vitesse' },
   { topic:5165, posts:[128927,128985,129047], rule:'duelAlyenaToz', reason:'Libellés du duel d’Alyena' },
   { topic:5166, posts:[128928], rule:'duelJackToz', reason:'Libellés du duel de Jack' },
@@ -85,7 +85,52 @@ const version526 = [
   { topic:7288, posts:[165770,165773,165776,165781,165784], rule:'apprivoisement', reason:'Jauge d’apprivoisement' },
   { topic:7289, posts:[165788,165792,165795,165798,165802,165805,165817], rule:'apprivoisement', reason:'Jauge d’apprivoisement' }
 ];
-const additions = [...version522, ...version525, ...version526];
+const version527 = [
+  { topic:447, posts:[11383], rule:'pvDragnizzo', reason:'PV de Dragnizzo' },
+  { topic:832, posts:[26464,26822], rule:'cartesAlrun', reason:'Glyphes et Vitesse triple' },
+  { topic:1325, posts:[50047,50436], rule:'compagnonFaustus', reason:'Compagnon de Styx' },
+  { topic:1325, posts:[52946], rule:'duelStyx', reason:'Ancien duel de Styx' },
+  { topic:1418, posts:[43556,43723], rule:'ancienDoOon', reason:'Intitulé du combat de Do Oon' },
+  { topic:1420, posts:[43721], rule:'bonusStyx', reason:'Bloc de bonus de Styx' },
+  { topic:1658, posts:[56213,56819], rule:'partitionsYuli', reason:'Partitions de Yuli' },
+  { topic:1932, posts:[61514,62142,63534], rule:'daimsMorts', reason:'Groupe de daims barrés' },
+  { topic:1974, posts:[61517,62150,62490], rule:'purificateurs', reason:'Tours des Purificateurs' },
+  { topic:2247, posts:[66906,66946,67164], rule:'umaRepetee', reason:'Nom répété sur la ligne de vitalité' },
+  { topic:2392, posts:[71359,72073], rule:'guivreColoree', reason:'Anciennes statistiques de la guivre' },
+  { topic:2431, posts:[72180], rule:'sauvetageTheodred', reason:'Sauvetage de Théodred' },
+  { topic:2458, posts:[71599,72109,73142], rule:'aquachalo', reason:'Annotations maritimes' },
+  { topic:2819, posts:[88692,89308,90189], rule:'clanAccromentules', reason:'Clan des Accromentules' },
+  { topic:3030, posts:[88009,88608,89820], rule:'posturesShaoni', reason:'Postures de Shaoni' },
+  { topic:3080, posts:[87629,87989], rule:'duelEquinoxe', reason:'Duel avec VS isolé' },
+  { topic:3155, posts:[89494], rule:'partitionHoly', reason:'Partition de Holy' },
+  { topic:3211, posts:[155183], rule:'duoNord', reason:'Champs bruts et butins barrés' },
+  { topic:3412, posts:[98193], rules:['bonusUrua', 'paquetsAnciens'], reason:'Bonus et groupes d’Urua' },
+  { topic:3650, posts:[103856], rule:'brasCasses', reason:'Ancien titre des Bras cassés' },
+  { topic:4105, posts:[111830,114037], rule:'paquetsAnciens', reason:'Groupes de capacités sans classe' },
+  { topic:4309, posts:[114738], rule:'noteEhawee', reason:'Annotation de perte barrée' },
+  { topic:4447, posts:[117740,117930], rules:['mirageAra', 'liberationKaina'], reason:'Double de Dame Ara' },
+  { topic:4448, posts:[120495,123156], rule:'kelpisMarania', reason:'Kelpis de Marania' },
+  { topic:4473, posts:[119569], rules:['mirageAra', 'mirageAvantContre'], reason:'Double de Dame Ara' },
+  { topic:4493, posts:[118227,118311], rule:'duelDiv', reason:'Fiches imbriquées' },
+  { topic:4496, posts:[118255,118783], rule:'duelDiv', reason:'Fiches imbriquées' },
+  { topic:4545, posts:[123878,124096,125875,128649,129484], rule:'queteGlaciale', reason:'Quête de groupe dans le Nord' },
+  { topic:4622, posts:[121148], rule:'mirageAvantContre', reason:'Double avant la séparation' },
+  { topic:5092, posts:[130213,133108,135987,137116,139825], rule:'mirageAra', reason:'Double de Dame Ara' },
+  { topic:5220, posts:[130073], rule:'doubleElijah', reason:'Double d’Elijah' },
+  { topic:5486, posts:[134097,134129], rule:'invocationsHilda', reason:'Invocations de Hilda' },
+  { topic:5797, posts:[140324,141526], rule:'doubleElijah', reason:'Double d’Elijah' },
+  { topic:6088, posts:[145492,145518,145524], rule:'effetEdouard', reason:'Effet de groupe d’Edouard' },
+  { topic:6373, posts:[158664,160798], rule:'baseEtBonus', reason:'Base et bonus accolés' },
+  { topic:6464, posts:[151835,151839,151843,151847,151852,151856,151859], rule:'askafroa', reason:'Renforts de la grotte' },
+  { topic:6483, posts:[152203], rule:'marqueVarnas', reason:'Marque de Varnas' },
+  { topic:6606, posts:[154429,154440,154529,154532], rule:'chasseGnome', reason:'Description de chasse et triplet en texte' },
+  { topic:6619, posts:[154920,154923], rule:'archers', reason:'Archers sous une rayure' },
+  { topic:6870, posts:[160629,161896,162404], rule:'saltimbanques', reason:'Progression du nombre de saltimbanques' },
+  { topic:7198, posts:[164363,164523], rule:'effetsApresBarre', reason:'Capacités après la rayure' },
+  { topic:7212, posts:[164384,164730,164758,164938,165084,165098], rule:'effetsApresBarre', reason:'Capacités après la rayure' },
+  { topic:7287, posts:[165846,165849], rule:'chichigas', reason:'Deux combattants vaincus sous une même rayure' }
+];
+const additions = [...version522, ...version525, ...version526, ...version527];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -97,7 +142,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25 et 5.26', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26 et 5.27', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -118,7 +163,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   assert.equal(version522.flatMap(g => g.posts).length, 5);
   assert.equal(version525.flatMap(g => g.posts).length, 61);
   assert.equal(version526.flatMap(g => g.posts).length, 127);
-  assert.equal(extra.length, 193);
+  assert.equal(version527.flatMap(g => g.posts).length, 98);
+  assert.equal(extra.length, 291);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -152,10 +198,10 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
   return rules;
 }
 
-test('Ciblage • les 87 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 125 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 87);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 309);
+  assert.equal(keys.size, 125);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 413);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

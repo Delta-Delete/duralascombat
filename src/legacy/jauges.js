@@ -1,11 +1,3 @@
-  // Les anciens messages colorent aussi les compteurs de capture en rouge.
-  // Une jauge a son propre libellé et ne reçoit ni la classe ni le picto des PV.
-  function captureGauge(source,type,label){
-    const val=source.ownerDocument.createElement('b');
-    val.dataset.fdcGauge=type;
-    val.textContent=label+' '+source.textContent;
-    return {val,kind:'jauge',after:[]};
-  }
   function readCaptureGauges(root){
     const counter=exactTurn(root,'captureCompteur');
     if(!counter&&!exactTurn(root,'apprivoisement')||!newFormatAllowed(root))return 0;

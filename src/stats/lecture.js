@@ -46,10 +46,15 @@
     return [open,gain,join,second,end];
   }
 
+  const oldProtectionNotes=new WeakMap();
   function readField(val,label,kind,fiche=false){
+    if(!fiche&&oldProtectionNotes.has(val)){
+      const after=oldProtectionNotes.get(val);
+      return {val,label,kind,after,end:after.at(-1)};
+    }
     const after=notes(val);
     if(!fiche&&!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
-      const extra=pairedStatNotes(val);
+      const extra=pairedStatNotes(val)||consecutiveNotes(val,kind);
       if(extra)after.push(...extra);
     }
     if(!fiche&&!after.length){

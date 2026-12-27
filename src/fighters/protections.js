@@ -103,8 +103,9 @@
   }
   function readProtections(card){
     if(!originals.has(card)||card.closest('[hidden],[inert],li,ul,ol,s,del,strike'))return;
+    if(card.dataset.personnage==='gealbhan'&&hasMirage(card)&&sandMirror(card))return;
     if(directNamedMirage(card)||partyMirage(card))return;
-    if(archiveMirage(card))return;
+    if(archiveMirage(card)||explorerMirage(card))return;
     const rows=[];
     let name=step(card);
     if(is(name,'span')&&!name.attributes.length&&name.childNodes.length===1&&is(name.firstChild,strike)&&

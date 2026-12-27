@@ -8,6 +8,9 @@
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
     const conditional=health.after.length&&conditionalDefeat(health.after,root);
+    if(!fiche&&!conditional&&oldProtectionNotes.has(hp)&&hp.textContent==='0'&&key(head.name.textContent)==='mirage'){
+      head.out=true;head.retired=false;head.auxiliary=true;
+    }
     if(head.out&&conditional){
       head.out=false;
       head.retired=!!head.crossed;
@@ -138,7 +141,7 @@
       note=prior=label;label=step(prior);
     }
     let tail=adjacent?{none:true,last:prior}:
-      (!fiche&&(sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)))||abilities(label,prior,!fiche);
+      (!fiche&&(sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)||enclosedDeck(root,head,label)))||abilities(label,prior,!fiche);
     if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&
@@ -162,6 +165,7 @@
       tail.label=hp.ownerDocument.createElement('span');
       tail.label.className='bestiaire-champ';tail.label.textContent='Bonus';
     }
+    if(!fiche&&tail.rows&&clanLabels.has(tail.label))tail.rows=clanStatuses(tail.rows);
     if(!fiche&&key(head.name.textContent)==='vynotyx primaire'&&tail.rows&&
        exactTurn(root,'vynotyx',true)){
       // A recovered historical line has no native state unless the text explicitly says so.
@@ -196,7 +200,8 @@
         tail=abilities(next,outer,!fiche);
       }
     }
-    return {...head,...tail,health,fields,nodes,note,interstitial,legacyMirage};
+    const rate=!fiche&&tameRate(root,head.name,health,fields);
+    return {...head,...tail,health:rate||health,fields,nodes,note,interstitial,legacyMirage};
   }
 
   // Variantes conservées à la suite d'un triplet confirmé. Le libellé,

@@ -73,7 +73,9 @@
     const caption=trim(text);
     const team=/^vitesse (?:de l'équipe technologique|de équipe_[ab]|cumulée de l'équipe [\p{L}][\p{L}'-]{1,35})$/u.test(caption);
     const company=/^vitesse d'([\p{L}][\p{L}' -]{1,46}) & co$/u.exec(caption);
-    if(!team&&(!company||company[1]!==card.dataset.personnage))return;
+    const solo=caption==='vitesse de la fille'&&card.dataset.personnage==='ehawee'&&
+      integer(value.textContent)!==null&&archiveHas(value.closest('.postbody'),'noteEhawee');
+    if(!team&&!solo&&(!company||company[1]!==card.dataset.personnage))return;
     if(Array.from(combat.querySelectorAll('[data-fdc-versus]')).some(el=>ornaments.get(el)?.attr==='data-fdc-versus'))
       return {label,period:end!==value&&end.data.trim()==='.'?end:null};
   }

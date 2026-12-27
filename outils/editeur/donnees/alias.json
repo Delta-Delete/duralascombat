@@ -278,7 +278,8 @@
     "Sournoiserie 3 d'Hélène",
     "Sournoiserie A",
     "Sournoiserie B",
-    "Invocation Sournoiserie"
+    "Invocation Sournoiserie",
+    "Invocation Sournoiserie \"Le Maître des Runes\""
   ],
   "dame-des-lames": [
     "Dame des Lames de Thauthaudarmafur"
@@ -287,7 +288,8 @@
     "Dame des Lames d'Hélène"
   ],
   "valet-des-lames": [
-    "Valet des Lames de Thauthaudarmafur"
+    "Valet des Lames de Thauthaudarmafur",
+    "Invocation Valet des Lames \"L'Inébranlable\""
   ],
   "helene": [
     "Hélène (compagnon invoqué)"
@@ -364,5 +366,14 @@
   ],
   "lune-compagnon": [
     "Lune {Compagnon d'Holy}"
+  ],
+  "lalwon-arya": [
+    "Lalwon"
+  ],
+  "askafroas": [
+    "Askafroa 1"
+  ],
+  "gjengangers": [
+    "Gjenganger 1"
   ]
 }

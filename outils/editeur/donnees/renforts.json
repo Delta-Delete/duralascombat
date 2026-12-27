@@ -188,5 +188,17 @@
   "joker-de-faustus-pnj": "pnj",
   "joker-de-faustus-invocation": "invocation",
   "polochon": "invocation",
-  "dartique-invocation-de-lune": "invocation"
+  "dartique-invocation-de-lune": "invocation",
+  "esclave-de-cthonyak": "invocation",
+  "nya-compagnon-de-dortmund": "compagnon",
+  "hyena-compagnon-de-dortmund": "compagnon",
+  "wakuza": "pnj",
+  "denys-le-maitre-d-equipage": "pnj",
+  "le-de-le-pirate": "pnj",
+  "yoni-le-pirate": "pnj",
+  "pere-seh-le-pirate": "pnj",
+  "erodoth-le-pirate": "pnj",
+  "sam-hien-le-pirate": "pnj",
+  "les-biens-le-pirate": "pnj",
+  "la-fosse-le-pirate": "pnj"
 }

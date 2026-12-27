@@ -10,6 +10,8 @@ La [5.25](PHASE525.md) ajoute 61 adresses dans 17 sujets. Le [registre](../../sr
 
 La [5.26](PHASE526.md) ajoute 127 adresses dans 51 sujets. Le registre atteint **292 adresses dans 109 sujets**, 309 associations et 87 règles. Les [tests du registre](../../tests/archives/exceptions.test.mjs) contrôlent chaque adresse, le rejet des adresses voisines et la compatibilité avec une fiche ordinaire. Le [rejeu des originaux](https://github.com/Delta-Delete/duralascombat/blob/coordination/revues/AUD-001-036.md) complète ces tests.
 
+La [5.27](PHASE527.md) ajoute 98 messages sur 42 sujets. Le registre passe à **390 messages sur 146 sujets**, 413 associations et 125 règles. Les deux tours des trolls réutilisent leur adresse existante pour le Mirage. Les trois formats des espaces membres sont testés par structure, avec des exemples fictifs sans adresse réelle.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

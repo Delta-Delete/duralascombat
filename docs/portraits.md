@@ -10,8 +10,12 @@ La [5.26](versions/PHASE526.md) ajoute 39 identités sans illustration et 30 ali
 | --- | ---: | ---: | ---: |
 | Joueurs | 487 | 397 | 125 |
 | Bestiaire | 320 | 282 | 212 |
-| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 190 | 48 | 41 |
-| **Total de référence** | **997** | **727** | **378** |
+| [PNJ et renforts](https://delta-delete.github.io/duralascombat/renforts/) | 202 | 48 | 41 |
+| **Total de référence** | **1 009** | **727** | **378** |
+
+La [5.27](versions/PHASE527.md) ajoute douze fiches neutres et cinq graphies. Lalwon est rattaché à Lalwon Arya. Seuls les libellés complets « Askafroa 1 » et « Gjenganger 1 » ont été ajoutés aux deux espèces. Le rôle d’invocation exclut le portrait sauvage. Les deux anciens intitulés de cartes du Maître des Runes et de L’Inébranlable gardent les entrées d’invocation.
+
+Les sept pirates et leur maître d’équipage, Wakuza, l’Esclave de Cthonyak et les deux félins de Dörtmund ont des entrées distinctes sans image. Les noms Nya et Hyena sont qualifiés par leur propriétaire. Un compte partagé, un prénom ou un surnom isolé ne suffit pas à choisir entre deux illustrations.
 
 ## Vérifier le registre
 

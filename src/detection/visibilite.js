@@ -8,10 +8,15 @@
     // La rayure du thème ne prouve à elle seule ni identité ni défaite.
     const speedLabel=hp&&step(hp),speed=speedLabel&&step(speedLabel),damageLabel=speed&&step(speed);
     const marine=is(name,'strong')&&!name.attributes.length&&/^Blergh [A-D]$/.test(name.textContent.trim())&&
-      archiveHas(box.closest('.postbody'),'terrainMarin')&&is(hp,'strong.vitalité')&&!hp.children.length&&
-      hp.textContent.trim()==='0'&&is(speedLabel,header)&&trim(speedLabel.textContent)==='vitesse'&&
-      stat(speed)==='vitesse'&&is(damageLabel,header)&&trim(damageLabel.textContent)==='dégâts'&&stat(step(damageLabel))==='dégâts';
-    return (marine||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
+      archiveHas(box.closest('.postbody'),'terrainMarin');
+    // Au troisième tour du Clan, le thème barre le bloc autour d’un nom
+    // en span. Comme pour les Blergh, vérifier le zéro et les deux autres champs.
+    const clan=is(name,'span.bestiaire-nom')&&name.attributes.length===1&&name.classList.length===1&&
+      archiveHas(box.closest('.postbody'),'clanAccromentules')&&/^(Accromentule|Golem Asstèk)$/.test(name.textContent.trim());
+    const fallen=(marine||clan)&&is(hp,'strong.vitalité')&&!hp.children.length&&hp.textContent.trim()==='0'&&
+      is(speedLabel,header)&&trim(speedLabel.textContent)==='vitesse'&&stat(speed)==='vitesse'&&
+      is(damageLabel,header)&&trim(damageLabel.textContent)==='dégâts'&&stat(step(damageLabel))==='dégâts';
+    return (fallen||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
       is(hp,vital)&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
       name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
       !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');

@@ -14,7 +14,7 @@
     return variants.get(words(fold(name)));
   }
   // Ces espèces ont aussi des invocations sans portrait confirmé.
-  const summonedSpecies=new Set(['renard','démon de glace',"rongeurs d'os"]);
+  const summonedSpecies=new Set(['renard','démon de glace','askafroas','gjengangers',"rongeurs d'os"]);
   const extras=new Set(['pnj','invocation','familier','compagnon']);
   const prefix=/^(?:(pnj|invocation|familier|compagnon) *: *|\[ *(pnj|invocation|familier|compagnon) *\] *)/;
   const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;
