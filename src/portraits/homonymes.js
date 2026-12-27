@@ -29,6 +29,8 @@
     const labels=Array.from(name.classList,key);
     if(labels.some(c=>extras.has(c)||scopeRaces.has(c)||c==='mentiontag'))return false;
     if(labels.some(c=>scopeCreature.has(c)))return true;
+    if(species==='soldat spectral'&&id===species&&name.className==='convergence'&&
+       health?.kind==='jauge'&&is(health.val,'b[data-fdc-gauge="duree"]'))return true;
     // Dans les anciens tours sans classe, le texte du Vol distingue les
     // deux voleurs de Kastalinn. Les PV, eux, changent d'un tour à l'autre.
     const thief=species==='voleur';
@@ -106,6 +108,18 @@
        announced(/^(?:[*:] )?(?:th?elepathie(?: \(race\))?|abyssal) *: *(?:\{bloquable\} |lance le de "attaque-abyssal" et )?invoque un demon des? glaces?\b/))
       return {profile:null,scoped:true};
   }
+  // Dans cette capture, l'auteur possède la fiche /u689rpgsheet. Les deux
+  // classes contradictoires ne désignent le joueur que sur ce tour vérifié.
+  function ravenCapture(name){
+    const root=name.closest('.postbody');
+    if(!exactTurn(root,'captureCorbeau',true)||!newFormatAllowed(name)||!visibleMarker(name,root)||
+       !is(name,'strong.bestiaire-nom.humain')||name.classList.length!==2||name.attributes.length!==1||
+       name.children.length||key(name.textContent)!=='corbeau')return false;
+    const divider=step(name,'previousSibling'),rival=step(divider,'previousSibling');
+    return is(divider,'div.combat-séparation')&&visibleMarker(divider,root)&&versus(divider.textContent)&&
+      originals.has(rival)&&rival.dataset.personnage==='bulette'&&
+      is(rival.querySelector('.fdc-head > strong'),'strong.bestiaire-nom');
+  }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
     const mention=duelMentions.get(name);
@@ -122,6 +136,9 @@
       const special=numberedCreaturePortrait(card,id)||summonedPortrait(card,id);
       if(special)return special;
       const profile=getProfile(id);
+      if(profile?.category==='bestiaire'&&/^(?:archer|eclaireur) rabclaw(?: |$)/.test(fold(id))&&
+         (card.role||card.ownership||!is(name,'.bestiaire-nom,.bestiole')||name.classList.length!==1||
+          name.querySelector('a,.mentiontag,.invocation,.compagnon,.familier,.pnj')))return {profile:null,scoped:true};
       if(profile?.category==='bestiaire'&&regionalNames.has(key(profile.name))&&
          !regionalCreature(card,id,key(profile.name)))return {profile:null,scoped:true};
       // Certains comptes ont changé au fil du temps. L'identité exacte établie
@@ -149,7 +166,9 @@
     // jamais l'image de l'autre identité. Une source d'invocation explicite
     // peut confirmer un sous-fifre, mais n'emprunte pas le portrait ennemi.
     let category,selected;
-    if(roles.length===1&&!creature&&rule[roles[0]]){category=roles[0];selected=rule[category]}
+    if(!roles.length&&id==='corbeau'&&!card.role&&!card.ownership&&!card.auxiliary&&
+       ravenCapture(name)&&getProfile(rule.joueur)?.forumId==='689'){category='joueur';selected=rule.joueur}
+    else if(roles.length===1&&!creature&&rule[roles[0]]){category=roles[0];selected=rule[category]}
     else if(!roles.length&&creature&&rule.bestiaire&&!(rule.race&&classes.has(rule.race))){category='bestiaire';selected=rule.bestiaire}
     else if(!roles.length&&!creature&&rule.joueur&&rule.race&&classes.has(rule.race)&&Array.from(classes).filter(c=>scopeRaces.has(c)).length===1){category='joueur';selected=rule.joueur}
     if(!selected)return {scoped:true,profile:null};

@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.30](PHASE530.md) | AUD-040 et AUD-041. Durées, capacités, Mirages, autogestion et portraits des Rabclaws. |
 | [5.29](PHASE529.md) | AUD-041 et AUD-017. Bonus et malus de terrain, mentions et manœuvres des capitaines. |
 | [5.28](PHASE528.md) | AUD-039. Lecture de Doppel et des rubriques anciennes, contrôle des vitesses et treize illustrations régionales. |
 | [5.27](PHASE527.md) | Reprise des 33 dossiers ouverts et des 15 fiches d’AUD-037 et AUD-038. Jauges, groupes, capitaines et portraits. |

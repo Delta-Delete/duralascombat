@@ -166,15 +166,27 @@
 
   function explorerMirage(card){
     const root=card.closest('.postbody');
-    if(card.dataset.personnage!=='corbeau'||!exactTurn(root,'explorateurs',true)||!newFormatAllowed(card,true))return;
+    if(card.dataset.personnage!=='corbeau'||!newFormatAllowed(card,true))return;
+    const capture=exactTurn(root,'captureCorbeau',true);
+    if(!capture&&!exactTurn(root,'explorateurs',true))return;
     const name=step(card),actor=name?.firstElementChild,hp=step(name),next=step(hp);
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!line(name.previousSibling)||
        name.childNodes.length!==2||name.firstChild.nodeType!==3||key(name.firstChild.data)!=='image rémanente de'||
-       !is(actor,'span.humain')||actor.attributes.length!==1||actor.children.length||key(actor.textContent)!=='corbeau'||
+       !is(actor,'span.humain')||actor.attributes.length!==1||actor.classList.length!==1||actor.children.length||key(actor.textContent)!=='corbeau'||
        name.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(name.nextSibling.data)||name.nextSibling.nextSibling!==hp||
-       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||hp.textContent!=='200'||
-       !is(next,'[data-fdc]')||!originals.has(next)||next.dataset.personnage!=="mowgl'ia"||
-       !line(hp.nextSibling)||[name,actor,hp].some(n=>!visibleMarker(n,root))||unsafe([name,hp]))return;
+       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||
+       [name,actor,hp].some(n=>!visibleMarker(n,root))||unsafe([name,hp]))return;
+    if(capture){
+      const owner=card.querySelector('.fdc-head > strong.bestiaire-nom.humain');
+      const creation=card.querySelector(':scope > ul > li.capacité_spéciale');
+      if(!owner||owner.classList.length!==2||owner.children.length||!creation||
+         name.classList.length!==1||hp.classList.length!==1||
+         !is(creation.firstChild,'em')||trim(creation.firstChild.textContent)!=='mirage'||
+         !/^Mirage\s*:\s*Crée une image rémanente\b/i.test(creation.textContent.trim())||
+         !readableChildren(creation)||displayHidden(creation)||
+         hp.textContent!=='1000'||next||hp.nextSibling&&!line(hp.nextSibling))return;
+    }else if(hp.textContent!=='200'||!is(next,'[data-fdc]')||!originals.has(next)||
+             next.dataset.personnage!=="mowgl'ia"||!line(hp.nextSibling))return;
     build({auxiliary:true,noPortrait:true,healthOnly:true,name,health:{kind:'vitalité',val:hp,after:[]},
       nodes:range(name,hp),fields:[],parents:[],none:true});
     return true;

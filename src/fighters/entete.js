@@ -1,3 +1,4 @@
+  const armyRoles=new WeakMap();
   const siegeEngine=name=>/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(name);
   function bareName(n){
     const oldName=is(n,'strong.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&
@@ -65,6 +66,8 @@
       role=start;
       name=start=start.previousElementSibling;
       if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
+    }else if(armyRoles.has(hp)){
+      qualifier=armyRoles.get(hp).qualifier;
     }else if(frostCompanion(start,hp,root)){
       qualifier='{Compagnon}';
     }else if(!nameMark&&step(start)!==hp){
@@ -116,7 +119,7 @@
        Array.from(crossed.parentElement.childNodes).every(n=>n===crossed||blank(n))&&
        crossed.querySelector(fast)){
       const down=out||zeroEffect.test(effective(hp));
-      return {start,end,name,out:down,retired:!down,role,ownership,parents,crossed,nameMark};
+      return {start,end,name,out:down,retired:!down,role,ownership,qualifier,parents,crossed,nameMark};
     }
     while(end.parentElement && end.parentElement!==root &&
       is(end.parentElement,'s,strike,del,span') &&

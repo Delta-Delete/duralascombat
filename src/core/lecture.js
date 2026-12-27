@@ -13,6 +13,7 @@
     const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
     if(archived)return archived;
     if(repairs.has(root))restore(root);
+    const managed=readSelfManaged(root);if(managed)return managed;
     const captains=readCaptains(root);
     if(captains)return captains;
     return readCapturePair(root)||readCaptureGauges(root)||captureWithColorLabels(root)||

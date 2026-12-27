@@ -95,6 +95,9 @@
     // @include legacy/tours-maritimes.js
     // @include legacy/preparation.js
     // @include legacy/clan.js
+    // @include legacy/hybrides.js
+    // @include legacy/autogestion.js
+    // @include legacy/durees.js
     // @include legacy/terrain-marin.js
     // @include legacy/valeurs-anciennes.js
     // @include detection/rencontre.js
@@ -106,6 +109,7 @@
     // @include legacy/bonus-colores.js
     // @include legacy/bonus-historiques.js
     // @include legacy/lignes-colorees.js
+    // @include legacy/kanaan.js
     // @include legacy/couleurs.js
     // @include legacy/archives-ciblees.js
     // @include detection/visibilite.js

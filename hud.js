@@ -427,6 +427,8 @@
     const labels=Array.from(name.classList,key);
     if(labels.some(c=>extras.has(c)||scopeRaces.has(c)||c==='mentiontag'))return false;
     if(labels.some(c=>scopeCreature.has(c)))return true;
+    if(species==='soldat spectral'&&id===species&&name.className==='convergence'&&
+       health?.kind==='jauge'&&is(health.val,'b[data-fdc-gauge="duree"]'))return true;
     const thief=species==='voleur';
     if(!thief&&species!=='cambrioleur'||id!==species||card.partial||!card.archiveHeading||
        health.lead?.length!==1||health.lead[0].nodeType!==3||trim(health.lead[0].data)!==id||
@@ -493,6 +495,16 @@
        announced(/^(?:[*:] )?(?:th?elepathie(?: \(race\))?|abyssal) *: *(?:\{bloquable\} |lance le de "attaque-abyssal" et )?invoque un demon des? glaces?\b/))
       return {profile:null,scoped:true};
   }
+  function ravenCapture(name){
+    const root=name.closest('.postbody');
+    if(!exactTurn(root,'captureCorbeau',true)||!newFormatAllowed(name)||!visibleMarker(name,root)||
+       !is(name,'strong.bestiaire-nom.humain')||name.classList.length!==2||name.attributes.length!==1||
+       name.children.length||key(name.textContent)!=='corbeau')return false;
+    const divider=step(name,'previousSibling'),rival=step(divider,'previousSibling');
+    return is(divider,'div.combat-séparation')&&visibleMarker(divider,root)&&versus(divider.textContent)&&
+      originals.has(rival)&&rival.dataset.personnage==='bulette'&&
+      is(rival.querySelector('.fdc-head > strong'),'strong.bestiaire-nom');
+  }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
     const mention=duelMentions.get(name);
@@ -509,6 +521,9 @@
       const special=numberedCreaturePortrait(card,id)||summonedPortrait(card,id);
       if(special)return special;
       const profile=getProfile(id);
+      if(profile?.category==='bestiaire'&&/^(?:archer|eclaireur) rabclaw(?: |$)/.test(fold(id))&&
+         (card.role||card.ownership||!is(name,'.bestiaire-nom,.bestiole')||name.classList.length!==1||
+          name.querySelector('a,.mentiontag,.invocation,.compagnon,.familier,.pnj')))return {profile:null,scoped:true};
       if(profile?.category==='bestiaire'&&regionalNames.has(key(profile.name))&&
          !regionalCreature(card,id,key(profile.name)))return {profile:null,scoped:true};
       const playerAlias=profile?.category==='joueur'&&(key(profile.name)!==id||
@@ -531,7 +546,9 @@
     }
     const creature=Array.from(classes).some(c=>scopeCreature.has(c));
     let category,selected;
-    if(roles.length===1&&!creature&&rule[roles[0]]){category=roles[0];selected=rule[category]}
+    if(!roles.length&&id==='corbeau'&&!card.role&&!card.ownership&&!card.auxiliary&&
+       ravenCapture(name)&&getProfile(rule.joueur)?.forumId==='689'){category='joueur';selected=rule.joueur}
+    else if(roles.length===1&&!creature&&rule[roles[0]]){category=roles[0];selected=rule[category]}
     else if(!roles.length&&creature&&rule.bestiaire&&!(rule.race&&classes.has(rule.race))){category='bestiaire';selected=rule.bestiaire}
     else if(!roles.length&&!creature&&rule.joueur&&rule.race&&classes.has(rule.race)&&Array.from(classes).filter(c=>scopeRaces.has(c)).length===1){category='joueur';selected=rule.joueur}
     if(!selected)return {scoped:true,profile:null};
@@ -760,7 +777,7 @@
   const opposition=n=>is(n,'div.titre2,div.combat-séparation,div.bestiaire-séparation')||inlineRule(n);
   const historical='div.titre2,div.combat-séparation,div.bestiaire-séparation,div[style],center[style]';
   const boundary=n=>is(n,'.combat-séparation,.bestiaire-séparation,[data-fdc-camp],[data-fdc-versus],hr,[data-fdc-team],.signature,.post-signature,.signature_div') ||
-    (n?.nodeType===3&&originals.get(step(n,'previousSibling'))?.mirageEnd===n)||
+    ((n?.nodeType===3||is(n,'div[align="center"]'))&&originals.get(step(n,'previousSibling'))?.mirageEnd===n)||
     (is(n,'.titre2')&&versus(n.textContent))||inlineRule(n)||
     (is(n,'img')&&(versus(n.getAttribute('alt'))||versus(n.getAttribute('title')))) ||
     ((n?.nodeType===3||is(n,'em,b,i,strong,span'))&&versus(n.textContent)) ||
@@ -783,6 +800,7 @@
     const paths=currentForums?.document===n.ownerDocument?currentForums.paths:filsAriane(n.ownerDocument);
     return !paths.some(fil=>fil.some(id=>/^(?:309|31[0-7]|337)$/.test(id)));
   }
+  const armyRoles=new WeakMap();
   const siegeEngine=name=>/\b(?:engin|si[eè]ge|tr[ée]buchet|catapulte|baliste)s?\b/i.test(name);
   function bareName(n){
     const oldName=is(n,'strong.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&
@@ -842,6 +860,8 @@
       role=start;
       name=start=start.previousElementSibling;
       if(!is(name,'strong')||!key(name.textContent)||stat(name)||is(name,'.equipe,.bestiaire-champ'))return;
+    }else if(armyRoles.has(hp)){
+      qualifier=armyRoles.get(hp).qualifier;
     }else if(frostCompanion(start,hp,root)){
       qualifier='{Compagnon}';
     }else if(!nameMark&&step(start)!==hp){
@@ -891,7 +911,7 @@
        Array.from(crossed.parentElement.childNodes).every(n=>n===crossed||blank(n))&&
        crossed.querySelector(fast)){
       const down=out||zeroEffect.test(effective(hp));
-      return {start,end,name,out:down,retired:!down,role,ownership,parents,crossed,nameMark};
+      return {start,end,name,out:down,retired:!down,role,ownership,qualifier,parents,crossed,nameMark};
     }
     while(end.parentElement && end.parentElement!==root &&
       is(end.parentElement,'s,strike,del,span') &&
@@ -1144,6 +1164,9 @@
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
   const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);
+  const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
+    /^capacités? spéciales?$/.test(trim(n.textContent));
+  const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());
   const powerClasses=new Map([
     ['normal','active'],['used','utilisée'],['inactive','inactive'],
     ['shield','imblocable'],['shield-used','imblocable utilisée'],
@@ -1456,7 +1479,7 @@
       return out;
     }
     function terminal(n){
-      if(extended&&retiredBoundaries.has(n))return true;
+      if(extended&&retiredBoundaries.has(n)||is(n,'strong.bestiaire-nom')&&armyRoles.has(n.nextSibling?.nextSibling))return true;
       if(extended&&is(n,'i.icon')&&!n.children.length&&!n.textContent.trim()&&!displayHidden(n)&&bareName(step(n))&&stat(step(step(n)))==='vitalité')return true;
       if(!n||bareName(n)&&stat(step(n))==='vitalité'||extended&&bareName(n)&&is(step(n),'i.icon[class]')&&stat(step(step(n)))==='vitalité'||boundary(n)||is(n,'div[align="center"]')&&simpleRule(n)&&versus(n.textContent)||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature,.titre')||is(n,header)&&lootHeading.test(n.textContent))return true;
       if(is(n,extended?'i,em,span,s,strike,del':'i,em')&&!n.attributes.length&&n.querySelector(vital)&&n.querySelector(fast)&&n.querySelector('.dégâts')){
@@ -1472,6 +1495,14 @@
         return;
       }
       if(safeNative(at)){rows.push({native:at});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
+      const targets=rapidityLine(label,at);
+      if(targets){
+        const row=makeRow(targets.map(archiveCopy));
+        if(!row)return;
+        rows.push(row);last=targets.at(-1);at=step(last);proof=true;
+        if(terminal(at))break;
+        continue;
+      }
       const ns=[];let n=at;
       while(n&&!line(n)){
         if(ns.length>40)return;
@@ -1495,7 +1526,7 @@
       const raw=textOf(ns);
       if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×•]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
       rows.push(...r);last=ns.at(-1);at=step(last);
-      if(terminal(at))break;
+      if(terminal(at)||wrapped&&ns.length===1&&dashedTeamEnd(label,last,r,at))break;
       if(wrapped&&is(at,'font[color]')&&!at.querySelector('br,li')&&!/^\s*[-–—*×x]\s+/i.test(at.textContent))break;
       if(!at)break;
     }
@@ -1553,7 +1584,8 @@
       if(proof&&is(cursor,liSelector)&&cursor.attributes.length===1&&!unsafe([cursor])&&!cursor.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,blockquote,code')){
         rows.push({native:cursor});last=cursor;cursor=step(last);if(end(cursor))break;continue;
       }
-      const parts=[];for(let n=cursor;n&&!line(n)&&!validSpoiler(n);n=n.nextSibling){if(!inline(n)||parts.length>=40)return;parts.push(n);}
+      const targets=rapidityLine(label,cursor),parts=targets||[];
+      if(!targets)for(let n=cursor;n&&!line(n)&&!validSpoiler(n);n=n.nextSibling){if(!inline(n)||parts.length>=40)return;parts.push(n);}
       if(!parts.length)return;
       const raw=parts.map(n=>n.textContent).join('').trim(),following=step(parts.at(-1)),hasSpoiler=validSpoiler(following);
       if(!/^[:\s]*(?:(?:[\*–—-]|x|×)\s+|[x×]:\s+)/i.test(raw)&&!(hasSpoiler&&/^(?::\s*)?\*Livre magique\s*$/i.test(raw))&&!parts.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em')))return;
@@ -1599,6 +1631,40 @@
       last=parts.at(-1);next=step(last);
     }
     if(rows.length&&oldDuelDivider(next,root))return {label,rows,last};
+  }
+
+  function dashedTeamEnd(label,box,entries,bar){
+    if(!abilityText(bar,/^_{3,}$/)||!line(bar.previousSibling)||!line(bar.nextSibling)||
+       !is(box,'i,em')||box.attributes.length||!line(box.previousSibling)||!line(box.nextSibling)||
+       !abilityHeading(label)||!combatDetail(label)||!entries.every(r=>r.legacy&&r.li))return false;
+    const announcement=step(bar),opponent=step(announcement);
+    if(!abilityText(announcement,/^contre (?:la |l['’])?(?:team|équipe) [\p{L} ’'-]{1,60}$/iu)||
+       !line(announcement.nextSibling)||!bareName(opponent)||!legacyTriplet(step(opponent)))return false;
+    const lines=[''];
+    for(const n of box.childNodes){
+      if(line(n)&&!n.attributes.length)lines.push('');
+      else if(n.nodeType===3||is(n,'font[color]')&&!n.children.length&&n.attributes.length===1)lines[lines.length-1]+=n.textContent;
+      else return false;
+    }
+    return lines.length>=2&&lines.length===entries.length&&lines.every(s=>
+      /^\s*[-–—]\s+[\p{Lu}][\p{L} ’'-]{0,88}\s*:\s*\S/u.test(s)&&
+      !/^\s*[-–—]\s+(?:note|récit|butin|tour|condition|suite|exemple)\s*:/iu.test(s));
+  }
+  function rapidityLine(label,heading){
+    if(!is(heading,'i,em')||heading.attributes.length||heading.children.length||trim(heading.textContent)!=='rapidité'||
+       !abilityText(heading.nextSibling,/^:\s*peut lancer deux attaques sur$/i)||
+       !abilityHeading(label)||!combatDetail(label)||displayHidden(heading))return;
+    const parts=[heading,heading.nextSibling];
+    let actor=heading.nextSibling.nextSibling;
+    while(parts.length<40&&is(actor,'strong[class]')&&actor.attributes.length===1&&!actor.children.length&&
+          (scopeRaces.has(actor.className)||['bestiaire-nom','invocation'].includes(actor.className))&&
+          /^[\p{L}][\p{L}\p{M}\d ’'{}-]{0,100}$/u.test(actor.textContent.trim())){
+      const punctuation=actor.nextSibling;
+      parts.push(actor,punctuation);
+      if(abilityText(punctuation,/^\.$/)&&(!punctuation.nextSibling||line(punctuation.nextSibling)))return parts;
+      if(!abilityText(punctuation,/^,$/))return;
+      actor=punctuation.nextSibling;
+    }
   }
   function blockedSummon(item){
     if(!is(item,'li.capacité_spéciale.bloquée')||item.classList.length!==2||
@@ -1893,6 +1959,21 @@
     if(!marked&&!is(cursor,'span,div.combat-vaincu')&&!(source&&rows.length>=2))return;
     if(rows.length&&endOfOldPowers(cursor))return {label,last,rows};
   }
+  function spanAbilities(label,box){
+    if(!is(box,'span')||box.attributes.length||!abilityHeading(label)||!combatDetail(label)||
+       !line(box.previousSibling)||!endOfOldPowers(step(box))||unsafe([box])||
+       box.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,.bestiaire-séparation,ul,ol,blockquote,code,pre,q'))return;
+    const loose=[];
+    for(const n of box.childNodes){
+      if(neutralBreak(n)||is(n,'strike')&&!n.attributes.length&&!n.childNodes.length)continue;
+      if(!is(n,liSelector)||n.attributes.length!==1||displayHidden(n)||n.querySelector('li')||
+         !Array.from(n.querySelectorAll('dl')).every(roundSpoiler))return;
+      const title=is(n.firstChild,'strike')?n.firstChild.firstChild:n.firstChild;
+      if(!simpleTitle(title)||displayHidden(title)||!description(title.nextSibling))return;
+      loose.push(n);
+    }
+    if(loose.length)return {label,last:box,listWrapper:box,loose};
+  }
   function exposedContent(container,selector){
     return Array.from(container.querySelectorAll(selector)).filter(n=>!n.closest(reservedZones));
   }
@@ -2130,7 +2211,7 @@
       if(rows)return rows;
     }
     if(combat&&!direct&&/^capacités? spéciales?$/.test(title)){
-      const answer=archiveAnswer(label,first);
+      const answer=spanAbilities(label,first)||archiveAnswer(label,first);
       if(answer)return answer;
     }
     const written=archiveTextRows(label,first,title);
@@ -2257,9 +2338,6 @@
        spoiler.querySelector('blockquote,q,pre,code,li,.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation'))return false;
     return title;
   }
-  const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
-    /^capacités? spéciales?$/.test(trim(n.textContent));
-  const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());
   function abilityBreak(node){
     if(abilityText(node,/^(?:<|\(malus de terrain réduit à [-−]\d{1,3}%\))$/i)||
        is(node,'font[color]')&&node.attributes.length===1&&!node.children.length&&/^\(volée?\)$/i.test(node.textContent.trim()))
@@ -2959,7 +3037,7 @@
       note=prior=label;label=step(prior);
     }
     let tail=adjacent?{none:true,last:prior}:
-      (!fiche&&(sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)||enclosedDeck(root,head,label)))||abilities(label,prior,!fiche);
+      (!fiche&&(armyRoles.get(hp)?.powers||sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)||enclosedDeck(root,head,label)))||abilities(label,prior,!fiche);
     if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&
@@ -3799,20 +3877,30 @@
     const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
        !line(name.previousSibling)||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(hp,vital)||hp.attributes.length!==1||hp.children.length||
-       !active(hp)||!healthOnlyValue(hp.textContent))return false;
+       !active(hp))return false;
     const match=/^(?:mirage|image) d(?:e |')(.+)$/.exec(key(name.textContent));
     if(!match||match[1]!==card.dataset.personnage)return false;
+    const value=hp.textContent.trim(),loss=/^(\d{1,8})\s*\(\s*\d{1,8}\s*[-−]\s*\d{1,8}\s*\)$/.exec(value);
+    if(!loss&&!healthOnlyValue(value))return false;
+    const zero=(loss?.[1]||value)==='0';
     const crossed=name.children.length>0;
     if(crossed&&!(name.childNodes.length===1&&is(name.firstChild,'span')&&!name.firstChild.attributes.length&&
        name.firstChild.childNodes.length===1&&is(name.firstChild.firstChild,strike)&&!name.firstChild.firstChild.attributes.length&&
-       !name.firstChild.firstChild.children.length&&/^0$/.test(hp.textContent.trim())))return false;
-    let end=hp,out=ko(hp.textContent);
+       !name.firstChild.firstChild.children.length&&zero))return false;
+    let end=hp,out=ko(value);
     const suffix=hp.nextSibling;
-    if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&/^0$/.test(hp.textContent.trim())&&line(suffix.nextSibling)){end=suffix;out=true;}
-    if(!line(end.nextSibling))return false;
+    if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&zero&&line(suffix.nextSibling)){end=suffix;out=true;}
+    if(!line(end.nextSibling)||loss&&zero&&!out&&!crossed)return false;
     const li=step(end);
     if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
-    const sep=step(li),rival=step(sep),rule=sep?.nodeType===3&&/^_{8,}$/.test(sep.data.trim())&&is(rival,'[data-fdc]')&&originals.has(rival);
+    const sep=step(li),rival=step(sep);
+    const centered=is(sep,'div[align="center"]')&&sep.attributes.length===1&&!sep.children.length&&
+      visibleMarker(sep,card.closest('.postbody'));
+    const rule=(sep?.nodeType===3||centered)&&/^_{8,}$/.test(sep.textContent.trim())&&
+      is(rival,'[data-fdc]')&&originals.has(rival);
+    if((centered||loss)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
+       !readableChildren(li)||displayHidden(li)||
+       !/^Mirage\s*:\s*subit (?:toutes )?les attaques à l['’]encontre de son porteur\b/i.test(li.textContent.trim())))return false;
     const peer=is(sep,'[data-fdc]')&&originals.has(sep);
     if(sep&&!boundary(sep)&&!rule&&!peer)return false;
     const tail=abilities(li,end);if(!tail||tail.partial||tail.last!==li)return false;
@@ -4077,11 +4165,13 @@
       if(is(after,'div.bestiaire-séparation[data-fdc-rule]')&&!after.textContent.trim()&&ornaments.has(after))continue;
       if(opposition(after)&&versus(after.textContent)&&ornaments.has(after))return members>0;
       if(boundary(after))return false;
+      if(is(after,'[data-fdc][data-health-only]')&&originals.has(after))return null;
       if(skip(after))continue;
-      if(!is(after,'[data-fdc]')||!originals.has(after)||after.dataset.fdcEffect||
-         !after.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+      if(!is(after,'[data-fdc]')||!originals.has(after))return false;
       const actor=after.querySelector('.fdc-head > strong'),profile=getProfile(after.dataset.personnage);
-      if(!actor||is(actor,'.bestiaire,.bestiaire-nom,.bestiaire-créature,.créature,.creature,.monstre,.boss,.invocation,.pnj')||
+      if(is(actor,'.invocation'))return null;
+      if(after.dataset.fdcEffect||!after.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+      if(!actor||is(actor,'.bestiaire,.bestiaire-nom,.bestiaire-créature,.créature,.creature,.monstre,.boss,.pnj')||
          profile&&profile.category!=='joueur'&&!extraActor(profile.category))return false;
       members++;
     }
@@ -4120,7 +4210,11 @@
       }
       if(boundary(n)){
         if(ambiguousBoundary(n,state.root)||maskedField(n,masked)){uncertain='limite';break}
-        if(block.contains(n)&&internalPlayerDivider(n,team,block))continue;
+        if(block.contains(n)){
+          const internal=internalPlayerDivider(n,team,block);
+          if(internal)continue;
+          if(internal===null)uncertain='limite';
+        }
         break;
       }
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&
@@ -6376,6 +6470,7 @@
     [4169,[115101,115261,116858,118562,119057,119881,129479,140894,166931],'donjonTempete'],
     [4212,[112522,113819,114988],'diablotins'],
     [4212,[115550],'lectureFinale','fosse','atomise'],
+    [4238,[114010],'captureCorbeau'],
     [4255,[113454,113761],'imageRemanente'],
     [4266,[113779,114051],'imageRemanente'],
     [4269,[114038,114394],'explorateurs'],
@@ -6406,6 +6501,7 @@
     [4707,[123537,124427,127096],'specialisationsKashay'],
     [4771,[123269,123357,123851],'jeunesDiablotins'],
     [4834,[126795],'listesIsonade'],
+    [4837,[125841,126635,130770],'pierreCarnivore'],
     [4840,[124496],'mirageEhawee','guerreFaction'],
     [4879,[125316,125439,126172,126916,127262],'lectureFinale'],
     [4883,[125614,126092,126898],'mirageAra'],
@@ -7563,7 +7659,126 @@
     saveRepair(root,()=>sharkGaps.delete(label));
     return true;
   }
+  function prepareArmy(root){
+    const title=root.querySelector('div.titre');
+    if(!title||!/^\[Bataille\] L['’]Armée de Koross - Les Dùralassiens - T[123]$/i.test(title.textContent.trim())||
+       title.children.length||!visibleMarker(title,root)||!archiveContext(root)||!newFormatAllowed(root))return;
+    const frame=title.parentElement;
+    if(frame!==root&&frame.parentElement!==root||frame.querySelectorAll('div.titre').length!==1)return;
+    const heads=Array.from(frame.querySelectorAll('strong.bestiaire-nom')).filter(n=>
+      abilityText(n.nextSibling,/^\{Classe (magique|aventurière)\} :$/));
+    if(heads.length!==2)return;
+    const officers=[];
+    for(const [i,name] of heads.entries()){
+      const rank=name.nextSibling,hp=rank.nextSibling,parent=name.parentElement;
+      const barred=!i&&is(parent,'strike')&&!parent.attributes.length&&is(parent.parentElement,'span')&&
+        parent.parentElement.parentElement===frame&&!parent.parentElement.attributes.length&&
+        parent.parentElement.childNodes.length===1&&parent.firstChild===name;
+      if(!barred&&(parent!==frame||!line(name.previousSibling))||name.attributes.length!==1||
+         key(name.textContent)!==['sous-général','koross, le général aventurier'][i]||
+         rank.data.trim()!==['{Classe magique} :','{Classe aventurière} :'][i]||rawProtected?.has(rank)||
+         !visibleMarker(name,root)||!is(hp,'strong.vitalité')||!visibleMarker(hp,root)||hp.children.length||
+         !/^\d{1,8}$/.test(hp.textContent)||barred&&hp.textContent!=='0')return;
+      if(i?name.children.length!==1||!is(name.firstChild,'span.icon.boss')||name.firstChild.childNodes.length||
+         name.firstChild.attributes.length!==2||name.firstChild.getAttribute('title')!=='{Boss}':name.children.length)return;
+      let end=hp;
+      for(const field of ['vitesse','dégâts']){
+        const label=step(readField(end,null,stat(end)).end),value=step(label);
+        if(!is(label,header)||trim(label.textContent)!==field||label.children.length||!visibleMarker(label,root)||
+           stat(value)!==field||value.children.length||!visibleMarker(value,root)||!/^\d{1,8}$/.test(value.textContent))return;
+        end=value;
+      }
+      const label=step(readField(end,null,'dégâts').end);
+      if(!abilityHeading(label)||!combatDetail(label))return;
+      officers.push([hp,{qualifier:rank.data.trim().slice(0,-2),label}]);
+    }
+    const boss=officers[1][1];
+    boss.powers=commanderPowers(boss.label);
+    for(const [hp,role] of officers){
+      armyRoles.set(hp,role);
+      saveRepair(root,()=>armyRoles.delete(hp));
+    }
+    for(const name of frame.querySelectorAll('strong.invocation')){
+      const colon=name.nextSibling,hp=colon?.nextSibling,gap=hp?.nextSibling;
+      if(name.parentElement!==frame||name.children.length||name.textContent!=='Mirage {Ehawee}'||
+         !line(name.previousSibling)||!abilityText(colon,/^:$/)||!is(hp,'strong.vitalité')||
+         hp.children.length||hp.textContent!=='1000'||!visibleMarker(name,root)||!visibleMarker(hp,root)||
+         gap?.nodeType!==3||gap.data.trim()||!line(gap.nextSibling)||!is(step(gap),'div.bestiaire-séparation'))continue;
+      const preceding=Array.from(frame.children).filter(n=>is(n,'strong.vitalité')&&n.compareDocumentPosition(name)&4).at(-1);
+      const owner=preceding&&legacyTriplet(preceding)?.name;
+      if(!is(owner,'strong.elfe')||owner.textContent!=='Ehawee'||!visibleMarker(owner,root))continue;
+      saveRepair(root,()=>hp.after(gap));
+      gap.remove();
+    }
+  }
+
+  function commanderPowers(label){
+    const rows=[];
+    let next=step(label);
+    for(const expected of ['Protection','Colossal','Anti-furtif','Koross V2']){
+      const crossed=is(next,'span')&&!next.attributes.length&&next.childNodes.length===1&&
+        is(next.firstChild,'strike')&&!next.firstChild.attributes.length;
+      const head=crossed?next.firstChild.firstChild:next,desc=head?.nextSibling;
+      if(!is(head,'i')||head.attributes.length||head.textContent!==expected||!description(desc)||
+         rawProtected?.has(desc)||crossed&&desc.nextSibling)return;
+      if(expected==='Koross V2'){
+        const link=head.firstChild;
+        if(head.childNodes.length!==1||!is(link,'a.postlink')||link.children.length||
+           !/^https:\/\/i\.pinimg\.com\/originals\/[a-f0-9/]+\.jpg$/i.test(link.getAttribute('href')||'')||
+           Array.from(link.attributes).some(a=>!['href','target','rel','class'].includes(a.name))||
+           link.getAttribute('target')!=='_blank'||link.className!=='postlink')return;
+      }else if(head.children.length)return;
+      const parts=crossed?[next]:[head,desc];
+      if(crossed&&abilityText(next.nextSibling,/^\[Imblocable\]$/))parts.push(next.nextSibling);
+      if(!line(parts.at(-1).nextSibling))return;
+      rows.push({parts,...legacyStateFlags(parts.map(n=>n.textContent).join(''))});
+      next=step(parts.at(-1));
+    }
+    if(abilityHeading(next)&&combatDetail(next))next=step(next);
+    const targets=rapidityLine(label,next);
+    if(!targets||step(targets.at(-1)))return;
+    rows.push({parts:targets,unknown:true});
+    return {label,rows,last:targets.at(-1)};
+  }
+  function prepareAvatar(root){
+    const frame=root.firstElementChild,title=frame?.firstElementChild;
+    if(!is(title,'div.titre')||title.textContent!=='Contre le Dieu Djöllfulin'||title.children.length||title.attributes.length!==1||
+       !is(frame,'div')||frame.attributes.length||!visibleMarker(title,root)||!archiveContext(root)||!newFormatAllowed(root))return;
+    const divider=frame.querySelector('div.combat-séparation'),name=step(divider);
+    const plain=n=>n?.nodeType===1&&n.attributes.length===1&&!n.children.length&&visibleMarker(n,root);
+    if(!plain(divider)||divider.parentElement!==frame||divider.textContent!=='Contre'||!plain(name)||
+       !is(name,'strong.bestiaire-nom')||name.textContent!=='Avatar de Lagmarù'||!line(name.previousSibling))return;
+    const fields=[];
+    let label=name;
+    for(const [kind,next] of [['vitalité','Vitesse'],['vitesse','Dégâts'],['dégâts','Capacités spéciales']]){
+      const colon=label.nextSibling,val=colon?.nextSibling;
+      if(!abilityText(colon,/^:$/)||rawProtected?.has(colon)||!plain(val)||!is(val,'strong.'+kind)||
+         !/^[1-9]\d{0,7}$/.test(val.textContent))return;
+      const tags=kind==='vitalité'?[['#fa0000','{Boss}'],['red','-280']]:[];
+      let end=val;
+      for(const [color,text] of [...tags,['green','+150/tour']]){
+        const gap=end.nextSibling,tag=gap?.nextSibling;
+        if(!abilityText(gap,/^$/)||!plain(tag)||!is(tag,'font')||tag.getAttribute('color')!==color||tag.textContent!==text)return;
+        end=tag;
+      }
+      label=step(end);
+      if(!line(end.nextSibling)||!plain(label)||!is(label,header)||label.textContent!==next)return;
+      fields.push([val,range(val.nextSibling,end)]);
+    }
+    if(!abilityText(label.nextSibling,/^:$/)||!line(label.nextSibling.nextSibling))return;
+    for(let i=0;i<5;i++){
+      const item=step(label),head=item?.firstChild,desc=head?.nextSibling;
+      if(!is(item,'li')||item.attributes.length!==1||item.className!==(i?'capacité_spéciale':'capacité_spéciale active')||
+         !simpleTitle(head)||head.attributes.length||displayHidden(head)||!description(desc)||rawProtected?.has(desc)||
+         desc.nextSibling&&(!line(desc.nextSibling)||desc.nextSibling.attributes.length||desc.nextSibling.nextSibling))return;
+      label=item;
+    }
+    if(step(label))return;
+    for(const [val,notes] of fields)recordProtectionNote(root,val,notes);
+  }
   function repairHistoricRoles(root){
+    prepareAvatar(root);
+    prepareArmy(root);
     if(exactTurn(root,'contratKelpis'))return prepareContract(root);
     if(exactTurn(root,'captureManta'))return splitCaptureOpponent(root);
     const temple=exactTurn(root,'specialisationsKashay');
@@ -9547,15 +9762,27 @@
 
   function explorerMirage(card){
     const root=card.closest('.postbody');
-    if(card.dataset.personnage!=='corbeau'||!exactTurn(root,'explorateurs',true)||!newFormatAllowed(card,true))return;
+    if(card.dataset.personnage!=='corbeau'||!newFormatAllowed(card,true))return;
+    const capture=exactTurn(root,'captureCorbeau',true);
+    if(!capture&&!exactTurn(root,'explorateurs',true))return;
     const name=step(card),actor=name?.firstElementChild,hp=step(name),next=step(hp);
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!line(name.previousSibling)||
        name.childNodes.length!==2||name.firstChild.nodeType!==3||key(name.firstChild.data)!=='image rémanente de'||
-       !is(actor,'span.humain')||actor.attributes.length!==1||actor.children.length||key(actor.textContent)!=='corbeau'||
+       !is(actor,'span.humain')||actor.attributes.length!==1||actor.classList.length!==1||actor.children.length||key(actor.textContent)!=='corbeau'||
        name.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(name.nextSibling.data)||name.nextSibling.nextSibling!==hp||
-       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||hp.textContent!=='200'||
-       !is(next,'[data-fdc]')||!originals.has(next)||next.dataset.personnage!=="mowgl'ia"||
-       !line(hp.nextSibling)||[name,actor,hp].some(n=>!visibleMarker(n,root))||unsafe([name,hp]))return;
+       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||
+       [name,actor,hp].some(n=>!visibleMarker(n,root))||unsafe([name,hp]))return;
+    if(capture){
+      const owner=card.querySelector('.fdc-head > strong.bestiaire-nom.humain');
+      const creation=card.querySelector(':scope > ul > li.capacité_spéciale');
+      if(!owner||owner.classList.length!==2||owner.children.length||!creation||
+         name.classList.length!==1||hp.classList.length!==1||
+         !is(creation.firstChild,'em')||trim(creation.firstChild.textContent)!=='mirage'||
+         !/^Mirage\s*:\s*Crée une image rémanente\b/i.test(creation.textContent.trim())||
+         !readableChildren(creation)||displayHidden(creation)||
+         hp.textContent!=='1000'||next||hp.nextSibling&&!line(hp.nextSibling))return;
+    }else if(hp.textContent!=='200'||!is(next,'[data-fdc]')||!originals.has(next)||
+             next.dataset.personnage!=="mowgl'ia"||!line(hp.nextSibling))return;
     build({auxiliary:true,noPortrait:true,healthOnly:true,name,health:{kind:'vitalité',val:hp,after:[]},
       nodes:range(name,hp),fields:[],parents:[],none:true});
     return true;
@@ -9934,6 +10161,7 @@
   }
   function prepareArchive(root){
     repairMaritimeTurns(root);
+    repairHybridNames(root);
     repairNorth(root);
     repairOldDoubles(root);
     repairTroupe(root);
@@ -10072,6 +10300,274 @@
          /^(?:Venin|Danse du Soleil)$/.test(parts[0].textContent))return {parts,blocked:true};
       return {...row,unknown:true};
     });
+  }
+  function hybridNames(root){
+    if(!root?.querySelector('span.hybride')||!archiveContext(root)||!newFormatAllowed(root))return;
+    const frame=root.firstElementChild,heading=frame?.querySelector('div.titre');
+    if(!is(frame,'div')||frame.attributes.length||!heading||heading.parentElement!==frame||
+       !visibleMarker(heading,root)||heading.children.length||frame.querySelectorAll('.titre').length!==1||
+       unsafe([frame])||rawOpening.test(frame.textContent))return;
+    const title=key(heading.textContent);
+    const clan=/^(?:\[intervention faction\]\s*)?début du combat hybrides - skarniens$/.test(title);
+    if(!clan&&!/^(?:début du )?combat hybrides contre lapinous(?: \(t[23]\))?$/.test(title))return;
+    const divider=frame.querySelector('div.bestiaire-séparation');
+    if(!divider||divider.parentElement!==frame||!visibleMarker(divider,root)||divider.textContent.trim()||
+       frame.querySelectorAll(legacyRule).length!==1)return;
+    const names=[],seen=new Set(),heads=Array.from(frame.querySelectorAll(vital));
+    if(heads.length!==(clan?6:8))return;
+    const roster=clan?/^guerrier du clan rektimus [a-d]$/:/^(?:archer rabclaw [ab]|[ée]claireur rabclaw [a-d])$/;
+    for(const [index,hp] of heads.entries()){
+      const player=index<2,name=hp.previousElementSibling,sep=hp.previousSibling;
+      const fallen=is(hp.parentElement,'div.combat-vaincu')&&hp.parentElement.parentElement===frame;
+      if(!name||name.children.length||!visibleMarker(name,root)||!visibleMarker(hp,root)||
+         !(heading.compareDocumentPosition(name)&4)||!!(name.compareDocumentPosition(divider)&4)!==player||
+         !fallen&&hp.parentElement!==frame||fallen&&(player||hp.parentElement.attributes.length!==1||hp.parentElement.classList.length!==1)||
+         sep?.nodeType!==3||!/^\s*:\s*$/.test(sep.data)||name.nextSibling!==sep||
+         !/^\d{1,8}$/.test(hp.textContent.trim())||hp.children.length)return;
+      const id=key(name.textContent);
+      if(!id||seen.has(id)||id.length>80)return;
+      if(player){
+        if(!is(name,'span.hybride')||name.attributes.length!==1||name.classList.length!==1)return;
+      }else if(!roster.test(id)||!(is(name,'b')&&!name.attributes.length||
+          is(name,'span.bestiaire-nom')&&name.attributes.length===1&&name.classList.length===1))return;
+      let end=readField(hp,null,'vitalité').end;
+      for(const kind of ['vitesse','dégâts']){
+        const label=step(end),value=step(label);
+        if(!line(end.nextSibling)||!is(label,header)||trim(label.textContent)!==kind||
+           !visibleMarker(label,root)||!is(value,'strong')||stat(value)!==kind||value.children.length||
+           !visibleMarker(value,root)||!/^\d{1,8}$/.test(value.textContent.trim())||
+           label.nextSibling?.nodeType!==3||!/^\s*:\s*$/.test(label.nextSibling.data)||label.nextSibling.nextSibling!==value)return;
+        end=value;
+      }
+      names.push(name);seen.add(id);
+    }
+    return names;
+  }
+  function repairHybridNames(root){
+    const names=hybridNames(root);
+    if(!names)return;
+    for(const source of names){
+      const name=root.ownerDocument.createElement('strong');
+      name.className=source.className||'bestiaire-nom';name.textContent=source.textContent;
+      saveRepair(root,()=>name.replaceWith(source));
+      source.replaceWith(name);
+    }
+  }
+  function readSelfManaged(root){
+    if(!root.querySelector('strong.invocation')||!archiveContext(root)||!newFormatAllowed(root))return 0;
+    const frame=root.firstElementChild;
+    if(!is(frame,'div')||frame.attributes.length||unsafe([frame])||frame.querySelector(reservedZones+',.titre')||
+       rawOpening.test(frame.textContent)||frame.querySelectorAll(vital).length!==3||
+       frame.querySelectorAll('strong.invocation').length!==2||frame.querySelectorAll('ul').length!==3)return 0;
+    const damage=frame.querySelector('strong.dégâts'),first=damage?.firstChild;
+    const last=first?.nextSibling?.nodeType===3?first.nextSibling:first;
+    const broken=first?.nodeType===3&&/^(\d{1,8})\/strong>$/.exec(first.data+(first===last?'':last.data));
+    if(broken){
+      if(damage.parentElement!==frame||damage!==frame.lastElementChild||!line(last.nextSibling)||
+         damage.querySelectorAll('strong.invocation').length!==2)return 0;
+      rememberChildren(root,frame,damage);
+      const rest=range(last.nextSibling,damage.lastChild);
+      damage.replaceChildren(broken[1]);damage.after(...rest);
+    }
+    function read(){
+      const lists=Array.from(frame.querySelectorAll('ul'));
+      if(lists.some(n=>n.parentElement!==frame||n.attributes.length||concealed(n,root,true)))return;
+      const vs=step(lists[2]),enemy=step(vs);
+      if(vs?.nodeType!==3||!line(vs.previousSibling)||!/^vs$/i.test(vs.data.trim())||!line(vs.nextSibling)||
+         !enemy||!/^([\p{L}’' -]{2,64})(?: x [1-9]\d?)?$/iu.test(enemy.textContent.trim()))return;
+      const copy=range(enemy,frame.lastChild);
+      if(!copy.length||copy.some(n=>n.nodeType===1&&!line(n)&&
+         !(n===enemy&&is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&
+           is(n.firstChild,'strike')&&!n.firstChild.attributes.length&&!n.firstChild.children.length)))return;
+      const lines=copy.map(n=>line(n)?'\n':n.textContent).join('').split('\n').map(s=>s.trim()).filter(Boolean);
+      const tail=lines.slice(-5);
+      if(lines.length<6||!/^Famille\s*:\s*\S/i.test(tail[0])||!/^Description\s*:\s*\S/i.test(tail[1])||
+         !/^Statistiques de base\s*:\s*Vitalité\s*:\s*\d+\s*;\s*Vitesse\s*:\s*\d+\s*;\s*Dégâts\s*:\s*\d+$/i.test(tail[2])||
+         !/^Capacités spéciales\s*[?:]\s*\S/i.test(tail[3])||!/^Butin\s*[?:]\s*\S/i.test(tail[4]))return;
+      const effects=Array.from(lists[0].childNodes).filter(n=>!neutralBreak(n));
+      if(effects.length!==4||!effects.every(li=>is(li,liSelector)&&visibleModelItem(li,root))||
+         !is(effects[0],'li.imblocable')||trim(effects[0].firstElementChild?.textContent||'')!=='animiste'||
+         lists.slice(1).some(l=>l.childNodes.length))return;
+      const rows=[];
+      for(const [i,hp] of Array.from(frame.querySelectorAll(vital)).entries()){
+        const name=hp.previousElementSibling;
+        if(!bareName(name)||hp.parentElement!==frame||!visibleMarker(name,root)||!visibleMarker(hp,root)||
+           !/^\d{1,8}$/.test(hp.textContent.trim())||hp.children.length||name.classList.length!==1||
+           !(i?is(name,'strong.invocation'):scopeRaces.has(name.className))||
+           i&&step(lists[i-1])!==name||!i&&range(frame.firstChild,name).slice(0,-1).some(n=>
+              !line(n)&&!(n.nodeType===3&&/^(?:combat\s*:)?$/i.test(n.data.trim()))))return;
+        const row=parse(hp,root);
+        if(!row||row.nodes[0]!==name||row.nodes.at(-1)!==lists[i]||row.fields.length!==2||
+           row.fields.some((f,j)=>f.kind!==(j?'dégâts':'vitesse')||f.val.children.length||
+             !/^\d{1,8}$/.test(f.val.textContent.trim())||f.after.length))return;
+        rows.push(row);
+      }
+      return rows;
+    }
+    try{
+      const rows=read();
+      if(!rows){if(broken)restore(root);return 0}
+      partialArchives.add(root);
+      const cards=rows.map(build);
+      recognizeZeroKO(cards,false);
+      return finishArchive(root,cards);
+    }catch(error){restore(root);throw error}
+  }
+  function readCountdown(root){
+    const frame=root.firstElementChild,title=frame?.firstChild;
+    const stone=is(title,'div.titre')&&archiveHas(root,'pierreCarnivore');
+    if(!stone&&!is(title,'div.convergence-combat'))return;
+    if(!archiveContext(root)||!newFormatAllowed(root)||!is(frame,'div')||frame.attributes.length||
+       title.children.length||!visibleMarker(title,root)||unsafe([frame])||rawOpening.test(frame.textContent))return;
+    const round=(stone?/^.+ contre la pierre carnivore - t([123])$/:
+      /^(?:début du combat|combat contre le spectre) \(t([123])\)$/).exec(key(title.textContent));
+    const separators=frame.querySelectorAll('div.combat-séparation'),divider=separators[0];
+    if(!round||separators.length!==1||divider.parentElement!==frame||divider.children.length||
+       !visibleMarker(divider,root)||!versus(divider.textContent))return;
+
+    const hp=Array.from(frame.children).filter(n=>is(n,'strong.vitalité'));
+    const enemy=hp[stone?2:1],name=enemy?.previousElementSibling;
+    const remaining=/^([123]) tours?$/.exec(key(enemy?.textContent||''));
+    if(!is(name,stone?'strong.bestiaire-nom':'strong.convergence')||name.classList.length!==1||
+       key(name.textContent)!==(stone?'pierre carnivore':'soldat spectral')||
+       !remaining||Number(remaining[1])+Number(round[1])!==4||
+       enemy.children.length||enemy.attributes.length!==1||!range(divider,name).length)return;
+    const rows=stone?stoneEncounter(root,hp,divider):spectralEncounter(root,hp,divider);
+    if(!rows)return;
+    try{
+      const cards=rows.map(build);
+      for(const row of rows)for(const item of row.unknown||[])decorate(item,'data-fdc-legacy-state','unknown');
+      decorateTitle(title,cards);
+      decorate(divider,'data-fdc-versus');
+      return finishArchive(root,cards);
+    }catch(error){restore(root);throw error}
+  }
+
+  function stoneEncounter(root,heads,divider){
+    const frame=divider.parentElement;
+    if(heads.length!==3||frame.querySelector(reservedZones+',.vitesse,.dégâts,ul,ol')||
+       frame.querySelectorAll(vital).length!==3)return;
+    const rows=[];
+    for(const [i,hp] of heads.entries()){
+      const name=hp.previousElementSibling,sep=name?.nextSibling;
+      if(!bareName(name)||name.children.length||!visibleMarker(name,root)||!visibleMarker(hp,root)||
+         sep?.nodeType!==3||!/^\s*:\s*$/.test(sep.data)||sep.nextSibling!==hp||!line(name.previousSibling))return;
+      if(i<2){
+        if(!scopeRaces.has(name.className)||hp.children.length||!/^[1-9]\d{0,7}$/.test(hp.textContent.trim()))return;
+        const note=hp.nextSibling,after=note?.nodeType===3&&note.data.trim()?[note]:[],last=note?.nodeType===3?note:hp;
+        if(after.length&&!/^\s*(?:\(Avalée\))?\s*$/i.test(note.data))return;
+        if(!line(last.nextSibling)||step(last)!==(i?divider:heads[1].previousElementSibling))return;
+        rows.push({name,nodes:range(name,last),health:{val:hp,kind:'vitalité',after},fields:[],parents:[],none:true});
+        continue;
+      }
+      const label=step(hp),skill=step(label);
+      if(step(divider)!==name||!is(label,header)||trim(label.textContent)!=='capacités spéciales'||
+         !visibleMarker(label,root)||label.children.length||!is(skill,'em')||!visibleMarker(skill,root)||
+         skill.children.length||!skill.textContent.trim()||!line(skill.previousSibling))return;
+      let loot=skill.nextElementSibling;
+      while(line(loot))loot=loot.nextElementSibling;
+      if(!is(loot,header)||trim(loot.textContent)!=='butin'||!visibleMarker(loot,root)||!line(loot.previousSibling))return;
+      const parts=range(skill,loot.previousSibling.previousSibling);
+      if(parts.length<3||parts.length>14||parts.slice(1).some(n=>n.nodeType!==3&&!neutralBreak(n))||
+         !/^\s*:/.test(parts[1]?.textContent||'')||
+         !/^le combat se termine si .+ ou si les trois tours sont terminés\.$/.test(key(parts.at(-1).textContent)))return;
+      rows.push({name,nodes:range(name,parts.at(-1)),health:captureGauge(hp,'duree','Durée :'),fields:[],parents:[],
+        label,rows:[{unknown:true,parts}]});
+    }
+    return rows;
+  }
+
+  function spectralPowers(box,root,soldier){
+    if(!is(box,'div.sans_br')||box.attributes.length!==1||concealed(box,root,true)||
+       box.querySelector(reservedZones+',.titre,[hidden],[style],.combat-séparation')||
+       !Array.from(box.childNodes).every(n=>is(n,header)||is(n,'ul')||blank(n)||neutralBreak(n)))return;
+    const groups=[],unknown=[];
+    let label=box.firstChild;
+    while(label&&groups.length<2){
+      const list=step(label),malus=is(label,header)&&trim(label.textContent)==='malus';
+      if(!is(label,header)||!visibleMarker(label,root)||label.children.length||
+         (malus?soldier:groups.length||trim(label.textContent)!=='capacité spéciale')||
+         !is(list,'ul')||list.attributes.length||!list.querySelector(':scope > li')||
+         !Array.from(list.childNodes).every(n=>neutralBreak(n)||is(n,'li')))return;
+      for(const item of list.children){
+        if(line(item))continue;
+        const skill=item.firstChild;
+        if(!is(skill,'em')||skill.children.length||!skill.textContent.trim()||concealed(item,root,true)||
+           !/^(?:\[[^\]]{1,70}\]\s*)?:\s*\S/.test(item.textContent.slice(skill.textContent.length).trim())||
+           Array.from(item.querySelectorAll('*')).some(n=>concealed(n,root,true)||
+             !(n===skill||is(n,'span.invocation')||is(n,'strong.vitalité,strong.vitesse,strong.dégâts'))||n.children.length))return;
+        if(!is(item,liSelector)){
+          if(!malus||item.attributes.length||!is(skill,'em.convergence'))return;
+          unknown.push(item);
+        }
+        const values=Array.from(item.querySelectorAll('strong'));
+        if(values.length&&(!malus||key(skill.textContent)!=='marque de la citrouille'||values.length!==3||
+           !values.every((n,i)=>n.className===stats[i]&&/^\d+$/.test(n.textContent))))return;
+        if(soldier&&(key(skill.textContent)!=='intangible'||!key(item.textContent).includes("le spectre s'efface avec le temps")))return;
+      }
+      groups.push({label,list});
+      label=step(list);
+    }
+    if(label||!groups.length)return;
+    const [main,terrain]=groups;
+    return {...main,parents:[box],unknown,appendix:terrain?[terrain.label,terrain.list]:[]};
+  }
+
+  function spectralEncounter(root,heads,divider){
+    const frame=divider.parentElement;
+    if(heads.length<2||heads.length>6||frame.querySelector('blockquote,q,form,.quote,.signature')||
+       frame.querySelectorAll(':scope > div.sans_br').length!==2)return;
+    const rows=[];
+    for(const [i,hp] of heads.entries()){
+      const soldier=i===1,player=i===0;
+      const label=hp.previousElementSibling,explicit=player&&is(label,header)&&trim(label.textContent)==='points de vie';
+      const name=explicit?label.previousElementSibling?.previousElementSibling:label;
+      const sep=name?.nextSibling;
+      if(!bareName(name)||name.children.length||name.classList.length!==1||!line(name.previousSibling)||
+         !visibleMarker(name,root)||sep?.nodeType!==3||!/^\s*:\s*$/.test(sep.data))return;
+      if(explicit){
+        if(!line(sep.nextSibling)||sep.nextSibling.nextSibling!==label||!visibleMarker(label,root)||
+           label.children.length||step(label)!==hp)return;
+      }else if(sep.nextSibling!==hp)return;
+      if(player){
+        if(!scopeRaces.has(name.className)||!range(name,divider).length)return;
+      }else if(!range(divider,name).length||!soldier&&(!is(name,'strong.invocation')||
+         !/^citrouille de la convergence [a-z]$/.test(key(name.textContent))))return;
+      const fields=[];
+      let val=hp,caption;
+      for(const kind of ['vitalité','vitesse','dégâts']){
+        if(kind!=='vitalité'){
+          if(!is(caption,header)||caption.children.length||trim(caption.textContent)!==kind||
+             !visibleMarker(caption,root)||caption.nextSibling?.nodeType!==3||
+             !/^\s*:\s*$/.test(caption.nextSibling.data))return;
+          val=caption.nextSibling.nextSibling;
+        }
+        if(!is(val,'strong')||val.className!==kind||!visibleMarker(val,root)||!val.textContent.trim()||
+           val.textContent.length>650||Array.from(val.querySelectorAll('*')).some(n=>!is(n,'span,strike,br')||n.attributes.length))return;
+        if(soldier){
+          if(val.children.length||kind==='vitesse'&&val.textContent.trim()!=='-'||
+             kind==='dégâts'&&val.textContent.trim()!=='25%')return;
+        }else if(!/^[1-9]\d{0,7}$/.test(val.textContent.trim())){
+          const formula=val.querySelector('strike')&&/=\s*\d+$/.test(val.lastChild?.textContent.trim());
+          if(!explicit||!formula&&!(kind!=='vitalité'&&key(val.textContent)==="on s'en fout"))return;
+        }
+        const after=[];
+        let cursor=val.nextSibling;
+        while(cursor?.nodeType===3&&after.length<16){after.push(cursor);cursor=cursor.nextSibling}
+        const note=after.map(n=>n.textContent).join('').trim();
+        if(note&&!/^\(.{1,600}\)$/.test(note)||cursor&&!line(cursor))return;
+        fields.push({kind,val,label:caption,after});
+        caption=step(after.at(-1)||val);
+      }
+      if(soldier&&fields[0].after.some(n=>n.data.trim()))return;
+      const health=soldier?captureGauge(hp,'duree','Durée :'):fields[0];
+      const powers=i<2?spectralPowers(caption,root,soldier):{none:true,parents:[]};
+      if(!powers)return;
+      const last=i<2?caption:fields[2].after.at(-1)||val;
+      if(player&&step(last)!==divider||i>=1&&i<heads.length-1&&step(last)!==heads[i+1].previousElementSibling)return;
+      rows.push({name,nodes:range(name,last),health,fields:fields.slice(1),...powers});
+    }
+    return rows;
   }
   function readMarine(root){
     if(!archiveContext(root)||!newFormatAllowed(root))return;
@@ -10357,6 +10853,10 @@
     if(!root.matches('.postbody')||root.closest(excluded)||fiche&&!root.matches('div.postbody'))return 0;
     const done=ownedCards(root);
     if(done.length){if(fiche)titresFiche(root);return done.length}
+    if(!fiche&&root.querySelector('div.combat-séparation')){
+      const duration=readCountdown(root);
+      if(duration)return duration;
+    }
     if(!fiche&&archiveHas(root,'terrainMarin')){const marine=readMarine(root);if(marine)return marine}
     if(!fiche)prepareArchive(root);
     const encounter=detectEncounter(root,fiche,preview);
@@ -11228,9 +11728,72 @@
     }
     return {confirmedDuel,wrappedDuel,plainColored,crossedGroup,archiveLines,duelSides,archiveHealth,numberedAlly};
   }
+  function prepareKanaan(root){
+    if(!newFormatAllowed(root))return;
+    const frame=root.firstElementChild;
+    if(!is(frame,'div')||frame.attributes.length||unsafe([frame])||frame.querySelector(reservedZones)||
+       rawOpening.test(frame.textContent))return;
+    const titles=frame.querySelectorAll('div[align="center"]'),title=titles[0];
+    if(titles.length!==1||title.parentElement!==frame||!visibleMarker(title,root)||title.children.length!==2||
+       !/^(?:début du )?combat .+ vs créatures de kanaan(?: - t[1-9]\d?)?$/.test(key(title.textContent)))return;
+    const [players,opponents]=title.children;
+    const simple=n=>is(n,'strong')&&!n.attributes.length&&!n.children.length&&visibleMarker(n,root);
+    if(!simple(players)||!simple(opponents)||key(opponents.textContent)!=='créatures de kanaan')return;
+    const names=key(players.textContent).split(' & ');
+    if(names.length!==2||names[0]===names[1]||names.some(n=>!/^[\p{L}][\p{L}’' -]{1,60}$/u.test(n)))return;
+    const members=Array.from(frame.children).filter(n=>simple(n)&&line(n.nextSibling));
+    if(members.length!==5||!/^[-]{10,}$/.test(members[2].textContent)||
+       key(members[0].textContent)!==names[0]||key(members[1].textContent)!==names[1]||
+       fold(key(members[3].textContent))!=='elementaire de feu'||key(members[4].textContent)!=='cuirassé de basalte')return;
+    const typed=(n,color)=>is(n,'font')&&n.getAttribute('color')===color&&n.attributes.length===1&&
+      !n.children.length&&/^\d{1,8}$/.test(n.textContent.trim())&&visibleMarker(n,root);
+    const total=(a,b)=>range(a,b).filter(n=>typed(n,'orange')&&n.previousSibling?.nodeType===3&&
+      /^vitesse de l['’]équipe\s*:\s*$/i.test(n.previousSibling.data.trim())&&line(n.nextSibling)).length===1;
+    if(!total(title,members[0])||!total(members[2],members[3]))return;
+    const gaps=[];
+    for(const [i,name] of members.entries()){
+      if(i===2)continue;
+      const br=name.nextSibling,hp=br.nextSibling;
+      if(br.attributes.length||!line(name.previousSibling)||!typed(hp,'green')&&
+         !(i>2&&hp?.nodeType===3&&/^MORT$/.test(hp.data.trim())))return;
+      let next=hp.nextSibling;
+      if(i<2&&next?.nodeType===3&&/^\(avec le malus de terrain\)$/i.test(next.data.trim()))next=next.nextSibling;
+      for(const [kind,color] of [['vitesse','orange'],['dégâts','red']]){
+        const label=next?.nextSibling;
+        if(!line(next)||label?.nodeType!==3||trim(label.data)!==kind||!typed(label.nextSibling,color))return;
+        next=label.nextSibling.nextSibling;
+      }
+      if(!line(next))return;
+      gaps.push(br);
+    }
+    rememberChildren(root,frame);
+    for(const br of gaps)br.replaceWith(' : ');
+    return {enemies:new Set(members.slice(3)),fire:members[3],players:new Set(members.slice(0,2))};
+  }
+  function kanaanPower(seq,index,rowEnd,safeSkill,capLabel,kanaan){
+    const row=seq[index],next=seq[index+1];
+    if(!row||!/^(?:bonus|capacités spéciales)\s*:/i.test(row.text))return;
+    const partial={last:rowEnd,none:true,partial:true};
+    const actor=seq[index-3]?.nodes[0],nodes=row.nodes,first=nodes[0],parts=nodes.map(archiveCopy);
+    if(!nodes.every(safeSkill))return partial;
+    if(is(first,'u')){
+      if(actor!==kanaan.fire||first.attributes.length||first.children.length||trim(first.textContent)!=='capacités spéciales'||
+         nodes[1]?.nodeType!==3||!/^\s*:\s*$/.test(nodes[1].data)||!is(nodes[2],'i')||
+         trim(nodes[2].textContent)!=='flamboiement'||!/^butin\s*:/i.test(next?.text))return partial;
+      parts.splice(0,2);
+    }else{
+      if(!kanaan.players.has(actor)||first?.nodeType!==3||!/^bonus\s*:/i.test(first.data.trim())||next?.text)return partial;
+      parts[0].data=first.data.replace(/^\s*bonus\s*:\s*/i,'');
+    }
+    const effect=parts.map(n=>n.textContent).join('').trim();
+    if(/^flamboiement/i.test(effect)!==(actor===kanaan.fire)||
+       !/^(?:(?:bracelet argenté|flamboiement)\s*:\s*\S.{1,350}|- 25% de dégâts subis sur la première attaque subie(?: \[Utilisé\])?)$/i.test(effect))return partial;
+    return {last:nodes.at(-1),rows:[{...legacyStateFlags(effect),parts}],label:capLabel()};
+  }
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
     repairStyxArchive(root);
+    const kanaan=root.querySelector('div[align="center"] strong')?prepareKanaan(root):null;
     const marineTitle=readMaritimeHeading(root);
     const rival=ritournelleOpponent(root);
     const purifiers=archiveHas(root,'purificateurs'),rescue=archiveHas(root,'sauvetageTheodred');
@@ -11353,6 +11916,7 @@
       const name=doc.createElement('strong');
       const original=h.lead.find(n=>is(n,'strong[class]')&&trim(n.textContent)===trim(display));
       name.className=original&&bareName(original)?original.className:'personnage';
+      if(kanaan?.enemies.has(h.lead[0]))name.className='bestiaire-nom';
       const mentions=h.lead.flatMap(n=>is(n,'a.mentiontag')?[n]:Array.from(n.querySelectorAll?.('a.mentiontag')||[]))
         .filter(n=>n.textContent.trim()===display&&/^(?:https:\/\/www\.lemondededuralas\.org)?\/u\d+(?:rpg)?(?:[?#]|$)/i.test(n.getAttribute('href')||''));
       const link=mentions.length===1&&mentions[0];
@@ -11427,6 +11991,7 @@
       return {last,list:ul,label:capLabel(),none:false};
     }
     function abilityTail(seq,index,rowEnd){
+      if(kanaan){const power=kanaanPower(seq,index,rowEnd,safeSkill,capLabel,kanaan);if(power)return power}
       const legacy=hasBonus&&historicalBonus(root,seq,index,safeSkill,capLabel,canList)||
         writtenPowers(seq,index,rowEnd)||extraBonus(seq,index);
       if(legacy)return legacy;
@@ -11547,6 +12112,7 @@
         headings.add(proof);i+=crossed?1:2;
       }
     }
+    if(kanaan&&rows.length!==4)return 0;
     if(rows.length<2||!rows.some(r=>r.legacyWitness)||rival&&!ritournelleBonuses(rows,rival))return 0;
     if(rescue&&!confirmedRescue(rows,headings))return 0;
     for(const h of headings){
@@ -11918,10 +12484,12 @@
       archiveHas(box.closest('.postbody'),'terrainMarin');
     const clan=is(name,'span.bestiaire-nom')&&name.attributes.length===1&&name.classList.length===1&&
       archiveHas(box.closest('.postbody'),'clanAccromentules')&&/^(Accromentule|Golem Asstèk)$/.test(name.textContent.trim());
+    const hybrid=is(name,'span.bestiaire-nom,b')&&is(hp,'strong.vitalité')&&
+      hybridNames(box.closest('.postbody'))?.includes(name);
     const fallen=(marine||clan)&&is(hp,'strong.vitalité')&&!hp.children.length&&hp.textContent.trim()==='0'&&
       is(speedLabel,header)&&trim(speedLabel.textContent)==='vitesse'&&stat(speed)==='vitesse'&&
       is(damageLabel,header)&&trim(damageLabel.textContent)==='dégâts'&&stat(step(damageLabel))==='dégâts';
-    return (fallen||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
+    return (fallen||hybrid||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
       is(hp,vital)&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
       name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
       !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');
@@ -12034,6 +12602,7 @@
     const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
     if(archived)return archived;
     if(repairs.has(root))restore(root);
+    const managed=readSelfManaged(root);if(managed)return managed;
     const captains=readCaptains(root);
     if(captains)return captains;
     return readCapturePair(root)||readCaptureGauges(root)||captureWithColorLabels(root)||

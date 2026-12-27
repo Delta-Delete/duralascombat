@@ -37,9 +37,6 @@
        spoiler.querySelector('blockquote,q,pre,code,li,.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation'))return false;
     return title;
   }
-  const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
-    /^capacités? spéciales?$/.test(trim(n.textContent));
-  const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());
   function abilityBreak(node){
     if(abilityText(node,/^(?:<|\(malus de terrain réduit à [-−]\d{1,3}%\))$/i)||
        is(node,'font[color]')&&node.attributes.length===1&&!node.children.length&&/^\(volée?\)$/i.test(node.textContent.trim()))

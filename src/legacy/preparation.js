@@ -2,6 +2,7 @@
   // Les enveloppes englobantes passent avant la lecture des puces et des fins de tour.
   function prepareArchive(root){
     repairMaritimeTurns(root);
+    repairHybridNames(root);
     repairNorth(root);
     repairOldDoubles(root);
     repairTroupe(root);

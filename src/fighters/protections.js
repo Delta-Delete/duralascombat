@@ -39,20 +39,34 @@
     const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
        !line(name.previousSibling)||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(hp,vital)||hp.attributes.length!==1||hp.children.length||
-       !active(hp)||!healthOnlyValue(hp.textContent))return false;
+       !active(hp))return false;
     const match=/^(?:mirage|image) d(?:e |')(.+)$/.exec(key(name.textContent));
     if(!match||match[1]!==card.dataset.personnage)return false;
+    // Le premier nombre est la valeur publiée. Une soustraction annotée ne
+    // remplace jamais le résultat et ne prouve pas à elle seule une défaite.
+    const value=hp.textContent.trim(),loss=/^(\d{1,8})\s*\(\s*\d{1,8}\s*[-−]\s*\d{1,8}\s*\)$/.exec(value);
+    if(!loss&&!healthOnlyValue(value))return false;
+    const zero=(loss?.[1]||value)==='0';
     const crossed=name.children.length>0;
     if(crossed&&!(name.childNodes.length===1&&is(name.firstChild,'span')&&!name.firstChild.attributes.length&&
        name.firstChild.childNodes.length===1&&is(name.firstChild.firstChild,strike)&&!name.firstChild.firstChild.attributes.length&&
-       !name.firstChild.firstChild.children.length&&/^0$/.test(hp.textContent.trim())))return false;
-    let end=hp,out=ko(hp.textContent);
+       !name.firstChild.firstChild.children.length&&zero))return false;
+    let end=hp,out=ko(value);
     const suffix=hp.nextSibling;
-    if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&/^0$/.test(hp.textContent.trim())&&line(suffix.nextSibling)){end=suffix;out=true;}
-    if(!line(end.nextSibling))return false;
+    if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&zero&&line(suffix.nextSibling)){end=suffix;out=true;}
+    if(!line(end.nextSibling)||loss&&zero&&!out&&!crossed)return false;
     const li=step(end);
     if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
-    const sep=step(li),rival=step(sep),rule=sep?.nodeType===3&&/^_{8,}$/.test(sep.data.trim())&&is(rival,'[data-fdc]')&&originals.has(rival);
+    const sep=step(li),rival=step(sep);
+    // Le séparateur du forum peut être centré. N'en faire une frontière
+    // qu'entre le Mirage prouvé et une véritable carte adverse.
+    const centered=is(sep,'div[align="center"]')&&sep.attributes.length===1&&!sep.children.length&&
+      visibleMarker(sep,card.closest('.postbody'));
+    const rule=(sep?.nodeType===3||centered)&&/^_{8,}$/.test(sep.textContent.trim())&&
+      is(rival,'[data-fdc]')&&originals.has(rival);
+    if((centered||loss)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
+       !readableChildren(li)||displayHidden(li)||
+       !/^Mirage\s*:\s*subit (?:toutes )?les attaques à l['’]encontre de son porteur\b/i.test(li.textContent.trim())))return false;
     const peer=is(sep,'[data-fdc]')&&originals.has(sep);
     if(sep&&!boundary(sep)&&!rule&&!peer)return false;
     const tail=abilities(li,end);if(!tail||tail.partial||tail.last!==li)return false;

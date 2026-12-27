@@ -187,3 +187,20 @@
     if(!marked&&!is(cursor,'span,div.combat-vaincu')&&!(source&&rows.length>=2))return;
     if(rows.length&&endOfOldPowers(cursor))return {label,last,rows};
   }
+  // Forumactif peut rouvrir les rayures à l'intérieur des puces. Déplacer
+  // les puces elles-mêmes conserve les événements et les volets du forum.
+  function spanAbilities(label,box){
+    if(!is(box,'span')||box.attributes.length||!abilityHeading(label)||!combatDetail(label)||
+       !line(box.previousSibling)||!endOfOldPowers(step(box))||unsafe([box])||
+       box.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation,.bestiaire-séparation,ul,ol,blockquote,code,pre,q'))return;
+    const loose=[];
+    for(const n of box.childNodes){
+      if(neutralBreak(n)||is(n,'strike')&&!n.attributes.length&&!n.childNodes.length)continue;
+      if(!is(n,liSelector)||n.attributes.length!==1||displayHidden(n)||n.querySelector('li')||
+         !Array.from(n.querySelectorAll('dl')).every(roundSpoiler))return;
+      const title=is(n.firstChild,'strike')?n.firstChild.firstChild:n.firstChild;
+      if(!simpleTitle(title)||displayHidden(title)||!description(title.nextSibling))return;
+      loose.push(n);
+    }
+    if(loose.length)return {label,last:box,listWrapper:box,loose};
+  }

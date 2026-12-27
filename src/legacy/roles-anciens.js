@@ -45,7 +45,48 @@
     saveRepair(root,()=>sharkGaps.delete(label));
     return true;
   }
+  // @include legacy/koross.js
+  // Le bloc de l’Avatar juxtapose titre, perte et bonus sans parenthèses.
+  // Les trois variations sont des notes du juge. Aucune somme à appliquer.
+  function prepareAvatar(root){
+    const frame=root.firstElementChild,title=frame?.firstElementChild;
+    if(!is(title,'div.titre')||title.textContent!=='Contre le Dieu Djöllfulin'||title.children.length||title.attributes.length!==1||
+       !is(frame,'div')||frame.attributes.length||!visibleMarker(title,root)||!archiveContext(root)||!newFormatAllowed(root))return;
+    const divider=frame.querySelector('div.combat-séparation'),name=step(divider);
+    const plain=n=>n?.nodeType===1&&n.attributes.length===1&&!n.children.length&&visibleMarker(n,root);
+    if(!plain(divider)||divider.parentElement!==frame||divider.textContent!=='Contre'||!plain(name)||
+       !is(name,'strong.bestiaire-nom')||name.textContent!=='Avatar de Lagmarù'||!line(name.previousSibling))return;
+    const fields=[];
+    let label=name;
+    for(const [kind,next] of [['vitalité','Vitesse'],['vitesse','Dégâts'],['dégâts','Capacités spéciales']]){
+      const colon=label.nextSibling,val=colon?.nextSibling;
+      if(!abilityText(colon,/^:$/)||rawProtected?.has(colon)||!plain(val)||!is(val,'strong.'+kind)||
+         !/^[1-9]\d{0,7}$/.test(val.textContent))return;
+      const tags=kind==='vitalité'?[['#fa0000','{Boss}'],['red','-280']]:[];
+      let end=val;
+      for(const [color,text] of [...tags,['green','+150/tour']]){
+        const gap=end.nextSibling,tag=gap?.nextSibling;
+        if(!abilityText(gap,/^$/)||!plain(tag)||!is(tag,'font')||tag.getAttribute('color')!==color||tag.textContent!==text)return;
+        end=tag;
+      }
+      label=step(end);
+      if(!line(end.nextSibling)||!plain(label)||!is(label,header)||label.textContent!==next)return;
+      fields.push([val,range(val.nextSibling,end)]);
+    }
+    if(!abilityText(label.nextSibling,/^:$/)||!line(label.nextSibling.nextSibling))return;
+    for(let i=0;i<5;i++){
+      const item=step(label),head=item?.firstChild,desc=head?.nextSibling;
+      if(!is(item,'li')||item.attributes.length!==1||item.className!==(i?'capacité_spéciale':'capacité_spéciale active')||
+         !simpleTitle(head)||head.attributes.length||displayHidden(head)||!description(desc)||rawProtected?.has(desc)||
+         desc.nextSibling&&(!line(desc.nextSibling)||desc.nextSibling.attributes.length||desc.nextSibling.nextSibling))return;
+      label=item;
+    }
+    if(step(label))return;
+    for(const [val,notes] of fields)recordProtectionNote(root,val,notes);
+  }
   function repairHistoricRoles(root){
+    prepareAvatar(root);
+    prepareArmy(root);
     if(exactTurn(root,'contratKelpis'))return prepareContract(root);
     if(exactTurn(root,'captureManta'))return splitCaptureOpponent(root);
     const temple=exactTurn(root,'specialisationsKashay');

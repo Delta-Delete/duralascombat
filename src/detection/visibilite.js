@@ -13,10 +13,14 @@
     // en span. Comme pour les Blergh, vérifier le zéro et les deux autres champs.
     const clan=is(name,'span.bestiaire-nom')&&name.attributes.length===1&&name.classList.length===1&&
       archiveHas(box.closest('.postbody'),'clanAccromentules')&&/^(Accromentule|Golem Asstèk)$/.test(name.textContent.trim());
+    // Le thème barre aussi l’éclaireur retiré à 180 PV. Vérifier tout le
+    // groupe avant de réparer les noms, sans exiger un K.O. pour le retrait.
+    const hybrid=is(name,'span.bestiaire-nom,b')&&is(hp,'strong.vitalité')&&
+      hybridNames(box.closest('.postbody'))?.includes(name);
     const fallen=(marine||clan)&&is(hp,'strong.vitalité')&&!hp.children.length&&hp.textContent.trim()==='0'&&
       is(speedLabel,header)&&trim(speedLabel.textContent)==='vitesse'&&stat(speed)==='vitesse'&&
       is(damageLabel,header)&&trim(damageLabel.textContent)==='dégâts'&&stat(step(damageLabel))==='dégâts';
-    return (fallen||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
+    return (fallen||hybrid||is(name,'strong[class]'))&&!name.children.length&&!!name.textContent.trim()&&
       is(hp,vital)&&name.nextSibling?.nodeType===3&&/^\s*:\s*$/.test(name.nextSibling.data)&&
       name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
       !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');

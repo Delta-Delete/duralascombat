@@ -8,3 +8,6 @@
   const star=n=>n?.nodeType===3&&/^\s*\*\s*$/.test(n.data);
   const simpleTitle=n=>is(n,'em')&&!n.children.length&&!!n.textContent.trim();
   const description=n=>n?.nodeType===3&&/^\s*:\s*\S/.test(n.data);
+  const abilityHeading=n=>is(n,header)&&n.attributes.length===1&&!n.children.length&&
+    /^capacités? spéciales?$/.test(trim(n.textContent));
+  const abilityText=(n,re)=>n?.nodeType===3&&re.test(n.data.trim());

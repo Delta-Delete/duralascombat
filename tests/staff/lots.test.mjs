@@ -174,7 +174,8 @@ test('Atelier • les alias historiques migrent une fois sans écraser réglages
   const online = F.fromSite(R.validate({...registry,portraits:absolute}),R);
   const additions = {
     'mohana-dharitri':'Mohana', 'axe':'@Axe', 'kelpi-des-mers':'4.Kelpi des mers',
-    'arlequine-maudite':"Ma'ui - L'Arlequine maudite", 'renard-invocation-de-lune':'Renard (Lune)'
+    'arlequine-maudite':"Ma'ui - L'Arlequine maudite", 'renard-invocation-de-lune':'Renard (Lune)',
+    'rabclaw-eclaireur':'Éclaireur Rabclaw', 'rabclaw-archer':'Archer Rabclaw'
   };
   const old = JSON.parse(JSON.stringify(online));
   const get = (data,id) => data.portraits.find(p => p.id === id);

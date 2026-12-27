@@ -85,3 +85,11 @@ test('Bestiaire • une source distante indisponible laisse la carte intacte',()
   hud.restore(root);
   assert.equal(root.querySelector('[data-fdc]'),null);
 });
+
+test('Rabclaws • noms inversés réservés aux créatures du bestiaire',()=>{
+  const {hud}=preview();
+  const image=id=>hud.getProfile(registry.portraits.find(p=>p.id===id).name).src;
+  pair(actor('Eclaireur rabclaw A'),actor('Archer Rabclaw B','bestiole'),
+    [image('rabclaw-eclaireur'),image('rabclaw-archer')]);
+  pair(actor('Éclaireur Rabclaw','invocation'),actor('Archer Rabclaw','humain'),[undefined,undefined]);
+});

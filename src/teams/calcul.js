@@ -88,11 +88,15 @@
       if(is(after,'div.bestiaire-séparation[data-fdc-rule]')&&!after.textContent.trim()&&ornaments.has(after))continue;
       if(opposition(after)&&versus(after.textContent)&&ornaments.has(after))return members>0;
       if(boundary(after))return false;
+      // Un auxiliaire après ce trait ne prouve ni la fin du camp ni son
+      // appartenance. Le reconnaître avant de sauter les effets sans vitesse.
+      if(is(after,'[data-fdc][data-health-only]')&&originals.has(after))return null;
       if(skip(after))continue;
-      if(!is(after,'[data-fdc]')||!originals.has(after)||after.dataset.fdcEffect||
-         !after.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+      if(!is(after,'[data-fdc]')||!originals.has(after))return false;
       const actor=after.querySelector('.fdc-head > strong'),profile=getProfile(after.dataset.personnage);
-      if(!actor||is(actor,'.bestiaire,.bestiaire-nom,.bestiaire-créature,.créature,.creature,.monstre,.boss,.invocation,.pnj')||
+      if(is(actor,'.invocation'))return null;
+      if(after.dataset.fdcEffect||!after.querySelector('.fdc-head > .fdc-stats > .vitesse'))return false;
+      if(!actor||is(actor,'.bestiaire,.bestiaire-nom,.bestiaire-créature,.créature,.creature,.monstre,.boss,.pnj')||
          profile&&profile.category!=='joueur'&&!extraActor(profile.category))return false;
       members++;
     }
@@ -134,7 +138,11 @@
       }
       if(boundary(n)){
         if(ambiguousBoundary(n,state.root)||maskedField(n,masked)){uncertain='limite';break}
-        if(block.contains(n)&&internalPlayerDivider(n,team,block))continue;
+        if(block.contains(n)){
+          const internal=internalPlayerDivider(n,team,block);
+          if(internal)continue;
+          if(internal===null)uncertain='limite';
+        }
         break;
       }
       if(trailingLoot&&is(n,'div[align="right"]')&&!n.textContent.trim()&&

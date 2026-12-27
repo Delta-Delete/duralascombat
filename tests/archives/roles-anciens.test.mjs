@@ -115,3 +115,39 @@ test('Kelpi • garder l’alerte si le butin ou le triplet suivant sont ambigus
     });
   replayArchive(5127,158092,requin,post=>assert.ok(!post.querySelector('[data-personnage="requin habit sale"]')));
 });
+
+const green='<font color="green">+150/tour</font>';
+const loss='<font color="red">-280</font>';
+const skills=['Rage','Attaque','Corps','Défaite','Rapidité'].map((name,i)=>
+  '<li class="capacité_spéciale'+(i?'':' active')+'"><em>'+name+'</em> : Action.<br></li>').join('');
+const avatar='<div class="titre">Contre le Dieu Djöllfulin</div><br>'+actor('Artisan')+'<br><div class="combat-séparation">Contre</div><br>'+
+  '<strong class="bestiaire-nom">Avatar de Lagmarù</strong> : <strong class="vitalité">9000</strong> '+
+  '<font color="#fa0000">{Boss}</font> '+loss+' '+green+'<br>'+
+  '<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">1300</strong> '+green+'<br>'+
+  '<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">2800</strong> '+green+'<br>'+caption+skills;
+
+test('Avatar • garder les cinq notes colorées sur leurs statistiques sans les appliquer',()=>{
+  replayArchive(9571,89124,avatar,(post,[ally,boss])=>{
+    assert.equal(ally.querySelectorAll('font').length,0);
+    assert.deepEqual([...boss.querySelectorAll('.fdc-reading')].map(n=>n.textContent),
+      ['9000 {Boss} -280 +150/tour','1300 +150/tour','2800 +150/tour']);
+    assert.deepEqual([...boss.querySelectorAll('.fdc-note font')].map(n=>n.getAttribute('color')),
+      ['#fa0000','red','green','green','green']);
+    assert.equal(boss.querySelectorAll('li').length,5);
+    assert.equal(boss.querySelector('li.active em').textContent,'Rage');
+    assert.ok(!boss.hasAttribute('data-ko'));
+    assert.doesNotMatch(post.textContent,/Lecture partielle|Tour partiellement/);
+  },{expected:2});
+});
+test('Avatar • refuser le titre différent ou caché, les variations incertaines et les puces masquées',()=>{
+  for(const sample of [avatar.replace('Dieu','Roi'),avatar.replace('class="titre"','class="titre" hidden'),
+    avatar.replace('Avatar de Lagmarù','Autre avatar'),avatar.replace('{Boss}','{Aide}'),avatar.replace(loss,''),
+    avatar.replace('color="red"','color="red" hidden'),avatar.replace('color="green"','color="green" hidden'),
+    avatar.replace('+150/tour','+80/tour'),avatar.replace('<li','<li hidden'),avatar.replace('<em>Rage','<em hidden>Rage'),
+    avatar.replace(skills,skills.slice(0,skills.lastIndexOf('<li'))),avatar.replace(skills,'Annonce<br>'+skills)]){
+    replayArchive(9571,89124,sample,post=>{
+      assert.ok(!post.querySelector('[data-personnage="avatar de lagmarù"]'));
+      assert.ok(!post.querySelector('[data-fdc] font'));
+    });
+  }
+});

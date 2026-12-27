@@ -7805,7 +7805,9 @@
       "name": "Rabclaw Eclaireur",
       "category": "bestiaire",
       "race": "Créature",
-      "aliases": [],
+      "aliases": [
+        "Éclaireur Rabclaw"
+      ],
       "lot": 10,
       "src": "webp/rabclaw-eclaireur.webp",
       "ratio": 1.4143646408839778,
@@ -7821,7 +7823,9 @@
       "name": "Rabclaw Archer",
       "category": "bestiaire",
       "race": "Créature",
-      "aliases": [],
+      "aliases": [
+        "Archer Rabclaw"
+      ],
       "lot": 10,
       "src": "webp/rabclaw-archer.webp",
       "ratio": 1.4143646408839778,

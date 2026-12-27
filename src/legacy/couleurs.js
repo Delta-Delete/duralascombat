@@ -3,6 +3,7 @@
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
     repairStyxArchive(root);
+    const kanaan=root.querySelector('div[align="center"] strong')?prepareKanaan(root):null;
     const marineTitle=readMaritimeHeading(root);
     const rival=ritournelleOpponent(root);
     const purifiers=archiveHas(root,'purificateurs'),rescue=archiveHas(root,'sauvetageTheodred');
@@ -136,6 +137,7 @@
       const name=doc.createElement('strong');
       const original=h.lead.find(n=>is(n,'strong[class]')&&trim(n.textContent)===trim(display));
       name.className=original&&bareName(original)?original.className:'personnage';
+      if(kanaan?.enemies.has(h.lead[0]))name.className='bestiaire-nom';
       // Le profil peut être entouré d'une balise de race ou d'une emphase.
       // L'identité repose toujours sur le texte, jamais sur le numéro de profil.
       const mentions=h.lead.flatMap(n=>is(n,'a.mentiontag')?[n]:Array.from(n.querySelectorAll?.('a.mentiontag')||[]))
@@ -218,6 +220,7 @@
       return {last,list:ul,label:capLabel(),none:false};
     }
     function abilityTail(seq,index,rowEnd){
+      if(kanaan){const power=kanaanPower(seq,index,rowEnd,safeSkill,capLabel,kanaan);if(power)return power}
       const legacy=hasBonus&&historicalBonus(root,seq,index,safeSkill,capLabel,canList)||
         writtenPowers(seq,index,rowEnd)||extraBonus(seq,index);
       if(legacy)return legacy;
@@ -348,6 +351,7 @@
         headings.add(proof);i+=crossed?1:2;
       }
     }
+    if(kanaan&&rows.length!==4)return 0;
     if(rows.length<2||!rows.some(r=>r.legacyWitness)||rival&&!ritournelleBonuses(rows,rival))return 0;
     if(rescue&&!confirmedRescue(rows,headings))return 0;
     for(const h of headings){

@@ -267,7 +267,7 @@
       if(rows)return rows;
     }
     if(combat&&!direct&&/^capacités? spéciales?$/.test(title)){
-      const answer=archiveAnswer(label,first);
+      const answer=spanAbilities(label,first)||archiveAnswer(label,first);
       if(answer)return answer;
     }
     const written=archiveTextRows(label,first,title);

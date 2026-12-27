@@ -269,7 +269,7 @@
       return out;
     }
     function terminal(n){
-      if(extended&&retiredBoundaries.has(n))return true;
+      if(extended&&retiredBoundaries.has(n)||is(n,'strong.bestiaire-nom')&&armyRoles.has(n.nextSibling?.nextSibling))return true;
       if(extended&&is(n,'i.icon')&&!n.children.length&&!n.textContent.trim()&&!displayHidden(n)&&bareName(step(n))&&stat(step(step(n)))==='vitalité')return true;
       if(!n||bareName(n)&&stat(step(n))==='vitalité'||extended&&bareName(n)&&is(step(n),'i.icon[class]')&&stat(step(step(n)))==='vitalité'||boundary(n)||is(n,'div[align="center"]')&&simpleRule(n)&&versus(n.textContent)||is(n,'.clear,.edited,.gensmall,.signature_div,.post-signature,.titre')||is(n,header)&&lootHeading.test(n.textContent))return true;
       // Une enveloppe erronée d'italique peut commencer par un séparateur ou une fiche complète.
@@ -287,6 +287,14 @@
         return;
       }
       if(safeNative(at)){rows.push({native:at});last=at;proof=true;at=step(at);if(terminal(at))break;continue;}
+      const targets=rapidityLine(label,at);
+      if(targets){
+        const row=makeRow(targets.map(archiveCopy));
+        if(!row)return;
+        rows.push(row);last=targets.at(-1);at=step(last);proof=true;
+        if(terminal(at))break;
+        continue;
+      }
       const ns=[];let n=at;
       while(n&&!line(n)){
         if(ns.length>40)return;
@@ -310,7 +318,7 @@
       const raw=textOf(ns);
       if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×•]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
       rows.push(...r);last=ns.at(-1);at=step(last);
-      if(terminal(at))break;
+      if(terminal(at)||wrapped&&ns.length===1&&dashedTeamEnd(label,last,r,at))break;
       // A clearly marked separate legacy note after an already bounded wrapper is not a new effect.
       if(wrapped&&is(at,'font[color]')&&!at.querySelector('br,li')&&!/^\s*[-–—*×x]\s+/i.test(at.textContent))break;
       if(!at)break;
@@ -371,7 +379,8 @@
       if(proof&&is(cursor,liSelector)&&cursor.attributes.length===1&&!unsafe([cursor])&&!cursor.querySelector('li,ul,ol,.vitalité,.vitesse,.dégâts,.bestiaire-champ,.titre,.combat-séparation,blockquote,code')){
         rows.push({native:cursor});last=cursor;cursor=step(last);if(end(cursor))break;continue;
       }
-      const parts=[];for(let n=cursor;n&&!line(n)&&!validSpoiler(n);n=n.nextSibling){if(!inline(n)||parts.length>=40)return;parts.push(n);}
+      const targets=rapidityLine(label,cursor),parts=targets||[];
+      if(!targets)for(let n=cursor;n&&!line(n)&&!validSpoiler(n);n=n.nextSibling){if(!inline(n)||parts.length>=40)return;parts.push(n);}
       if(!parts.length)return;
       const raw=parts.map(n=>n.textContent).join('').trim(),following=step(parts.at(-1)),hasSpoiler=validSpoiler(following);
       // A real label or bullet is mandatory; do not capture narrative adjacent to a spoiler.
@@ -420,4 +429,42 @@
       last=parts.at(-1);next=step(last);
     }
     if(rows.length&&oldDuelDivider(next,root))return {label,rows,last};
+  }
+
+  // Les tirets constituent une liste quand chaque ligne a son propre
+  // intitulé. Le trait et l'annonce du camp suivant restent dans le message.
+  function dashedTeamEnd(label,box,entries,bar){
+    if(!abilityText(bar,/^_{3,}$/)||!line(bar.previousSibling)||!line(bar.nextSibling)||
+       !is(box,'i,em')||box.attributes.length||!line(box.previousSibling)||!line(box.nextSibling)||
+       !abilityHeading(label)||!combatDetail(label)||!entries.every(r=>r.legacy&&r.li))return false;
+    const announcement=step(bar),opponent=step(announcement);
+    if(!abilityText(announcement,/^contre (?:la |l['’])?(?:team|équipe) [\p{L} ’'-]{1,60}$/iu)||
+       !line(announcement.nextSibling)||!bareName(opponent)||!legacyTriplet(step(opponent)))return false;
+    const lines=[''];
+    for(const n of box.childNodes){
+      if(line(n)&&!n.attributes.length)lines.push('');
+      else if(n.nodeType===3||is(n,'font[color]')&&!n.children.length&&n.attributes.length===1)lines[lines.length-1]+=n.textContent;
+      else return false;
+    }
+    return lines.length>=2&&lines.length===entries.length&&lines.every(s=>
+      /^\s*[-–—]\s+[\p{Lu}][\p{L} ’'-]{0,88}\s*:\s*\S/u.test(s)&&
+      !/^\s*[-–—]\s+(?:note|récit|butin|tour|condition|suite|exemple)\s*:/iu.test(s));
+  }
+  // Une liste de cibles colorées n'ouvre aucune fiche. Accepter uniquement
+  // l'énoncé complet de Rapidité, entre son intitulé et le point final.
+  function rapidityLine(label,heading){
+    if(!is(heading,'i,em')||heading.attributes.length||heading.children.length||trim(heading.textContent)!=='rapidité'||
+       !abilityText(heading.nextSibling,/^:\s*peut lancer deux attaques sur$/i)||
+       !abilityHeading(label)||!combatDetail(label)||displayHidden(heading))return;
+    const parts=[heading,heading.nextSibling];
+    let actor=heading.nextSibling.nextSibling;
+    while(parts.length<40&&is(actor,'strong[class]')&&actor.attributes.length===1&&!actor.children.length&&
+          (scopeRaces.has(actor.className)||['bestiaire-nom','invocation'].includes(actor.className))&&
+          /^[\p{L}][\p{L}\p{M}\d ’'{}-]{0,100}$/u.test(actor.textContent.trim())){
+      const punctuation=actor.nextSibling;
+      parts.push(actor,punctuation);
+      if(abilityText(punctuation,/^\.$/)&&(!punctuation.nextSibling||line(punctuation.nextSibling)))return parts;
+      if(!abilityText(punctuation,/^,$/))return;
+      actor=punctuation.nextSibling;
+    }
   }
