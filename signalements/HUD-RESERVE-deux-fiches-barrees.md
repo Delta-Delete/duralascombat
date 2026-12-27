@@ -48,3 +48,9 @@ Aucun identifiant ou contenu réservé versé au dépôt ; aucune intervention m
 ### Cause réelle isolée à 11 h 16 CET
 
 La seconde fiche, invocation à zéro, a le label **`Dégât:` au singulier**, suivi directement de `strong.dégâts` contenant un entier et une annotation `nombre☼` entre parenthèses. Le modèle précédent utilisait `Dégâts:` au pluriel. `invocationEnd()` dans `src/legacy/listes.js` exige `trim(label.textContent)===kind` avec `kind==='dégâts'`. Huit rejeux fictifs strictement réversibles sur 5.35 : contrôle pluriel 14 cartes/30 effets/3 K.O. sans alerte ; remplacer seulement `Dégâts:` par `Dégât:` donne exactement **12/23/1 et alerte**, avec ou sans deux-points séparé. La classe entomothrope sur la première ne modifie pas le résultat ; les libellés `Vitesses:` ou `Bonus:` restent rejetés. Proposition : accepter uniquement le singulier attesté pour le champ de dégâts dont la classe forte reste bien `dégâts`, sans transformer les chiffres, les notes, les effets ou leurs états. Ne pas assouplir les protections déjà en place. Aucun identifiant réservé publié.
+
+## Correctif 5.36
+
+[Révision](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745f1319bb4b9b277e7fb80273620de) · [Tests](https://github.com/Delta-Delete/duralascombat/blob/8ff394965745f1319bb4b9b277e7fb80273620de/tests/archives/arene-listes.test.mjs)
+
+La deuxième fiche barrée publie le libellé Dégât au singulier suivi de la valeur portant la classe habituelle au pluriel. Le lecteur admet cette graphie uniquement à cet endroit. Sur le modèle avec signature, le résultat passe de 12 à 14 fiches, de 23 à 30 effets et d’un à trois K.O. Les 43 valeurs, les deux spoilers et l’annotation restent visibles.

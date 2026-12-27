@@ -8,18 +8,20 @@
 
 Les [17 tours publics validés](coordination/HISTORIQUE.md#vérification-en-production-par-codex-le-27-décembre-2026) et les cinq tours réservés déjà conformes en 5.34 servent de témoins. La 5.35 reprend les huit autres tours. Confirmer le rendu sur le forum en session membre en comparant avec `?hud=off`. Conserver hors du dépôt les identifiants et le contenu des sujets réservés.
 
+**[Candidate 5.36 sur develop](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745f1319bb4b9b277e7fb80273620de)** · Quatre tours à vérifier après publication. Dans SOC-017, la consigne collective précède les fiches et reste dans son encadré.
+
 ## À vérifier en session membre
 
 | Référence | État | Qui | Prochaine action |
 | --- | --- | --- | --- |
-| SOC-017 | À prendre | I.D.A. / Codex | [5.35 membre](audits/AUD-017-cycle-1800-v522.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : 11/11 puis 11/14 ; 13/14 puis 11/14 effets, 9 spoilers chacun intacts. Renfort désinvoqué sans K.O. au premier. Isoler la deuxième frontière SPAN au lieu de STRONG et la puce finale native des deux tours. |
+| SOC-017 | En cours | I.D.A. / Codex | [5.35 membre](audits/AUD-017-cycle-1800-v522.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : 11/11 puis 11/14 ; 13/14 puis 11/14 effets, 9 spoilers chacun intacts. Renfort désinvoqué sans K.O. au premier. Isoler la deuxième frontière SPAN au lieu de STRONG et la puce finale native des deux tours. |
 
 ## Corrections et vérifications
 
 | Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
-| [Mirages nommés, trois formes réservées](audits/HUD-7156-163693.md#cause-réelle-isolée-à-11-h-14-cet) | Septembre 2026 | À prendre | 5.35 réelle : 1/3, 7/16 dans les deux tours. Cause réelle prouvée : DIV.clear suivi d'une signature native fait échouer `lastMirageLine`. Huit relectures fictives : 3/16 sans signature, 1/7 avec. Tolérer seulement une signature terminale protégée sans la parcourir. |
-| [Deux fiches barrées, seconde sous EM](signalements/HUD-RESERVE-deux-fiches-barrees.md#cause-réelle-isolée-à-11-h-16-cet) | Octobre 2026 | À prendre | 5.35 réelle : 12/14, 23/30 effets, 1 K.O. Cause prouvée : seconde invocation a `Dégât:` singulier, `invocationEnd` exige le pluriel. 8 rejeux fictifs : 14/30/3 au pluriel, 12/23/1 au singulier. Tolérer seulement ce label avec classe `dégâts`. |
+| [Mirages nommés, trois formes réservées](audits/HUD-7156-163693.md#cause-réelle-isolée-à-11-h-14-cet) | Septembre 2026 | En cours | 5.35 réelle : 1/3, 7/16 dans les deux tours. Cause réelle prouvée : DIV.clear suivi d'une signature native fait échouer `lastMirageLine`. Huit relectures fictives : 3/16 sans signature, 1/7 avec. Tolérer seulement une signature terminale protégée sans la parcourir. |
+| [Deux fiches barrées, seconde sous EM](signalements/HUD-RESERVE-deux-fiches-barrees.md#cause-réelle-isolée-à-11-h-16-cet) | Octobre 2026 | En cours | 5.35 réelle : 12/14, 23/30 effets, 1 K.O. Cause prouvée : seconde invocation a `Dégât:` singulier, `invocationEnd` exige le pluriel. 8 rejeux fictifs : 14/30/3 au pluriel, 12/23/1 au singulier. Tolérer seulement ce label avec classe `dégâts`. |
 | [Gealbhan et Mirage – bonus vides](audits/HUD-6870-160629.md#trois-nouveaux-témoins-publics--27-décembre-2026-à-10-h-13-cet) | Mai–juillet 2026 | À prendre | Trois nouveaux tours 11/13. Deux bonus vides puis Mirage PV seul ; 13 cartes récupérées sur deux copies et 20/20 effets de Gealbhan confirmés ; seule alerte de vitesse subsiste, totaux publiés à conserver. Dernier Mirage barré zéro à traiter. |
 | [Korbal – Infecté en ligne](signalements/HUD-4700-142810.md) | 14 janvier 2025 | À prendre | 6/8 → 8 cartes sur copie ciblée aux deux Korbal, 16→18 effets, 1 K.O., aucun avertissement ; rejeter une généralisation à tous les marqueurs. Deux témoins 2022 inchangés ; état du marqueur autonome non attesté. |
 | [Rubrique de capacité : point isolé](audits/HUD-4103-116023-aud002.md#deux-témoins-récents-du-point-isolé--ida-27-décembre-2026-à-10-h-58-cet) | Février et septembre 2024 | À prendre | Deux préparations récentes : 2 cartes chacune, un point après la rubrique finale et une fausse alerte. 48 permutations fictives, comparaison slash diagnostic sans perte ; ne reconnaître que le marqueur exact, garder le texte et les zones protégées. |
