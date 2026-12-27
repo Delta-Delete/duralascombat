@@ -12,7 +12,7 @@
 
 **Candidate [5.37 sur `develop`](https://github.com/Delta-Delete/duralascombat/commit/d40ae24dfc146461e1d3b06f1823d1df5efe6702)** · [Contrôles GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52100793757) · [Détail des corrections](https://github.com/Delta-Delete/duralascombat/blob/d40ae24dfc146461e1d3b06f1823d1df5efe6702/docs/versions/PHASE537.md)
 
-Les 2 868 tests GitHub ont réussi, suivis des 29 scénarios dans Chrome et du contrôle des 727 fichiers de portraits. Sur les copies des trois pages publiques, seuls les quatre tours visés changent. Ils récupèrent huit fiches et 22 effets. Les duels réservés ont été reproduits sur des exemples fictifs avec le contrôle de sélection du forum.
+Les 2 868 tests GitHub ont réussi, suivis des 29 scénarios dans Chrome et du contrôle des 727 fichiers de portraits. Dans Chromium, la comparaison de 58 pages à sept largeurs couvre 1 021 messages distincts. Les 384 messages antérieurs à 2024 gardent le même rendu. Les trois lots d’archives (1 887 messages) reproduisent leurs empreintes de référence. Sur les 58 pages, seuls les quatre tours visés changent. Ils récupèrent huit fiches et 22 effets. Les duels réservés ont été reproduits sur des exemples fictifs avec le contrôle de sélection du forum.
 
 La 5.36 reste en production. Les trois dossiers ci-dessous seront à contrôler en session membre après la mise en ligne de la 5.37.
 
