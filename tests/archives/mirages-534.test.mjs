@@ -227,3 +227,29 @@ test('Mirages · ne pas reprendre les nouvelles formes avant le premier janvier 
     replayArchive(6207,147823,datedArchive(html,'Lun 1 Jan 2024 - 0:00'),null,{expected:3});
   }
 });
+
+const abyss = hp => title + actor('hybride','Dame Ara') + abilities + '<ul>' +
+  avatar.replace(' :</em>','</em> :') + '</ul><br>' + head('bestiaire-nom','Mirage',hp) +
+  '<br><br>' + actor('humain','Urua') + abilities + '/';
+
+test('Abysses · le Mirage devant Urua garde son K.O écrit et les PV des deux premiers tours', () => {
+  for (const [id,hp] of [[145951,'1000'],[152555,'1000'],[155698,'K.O']]) {
+    replayArchive(5912,id,abyss(hp),(post,[owner,copy,next]) => {
+      checkCopy(copy,hp,hp==='K.O',null);
+      assert.equal(owner.querySelectorAll('li').length,1);
+      assert.equal(next.dataset.personnage,'urua');
+      assert.equal(post.querySelector('.fdc-warning-title'),null);
+    },{expected:3});
+  }
+});
+
+test('Abysses · le K.O littéral exige la bonne adresse, l’Avatar et le triplet suivant', () => {
+  const html = abyss('K.O');
+  replayArchive(5911,155698,html,noCopy);
+  replayArchive(5912,155697,html,noCopy);
+  replayArchive(6207,147823,east.replace('>1000<','>K.O<'),noCopy);
+  for (const source of [abyss('0'),abyss('KO?'),abyss('500'),html.replace('Urua','Hôte'),
+    html.replace('Dame Ara','Autre'),html.replace('Crée','Observe'),html.replace('>Mirage<',' hidden>Mirage<'),
+    html.replace('>K.O<',' hidden>K.O<'),html.replace('<br><br><strong class="humain">','<br>Récit<br><strong class="humain">'),
+    datedArchive(html,'Dim 31 Déc 2023 - 23:59')]) replayArchive(5912,155698,source,noCopy);
+});

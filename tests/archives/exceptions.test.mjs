@@ -144,7 +144,21 @@ const version534 = [
 const version537 = [
   { topic:6952, posts:[161223,161804,163569], rule:'mirageDesert', reason:'Double humain de Gealbhan avant le groupe de Zombies' }
 ];
-const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532, ...version534, ...version537];
+const version538 = [
+  { topic:5731, posts:[138863,139032,139076,139181,139299,140066,140100,140658,143483,143486], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5732, posts:[138864,139185,139767,141049,142002,142006,143344], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5733, posts:[138973,139105,139215,139854,140253,141440,143225], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5735, posts:[139758], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5736, posts:[138999,139521,141533,143195,143313], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5750, posts:[139425,139487], rule:'manoir', reason:'Ennemis et récompenses du Manoir' },
+  { topic:5912, posts:[145951,152555,155698], rule:'mirageAra', reason:'Mirage de Dame Ara suivi d’Urua' },
+  { topic:6142, posts:[161803], rule:'rucheMimics', reason:'Insigne de la Reine et Mimics imbriqués' },
+  { topic:6295, posts:[149760,149844], rule:'taverne', reason:'Cauchemar en Taverne, listes imbriquées et vol' },
+  { topic:6303, posts:[149841,149853,149887,149918], rule:'taverne', reason:'Cauchemar en Taverne, listes imbriquées et vol' },
+  { topic:6726, posts:[156439,156442,156445,156448], rule:'requinBarre', reason:'Nom et triplet barrés avant le Renfort' },
+  { topic:6960, posts:[166930,167591,168434], rule:'antreLiche', reason:'Rôles, retraits et balise de la Fée' }
+];
+const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532, ...version534, ...version537, ...version538];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -156,7 +170,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30, 5.32, 5.34 et 5.37', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30, 5.32, 5.34, 5.37 et 5.38', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -182,7 +196,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   assert.equal(version532.flatMap(g => g.posts).length, 3);
   assert.equal(version534.flatMap(g => g.posts).length, 3);
   assert.equal(version537.flatMap(g => g.posts).length, 3);
-  assert.equal(extra.length, 304);
+  assert.equal(version538.flatMap(g => g.posts).length, 49);
+  assert.equal(extra.length, 353);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -216,10 +231,10 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
   return rules;
 }
 
-test('Ciblage • les 130 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 135 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 130);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 426);
+  assert.equal(keys.size, 135);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 475);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

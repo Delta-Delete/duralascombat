@@ -18,6 +18,8 @@ La [5.34](PHASE534.md) réutilise la règle de l’Avatar sur trois messages pr�
 
 La [5.37](PHASE537.md) ajoute les trois tours de Gealbhan face aux Zombies. Le registre passe à 403 couples sujet/message, 426 associations et 130 règles. La mention Infecté des Korbal et le point avant le bloc de code sont reconnus par leur structure.
 
+La [5.38](PHASE538.md) ajoute 49 messages sur douze sujets et cinq règles. Le registre atteint 452 couples sujet/message, 475 associations et 135 règles. Les triplets complets en fin de puce sont reconnus par leur structure.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

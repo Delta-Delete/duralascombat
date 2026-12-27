@@ -1,8 +1,50 @@
+  // La traque sépare le nom et les trois statistiques en deux rayures.
+  // Le Renfort reste actif. Seul le récit du deuxième tour prouve la mort.
+  function sharkArchive(hp,root,bar){
+    const name=bar.previousSibling,box=name?.firstChild,mark=box?.firstChild;
+    const frame=bar.parentElement,title=frame.querySelector('.titre');
+    if(!is(frame,'div')||!exactTurn(root,'requinBarre',true)||!newFormatAllowed(hp)||publishedBefore2024(root)||
+       frame.parentElement!==root||!is(title,'div.titre')||title.parentElement!==frame||
+       frame.querySelectorAll('.titre').length!==1||!visibleMarker(title,root)||title.children.length||
+       !/^Homme-requin contre Constantïn T[2-5]$/.test(title.textContent.trim())||
+       !is(name,'strong.bestiaire')||name.attributes.length!==1||name.childNodes.length!==1||
+       !is(box,'span')||box.attributes.length||box.childNodes.length!==1||
+       !is(mark,'strike')||mark.attributes.length||mark.children.length||key(mark.textContent)!=='homme-requin'||
+       !range(title,name).length||!visibleMarker(name,root)||bar.attributes.length||
+       !visibleMarker(bar,root)||bar.childNodes.length!==10)return;
+    const [colon,pv,br,speed,sep,v,br2,damage,sep2,d]=bar.childNodes;
+    const caption=(n,text)=>is(n,'span.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&key(n.textContent)===text;
+    const number=(n,kind)=>is(n,'strong')&&n.className===kind&&n.attributes.length===1&&
+      !n.children.length&&/^[1-9]\d{0,7}$/.test(n.textContent.trim());
+    const gap=bar.nextSibling,label=gap?.nextSibling,end=label?.nextSibling,space=end?.nextSibling;
+    const list=space?.nextSibling,li=list?.firstChild;
+    if(pv!==hp||![colon,sep,sep2,end].every(n=>abilityText(n,/^:$/))||
+       ![br,br2,gap,space].every(n=>line(n)&&!n.attributes.length)||
+       !number(hp,'vitalité')||!caption(speed,'vitesse')||!number(v,'vitesse')||
+       !caption(damage,'dégâts')||!number(d,'dégâts')||!caption(label,'capacités spéciales')||
+       !visibleMarker(label,root)||!is(list,'ul')||list.attributes.length||list.childNodes.length!==1||
+       !is(li,'li')||li.className!=='capacité_spéciale imblocable'||li.attributes.length!==1||
+       !visibleForHUD(li,true)||concealed(list,root,true)||rawOpening.test(list.textContent)||
+       !is(li.firstChild,'em')||!/^Renfort\s*:\s*\S/.test(li.textContent.trim())||
+       Array.from(li.querySelectorAll('*')).some(n=>!is(n,'em')||n.attributes.length))return;
+    const nodes=range(name,list);
+    if(!nodes.length||unsafe(nodes))return;
+    const witness=root.ownerDocument.querySelector('#p156439.post .postbody');
+    const start=witness?.querySelector('.titre'),proof=start&&step(start,'previousSibling');
+    const out=!!(start&&start.parentElement.parentElement===witness&&visibleMarker(start,witness)&&
+      start.textContent.trim()==='Homme-requin contre Constantïn T2'&&!publishedBefore2024(witness)&&
+      abilityText(proof,/^Constantïn tue l['’]homme requin\.$/i));
+    const field=(kind,val,label)=>({kind,val,label,after:[],crossed:root.ownerDocument.createElement('s')});
+    return {name,out,health:field('vitalité',hp),fields:[field('vitesse',v,speed),field('dégâts',d,damage)],
+      nodes,parents:[bar],label,list};
+  }
+
   // Forumactif peut enfermer une fiche à zéro dans un bloc coloré ou
   // « combat-vaincu », ou rouvrir la rayure au titre puis dans la liste.
   // Exiger les trois valeurs et des limites nettes avant de déplacer le bloc.
   function crossedArchive(hp,root){
     const block=hp.parentElement,value=hp.textContent.trim();
+    if(is(block,'strike')&&block.firstElementChild===hp&&archiveHas(root,'requinBarre'))return sharkArchive(hp,root,block);
     if(!block||!zeroEffect.test(value)||hp.children.length||stat(hp)!=='vitalité'||hp.closest('li,ul,ol'))return;
     // Un zéro annoté n'élargit pas les anciens formats sans liste sœur.
     const adjacent=is(block,strike)&&is(block.nextElementSibling,'ul')?block.nextElementSibling:null;

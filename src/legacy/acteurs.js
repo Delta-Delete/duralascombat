@@ -128,6 +128,22 @@
     }
   }
 
+  // La valeur à paliers appartient au porteur. Une barre collective
+  // peut englober cette fiche et la suivante, encore dans la même puce.
+  function tieredGroupTail(root,item,row,validRows){
+    const bar=item.parentElement,shell=bar.parentElement;
+    if(!is(bar,'strike')||bar.attributes.length||!is(shell,'span')||shell.attributes.length||
+       shell.childNodes.length!==1||shell.parentElement!==root.firstElementChild||
+       !is(item,liSelector)||!description(item.firstChild?.nextSibling)||!simpleTitle(item.firstChild)||
+       !is(step(item),liSelector)||!simpleTitle(step(item).firstChild)||item.querySelector(untouched+',ul,ol,li')||
+       !readableChildren(item)||rawOpening.test(bar.textContent)||publishedBefore2024(root))return false;
+    const damage=step(item,'previousSibling');
+    if(!is(damage,'strong.dégâts')||damage.children.length||!line(item.previousSibling)||
+       !Array.from(validRows).some(([hp,actor])=>hp.parentElement===bar&&actor.last===damage&&integer(hp.textContent)>0)||
+       !/^\d+%\s*\(\d+\)(?:\s*\/\s*x\d+\s*\(\d+%,\s*\d+\)){2,}$/i.test(damage.textContent.trim()))return false;
+    return row.name.parentElement===item&&line(row.name.previousSibling)&&line(row.name.previousSibling.previousSibling)&&
+      line(row.last.nextSibling)&&!step(row.last)&&integer(step(row.name).textContent)>0;
+  }
   // Une liste mal fermée peut se terminer au milieu du camp suivant.
   // Les triplets candidats sont vérifiés dans le message d'origine. Le
   // lecteur normal reste seul responsable de la construction des cartes.
@@ -221,6 +237,7 @@
          !is(step(cut,'previousSibling'),liSelector))continue;
       rememberChildren(root,list.parentNode,list);list.after(...range(cut,list.lastChild));
     }
+    const tieredBars=new Set();
     for(const item of Array.from(root.querySelectorAll(liSelector+',li.capacité_spéciale_'))){
       if(!item.querySelector(vital)||!visible(item)||item.closest('ul,ol')||item.parentElement.closest('li')||
          !is(item.parentElement,'div,span,strike,s,del')||unsafe([item]))continue;
@@ -246,7 +263,8 @@
       const companion=is(validRows.get(heads[0]).name,'.invocation,.compagnon,.familier,.bestiaire-nom,.bestiaire-champ')||
         validRows.has(step(next))||is(start,'strong[class=""]')&&is(step(item,'previousSibling'),liSelector)&&
           range(lead,start).filter(line).length>=2;
-      if(!divider&&!intro&&!continuation&&!companion&&!(heads.length>=2&&heading(last))&&!rule(step(start))&&!box.querySelector('.combat-séparation'))continue;
+      const tiered=bar(item.parentElement)&&heads.length===1&&tieredGroupTail(root,item,validRows.get(heads[0]),validRows);
+      if(!tiered&&!divider&&!intro&&!continuation&&!companion&&!(heads.length>=2&&heading(last))&&!rule(step(start))&&!box.querySelector('.combat-séparation'))continue;
       if(divider)start=divider;
       else if(intro)start=before;
       const prefix=range(box.firstChild,start).slice(0,-1);
@@ -262,15 +280,16 @@
       if(!empty&&heading(last)&&step(last)&&!is(step(last),'ul,ol')&&!rule(step(last))&&!centered(step(last)))continue;
       if(is(lead,'em')&&trim(lead.textContent)==='utilise les partitions magiques.'&&
          (!is(before,'dl.codebox.spoiler')||!continuation||!Array.from(root.querySelectorAll('.combat-séparation')).some(rule)))continue;
+      if(tiered)tieredBars.add(item.parentElement);
       rememberChildren(root,item.parentNode,box);
       item.after(...tail);
     }
-    repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule});
+    repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule,tieredBars});
   }
 
   // Si le juge a rayé un camp entier, on garde la barre sur chaque
   // groupe et chaque en-tête. Les marqueurs de vitesse restent publiés.
-  function repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule}){
+  function repairActorBars(root,validRows,{shell,bar,crossed,visible,gap,heading,rule,tieredBars}){
     const names=new Set(Array.from(validRows.values(),r=>r.name));
     for(const first of root.querySelectorAll('span > :is(s,strike,del):first-child')){
       const frame=first.parentElement;
@@ -324,7 +343,7 @@
       const nested=n=>crossed(n)&&names.has(n.firstChild.firstChild);
       const start=n=>names.has(n)||nested(n);
       const rows=raw.filter(start);
-      if(rows.length<2||rows.length>40||!inner.querySelector('.spoiler,.combat-séparation')&&!is(raw[0],'em'))continue;
+      if(rows.length<2||rows.length>40||!tieredBars.has(inner)&&!inner.querySelector('.spoiler,.combat-séparation')&&!is(raw[0],'em'))continue;
       const groups=[];
       for(const node of raw){
         if(!groups.length||start(node)||rule(node))groups.push([]);

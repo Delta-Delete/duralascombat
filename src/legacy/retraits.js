@@ -107,10 +107,55 @@
     return true;
   }
 
+  // La Ruche contient deux formes différentes dans un même tour. Garder
+  // les nœuds du juge, y compris le O littéral de la Reine et l’insigne.
+  function repairHive(root){
+    const title=root.querySelector('div.titre'),frame=title?.parentElement;
+    if(!frame||frame.parentElement!==root||root.querySelectorAll('.titre').length!==1||
+       !visibleMarker(title,root)||title.children.length||key(title.textContent)!=='les explorateurs contre la ruche t.3')return;
+    const field=(n,tag,kind,text)=>is(n,tag)&&n.className===kind&&n.attributes.length===1&&
+      !n.children.length&&n.textContent.trim()===text;
+    const head=(name,colon,hp,label,value)=>field(name,'strong','bestiaire-nom',label)&&
+      abilityText(colon,/^:$/)&&field(hp,'strong','vitalité',value);
+    const shell=n=>is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&
+      is(n.firstChild,'strike')&&!n.firstChild.attributes.length;
+    const br=n=>line(n)&&!n.attributes.length;
+    const tail=([a,s,b,v,c,d,e,w,f,l,g,...extra])=>!extra.length&&[a,c,f].every(br)&&
+      field(s,'span','bestiaire-champ','Vitesse')&&abilityText(b,/^:$/)&&field(v,'strong','vitesse','200')&&
+      field(d,'span','bestiaire-champ','Dégâts')&&abilityText(e,/^:$/)&&field(w,'strong','dégâts','200')&&
+      field(l,'span','bestiaire-champ','Capacités spéciales')&&abilityText(g,/^:\s*\/$/);
+    for(const box of frame.querySelectorAll(':scope > span,:scope > em > span')){
+      const parent=box.parentElement;
+      if(parent!==frame&&parent.attributes.length||!shell(box)||!visibleMarker(box,root)||unsafe([box])||
+         !range(title,parent===frame?box:parent).length)continue;
+      const bar=box.firstChild,parts=Array.from(bar.childNodes);
+      const [icon,name,colon,hp]=parts;
+      if(parts.length===4&&is(icon,'i.icon')&&icon.className==='icon boss'&&icon.attributes.length===2&&
+         icon.title==='{BOSS}'&&!icon.childNodes.length&&!concealed(icon,root,true)&&
+         head(name,colon,hp,'Brötleksia, Reine de la Ruche','O')&&br(box.nextSibling)&&
+         field(box.nextSibling.nextSibling,'span','bestiaire-champ','Vitesse')){
+        // À côté du couple nom/PV, le lecteur habituel sait lire l’insigne.
+        rememberChildren(root,parent,bar);
+        box.before(icon);
+        continue;
+      }
+      const inner=parts[16];
+      if(parts.length!==28||!head(parts[0],parts[1],parts[2],'1. Mimic','0')||!tail(parts.slice(3,14))||
+         !br(parts[14])||!br(parts[15])||!shell(inner)||inner.firstChild.childNodes.length!==3||
+         !head(...inner.firstChild.childNodes,'2. Mimic','0')||!tail(parts.slice(17)))continue;
+      // Répartir la barre commune entre les deux fiches à zéro, en
+      // réutilisant la barre intérieure pour tout le second triplet.
+      rememberChildren(root,parent,bar,inner.firstChild);
+      inner.firstChild.append(...parts.slice(17));
+      box.after(parts[14],parts[15],inner);
+    }
+  }
+
   // Un juge peut barrer le couple nom/PV, la fiche entière ou seulement
   // l'aura. Aucun retrait ne doit être déduit d'un nombre positif isolé.
   function repairStrikeForms(root){
     if(!root.querySelector('strike,s,del')||!archiveContext(root)||!archiveProof(root)||!newFormatAllowed(root))return;
+    if(archiveHas(root,'rucheMimics')&&!publishedBefore2024(root))repairHive(root);
     for(const bar of root.querySelectorAll(strike)){
       const shell=bar.parentElement;
       if(bar.attributes.length||!is(shell,'span')||shell.attributes.length||shell.closest('li,ol,ul,s,strike,del')||

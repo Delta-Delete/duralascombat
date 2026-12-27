@@ -131,6 +131,7 @@
     const rule=owner==='dame ara'?'mirageAra':owner==='ehawee'?'mirageEhawee':null;
     const lune=owner==='lune'&&archiveContext(root,true)&&hasMirage(card);
     if(!lune&&(!rule||!exactTurn(root,rule,true))||!newFormatAllowed(card,true))return false;
+    const abyss=owner==='dame ara'&&idSujet(root.ownerDocument.location?.pathname)==='5912';
     let n=step(card);
     if(lune&&is(n,'i,em')&&!n.attributes.length){
       const first=Array.from(n.childNodes).find(v=>!line(v)&&!blank(v));
@@ -145,9 +146,10 @@
     }
     const crossed=is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&is(n.firstChild,strike)&&!n.firstChild.attributes.length;
     const bar=crossed?n.firstChild:null,name=crossed?bar.firstChild:n,colon=name?.nextSibling,hp=colon?.nextSibling;
+    const writtenKO=abyss&&is(hp,'strong.vitalité')&&hp.textContent.trim()==='K.O';
     if(!is(name,'strong.bestiaire-nom,strong.invocation')||name.attributes.length!==1||name.children.length||
        !/^(?:Mirage(?: d['’]Ehawee)?|Image rémanente)$/i.test(name.textContent.trim())||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||
-       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||integer(hp.textContent)===null||
+       !is(hp,vital)||hp.attributes.length!==1||hp.children.length||integer(hp.textContent)===null&&!writtenKO||
        crossed&&(bar.childNodes.length!==3||hp.textContent.trim()!=='0'))return false;
     // Les deux libellés historiques peuvent citer Ehawee, y compris dans
     // la ligne de description. L'adresse seule ne désigne pas le propriétaire.
@@ -160,22 +162,24 @@
       last=next.nextSibling.nextSibling;rows=[{parts:range(next,last).map(v=>v.cloneNode(true)),unknown:true}];next=step(last);
     }
     if(next&&!boundary(next)&&!is(next,'[data-fdc]')&&!(is(next,'div[align="center"]')&&/^[-–—]{3,}$/.test(next.textContent.trim())&&!next.children.length))return false;
-    // Dans la bataille de l’Est, le titre Avatar doit appartenir à
-    // Dame Ara et la borne doit introduire le Naga déjà lu.
-    if(owner==='dame ara'&&nagaTopics.has(idSujet(root.ownerDocument.location?.pathname))){
-      const rival=step(next);
+    // L’Avatar appartient à Dame Ara. Dans les abysses, Urua suit
+    // directement le double. À l’Est, une séparation précède le Naga.
+    if(owner==='dame ara'&&(abyss||nagaTopics.has(idSujet(root.ownerDocument.location?.pathname)))){
+      const rival=abyss?next:step(next);
       if(publishedBefore2024(root)||crossed||!is(name,'strong.bestiaire-nom')||name.classList.length!==1||
          key(name.textContent)!=='mirage'||!visibleMarker(name,root)||!visibleMarker(hp,root)||
-         hp.className!=='vitalité'||hp.textContent.trim()!=='1000'||
-         !is(next,'div.combat-séparation')||!mirageDivider(next,root)||!originals.has(rival)||
-         rival.dataset.personnage!=='naga primitif'||!Array.from(card.querySelectorAll(':scope > ul > li')).some(li=>
+         hp.className!=='vitalité'||hp.textContent.trim()!=='1000'&&!writtenKO||
+         abyss&&(!is(hp,'strong.vitalité')||!is(next,'[data-fdc]')||!next.querySelector('.fdc-stats .vitesse')||
+           !next.querySelector('.fdc-stats .dégâts'))||
+         !abyss&&(!is(next,'div.combat-séparation')||!mirageDivider(next,root))||!originals.has(rival)||
+         rival.dataset.personnage!==(abyss?'urua':'naga primitif')||!Array.from(card.querySelectorAll(':scope > ul > li')).some(li=>
            !displayHidden(li)&&readableChildren(li)&&is(li.firstElementChild,'em')&&
            trim(li.firstElementChild.textContent)==='avatar de la guerrière de magnésie'&&
            /:\s*Crée une image rémanente du personnage qui possède 50% de la vitalité \(maximum 1000\) de son porteur\./i.test(li.textContent)))return false;
     }
     const nodes=crossed?[n]:range(name,last);if(!nodes.length||unsafe(nodes))return false;
     const label=name.ownerDocument.createElement('span');label.className='bestiaire-champ';label.textContent='Capacités spéciales';
-    build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed||hp.textContent.trim()==='0',health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:crossed?[n,bar]:[],nodes,none:!rows,label,rows});
+    build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed||hp.textContent.trim()==='0'||writtenKO,health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:crossed?[n,bar]:[],nodes,none:!rows,label,rows});
     return true;
   }
   function readProtections(card,vulture){

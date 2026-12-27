@@ -46,6 +46,7 @@
     return true;
   }
   // @include legacy/koross.js
+  // @include legacy/antre-liche.js
   // Le bloc de l’Avatar juxtapose titre, perte et bonus sans parenthèses.
   // Les trois variations sont des notes du juge. Aucune somme à appliquer.
   function prepareAvatar(root){
@@ -87,6 +88,7 @@
   function repairHistoricRoles(root){
     prepareAvatar(root);
     prepareArmy(root);
+    if(exactTurn(root,'antreLiche'))return prepareCrypt(root);
     if(exactTurn(root,'contratKelpis'))return prepareContract(root);
     if(exactTurn(root,'captureManta'))return splitCaptureOpponent(root);
     const temple=exactTurn(root,'specialisationsKashay');

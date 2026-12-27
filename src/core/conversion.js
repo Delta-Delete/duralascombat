@@ -6,7 +6,7 @@
     try{
       // Une citation non fermée dans class peut avaler le nom d’une capacité
       // et les récompenses. Ne jamais transformer le contenu de l’attribut en HTML.
-      if(Array.from(root.querySelectorAll('li[class]')).some(li=>active(li.parentElement)&&
+      if(Array.from(root.querySelectorAll('li[class]')).some(li=>active(li.parentElement)&&!cryptLoot.has(li)&&
          /(?:<|&lt;)(?:em|strong|span|br|div)\b/i.test(li.getAttribute('class'))))return reject(root);
       if(!repairDuels(root)||repairLists(root)===false||repairGroups(root,fiche?[]:dividers)===false)return reject(root);
       repairQuests(root);

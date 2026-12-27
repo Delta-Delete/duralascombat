@@ -1,7 +1,97 @@
+  // Certains messages omettent l’intitulé des pouvoirs et ferment la
+  // dernière puce après les statistiques du combattant suivant. Seule
+  // une seconde puce, extérieure à la première, confirme la reprise.
+  function repairFighterTails(root){
+    const heads=root.querySelectorAll('li.capacité_spéciale > strong.vitalité');
+    if(!heads.length||publishedBefore2024(root)||!archiveContext(root)||!newFormatAllowed(root))return;
+    const frame=root.firstElementChild;
+    if(!is(frame,'div')||frame.attributes.length||rawOpening.test(frame.textContent))return;
+    const gap=n=>line(n)&&!n.attributes.length;
+    const plain=n=>is(n,liSelector)&&n.attributes.length===1&&simpleTitle(n.firstChild)&&
+      !concealed(n,root,true)&&!unsafe([n])&&!n.querySelector(untouched+',ul,ol,li')&&readableChildren(n);
+    const team=n=>is(n,'em')&&!n.attributes.length&&n.childNodes.length===2&&
+      abilityText(n.firstChild,/^vitesse de l['’]équipe\s*:$/i)&&is(n.lastChild,'strong.vitesse')&&
+      !n.lastChild.children.length&&integer(n.lastChild.textContent)!==null&&!concealed(n,root,true)&&readableChildren(n);
+    // Garder les coupures avec le triplet et la description avec sa puce.
+    function split(hp,begin){
+      const item=hp.parentElement,next=step(item);
+      if(!plain(item)||!plain(next)||!gap(begin?.previousSibling)||!gap(begin.previousSibling.previousSibling)||
+         !gap(item.lastChild)||item.querySelectorAll(vital).length!==1||!range(begin,item.lastChild).length)return;
+      while(gap(begin.previousSibling))begin=begin.previousSibling;
+      const prefix=range(item.firstChild,begin).slice(0,-1);
+      if(!prefix.some(n=>n.nodeType===3&&n.data.trim())||actorExample(prefix))return;
+      return {item,next,hp,nodes:range(begin,item.lastChild)};
+    }
+    function apply(owner,plans,icon){
+      // Chaque tableau garde l’ordre initial, y compris la place de l’icône.
+      const undo=()=>{for(const p of plans)p.item.append(...p.nodes)};
+      let valid=false;
+      try{
+        for(const p of plans)p.item.after(...p.nodes);
+        if(icon)icon.previousSibling.before(icon);
+        // Une seule coupure non confirmée annule l’ensemble des déplacements.
+        let prior=parse(owner,root);
+        for(const {item,next,hp} of plans){
+          const actor=parse(hp,root);
+          if(!prior||prior.partial||prior.last!==item||!prior.loose?.includes(item)||
+             !actor||actor.partial||actor.loose?.[0]!==next||actor.fields.length!==2||
+             !actor.fields.every(f=>integer(f.val.textContent)!==null))return;
+          prior=actor;
+        }
+        saveRepair(root,undo);
+        valid=true;
+      }finally{if(!valid)undo()}
+    }
+    const proof=archiveProof(root);
+    for(const hp of heads){
+      const item=hp.parentElement;
+      if(item.parentElement!==frame||!description(item.firstChild?.nextSibling))continue;
+      let first=item;
+      while(plain(step(first,'previousSibling')))first=step(first,'previousSibling');
+      const damage=step(first,'previousSibling');
+      if(!gap(first.previousSibling)||!is(damage,'strong.dégâts'))continue;
+      const row=legacyTriplet(hp);
+      if(!row||step(row.last)||integer(hp.textContent)===null||hp.children.length||row.name.children.length||
+         !is(row.last,'strong.dégâts')||!gap(row.last.nextSibling))continue;
+      const plan=split(hp,row.name);
+      if(!plan)continue;
+      const owner=Array.from(frame.children).find(n=>is(n,vital)&&legacyTriplet(n)?.last===damage);
+      if(!owner)continue;
+      // Sur la traque, le titre n’est pas numéroté. Il faut alors les
+      // deux vitesses d’équipe de part et d’autre du séparateur.
+      if(!proof){
+        const bands=Array.from(frame.children).filter(team),divider=step(bands[1],'previousSibling');
+        if(bands.length!==2||!is(divider,'div.bestiaire-séparation')||divider.attributes.length!==1||
+           divider.childNodes.length||!visibleMarker(divider,root)||!range(bands[0],divider).length||
+           !legacyTriplet(step(step(bands[0])))||step(bands[1])!==owner.previousElementSibling)continue;
+      }
+      apply(owner,[plan]);
+    }
+    // Une même italique peut contenir le porteur, son compagnon et
+    // l’adversaire. La seconde puce englobe aussi la vitesse adverse.
+    if(!proof||heads.length!==2)return;
+    const [ally,foe]=heads,a=ally.parentElement,b=foe.parentElement,box=a.parentElement;
+    if(!is(box,'em')||box.attributes.length||box.parentElement!==frame||b.parentElement!==box||
+       !plain(a)||!plain(b)||key(a.firstChild.textContent)!=='machiavel'||key(b.firstChild.textContent)!=='deus irae')return;
+    const owner=box.querySelector(':scope > strong.vitalité'),row=legacyTriplet(ally),label=step(row?.last);
+    if(!owner||!legacyTriplet(owner)||!row||!abilityHeading(label)||step(label)||integer(ally.textContent)===null||
+       !is(row.name,'strong.vampire')||!/^faust, majordome infernal$/i.test(row.name.textContent.trim())||
+       !/compagnon\s*:\s*invoque\b/i.test(a.textContent))return;
+    const divider=b.querySelector(':scope > div.combat-séparation'),band=step(divider),name=step(band),icon=name?.nextSibling;
+    if(!divider||concealed(divider,root,true)||divider.attributes.length!==1||divider.children.length||!versus(divider.textContent)||!team(band)||
+       !is(name,'strong.bestiaire-nom')||key(name.textContent)!=='spinosaure'||!is(icon,'i.icon.blessure')||
+       icon.attributes.length!==2||icon.classList.length!==2||icon.childNodes.length||!is(foe,'strong.vitalité')||
+       integer(foe.textContent)===null||foe.children.length||concealed(icon,root,true)||
+       icon.title!=='Blessure en cas de défaite'||!abilityText(icon.nextSibling,/^:$/)||icon.nextSibling.nextSibling!==foe)return;
+    const first=split(ally,row.name),second=split(foe,divider);
+    if(first&&second)apply(owner,[first,second],icon);
+  }
+
   // Un li non fermé peut se terminer au milieu du camp adverse. Ne le
   // couper qu'entre deux fiches vérifiables, à une opposition explicite.
   // Les statistiques, le séparateur et les puces gardent leurs nœuds.
   function repairOpponentTails(root){
+    repairFighterTails(root);
     if(!root.querySelector('li > div.combat-séparation')||!archiveContext(root)||!archiveProof(root))return;
     const iconless=n=>n.attributes.length===1&&!n.children.length&&!displayHidden(n);
     const allowed=n=>n.nodeType===3||line(n)&&!n.attributes.length||

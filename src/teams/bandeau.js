@@ -7,6 +7,8 @@
     if(!t||t.length>90)return false;
     if(explicit||official.test(trim(t)))return true;
     if(!combat)return false;
+    if(/^(?:vitesse totale des lunatiques|vitesse totale des dé-non-pouillés méchants mobs)$/.test(trim(t))&&
+       archiveHas(combat,'manoir')&&!publishedBefore2024(combat))return true;
     if(named.test(t)||sideSpeed.test(trim(t))||/^vitesse tt de l'équipe$/i.test(trim(t))||
        /^[Vv]itesse de la team [A-ZÀ-ÖØ-ÞŒ][\p{L}\d’' .-]{1,60}$/u.test(t))return true;
     // « Vitesse des enquêteurs du dimanche » reste une ligne de camp

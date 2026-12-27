@@ -9,7 +9,7 @@
     // Dans le donjon, un descriptif de récompense peut avoir son propre
     // triplet. Ne lire que les acteurs délimités avant la conversion.
     for(const hp of expedition?.actors||Array.from(root.querySelectorAll(vital))){
-      const card=parse(hp,root,block,fiche,round)||(!fiche&&crossedArchive(hp,root));
+      const card=manorCards.get(hp)||parse(hp,root,block,fiche,round)||(!fiche&&crossedArchive(hp,root));
       if(card&&vulture?.counter===hp)card.health=captureGauge(hp,'vies','Vies :',true);
       if(card)build(card);
     }
