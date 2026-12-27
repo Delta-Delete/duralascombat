@@ -27,3 +27,8 @@ Les trois tours fictifs gardent chacun treize cartes, 29 effets, deux bandeaux e
 ## Contre-audit I.D.A. 5.34 — 27 décembre 2026 à 10 h 48 CET
 
 **Reste ouvert après publication.** Trois tours réels, 5.34 membre : 13 cartes, 29 effets, deux bandeaux et trois spoilers chacun. K.O. 0/1/1 conformes ; 41/41/42 valeurs sources, neuf spoilers intacts. L'alerte parasite de lecture partielle demeure sur chacun : les modèles de test sont positifs mais ne couvrent pas encore exactement la frontière du dernier DIV dans le contexte réel. Aucun retrait d'alerte sans maintien des bandeaux. Aucun identifiant ni texte réservé publié.
+
+
+### Cause structurelle de l'écart réel — 27 décembre 2026 à 10 h 52 CET
+
+Les trois séparations finales réelles précèdent un FONT **face** (police), sans attribut color. Le premier récit comprend en plus des descendants formatés, les deux autres sont du texte seul. Le lecteur `narrativeRule` exige `font[color]`, ce qui invalide les trois. Douze variantes fictives sur les trois tours de test : `font[color]` (avec ou sans mise en forme interne visible) → aucun avertissement ; remplacer uniquement color par face, avec ou sans texte imbriqué → 13 cartes, 29 effets, deux bandeaux, mais l'alerte partielle réapparaît exactement comme en membre. Toutes les restaurations passent. **Proposition :** accepter FONT avec un seul attribut face et contenu narratif visible, en conservant toutes les autres preuves déjà établies (deux camps, fin HR, interdiction de stats/puces et zone masquée, texte en dehors des cartes). Ne pas élargir le filtre à un FONT arbitraire. Aucun identifiant ni texte privé publié.
