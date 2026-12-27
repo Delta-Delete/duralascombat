@@ -36,7 +36,6 @@ Sur 54 pages publiques aux sept largeurs de 320 à 1 920 px, 10 des 959 messages
 | [Deux fiches barrées, seconde sous EM](signalements/HUD-RESERVE-deux-fiches-barrees.md) | Octobre 2026 | À prendre | Un tour réservé 12/14 ; retirer seulement l'EM structurel sur copie récupère deux K.O. et neuf effets. Ne pas toucher aux cartes personnalisées. |
 | [Séparation finale avant récit](signalements/HUD-RESERVE-separation-finale.md) | Septembre 2026 | À prendre | Trois tours réservés complets (13/29, 2 bandeaux, 3 spoilers) mais alerte parasite causée par DIV vide terminal. Ne pas neutraliser simplement le drapeau partiel : repli perd les bandeaux. |
 | [Capture de l’ours, triplets centrés](signalements/HUD-6588-154146.md) | 25 septembre 2025 | À prendre | Quatre tours publics natifs. Trois modifications structurelles en copie donnent 8 cartes/32 effets, vitesse descriptive et vies intactes. Reconnaître le zéro final KAPUT sans changer son texte. |
-
 | [Gealbhan et Mirage – bonus vides](audits/HUD-6870-160629.md#trois-nouveaux-témoins-publics--27-décembre-2026-à-10-h-13-cet) | Mai–juillet 2026 | À prendre | Trois nouveaux tours 11/13. Deux bonus vides puis Mirage PV seul ; 13 cartes récupérées sur deux copies, dernier barré zéro encore à traiter. |
 | [Korbal – Infecté en ligne](signalements/HUD-4700-142810.md) | 14 janvier 2025 | À prendre | 6/8 → 8 cartes sur copie ciblée aux deux Korbal, 16→18 effets, 1 K.O., aucun avertissement ; rejeter une généralisation à tous les marqueurs. |
 
