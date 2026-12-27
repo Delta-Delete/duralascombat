@@ -61,6 +61,30 @@ for (const n of [5, 8]) {
   });
 }
 
+const before = '<!-- ouverture -->';
+const after = '<!-- fermeture -->';
+const framed = before + sep.replace('</div>', '</div>' + after);
+test('Arène · ignorer les commentaires autour du séparateur sans perdre la coupure de ligne', () => {
+  for (const n of [5, 8]) {
+    const turn = battle(n);
+    for (const [i, divider] of [before + sep, framed.slice(before.length), framed].entries()) {
+      const html = turn.replace(sep + intro, divider + intro);
+      replayArchive(77, 20 + i + n, datedArchive(html, date), (post, cards) => {
+        const [owner, ally, foe] = cards.slice(-4);
+        assert.equal(owner.querySelectorAll('li > .spoiler').length, 1);
+        assert.equal(ally.dataset.personnage, 'renfort');
+        assert.equal(ally.querySelector('.vitalité').textContent, 'Dé-invoqué');
+        assert.equal(ally.dataset.ko, undefined);
+        assert.equal(foe.dataset.personnage, 'créature a');
+        assert.equal(foe.querySelector('li').dataset.fdcState, 'shield');
+        assert.equal(post.querySelectorAll('[data-ko]').length, n === 5 ? 1 : 2);
+        assert.ok(post.innerHTML.includes(speed) && post.textContent.includes(intro));
+        assert.equal(post.querySelector('.fdc-warning-title'), null);
+      }, {expected: n + 6});
+    }
+  }
+});
+
 test('Arène · un spoiler seul ou une séparation douteuse ne libèrent aucune fiche', () => {
   const turn = battle(5);
   for (const [i, html] of [
@@ -73,6 +97,9 @@ test('Arène · un spoiler seul ou une séparation douteuse ne libèrent aucune 
     turn.replace('Dé-invoqué', '0'),
     turn.replace('K.O', 'K.O si la cible tombe'),
     turn.replace('K.O', '30'),
+    turn.replace('<br><br>' + sep + intro, framed + intro),
+    turn.replace(sep + intro, 'Récit.' + framed + intro),
+    turn.replace(sep + intro, framed.replace('Contre', 'Fin') + intro),
     turn.replace(sep + intro, sep.replace('Contre', 'Fin') + intro),
     turn.replace(sep + intro, sep.replace('<div ', '<div hidden ') + intro),
     turn.replace(speed, speed.replace('50', 'auto')),
@@ -126,6 +153,90 @@ test('Arène · protéger les récits en italique, les barres partielles et les 
     '[quote]' + pair + '[/quote]',
   ].entries()) replayArchive(77, 201 + i, html, (post, cards) => {
     assert.ok(!cards.some(c => c.dataset.personnage === 'dard'), 'variante ' + i);
+    assert.ok(post.innerHTML.includes(story));
+  });
+});
+
+const small = '<span style="font-size: 13px; line-height: normal">';
+const described = item + '<em><strong>Voile</strong></em> : ' + small + 'Brume.</span></li>';
+const grouped = '<em><br><li class="capacité_spéciale imblocable"> <em>Flocon : Neige.</em></li><br>' +
+  item + ' <em>Gel : Froid.</em></li></em>';
+const firstList = '<ul>' + described + '<br>' + described + '<br>' +
+  item + '<em><strong>Vent : Souffle.</strong></em></li>' + grouped + '</ul>';
+const lastList = '<ul>' + described.replace('spéciale', 'spéciale imblocable')
+  .replace('Brume.', 'Pluie <font color="blue">fine</font> et froide.') + '<br>' +
+  '<li class="capacité_spéciale imblocable"><em><strong>Vague</strong></em> : aide ' +
+  val('humain', 'Pointe') + ' à flotter.</li></ul>';
+const compact = head('Dard', 0, 'invocation') + '<br>' +
+  '<span class="bestiaire-champ">Vitesse:</span>' + val('vitesse', ' 41(11☼)') + '<br>' +
+  '<span class="bestiaire-champ">Dégâts:</span>' + val('dégâts', ' 32(12☼)') + '<br>';
+const barred = strike(head('Pointe', 0) + stats() + powers + firstList +
+  '<em><br><br>' + compact + powers + lastList + '</em>');
+const fighter = i => (i ? head('Joueur ' + i, 80) : strike(head('Joueur 0', 'K.O'))) + stats() +
+  (i === 2 ? powers + '<ul><em>' + effect.repeat(2) + '</em></ul>' : list(i === 11 ? 1 : 2)) +
+  (i < 2 ? '<br>' + spoiler : '') + '<br><br>';
+const full = title + speed + '<br><br>' + Array.from({length: 10}, (_, i) => fighter(i)).join('') +
+  sep + fighter(10) + '<em>' + fighter(11) + barred + story + '</em>';
+
+test('Arène · rétablir les deux fiches barrées parmi les quatorze, avec les puces en italique et les légendes compactes', () => {
+  replayArchive(77, 45, datedArchive(full, date), (post, cards) => {
+    const [a, b] = cards.slice(-2);
+    assert.deepEqual([a.dataset.personnage, b.dataset.personnage], ['pointe', 'dard']);
+    assert.deepEqual([a.dataset.ko, b.dataset.ko], ['1', '1']);
+    assert.deepEqual([a.querySelectorAll('li').length, b.querySelectorAll('li').length], [5, 2]);
+    assert.equal(post.querySelectorAll('[data-ko]').length, 3);
+    assert.equal(post.querySelectorAll('[data-fdc] li').length, 30);
+    assert.equal(post.querySelectorAll('[data-fdc-state]').length, 30);
+    assert.equal(post.querySelectorAll('.vitalité,.vitesse,.dégâts').length, 43);
+    assert.deepEqual([...post.querySelectorAll('.spoiler')].map(n => n.outerHTML), [spoiler, spoiler]);
+    assert.ok(a.textContent.includes('Neige.') && b.textContent.includes('fine'));
+    assert.equal(b.querySelector('.vitesse').textContent.trim(), '41(11☼)');
+    assert.equal(b.querySelector('.dégâts').textContent.trim(), '32(12☼)');
+    assert.ok(post.innerHTML.includes(speed) && post.innerHTML.includes(story));
+    assert.ok(cards.every(c => !c.textContent.includes('Récit fictif.')));
+    assert.equal(post.querySelector('.fdc-warning-title'), null);
+  }, {expected: 14});
+});
+
+test('Arène · vérifier séparément les puces en italique, les descriptions formatées et les légendes compactes', () => {
+  for (const [i, html] of [
+    pair.replace(effect.repeat(2), grouped),
+    pair.replace(effect, described),
+    pair.replace(second, compact + list(3)),
+    pair.replace(second, compact.replaceAll(':</span>', '</span>') + list(3)),
+  ].entries()) replayArchive(77, 51 + i, datedArchive(html, date), (post, cards) => {
+    assert.deepEqual(cards.map(c => c.querySelectorAll('li').length), [0, 6, 3]);
+    assert.deepEqual(cards.map(c => c.dataset.ko), [undefined, '1', '1']);
+    assert.equal(post.querySelectorAll('[data-fdc-state]').length, 9);
+    assert.ok(post.innerHTML.includes(story));
+  }, {expected: 3});
+});
+
+test('Arène · refuser les enveloppes ambiguës, les styles hors description et les valeurs non attestées', () => {
+  const turn = title + actor('Bise') + sep + barred + story;
+  for (const [i, html] of [
+    datedArchive(turn, old),
+    turn.replace(grouped, grouped.replace('<em>', '<em class="récit">')),
+    turn.replace(grouped, grouped.replace('<em>', '<em>Un récit.')),
+    turn.replace(grouped, '<em>' + effect + '</em>'),
+    turn.replace(grouped, '<em>' + effect + '<li>Une note.</li></em>'),
+    turn.replace(grouped, '<em>' + effect + '<ul>' + effect + '</ul></em>'),
+    turn.replace(small, small.replace('normal', 'normal; opacity: 0')),
+    turn.replace(small, small.replace('13px', '0')),
+    turn.replace(small, '<span hidden>'),
+    turn.replace('>Pointe<', '>' + small + 'Pointe</span><'),
+    turn.replace(compact, compact.replace('Vitesse:', 'Dégâts:')),
+    turn.replace(compact, compact.replace('"dégâts"', '"vitesse"')),
+    turn.replace(compact, compact.replace('41(11☼)', '41 si le tour se termine')),
+    turn.replace(compact, compact.replace('>0<', '>25<')),
+    turn.replace(compact, compact.replace('"invocation"', '"humain"')),
+    turn.replace(barred, '<em class="récit">' + fighter(11) + barred + '</em>'),
+    turn.replace(barred, '<em>Un récit.<br>' + barred + '</em>'),
+    turn.replace(sep, sep.replace('Contre', 'Fin')),
+    '<blockquote>' + turn + '</blockquote>',
+    '[quote]' + turn + '[/quote]',
+  ].entries()) replayArchive(77, 301 + i, html, (post, cards) => {
+    assert.ok(!cards.some(c => ['pointe', 'dard'].includes(c.dataset.personnage)), 'variante ' + i);
     assert.ok(post.innerHTML.includes(story));
   });
 });

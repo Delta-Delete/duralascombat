@@ -101,8 +101,11 @@
        !newFormatAllowed(rule)||!archiveContext(root,true)||publishedBefore2024(root))return false;
     const frame=rule.parentElement,prior=step(rule,'previousSibling'),story=profileNext(rule);
     const end=story&&profileNext(story);
+    // En arène, le récit peut ne préciser que la police de caractères.
+    const storyFont=is(story,'font[color]')||
+      is(story,'font[face]')&&story.attributes.length===1&&story.getAttribute('face').trim();
     if(frame.parentElement!==root||!is(frame,'div')||!originals.has(prior)||
-       !is(story,'font[color]')||!visibleMarker(story,root)||!story.textContent.trim()||
+       !storyFont||!visibleMarker(story,root)||!story.textContent.trim()||
        !is(end,'hr')||!visibleMarker(end,root))return false;
     for(let n=frame.nextSibling;n;n=n.nextSibling){
       if(neutralBreak(n)||is(n,'.signature_div,.post-signature,.signature')||

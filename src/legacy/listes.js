@@ -26,9 +26,11 @@
       const tail=range(box.nextSibling,item.lastChild);
       if(tail.some(n=>n.nodeType===1&&(!is(n,'br,span,strong,div.combat-séparation,em')||
          n.matches(untouched)||n.querySelector(untouched)||concealed(n,root)||!readableChildren(n))))continue;
-      const divider=item.querySelector('div.combat-séparation');
+      // Le thème encadre parfois le DIV de commentaires. Seul un BR
+      // reste une coupure, le commentaire fait partie des nœuds restaurés.
+      const divider=item.querySelector('div.combat-séparation'),before=divider?.previousSibling;
       if(!divider||divider.parentElement!==item||divider.attributes.length!==1||divider.children.length||
-         !versus(divider.textContent)||!line(divider.previousSibling))continue;
+         !versus(divider.textContent)||!line(before?.nodeType===8?before.previousSibling:before))continue;
       // Le récit reste entre le séparateur et le bandeau écrit.
       let team=step(divider);
       if(abilityText(team,/^[^<>:\n]{1,180}$/)&&line(team.previousSibling)&&line(team.nextSibling))team=step(team);
@@ -61,22 +63,51 @@
     if(!is(em,'em')||em.attributes.length||!line(em.firstChild)||!is(shell,'span')||
        shell.attributes.length||shell.childNodes.length!==1||!is(bar,'strike')||
        !newFormatAllowed(bar)||!archiveContext(root)||publishedBefore2024(root)||
-       rawOpening.test(bar.textContent)||concealed(em,root)||bar.querySelector(untouched+',[hidden],[inert],[aria-hidden],[style]'))return;
-    const frame=shell.parentElement;
+       rawOpening.test(bar.textContent)||concealed(em,root)||bar.querySelector(untouched+',[hidden],[inert],[aria-hidden]'))return;
+    // Le thème applique cette taille aux descriptions dans les puces,
+    // jamais aux libellés, aux valeurs ou aux enveloppes des fiches.
+    for(const span of bar.querySelectorAll('[style]')){
+      if(!is(span,'span')||span.attributes.length!==1||!is(span.parentElement,liSelector)||
+         !/^font-size:\s*13px;\s*line-height:\s*normal;?$/i.test(span.getAttribute('style').trim())||concealed(span,root))return;
+    }
+    // Une italique ouverte sur la liste précédente peut encore entourer
+    // toute la barre. Garder le séparateur et la fiche adverse dans le DIV.
+    const parent=shell.parentElement;
+    const outer=is(parent,'em')&&!parent.attributes.length&&line(shell.previousSibling)&&is(step(shell,'previousSibling'),'ul')?parent:shell;
+    const frame=outer.parentElement;
     if(frame.parentElement!==root||!separators.some(n=>n.parentElement===frame&&versus(n.textContent)&&
-       visibleMarker(n,root)&&range(n,shell).length&&Array.from(frame.querySelectorAll(vital)).some(hp=>
+       visibleMarker(n,root)&&range(n,outer).length&&Array.from(frame.querySelectorAll(vital)).some(hp=>
          hp.parentElement===frame&&legacyTriplet(hp)&&range(hp,n).length)))return;
+    // Sur la seconde invocation, la ponctuation est dans la légende.
+    // Les deux valeurs, y compris les mentions entre parenthèses, restent natives.
+    function invocationEnd(name,hp){
+      if(!is(name,'strong.invocation')||name.children.length||!abilityText(name.nextSibling,/^:$/)||
+         name.nextSibling.nextSibling!==hp)return;
+      let last=hp;
+      for(const kind of ['vitesse','dégâts']){
+        const label=last.nextSibling?.nextSibling,value=label?.nextSibling;
+        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||trim(label.textContent)!==kind||
+           !is(value,'strong')||stat(value)!==kind||value.children.length||!/^\d+(?:\(\d+☼\))?$/.test(value.textContent.trim()))return;
+        last=value;
+      }
+      return last;
+    }
     function complete(first,end){
       let name=first;
       while(neutralBreak(name))name=name.nextSibling;
       const hp=step(name);
       if(!bareName(name)||!is(hp,'strong.vitalité')||hp.children.length||hp.textContent.trim()!=='0')return false;
       const row=legacyTriplet(hp,true);
-      if(!row||row.name!==name)return false;
-      const heading=step(row.last),list=abilityHeading(heading)?step(heading):heading;
-      if(!is(list,'ul')||list.attributes.length||!list.children.length||step(list)!==end||
+      const last=row?.name===name?row.last:!end&&invocationEnd(name,hp);
+      if(!last)return false;
+      const heading=step(last),list=abilityHeading(heading)?step(heading):heading;
+      if(!is(list,'ul')||list.attributes.length||!list.querySelector(liSelector)||step(list)!==end||
          list.querySelector('ul,ol,li li,.vitalité,.bestiaire-champ,.combat-séparation,.bestiaire-séparation'))return false;
-      return Array.from(list.childNodes).every(n=>neutralBreak(n)||is(n,liSelector)&&n.textContent.trim());
+      const item=n=>is(n,liSelector)&&n.textContent.trim();
+      const entry=n=>neutralBreak(n)||item(n);
+      // L'italique sous UL ne contient que plusieurs puces authentiques.
+      return Array.from(list.childNodes).every(n=>entry(n)||is(n,'em')&&!n.attributes.length&&
+        Array.from(n.children).filter(item).length>=2&&Array.from(n.childNodes).every(entry));
     }
     if(complete(bar.firstChild,em)&&complete(em.firstChild,null))return em;
   }

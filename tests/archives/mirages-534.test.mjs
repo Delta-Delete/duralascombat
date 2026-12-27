@@ -84,6 +84,72 @@ test('Mirage nommé · refuser les marques individuelles sans preuve et les faus
   ]) replayArchive(77,13,html,noCopy);
 });
 
+// La première liste contient aussi le trait de séparation, les trois valeurs
+// du second combattant, ses sept capacités et le Mirage à un seul effet.
+const detail = '<dl class="codebox spoiler"><dt class="spoiler_title">Rappel</dt><dd>' +
+  '<div class="spoiler_content hidden" hidden="until-found">Information complémentaire.</div></dd></dl>';
+const ability = (n,state,extra = '') => '<li class="capacité_spéciale ' + state +
+  '"><em>Effet ' + n + '</em> : Rappel.' + extra + '</li>';
+const firstPowers = ['active','active','inactive','active','active','active','active','imblocable']
+  .map((state,i) => ability(i + 1,state,i === 5 ? detail : '')).join(' <br>');
+const note = '<font color="red">(suspendu)</font>';
+const spell = power.replace('spéciale','spéciale active');
+const secondPowers = [ability(1,'active utilisée'),ability(2,'active'),spell,ability(4,'active'),
+  ability(5,'active'),ability(6,'inactive',note),ability(7,'inactive',note)].join('<br>');
+const transition = '<br>___________________________<br><br>';
+const giant = actor('géant','Aube').replace('250','320').replace('80','90').replace('30','40');
+const shared = '<div class="titre">[Auto-Duel] Plaine - Lion / Aube</div><br>' +
+  rival + abilities + '<ul>' + firstPowers + transition + giant + abilities + secondPowers +
+  '<br>' + head('invocation',image,200) + taken + '</ul>';
+
+test('Mirage nommé · refermer la liste adverse avant le porteur et garder les seize états', () => {
+  for (const [mode,state] of [['active','normal'],['inactive','inactive']]) {
+    const html = shared.replace(taken,taken.replace('active',mode));
+    let box, divider;
+    const source = (doc,id) => {
+      const post = datedArchive(html,'Lun 1 Jan 2024 - 0:00')(doc,id);
+      box = post.querySelector('.spoiler');
+      divider = post.querySelector('.imblocable').nextSibling.nextSibling;
+      return post;
+    };
+    replayArchive(77,14,source,(post,[foe,player,copy]) => {
+      const states = card => [...card.querySelectorAll('li')].map(li => li.dataset.fdcState);
+      assert.deepEqual(states(foe),['normal','normal','inactive','normal','normal','normal','normal','shield']);
+      assert.deepEqual(states(player),['used','normal','normal','normal','normal','inactive','inactive']);
+      assert.equal(player.querySelectorAll('li.inactive font').length,2);
+      assert.equal(player.querySelectorAll('li')[2].querySelector('em').textContent,'Mirage');
+      assert.ok(foe.querySelectorAll('li')[5].querySelector('dl') === box);
+      assert.equal(box.outerHTML,detail);
+      assert.ok(foe.nextSibling.nextSibling === divider);
+      assert.equal(divider.textContent,'___________________________');
+      assert.ok(divider.nextSibling.nextSibling.nextSibling === player);
+      assert.deepEqual([...post.querySelectorAll('[data-fdc] .fdc-stats strong')].map(n => n.textContent),
+        ['250','80','30','320','90','40','200']);
+      checkCopy(copy,'200',false,state);
+      assert.equal(post.querySelector('.fdc-warning-title,[data-partial]'),null);
+    },{expected:3});
+  }
+});
+
+test('Mirage nommé · la liste commune exige deux triplets, le trait et un Mirage attribué sans ambiguïté', () => {
+  for (const html of [
+    datedArchive(shared,'Dim 31 Déc 2023 - 23:59'),
+    shared.replace(transition,'<br>Récit.<br>'), shared.replace(transition,'<br>___<br>'),
+    shared.replace(transition,transition + 'Exemple : <br>'), shared.replace(transition,detail + transition),
+    shared.replace(giant,giant.replace('>40<','>40 ?<')), shared.replace(giant,giant.replace('>90<','>?<')),
+    shared.replace(giant,giant.replace('class="géant"','hidden class="géant"')),
+    shared.replace(rival,rival.replace('>80<','>80 ?<')), shared.replace(spell,''),
+    shared.replace(spell,'<blockquote>' + spell + '</blockquote>'),
+    shared.replace(spell,'<li class="capacité_spéciale">' + detail.replace('Information complémentaire.',spell) + '</li>'),
+    shared.replace(image,'Image de Lion'), shared.replace('>200<','>0<'),
+    shared.replace(taken,taken.replace(' active','')), shared.replace('Subit','Imite'),
+    shared.replace(taken,taken + '<br>Récit.'), shared + '<br>Récit.',
+  ]) replayArchive(77,15,html,(post,cards) => {
+    noCopy(post,cards);
+    assert.ok(post.querySelector('ul > strong.invocation'));
+  });
+});
+
 const avatar = '<li class="capacité_spéciale"><em>Avatar de la guerrière de Magnésie :</em> ' +
   'Crée une image rémanente du personnage qui possède 50% de la vitalité (maximum 1000) de son porteur.</li>';
 const east = title + actor('hybride','Dame Ara') + abilities + avatar + '<br><br>' +

@@ -1,28 +1,66 @@
+  // Dans certains duels, la liste adverse englobe le trait de séparation,
+  // le porteur entier et son image. Seul le trait entre les deux séries de
+  // capacités sort de la première liste avec la fiche qui le suit.
+  function freeMirageDuel(root,list,foe,hp,name,item){
+    const title=list.parentElement.querySelector(':scope > div.titre');
+    if(!visibleMarker(title,root)||!isCombatTitle(title.textContent)||!range(title,foe).length||
+       list.lastChild!==item||step(list)||!lastMirageLine(list,root)||!nativeContinuation(item)||
+       !is(item,'li.capacité_spéciale.active,li.capacité_spéciale.inactive')||item.classList.length!==2)return;
+    const owner=legacyTriplet(hp);
+    if(!owner||mirageOwner(name)!==key(owner.name.textContent)||!is(owner.last,'strong.dégâts'))return;
+    const sep=step(owner.name,'previousSibling'),last=step(sep,'previousSibling'),heading=step(owner.last);
+    if(sep?.nodeType!==3||!mirageDivider(sep,root)||!line(sep.previousSibling)||!line(sep.nextSibling)||
+       !is(last,liSelector)||!range(last,owner.name).slice(1,-1).every(n=>n===sep||neutralBreak(n))||
+       !abilityHeading(heading)||!visibleMarker(heading,root)||!abilityText(heading.nextSibling,/^:$/)||
+       !line(heading.nextSibling.nextSibling))return;
+    const prefix=range(list.firstChild,last),effects=range(heading.nextSibling.nextSibling,name).slice(0,-1);
+    // Garder le spoiler interne dans sa puce, sans y chercher de preuve.
+    const native=n=>neutralBreak(n)||nativeContinuation(n);
+    if(!prefix.every(native)||!effects.every(native)||actorExample(effects)||
+       !effects.some(n=>is(n,liSelector)&&mirageAbility(n))||
+       !range(owner.name,heading).every(n=>neutralBreak(n)||abilityText(n,/^:$/)||
+         is(n,'strong,span.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&visibleMarker(n,root)))return;
+    // Le lecteur ordinaire doit retrouver les deux triplets et les limites
+    // exactes de leurs pouvoirs. Le Mirage reste au lecteur des protections.
+    const complete=card=>card&&!card.partial&&card.fields.length===2&&
+      [card.health,...card.fields].every(f=>!f.val.children.length&&integer(f.val.textContent)!==null&&!f.after.length);
+    const tail=range(last.nextSibling,item),undo=()=>list.append(...tail);
+    let valid=false;
+    try{
+      list.after(...tail);
+      const rival=parse(foe,root),carrier=parse(hp,root);
+      valid=complete(rival)&&rival.list===list&&complete(carrier)&&carrier.name===owner.name&&
+        carrier.label===heading&&carrier.last===step(name,'previousSibling');
+      if(valid)saveRepair(root,undo);
+    }finally{if(!valid)undo()}
+  }
   // La liste du porteur peut se terminer après l’image. La simple présence
   // de PV dans une puce ne suffit pas pour découper une liste d’effets.
   function freeNamedMirage(root,name){
     const list=name.parentElement,frame=list.parentElement,caption=step(list,'previousSibling');
     if(list.attributes.length||!is(frame,'div')||frame.attributes.length||frame.parentElement!==root||
        !abilityHeading(caption)||!visibleMarker(caption,root)||!newFormatAllowed(list)||publishedBefore2024(root)||
-       !archiveContext(root)||unsafe([list])||displayHidden(list)||rawOpening.test(list.textContent)||
-       list.querySelector('li li,ul,ol,[style],[hidden],[inert],[aria-hidden],'+untouched))return;
+       !archiveContext(root)||unsafe([list])||displayHidden(list)||rawOpening.test(list.textContent))return;
     const damage=step(caption,'previousSibling');
     if(!is(damage,'strong.dégâts'))return;
     let hp=damage.previousElementSibling;
     while(hp&&!is(hp,vital))hp=hp.previousElementSibling;
-    const owner=legacyTriplet(hp);
-    if(owner?.last!==damage||!visibleMarker(owner.name,root)||name.children.length||name.classList.length!==1||
-       name.attributes.length!==1||!visibleMarker(name,root)||!line(name.previousSibling)||
-       mirageOwner(name)!==key(owner.name.textContent))return;
-    const before=range(list.firstChild,name).slice(0,-1);
-    if(!before.some(n=>is(n,liSelector)&&mirageAbility(n))||actorExample(before)||
-       !before.every(n=>neutralBreak(n)||is(n,liSelector)&&n.attributes.length===1&&n.textContent.trim()&&
-         !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation')))return;
+    const first=legacyTriplet(hp);
+    if(first?.last!==damage||!visibleMarker(first.name,root)||name.children.length||name.classList.length!==1||
+       name.attributes.length!==1||!visibleMarker(name,root)||!line(name.previousSibling))return;
     const colon=name.nextSibling,value=colon?.nextSibling,lineItem=step(value);
     if(!abilityText(colon,/^:$/)||!is(value,'strong.vitalité')||value.children.length||
        value.attributes.length!==1||value.classList.length!==1||!visibleMarker(value,root)||
        !/^[1-9]\d{0,7}$/.test(value.textContent.trim())||!line(value.nextSibling)||
        !strictMirageLine(lineItem)||!range(value,lineItem).slice(1,-1).every(neutralBreak))return;
+    const inner=list.querySelector(':scope > strong.vitalité');
+    if(inner!==value)return freeMirageDuel(root,list,hp,inner,name,lineItem);
+    if(mirageOwner(name)!==key(first.name.textContent)||
+       list.querySelector('li li,ul,ol,[style],[hidden],[inert],[aria-hidden],'+untouched))return;
+    const before=range(list.firstChild,name).slice(0,-1);
+    if(!before.some(n=>is(n,liSelector)&&mirageAbility(n))||actorExample(before)||
+       !before.every(n=>neutralBreak(n)||is(n,liSelector)&&n.attributes.length===1&&n.textContent.trim()&&
+         !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation')))return;
     const after=step(lineItem),sep=after||step(list);
     if(sep){
       const rival=step(sep);

@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.35](PHASE535.md) | Commentaires du thème, fiches barrées, liste commune au duel et police du récit |
 | [5.34](PHASE534.md) | Arène, notes devant le code, Mirages et capture de l’ours |
 | [5.33](PHASE533.md) | Essaim, aura exaltée, effets isolés, séparateurs centrés et butin de la meute |
 | [5.32](PHASE532.md) | Listes de capacités, duels, apprivoisement, K.O. barrés et portraits des cinq Nagas |

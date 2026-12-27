@@ -5995,29 +5995,61 @@
       }finally{if(!valid)undo()}
     }
   }
+  function freeMirageDuel(root,list,foe,hp,name,item){
+    const title=list.parentElement.querySelector(':scope > div.titre');
+    if(!visibleMarker(title,root)||!isCombatTitle(title.textContent)||!range(title,foe).length||
+       list.lastChild!==item||step(list)||!lastMirageLine(list,root)||!nativeContinuation(item)||
+       !is(item,'li.capacité_spéciale.active,li.capacité_spéciale.inactive')||item.classList.length!==2)return;
+    const owner=legacyTriplet(hp);
+    if(!owner||mirageOwner(name)!==key(owner.name.textContent)||!is(owner.last,'strong.dégâts'))return;
+    const sep=step(owner.name,'previousSibling'),last=step(sep,'previousSibling'),heading=step(owner.last);
+    if(sep?.nodeType!==3||!mirageDivider(sep,root)||!line(sep.previousSibling)||!line(sep.nextSibling)||
+       !is(last,liSelector)||!range(last,owner.name).slice(1,-1).every(n=>n===sep||neutralBreak(n))||
+       !abilityHeading(heading)||!visibleMarker(heading,root)||!abilityText(heading.nextSibling,/^:$/)||
+       !line(heading.nextSibling.nextSibling))return;
+    const prefix=range(list.firstChild,last),effects=range(heading.nextSibling.nextSibling,name).slice(0,-1);
+    const native=n=>neutralBreak(n)||nativeContinuation(n);
+    if(!prefix.every(native)||!effects.every(native)||actorExample(effects)||
+       !effects.some(n=>is(n,liSelector)&&mirageAbility(n))||
+       !range(owner.name,heading).every(n=>neutralBreak(n)||abilityText(n,/^:$/)||
+         is(n,'strong,span.bestiaire-champ')&&n.attributes.length===1&&!n.children.length&&visibleMarker(n,root)))return;
+    const complete=card=>card&&!card.partial&&card.fields.length===2&&
+      [card.health,...card.fields].every(f=>!f.val.children.length&&integer(f.val.textContent)!==null&&!f.after.length);
+    const tail=range(last.nextSibling,item),undo=()=>list.append(...tail);
+    let valid=false;
+    try{
+      list.after(...tail);
+      const rival=parse(foe,root),carrier=parse(hp,root);
+      valid=complete(rival)&&rival.list===list&&complete(carrier)&&carrier.name===owner.name&&
+        carrier.label===heading&&carrier.last===step(name,'previousSibling');
+      if(valid)saveRepair(root,undo);
+    }finally{if(!valid)undo()}
+  }
   function freeNamedMirage(root,name){
     const list=name.parentElement,frame=list.parentElement,caption=step(list,'previousSibling');
     if(list.attributes.length||!is(frame,'div')||frame.attributes.length||frame.parentElement!==root||
        !abilityHeading(caption)||!visibleMarker(caption,root)||!newFormatAllowed(list)||publishedBefore2024(root)||
-       !archiveContext(root)||unsafe([list])||displayHidden(list)||rawOpening.test(list.textContent)||
-       list.querySelector('li li,ul,ol,[style],[hidden],[inert],[aria-hidden],'+untouched))return;
+       !archiveContext(root)||unsafe([list])||displayHidden(list)||rawOpening.test(list.textContent))return;
     const damage=step(caption,'previousSibling');
     if(!is(damage,'strong.dégâts'))return;
     let hp=damage.previousElementSibling;
     while(hp&&!is(hp,vital))hp=hp.previousElementSibling;
-    const owner=legacyTriplet(hp);
-    if(owner?.last!==damage||!visibleMarker(owner.name,root)||name.children.length||name.classList.length!==1||
-       name.attributes.length!==1||!visibleMarker(name,root)||!line(name.previousSibling)||
-       mirageOwner(name)!==key(owner.name.textContent))return;
-    const before=range(list.firstChild,name).slice(0,-1);
-    if(!before.some(n=>is(n,liSelector)&&mirageAbility(n))||actorExample(before)||
-       !before.every(n=>neutralBreak(n)||is(n,liSelector)&&n.attributes.length===1&&n.textContent.trim()&&
-         !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation')))return;
+    const first=legacyTriplet(hp);
+    if(first?.last!==damage||!visibleMarker(first.name,root)||name.children.length||name.classList.length!==1||
+       name.attributes.length!==1||!visibleMarker(name,root)||!line(name.previousSibling))return;
     const colon=name.nextSibling,value=colon?.nextSibling,lineItem=step(value);
     if(!abilityText(colon,/^:$/)||!is(value,'strong.vitalité')||value.children.length||
        value.attributes.length!==1||value.classList.length!==1||!visibleMarker(value,root)||
        !/^[1-9]\d{0,7}$/.test(value.textContent.trim())||!line(value.nextSibling)||
        !strictMirageLine(lineItem)||!range(value,lineItem).slice(1,-1).every(neutralBreak))return;
+    const inner=list.querySelector(':scope > strong.vitalité');
+    if(inner!==value)return freeMirageDuel(root,list,hp,inner,name,lineItem);
+    if(mirageOwner(name)!==key(first.name.textContent)||
+       list.querySelector('li li,ul,ol,[style],[hidden],[inert],[aria-hidden],'+untouched))return;
+    const before=range(list.firstChild,name).slice(0,-1);
+    if(!before.some(n=>is(n,liSelector)&&mirageAbility(n))||actorExample(before)||
+       !before.every(n=>neutralBreak(n)||is(n,liSelector)&&n.attributes.length===1&&n.textContent.trim()&&
+         !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation')))return;
     const after=step(lineItem),sep=after||step(list);
     if(sep){
       const rival=step(sep);
@@ -6213,9 +6245,9 @@
       const tail=range(box.nextSibling,item.lastChild);
       if(tail.some(n=>n.nodeType===1&&(!is(n,'br,span,strong,div.combat-séparation,em')||
          n.matches(untouched)||n.querySelector(untouched)||concealed(n,root)||!readableChildren(n))))continue;
-      const divider=item.querySelector('div.combat-séparation');
+      const divider=item.querySelector('div.combat-séparation'),before=divider?.previousSibling;
       if(!divider||divider.parentElement!==item||divider.attributes.length!==1||divider.children.length||
-         !versus(divider.textContent)||!line(divider.previousSibling))continue;
+         !versus(divider.textContent)||!line(before?.nodeType===8?before.previousSibling:before))continue;
       let team=step(divider);
       if(abilityText(team,/^[^<>:\n]{1,180}$/)&&line(team.previousSibling)&&line(team.nextSibling))team=step(team);
       const speed=step(team),next=step(speed),foe=crossedHead(next)||step(next);
@@ -6243,22 +6275,44 @@
     if(!is(em,'em')||em.attributes.length||!line(em.firstChild)||!is(shell,'span')||
        shell.attributes.length||shell.childNodes.length!==1||!is(bar,'strike')||
        !newFormatAllowed(bar)||!archiveContext(root)||publishedBefore2024(root)||
-       rawOpening.test(bar.textContent)||concealed(em,root)||bar.querySelector(untouched+',[hidden],[inert],[aria-hidden],[style]'))return;
-    const frame=shell.parentElement;
+       rawOpening.test(bar.textContent)||concealed(em,root)||bar.querySelector(untouched+',[hidden],[inert],[aria-hidden]'))return;
+    for(const span of bar.querySelectorAll('[style]')){
+      if(!is(span,'span')||span.attributes.length!==1||!is(span.parentElement,liSelector)||
+         !/^font-size:\s*13px;\s*line-height:\s*normal;?$/i.test(span.getAttribute('style').trim())||concealed(span,root))return;
+    }
+    const parent=shell.parentElement;
+    const outer=is(parent,'em')&&!parent.attributes.length&&line(shell.previousSibling)&&is(step(shell,'previousSibling'),'ul')?parent:shell;
+    const frame=outer.parentElement;
     if(frame.parentElement!==root||!separators.some(n=>n.parentElement===frame&&versus(n.textContent)&&
-       visibleMarker(n,root)&&range(n,shell).length&&Array.from(frame.querySelectorAll(vital)).some(hp=>
+       visibleMarker(n,root)&&range(n,outer).length&&Array.from(frame.querySelectorAll(vital)).some(hp=>
          hp.parentElement===frame&&legacyTriplet(hp)&&range(hp,n).length)))return;
+    function invocationEnd(name,hp){
+      if(!is(name,'strong.invocation')||name.children.length||!abilityText(name.nextSibling,/^:$/)||
+         name.nextSibling.nextSibling!==hp)return;
+      let last=hp;
+      for(const kind of ['vitesse','dégâts']){
+        const label=last.nextSibling?.nextSibling,value=label?.nextSibling;
+        if(!line(last.nextSibling)||!is(label,'span.bestiaire-champ')||label.children.length||trim(label.textContent)!==kind||
+           !is(value,'strong')||stat(value)!==kind||value.children.length||!/^\d+(?:\(\d+☼\))?$/.test(value.textContent.trim()))return;
+        last=value;
+      }
+      return last;
+    }
     function complete(first,end){
       let name=first;
       while(neutralBreak(name))name=name.nextSibling;
       const hp=step(name);
       if(!bareName(name)||!is(hp,'strong.vitalité')||hp.children.length||hp.textContent.trim()!=='0')return false;
       const row=legacyTriplet(hp,true);
-      if(!row||row.name!==name)return false;
-      const heading=step(row.last),list=abilityHeading(heading)?step(heading):heading;
-      if(!is(list,'ul')||list.attributes.length||!list.children.length||step(list)!==end||
+      const last=row?.name===name?row.last:!end&&invocationEnd(name,hp);
+      if(!last)return false;
+      const heading=step(last),list=abilityHeading(heading)?step(heading):heading;
+      if(!is(list,'ul')||list.attributes.length||!list.querySelector(liSelector)||step(list)!==end||
          list.querySelector('ul,ol,li li,.vitalité,.bestiaire-champ,.combat-séparation,.bestiaire-séparation'))return false;
-      return Array.from(list.childNodes).every(n=>neutralBreak(n)||is(n,liSelector)&&n.textContent.trim());
+      const item=n=>is(n,liSelector)&&n.textContent.trim();
+      const entry=n=>neutralBreak(n)||item(n);
+      return Array.from(list.childNodes).every(n=>entry(n)||is(n,'em')&&!n.attributes.length&&
+        Array.from(n.children).filter(item).length>=2&&Array.from(n.childNodes).every(entry));
     }
     if(complete(bar.firstChild,em)&&complete(em.firstChild,null))return em;
   }
@@ -11819,8 +11873,10 @@
        !newFormatAllowed(rule)||!archiveContext(root,true)||publishedBefore2024(root))return false;
     const frame=rule.parentElement,prior=step(rule,'previousSibling'),story=profileNext(rule);
     const end=story&&profileNext(story);
+    const storyFont=is(story,'font[color]')||
+      is(story,'font[face]')&&story.attributes.length===1&&story.getAttribute('face').trim();
     if(frame.parentElement!==root||!is(frame,'div')||!originals.has(prior)||
-       !is(story,'font[color]')||!visibleMarker(story,root)||!story.textContent.trim()||
+       !storyFont||!visibleMarker(story,root)||!story.textContent.trim()||
        !is(end,'hr')||!visibleMarker(end,root))return false;
     for(let n=frame.nextSibling;n;n=n.nextSibling){
       if(neutralBreak(n)||is(n,'.signature_div,.post-signature,.signature')||
