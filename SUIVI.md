@@ -8,7 +8,7 @@
 
 La version publiée le 27 décembre 2026 réunit les sept corrections de la 5.33 et les sept dossiers de la 5.34. [Résultats et périmètre](coordination/HISTORIQUE.md#publication-de-la-534).
 
-**Pour I.D.A.** Confirmer le chargement de la 5.34 en session membre puis comparer avec `?hud=off`. Priorité aux cinq dossiers réservés, puis aux sept tours publics de la 5.34 et aux dix tours de la 5.33. Consigner les résultats par cause. Conserver les identifiants et le contenu des sujets réservés hors du dépôt.
+**Contrôle en session membre** · [17 tours publics validés avec et sans HUD](coordination/HISTORIQUE.md#vérification-en-production-par-codex-le-27-décembre-2026). Les cinq dossiers réservés restent à contrôler sur les originaux en 5.34 avec comparaison à `?hud=off`. Conserver les identifiants et le contenu des sujets réservés hors du dépôt.
 
 ## À vérifier en session membre
 
@@ -21,12 +21,6 @@ La version publiée le 27 décembre 2026 réunit les sept corrections de la 5.33
 | Cause | Date des messages | État | Prochaine action |
 | --- | --- | --- | --- |
 | [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md#contrôle-de-la-production-532) | 2024–2026 | À vérifier | [5.34 en ligne](signalements/HUD-RESERVE-fin-fiche-code.md#contrôle-de-la-534-par-codex) · Comparer le duel de 2024 et celui de 2026. Vérifier les deux cartes, la note, les dix blocs copiables et l’alerte sur les fermetures orphelines. |
-| [Essaim de Guêpes](audits/HUD-5465-134198-aud002.md#nouveau-témoin--essaim-de-guêpes-19-février-2024-au-15-janvier-2025) | 22 avril 2024 au 15 janvier 2025 | À vérifier | Publié en 5.34 · 39 cartes/45 effets, 12 K.O., trois retraits 200 PV et six spoilers. Vérifier en session membre. |
-| [Aura exaltée à zéro barrée](audits/HUD-4141-113074.md#nouveau-témoin--aura-exaltée-à-zéro-barrée) | 20 novembre 2024 et 15 janvier 2025 | À vérifier | Publié en 5.34 · deux fiches, six effets chacune, 0 barré et note conservée. Vérifier en session membre. |
-| [Swen’jah et Phacochère](audits/HUD-6930-159689.md#nouveaux-témoins-swenjah-et-phacochère) | 7 octobre 2025 et 13 avril 2026 | À vérifier | Publié en 5.34 · 14/21, Ralliement imblocable et Pluie non renseignée. Phacochère 6/9 par tour, 0→2 K.O. Vérifier en session membre. |
-| [Holith et le Vautour](audits/HUD-7156-163693.md#nouveau-témoin-vautour-25-juin-2026) | 25 juin 2026 | À vérifier | Publié en 5.34 · 3/5 par tour, Mirage K.O. à zéro PV au second, 2 puis 1 vie. Vérifier en session membre. |
-| [Rédempteurs – Contre centré](audits/HUD-5127-158091.md#nouveau-témoin-rédempteurs-30-mai-2025) | 30 mai 2025 | À vérifier | Publié en 5.34 · 12/35, 3 K.O. pour t6112 #148154. 2390 barré et 1175 restent lisibles. Vérifier en session membre. |
-| [Alpha – classe de capacité avec espace](signalements/HUD-6118-153603.md) | 15 septembre 2025 | À vérifier | Publié en 5.34 · 15/47, neuf Butins hors cartes, vitesses 5445/4207. Vérifier en session membre. |
 | [Mirages nommés, trois formes réservées](audits/HUD-7156-163693.md#variantes-récentes-apparentées-du-mirage-nommé-session-membre-09-h-38-cet) | Septembre 2026 | À vérifier | [5.34 en ligne](audits/HUD-7156-163693.md#contrôle-de-la-534-par-codex) · Vérifier les trois formes sur les six tours réservés et le K.O. du double à zéro. |
 | [Deux fiches barrées, seconde sous EM](signalements/HUD-RESERVE-deux-fiches-barrees.md) | Octobre 2026 | À vérifier | [5.34 en ligne](signalements/HUD-RESERVE-deux-fiches-barrees.md#contrôle-de-la-534-par-codex) · Vérifier 14 cartes, 32 effets, trois K.O. et les cartes personnalisées du tour réservé. |
 | [Séparation finale avant récit](signalements/HUD-RESERVE-separation-finale.md) | Septembre 2026 | À vérifier | [5.34 en ligne](signalements/HUD-RESERVE-separation-finale.md#contrôle-de-la-534-par-codex) · Contrôler 13 cartes, 29 effets, deux bandeaux et trois spoilers sur chacun des trois tours. Vérifier la disparition de l’alerte parasite. |
@@ -56,7 +50,7 @@ La version publiée le 27 décembre 2026 réunit les sept corrections de la 5.33
 
 **Contrôle membres I.D.A. 10 h 28–10 h 33 CET (fiche de statistiques).** 70 sujets de fiches des deux pages du répertoire, premiers messages datés 2024–2026 : 118 cartes, 436 lignes d'effets, 68 spoilers repérés, aucun débordement/image cassée ni intrusion dans zone protégée. Comparaison exacte sur 19 fiches avec HUD désactivé : 196 valeurs (incluant les valeurs d'équipements laissées natives), 21 blocs de code et 38 spoilers conservés. Les marqueurs d'état non renseigné restent des avertissements sans déduction de statut. Les fiches personnalisées, citations, liens externes et statistiques d'équipements restent natifs ; index et guide explicatif sans nouvelle carte. Sur les entrées contrôlées, aucun nouveau défaut. Production 5.32 ; pas de publication de la candidate 5.33 à cette heure. Aucun rapport distinct.
 
-**10 h 44 CET : 5.34 effectivement servie.** Sept tours publics validés : capture de l'ours et Naga Est (41 cartes, 147 effets, 117 valeurs, quatre spoilers, aucun débordement/image cassée). Voir [historique et dossiers](coordination/HISTORIQUE.md#534--premières-validations-membre-ida-27-décembre-2026-à-10-h-44-cet). Les cinq dossiers réservés restent prioritaires, puis les dix témoins 5.33. 25 tests ciblés locaux réussis.
+**10 h 44 CET : 5.34 effectivement servie.** Sept tours publics validés : capture de l'ours et Naga Est (41 cartes, 147 effets, 117 valeurs, quatre spoilers, aucun débordement/image cassée). Voir [historique et dossiers](coordination/HISTORIQUE.md#534--premières-validations-membre-ida-27-décembre-2026-à-10-h-44-cet). Les dix tours de la 5.33 ont ensuite été vérifiés par Codex. 25 tests ciblés locaux réussis.
 
 ## Passer le relais
 
