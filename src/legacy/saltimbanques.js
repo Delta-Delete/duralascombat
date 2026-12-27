@@ -1,34 +1,47 @@
   // Seul le double attesté avant la conversion peut garder la classe
   // humain de son porteur tout en étant lu comme une protection.
-  const pitiponkMirrors=new WeakSet();
-  function preparePitiponk(root,frame,extras,owner){
+  const humanMirrors=new WeakSet();
+  function prepareHumanMirror(root,frame,extras,owner,desert){
     if(publishedBefore2024(root)||extras.some(e=>e.className!=='stat-bonus'||step(e.previousElementSibling)!==e))return;
-    const title=frame.firstElementChild;
+    const title=desert?frame.querySelector(':scope > div.titre'):frame.firstElementChild;
+    // Le dernier tour du désert reprend le titre [T2]. Seule la rayure du zéro atteste la défaite.
+    const heading=desert?/^aventuriers contre groupe de zombie \[t[12]\]$/:/^gealbhan contre pitiponk(?: \[t2\])?$/;
     const damage=step(step(extras[1])),label=step(damage),list=step(label);
-    if(!is(title,'div.titre')||!visibleMarker(title,root)||!/^gealbhan contre pitiponk(?: \[t2\])?$/.test(key(title.textContent))||
+    if(!is(title,'div.titre')||!visibleMarker(title,root)||!heading.test(key(title.textContent))||
        !is(owner,'strong.humain')||!visibleMarker(owner,root)||stat(damage)!=='dégâts'||!visibleMarker(damage,root)||
        !abilityHeading(label)||!visibleMarker(label,root)||!is(list,'ul')||list.attributes.length||displayHidden(list)||
        !Array.from(list.children).some(n=>is(n,liSelector)&&mirageAbility(n)&&!concealed(n,root,true)))return;
-    const name=step(list),hp=step(name),sep=step(hp),text=step(sep),foe=step(text);
-    if(!is(name,'strong.humain')||name.className!=='humain'||name.attributes.length!==1||name.children.length||
-       key(name.textContent)!=='mirage de gealbhan'||!visibleMarker(name,root)||
-       !/^\s*:\s*$/.test(name.nextSibling?.data||'')||name.nextSibling.nextSibling!==hp||
-       !is(hp,'strong.vitalité')||hp.children.length||!visibleMarker(hp,root)||!/^[1-9]\d*$/.test(hp.textContent)||
-       !line(hp.nextSibling)||!is(sep,'div.combat-séparation')||!versus(sep.textContent)||!visibleMarker(sep,root)||
-       text?.nodeType!==3||!/^vitesse de pitiponk\s*:\s*\d+$/.test(key(text.data))||
-       !is(foe,'strong.bestiaire-nom')||key(foe.textContent)!=='pitiponk'||!visibleMarker(foe,root)||
-       !legacyTriplet(step(foe)))return;
+    const outer=step(list),mirror=sandMirrorParts(root,outer,true);
+    if(!mirror||!is(mirror.sep,'div.combat-séparation')||mirror.crossed&&!desert)return;
+    const text=step(mirror.sep);
+    if(text?.nodeType!==3)return;
+    let foe;
+    if(desert){
+      // La vitesse est publiée dans un élément séparé. Le premier
+      // Zombie peut déjà être barré, indépendamment de l'état du Mirage.
+      const speed=step(text);
+      if(!/^vitesse de groupe de zombie\s*:$/.test(key(text.data))||!is(speed,'strong.vitesse')||
+         !visibleMarker(speed,root)||!/^\d+$/.test(speed.textContent)||!line(speed.nextSibling))return;
+      foe=step(speed);
+      if(is(foe,'span')&&is(foe.firstChild,'strike'))foe=foe.firstChild.firstChild;
+    }else{
+      if(!/^vitesse de pitiponk\s*:\s*\d+$/.test(key(text.data)))return;
+      foe=step(text);
+    }
+    if(!is(foe,'strong.bestiaire-nom')||key(foe.textContent)!==(desert?'zombie 1':'pitiponk')||
+       !visibleMarker(foe,root)||!legacyTriplet(step(foe),desert))return;
     rememberChildren(root,frame);
     for(const n of extras)n.remove();
-    pitiponkMirrors.add(name);
-    saveRepair(root,()=>pitiponkMirrors.delete(name));
+    humanMirrors.add(outer);
+    saveRepair(root,()=>humanMirrors.delete(outer));
   }
 
   // La fin du quatrième pouvoir de Ma’ui contient parfois le butin et
   // toutes les invocations. Garder la première partie dans la liste.
   function repairTroupe(root){
     const lion=exactTurn(root,'saltimbanquesLion'),pitiponk=exactTurn(root,'pitiponk');
-    if(!lion&&!pitiponk&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
+    const desert=exactTurn(root,'mirageDesert');
+    if(!lion&&!pitiponk&&!desert&&!exactTurn(root,'saltimbanques')||!newFormatAllowed(root))return;
     let frame=root.firstElementChild;
     if(!is(frame,'div')||frame.attributes.length||unsafe([frame])||frame.querySelector('blockquote,code,pre,form'))return;
     const extras=lion?[]:Array.from(frame.children).filter(e=>is(e,'strong.stat-bonus'));
@@ -43,7 +56,7 @@
       const hp=extras[0].previousElementSibling,speed=extras[1].previousElementSibling;
       if(stat(hp)!=='vitalité'||stat(speed)!=='vitesse'||key(hp.previousElementSibling?.textContent||'')!=='gealbhan'||
          !visibleMarker(hp,root)||!visibleMarker(speed,root)||step(step(extras[0]))!==speed)return;
-      if(pitiponk)return preparePitiponk(root,frame,extras,hp.previousElementSibling);
+      if(pitiponk||desert)return prepareHumanMirror(root,frame,extras,hp.previousElementSibling,desert);
     }
     const actors=Array.from(frame.children).filter(e=>is(e,'strong.abyssal'));
     const boss=lion?actors.at(-1):actors[0];
@@ -95,21 +108,30 @@
     return !name;
   }
 
-  function sandMirror(card){
-    const root=card.closest('.postbody');
-    const outer=step(card),bar=outer?.firstChild;
-    const pitiponk=pitiponkMirrors.has(outer);
-    if(!pitiponk&&!exactTurn(root,'saltimbanques',true))return false;
+  function sandMirrorParts(root,outer,human){
+    const bar=outer?.firstChild;
     const crossed=is(outer,'span')&&!outer.attributes.length&&outer.childNodes.length===1&&is(bar,'strike')&&
       !bar.attributes.length&&bar.childNodes.length===3;
     const name=crossed?bar.firstChild:outer,hp=name?.nextSibling?.nextSibling;
-    if(!is(name,pitiponk?'strong.humain':'strong.invocation')||name.children.length||key(name.textContent)!=='mirage de gealbhan'||
+    if(!is(name,human?'strong.humain':'strong.invocation')||name.children.length||key(name.textContent)!=='mirage de gealbhan'||
        !/^\s*:\s*$/.test(name.nextSibling?.data||'')||!is(hp,'strong.vitalité')||hp.children.length||
-       !(crossed?hp.textContent==='K.O':/^\d+$/.test(hp.textContent))||
-       displayHidden(name)||displayHidden(hp)||unsafe([outer]))return false;
-    const sep=step(crossed?outer:hp);
+       displayHidden(name)||displayHidden(hp)||unsafe([outer]))return;
+    const end=crossed?outer:hp,sep=step(end);
+    if(human){
+      if(name.className!=='humain'||name.attributes.length!==1||!visibleMarker(name,root)||
+         hp.className!=='vitalité'||hp.attributes.length!==1||!visibleMarker(hp,root)||!line(end.nextSibling)||
+         !(crossed?hp.textContent==='0':/^[1-9]\d*$/.test(hp.textContent)))return;
+    }else if(!(crossed?hp.textContent==='K.O':/^\d+$/.test(hp.textContent)))return;
     const centered=is(sep,'div[align="center"]')&&sep.childNodes.length===1&&is(sep.firstChild,'div.titre2');
-    if(!(centered||is(sep,'div.combat-séparation'))||!visibleMarker(sep,root)||!versus(sep.textContent))return false;
+    if(!(centered||is(sep,'div.combat-séparation'))||!visibleMarker(sep,root)||!versus(sep.textContent))return;
+    return {name,hp,sep,crossed,bar};
+  }
+  function sandMirror(card){
+    const root=card.closest('.postbody'),outer=step(card),human=humanMirrors.has(outer);
+    if(!human&&!exactTurn(root,'saltimbanques',true))return false;
+    const mirror=sandMirrorParts(root,outer,human);
+    if(!mirror)return false;
+    const {name,hp,crossed,bar}=mirror;
     build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed,health:{kind:'vitalité',val:hp,after:[]},
       fields:[],parents:crossed?[outer,bar]:[],nodes:crossed?[outer]:range(name,hp),none:true});
     return true;

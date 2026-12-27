@@ -87,6 +87,56 @@ for(const [kind,body,topic=7173,id=163862] of [
   });
 });
 
+const desertMirror=hp=>health('humain','Mirage de Gealbhan',hp);
+function desertTurn(hp){
+  const first=hp===747;
+  const zombie=health('bestiaire-nom','Zombie 1',first?30:'K.O');
+  return title.replace('Combat','Aventuriers contre Groupe de Zombie [T'+(first?1:2)+']')+
+    'Vitesse des Aventuriers : <strong class="vitesse">95</strong><br><br>'+actor('Nymeris','vampire')+'<br><br>'+
+    health('humain','Gealbhan',120)+' '+emptyBonus+'<br>'+stats(first?'24 (+25+5%)':24,16,' '+emptyBonus)+'<br>'+cap+
+    '<ul>'+power('Artiste',first?'':' utilisée')+'<br>'+power('Mirage')+(hp?'':'<br>'+power('Réserve'))+'</ul><br><br>'+
+    (hp?desertMirror(hp):struck(desertMirror(0)))+'<br><br>'+versus+
+    '<br><br>Vitesse de Groupe de Zombie : <strong class="vitesse">73</strong><br><br>'+
+    (first?zombie:struck(zombie))+'<br>'+stats(22,31)+'<br><br>'+actor('Zombie 2','bestiaire-nom');
+}
+
+test('Désert • le double à PV seuls conserve sa classe et son propre état, même si le premier Zombie est barré',()=>{
+  for(const [id,hp] of [[161223,747],[161804,207],[163569,0]]){
+    replayArchive(6952,id,datedArchive(desertTurn(hp),'Lun 1 Jan 2024 - 0:00'),(post,[ally,owner,copy,foe])=>{
+      assert.equal(ally.dataset.personnage,'nymeris');
+      assert.equal(owner.dataset.personnage,'gealbhan');
+      assert.equal(count(owner),hp?2:3);
+      assert.equal(owner.querySelector('li').dataset.fdcState,hp===747?'normal':'used');
+      assert.equal(copy.dataset.fdcEffect,'auxiliaire');
+      assert.equal(copy.querySelector('.fdc-head > strong').className,'humain');
+      assert.equal(copy.querySelector('.vitalité').textContent,String(hp));
+      assert.equal(copy.querySelector('.vitesse,.dégâts,.fdc-art img,li'),null);
+      assert.equal(copy.hasAttribute('data-ko'),!hp);
+      assert.equal(foe.hasAttribute('data-ko'),hp!==747);
+      assert.deepEqual([...post.querySelectorAll('[data-fdc-team] .vitesse')].map(n=>n.textContent),['95','73']);
+      assert.deepEqual([...post.querySelectorAll('.fdc-warning-title')].map(n=>n.textContent),['Vitesse d’équipe · Écart à vérifier']);
+    },{expected:5});
+  }
+});
+
+test('Désert • une ambiguïté laisse les bonus et le double dans le message d’origine',()=>{
+  const body=desertTurn(0),bar=struck(desertMirror(0));
+  for(const [html,topic=6952,id=163569] of [
+    [body,6953],[body,6952,163570],[datedArchive(body,'Dim 31 Déc 2023 - 23:59')],
+    [body.replace(emptyBonus,'<strong class="stat-bonus">+25</strong>')],
+    [body.replace('>Mirage<','>Réserve<')],[body.replace('<em>Mirage','<em hidden>Mirage')],
+    [body.replace('Mirage de Gealbhan','Mirage de Nymeris')],
+    [body.replace(bar,desertMirror(0))],[body.replace(bar,struck(desertMirror(1)))],
+    [body.replace(bar,struck(desertMirror('K.O')))],[body.replace(bar,struck(desertMirror('0 (1-1)')))],
+    [body.replace(bar,'<span class="spoiler">'+bar+'</span>')],[body.replace(bar,'<blockquote>'+bar+'</blockquote>')],
+    [body.replace(versus,stats(44,55)+'<br>'+versus)],[body.replace(versus,'')],
+    [body.replace('>Zombie 1<','>Autre<')],[body.replace('>73<',' hidden>73<')]
+  ])replayArchive(topic,id,html,post=>{
+    assert.equal(post.querySelector('[data-fdc-effect]'),null);
+    assert.equal(post.querySelectorAll('strong.stat-bonus').length,2);
+  });
+});
+
 test('Les deux notes de terrain ne retirent ni la furtivité ni le rôle de Diagoras',()=>{
   const quest='<div class="titre">[Quête]Une contrée glaciale</div><br>';
   const ally=health('hybride','Diagoras',90,' {Compagnon}')+'<br>'+stats(55,33);

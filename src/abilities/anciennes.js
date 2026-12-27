@@ -8,11 +8,13 @@
     return is(n,'strong[class],span.bestiaire-nom')&&!stat(n)&&!n.children.length&&
       !!n.textContent.trim()&&!displayHidden(n)&&stat(step(n))==='vitalité';
   }
-  // Sur deux formats sans puces, la fiche suivante doit être complète.
-  // La cible et les lignes du combattant suivant restent hors de l'effet.
+  // Les effets isolés sans puce suivent un triplet complet. Le combattant
+  // suivant ou la séparation des camps délimite la fin de la rubrique.
   function isolatedItalicPowers(root,head,label,fields){
     const first=step(label),name=head.name;
-    if(!is(first,'i')||first.attributes.length||!line(label.previousSibling)||!abilityText(label.nextSibling,/^:$/)||
+    const infected=is(first,'em')&&first.className==='hardcore'&&first.attributes.length===1;
+    if(!infected&&(!is(first,'i')||first.attributes.length))return;
+    if(!line(label.previousSibling)||!abilityText(label.nextSibling,/^:$/)||
        !combatDetail(label)||!visibleMarker(first,root)||publishedBefore2024(root)||label.closest('li,ul,ol')||
        name.parentElement!==label.parentElement||name.children.length||name.attributes.length!==1||
        fields.length!==2||fields[0].kind!=='vitesse'||fields[1].kind!=='dégâts'||
@@ -22,6 +24,20 @@
       const actor=step(after),row=legacyTriplet(step(actor));
       if(row&&row.name===actor&&!actor.children.length&&actor.attributes.length===1&&
          range(actor,row.last).every(n=>n.nodeType!==1||visibleMarker(n,root)))return actor;
+    }
+    // Le marqueur autonome des Korbal n'est pas une puce active. Le
+    // point est un nœud distinct et la rayure porte sur la fiche entière.
+    if(infected){
+      const dot=first.nextSibling,bar=head.crossed,after=bar?bar.parentElement:dot,hp=step(name);
+      if(!is(name,'strong.bestiaire-nom')||name.classList.length!==1||!bar&&integer(hp.textContent)===0||
+         ![hp,fields[0].val,fields[1].val].every(n=>!n.children.length&&integer(n.textContent)!==null)||
+         label.className!=='bestiaire-champ'||trim(label.textContent)!=='capacités spéciales'||
+         label.nextSibling.nextSibling!==first||first.childNodes.length!==1||!abilityText(first.firstChild,/^infecté$/i)||
+         !abilityText(dot,/^[.]$/)||rawProtected?.has(dot)||bar&&bar.lastChild!==dot)return;
+      const next=profileNext(after);
+      const divider=is(next,'div.combat-séparation')&&next.attributes.length===1&&!next.childNodes.length&&visibleMarker(next,root);
+      if(!divider&&!(is(next,'strong.bestiaire-nom')&&nextActor(after)===next))return;
+      return {label,last:dot,rows:[{parts:[first,dot],unknown:true}]};
     }
     // Charge est publiée sans deux-points. La barre éventuelle concerne
     // le combattant, elle ne donne aucun état à sa capacité.

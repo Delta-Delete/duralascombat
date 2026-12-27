@@ -141,6 +141,19 @@
     if(!tail||tail.none&&appendix)return partial;
     return {...tail,last:box,listWrapper:box,appendix};
   }
+  // Le thème place la copie dans un DIV. Les exemples simples utilisent CODE.
+  // Une citation ou un spoiler peut reprendre la même enveloppe DL.
+  function pointBeforeCode(label,point){
+    if(!is(label,'span')||label.className!=='bestiaire-champ'||key(label.textContent)!=='capacités spéciales'||
+       label.closest('li,ul,ol')||point.previousSibling!==label||!abilityText(point,/^:\s*\.$/)||
+       rawProtected?.has(point)||publishedBefore2024(label.closest('.postbody')))return false;
+    const box=profileNext(point);
+    if(!profileCode(box)||box.children.length!==2||box.querySelector('blockquote,q,.quote,.quotecontent,.spoiler,.spoiler_content'))return false;
+    const [title,body]=box.children,copy=body.firstElementChild;
+    return /^code(?:\s*:|$)/i.test(title.textContent.trim())&&!displayHidden(title)&&readableChildren(title)&&
+      body.children.length===1&&is(copy,'code,div.cont_code')&&!displayHidden(copy)&&readableChildren(copy)&&
+      copy.textContent.trim()!=='';
+  }
   function abilities(label,prior,combat=false){
     if(combat&&is(label,'div.sans_br')&&label.attributes.length===1)return wrappedAbilities(label,prior);
     // Des invocations de tournoi enchaînent directement dégâts et capacités.
@@ -209,6 +222,8 @@
        (!first.nextSibling||line(first.nextSibling))&&combatDetail(label)){
       const val=first.data.trim().replace(/^:\s*/,'');
       const next=step(first);
+      // Laisser le libellé et le point à leur place, sans créer de ligne d’effet.
+      if(val==='.'&&pointBeforeCode(label,first))return {last:prior,none:true};
       if((val==='.'||val==='/['||val==='/.')&&(!next||boundary(next)||is(next,'.clear')||bareName(next)&&stat(step(next))==='vitalité'))
         return {last:first,none:true};
       if(/^Utilise le dé Thérianthrope[.]?$/i.test(val)&&is(next,header)&&

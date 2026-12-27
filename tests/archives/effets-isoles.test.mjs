@@ -124,8 +124,61 @@ test('Charge • refuser le récit, le butin et les limites incomplètes ou masq
   });
 });
 
+const infection='<em class="hardcore">Infecté</em>.';
+const beforeTeam='<br><br><div class="combat-séparation"></div><br><br>';
+const plague=actor('Korbal B',85)+powers+infection;
+const defeated='<span><strike>'+actor('Korbal A',0)+powers+infection+'</strike></span><br><br>';
+const item=text=>'<li class="capacité_spéciale">'+text+'</li>';
+const zombies=['A','B','C','D'].map(id=>actor('Zombie '+id,81)+powers+'<br><ul>'+
+  item(infection)+item('Attaque.')+'</ul><br><br>').join('');
+const guards=['Nord','Sud'].map(name=>actor(name,72,'humain')+powers+'<br><ul>'+
+  item('Garde.').repeat(4)+'</ul>').join('<br><br>');
+const wave=title+zombies+defeated+plague+beforeTeam+guards;
+
+test('Infecté • conserver les quatre puces et les deux marqueurs autonomes sans inventer leur état',()=>{
+  for(const [topic,id] of [[4700,142810],[9988,34]]){
+    const source=datedArchive(wave,'Mar 14 Jan 2025 - 10:00');
+    let nodes;
+    replayArchive(topic,id,(doc,id)=>{
+      const post=source(doc,id);
+      nodes=[...post.querySelectorAll('em.hardcore')].map(em=>[em,em.nextSibling]);
+      return post;
+    },(post,cards)=>{
+      assert.equal(cards.flatMap(rows).length,18);
+      assert.deepEqual(cards.filter(c=>c.dataset.ko).map(c=>c.dataset.personnage),['korbal a']);
+      for(const [i,[em,dot]] of nodes.entries()){
+        const [row]=rows(cards[i]);
+        assert.ok(row.firstChild===em&&row.lastChild===dot);
+        assert.equal(row.innerHTML,infection);
+        assert.equal(state(row),i<4?'normal':'unknown');
+      }
+      assert.equal(post.querySelector('[data-partial]'),null);
+      assert.deepEqual([...post.querySelectorAll('.fdc-warning-title')].map(w=>w.textContent),
+        ['Korbal A · État non renseigné','Korbal B · État non renseigné']);
+    },{expected:8});
+  }
+});
+
+test('Infecté • protéger les autres marqueurs, les textes libres et les limites incomplètes',()=>{
+  for(const body of [
+    plague.replace('Infecté','Butin'),plague.replace('hardcore','hardcore active'),
+    plague.replace('<em ','<em hidden '),plague.replace('Infecté','<i>Infecté</i>'),
+    plague.replace(infection,'<em class="hardcore">Infecté.</em>'),plague.slice(0,-1),
+    plague+' Autre effet.',plague+'<br>'+infection,plague+'<br>Récit.',
+    plague.replace('bestiaire-nom','humain'),plague.replace('Dégâts','Soins'),
+    plague.replace('>85<','>0<'),plague.replace('>41<','>41 ou 82<'),
+    plague.replace(powers,'<br>'),plague.replace(powers,powers+'<br>'),
+    plague.replace(label('Vitesse')+value('vitesse',41),''),plague+'<br>'+value('bestiaire-nom','Nom seul'),
+    plague+'<br>'+other.replace('>41<',' hidden>41<'),defeated+'Texte après la rayure.',
+    '<blockquote>'+plague+'</blockquote>','<div class="spoiler">'+plague+'</div>'
+  ])replayArchive(4700,142810,title+body+beforeTeam+guards,post=>{
+    assert.ok(!post.querySelector('[data-fdc] em.hardcore'),body);
+    assert.ok(post.querySelector('em.hardcore'));
+  });
+});
+
 test('Effets isolés • la date limite est celle du message, même sur un sujet ancien',()=>{
-  for(const [body,expected] of [[army,3],[group(84),5],[group(0,true),5]]){
+  for(const [body,expected] of [[army,3],[group(84),5],[group(0,true),5],[wave,8]]){
     replayArchive(222,9123,datedArchive(body,'Dim 31 Déc 2023 - 23:59'),null,{expected:0});
     replayArchive(222,9124,datedArchive(body,'Lun 1 Jan 2024 - 0:00'),null,{expected});
   }

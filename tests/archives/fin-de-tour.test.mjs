@@ -20,6 +20,74 @@ const note='<i>Garde</i> n’utilise pas de dé';
 const duel=title+actor('Aube',powers(6))+vs+actor('Lune',note)+'<br>'+closing+'<br>'+code.repeat(10);
 const stamp='Lun 1 Jan 2024 - 00:01',old='Dim 31 Déc 2023 - 23:59';
 
+const preparation=title+actor('Aube',powers(1))+vs+actor('Lune','.');
+const selectable='<dl class="codebox">\n<dt><span class="genmed"><b>Code:</b></span> '+
+  '<a href="#">Sélectionner</a></dt>\n<dd class="code"><div class="cont_code">'+
+  '&lt;strong&gt;Copie fictive&lt;/strong&gt;<br>Deuxième ligne.</div></dd></dl>';
+for(const [kind,box] of [['simple',code],['avec sélection',selectable]]){
+  test('Duel • garder le point isolé devant un code '+kind+' sans inventer d’effet',()=>{
+    let heading,point,copy,parent,html,control,text,selected;
+    replayArchive(71,531,(doc,id)=>{
+      const post=datedArchive(preparation+box,stamp)(doc,id);
+      heading=[...post.querySelectorAll('.bestiaire-champ')].at(-1);
+      point=heading.nextSibling;
+      copy=post.querySelector('dl');
+      parent=copy.parentNode;
+      html=copy.outerHTML;
+      control=copy.querySelector('a');
+      text=copy.querySelector('dd').textContent;
+      control?.addEventListener('click',e=>{
+        e.preventDefault();
+        selected=e.currentTarget.closest('dl').querySelector('.cont_code').textContent;
+      });
+      return post;
+    },(post,[first,last])=>{
+      assert.equal(first.querySelectorAll('li').length,1);
+      assert.ok(!last.querySelector('li,[data-fdc-state],[data-fdc-legacy-state]'));
+      assert.deepEqual([...post.querySelectorAll('[data-fdc] .vitalité,[data-fdc] .vitesse,[data-fdc] .dégâts')]
+        .map(n=>n.textContent),['80','45','12','80','45','12']);
+      assert.ok(!post.querySelector('[data-partial],.fdc-warning-title'));
+      assert.ok(heading.parentNode===parent&&heading.nextSibling===point&&point.data===' : .');
+      assert.ok(post.contains(copy)&&copy.parentNode===parent&&!copy.closest('[data-fdc]'));
+      assert.equal(copy.outerHTML,html);
+      if(control){
+        assert.ok(copy.querySelector('a')===control);
+        control.click();
+        assert.equal(selected,text);
+      }
+    },{expected:2});
+  });
+}
+
+test('Duel • le point devant une copie exige un code distinct, visible et attesté',()=>{
+  for(const tail of [
+    spoiler,'<blockquote>'+code+'</blockquote>',code.replace('codebox','codebox quote'),
+    code.replace('>Code<','>Citation<'),code.replace('<dt>','<dt hidden>'),selectable.replace('<b>','<b hidden>'),
+    code.replace('<dd class="code">','<dd class="code" hidden>'),code.replace('<code>','<code hidden>'),
+    code.replace('Copie fictive.',' '),code.replace('Copie fictive.','<b hidden>Exemple</b>'),
+    code.replace('<code>Copie fictive.</code>','Texte libre'),
+    selectable.replace('class="cont_code"','class="cont_code" hidden'),
+    '<br hidden>'+code,'Indication.<br>'+code
+  ])replayArchive(71,531,datedArchive(preparation+tail,stamp),(post,[,last])=>{
+    assert.ok(last.dataset.partial&&post.textContent.includes('Lecture partielle'),tail);
+    assert.ok(!post.querySelector('dl [data-fdc],blockquote [data-fdc]'));
+  },{expected:2});
+  for(const value of ['. À vérifier','Aucune (à confirmer)','Effet en attente.'])
+    replayArchive(71,531,datedArchive(preparation.replace(' : .<br>',' : '+value+'<br>')+code,stamp),(post,[,last])=>{
+      assert.ok(last.dataset.partial&&post.textContent.includes(value));
+    },{expected:2});
+  replayArchive(71,531,datedArchive(preparation+selectable,old),null,{expected:0});
+});
+
+test('Duel • garder les limites et marqueurs déjà reconnus sans étendre la règle du point',()=>{
+  for(const sample of [preparation,preparation+'<div class="clear"></div>',
+    preparation.replace(' : .<br>',' : /<br>')+code,preparation.replace(' : .<br>',' : ...<br>')+code])
+    replayArchive(71,531,datedArchive(sample,stamp),(post,[,last])=>{
+      assert.ok(!post.querySelector('.fdc-warning-title,[data-partial]'));
+      assert.ok(!last.querySelector('li')&&!post.textContent.includes(' : .'));
+    },{expected:2});
+});
+
 test('Duel • garder le type en italique dans une note et la fermeture littérale avant le code',()=>{
   let original,boxes;
   replayArchive(71,530,(doc,id)=>{

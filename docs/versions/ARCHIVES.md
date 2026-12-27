@@ -16,6 +16,8 @@ La [5.28](PHASE528.md) reconnaît les rubriques Bonus et Malus successives et v�
 
 La [5.34](PHASE534.md) réutilise la règle de l’Avatar sur trois messages précis du Naga de l’Est. Le registre compte 400 couples sujet/message, 423 associations et 129 règles. Le choix du portrait des Nagas reste indépendant de cette exception.
 
+La [5.37](PHASE537.md) ajoute les trois tours de Gealbhan face aux Zombies. Le registre passe à 403 couples sujet/message, 426 associations et 130 règles. La mention Infecté des Korbal et le point avant le bloc de code sont reconnus par leur structure.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |
