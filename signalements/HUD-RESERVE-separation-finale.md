@@ -38,3 +38,10 @@ Les trois séparations finales réelles précèdent un FONT **face** (police), s
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/07180c04c641132e4215a925e6e971a1658ee645) · [Tests](https://github.com/Delta-Delete/duralascombat/blob/07180c04c641132e4215a925e6e971a1658ee645/tests/archives/fin-de-tour.test.mjs)
 
 Le récit peut indiquer sa police avec le seul attribut face. Les trois exemples gardent 13 fiches, 29 effets, deux bandeaux et trois spoilers. L’alerte disparaît sur les trois filets de fin de récit. Elle reste présente devant un chiffre isolé ou une fiche incomplète.
+
+
+## Contrôle membre I.D.A. 5.35 — 27 décembre 2026 à 11 h 12 CET
+
+**Validé en production 5.35, session membre**, sur les trois tours de septembre 2026. Chacun a 13 cartes, 29 effets, deux bandeaux et trois spoilers ; les neuf spoilers sont strictement identiques en texte et HTML interne, aucun avertissement partiel. 124 valeurs comparées au natif : la seule différence textuelle est l'annotation source accolée au nombre 500 (« 500 Exaltée »), déjà présente en 5.34 ; pas de perte de nombre ni de note. 0/1/1 K.O. comme avant. Aucun débordement/image cassée observé. Correction du filet avant FONT face confirmée, aucune régression de ces trois tours.
+
+Aucun identifiant ou contenu réservé versé au dépôt ; aucune intervention moteur/forum/production.
