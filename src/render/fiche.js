@@ -99,8 +99,8 @@
         role.append('{',card.role||side,'}');
         row.append(role);
       }
-      if(card.ownership){
-        const owner=doc.createElement('span');owner.className='fdc-role';owner.append(card.ownership);row.append(owner);
+      if(card.ownership||card.qualifier){
+        const owner=doc.createElement('span');owner.className='fdc-role';owner.append(card.ownership||card.qualifier);row.append(owner);
       }
       row.append(stats);stats.append(reading(health));
       if(card.partialStrike){

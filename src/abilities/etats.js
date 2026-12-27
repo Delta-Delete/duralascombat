@@ -82,6 +82,27 @@
     return /^\s*\.?\s*$/.test(mark.data)&&tail===item.lastChild&&is(tail,'strong,b')&&
       !tail.attributes.length&&!tail.children.length&&/^\s*\{utilisée?\}\s*$/i.test(tail.textContent);
   }
+  // Dans les duels anciens, [Activé] peut aussi valider un bonus permanent.
+  // Il ne prouve une utilisation que si l’effet à usage unique est identifié
+  // et entièrement barré. Le marqueur final doit rester extérieur à la rayure.
+  function spentActivation(nodes){
+    const end=nodes[nodes.length-1];
+    if(end?.nodeType!==3||!/^\s*\.?\s*\[activée?\]\s*\.?\s*$/iu.test(end.data))return false;
+    let text='';
+    function read(node,barred){
+      if(node.nodeType===3){
+        if(!barred&&node.data.trim())return false;
+        text+=node.data;return true;
+      }
+      if(!is(node,'span,em,i,s,strike,del')||node.attributes.length||!visibleForHUD(node,true))return false;
+      return Array.from(node.childNodes).every(child=>read(child,barred||is(node,strike)));
+    }
+    const start=nodes[0].nodeType===3&&/^\s*spécialisation\s*:\s*$/i.test(nodes[0].data)?1:0;
+    for(let i=start;i<nodes.length-1;i++)if(!read(nodes[i],false))return false;
+    const effect=key(text);
+    return /^faveur de lagmarù\s*:\s*si la (?:vie|vitalité)(?=\s)[^:;[\]{}]{1,250}\b(?:entièrement régénérée|régénérée une fois)\.?$/u.test(effect)||
+      /^maîtrise parfaite\s*:\s*la première attaque réussie gagne \d{1,3}\s*% de dégâts\.?(?:\s*\([^:;[\]{}]{1,420}\))?$/u.test(effect);
+  }
   // Un aperçu reconstruit en texte simple peut avoir perdu la structure
   // des liens. Seul l’outil qui a lu le DOM original peut fixer cet état.
   // Une classe ou un attribut collé dans le message ne peut pas le faire.
@@ -97,7 +118,7 @@
     if(resolvedAbilities.has(item))return resolvedAbilities.get(item);
     // Marqueurs supplémentaires gérés par le thème de Dùralas.
     if(item.matches('.blocage,.exorcisme,.dérobade,.non_applicable,.non_réalisable'))return;
-    if(usedBrace(item))return 'used';
+    if(usedBrace(item)||!item.attributes.length&&spentActivation(item.childNodes))return 'used';
     const flags=ownFlags(item);
     const rall=/^ralliement$/i.test(item.textContent.trim())&&
       newFormatAllowed(item,true)&&

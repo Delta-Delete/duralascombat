@@ -3,18 +3,19 @@
   function parse(hp,root,hunt,fiche=false,round=false){
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
-    const head=heading(hp,root,hunt)||(round&&roundHead(hp,root));
+    const head=heading(hp,root,hunt)||(!fiche&&(dungeonHeading(hp,root)||specializationHeading(hp,root)))||(round&&roundHead(hp,root));
     if(!head||!visibleMarker(head.name,root)||siegeEngine(head.name.textContent))return;
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
-    if(head.out&&health.after.length&&conditionalDefeat(health.after,root)){
+    const conditional=health.after.length&&conditionalDefeat(health.after,root);
+    if(head.out&&conditional){
       head.out=false;
       head.retired=!!head.crossed;
     }
     if(!fiche&&attestedDefeat(hp,head.name,root)){head.out=true;head.retired=false;}
     // Un zéro suivi d’un modificateur reste actif sauf si la fiche entière
     // est barrée ou si le juge a écrit explicitement un état de défaite.
-    if(head.crossed&&zeroEffect.test(effective(hp))){
+    if(head.crossed&&!conditional&&zeroEffect.test(effective(hp))){
       head.out=true;head.retired=false;
     }
     if(head.end===hp&&/^0(?:\s*pv|\s*\(\d{1,8}\s*[-−+]\s*\d{1,8}\))?$/i.test(effective(hp))){
@@ -121,13 +122,20 @@
     // ou un libellé illisible doit conserver sa présentation d'origine.
     if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return;
     const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts'||f.kind==='absorption'&&!fields.some(x=>x.kind==='dégâts')||f.kind==='soin'&&!fields.some(x=>['dégâts','absorption'].includes(x.kind)));
-    if(core.length!==2||core[0].kind!=='vitesse')return;
+    if(core.length!==2)return;
+    if(core[0].kind!=='vitesse'){
+      if(fiche||fields.length!==2||core[0].kind!=='dégâts'||core[1].kind!=='vitesse'||
+         !newFormatAllowed(hp)||!exactTurn(root,'degatsAvantVitesse',true))return;
+      // Inverser les champs complets. Les notes et les modificateurs restent liés à leur valeur.
+      fields.reverse();
+    }
     let note=null;
     if(is(label,'i,em')&&!label.attributes.length&&!label.children.length&&
        /^\s*\([^()]{1,150}\)\s*$/.test(label.textContent)&&is(step(label),header)){
       note=prior=label;label=step(prior);
     }
-    let tail=adjacent?{none:true,last:prior}:abilities(label,prior,!fiche);
+    let tail=adjacent?{none:true,last:prior}:
+      (!fiche&&(sharkGaps.get(label)||skarnEffects(root,hp,prior,label)||oldDuelEffects(root,label)||partyPowers(root,head,label,fields)))||abilities(label,prior,!fiche);
     if(fiche&&(!tail||tail.partial))tail=profileAbilities(root,label,head.parents)||tail;
     if(!tail&&!fiche&&is(label,'li[class="capacité_spéciale_"]')&&label.attributes.length===1&&
        simpleTitle(label.firstChild)&&description(label.firstChild.nextSibling)&&!step(label.firstChild.nextSibling)&&

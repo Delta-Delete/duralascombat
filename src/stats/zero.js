@@ -23,8 +23,8 @@
       const name=card.querySelector('.fdc-head > strong'),hp=card.querySelector('.fdc-stats > .vitalité');
       if(!name||!hp)continue;
       const losses=crossedZeroLosses(name,hp);
-      if(!losses&&hp.querySelector('.fdc-note')?.textContent.trim())continue;
-      if(!losses&&!zeroHealth(effective(hp)))continue;
+      const value=effective(hp);
+      if(!losses&&!postedZero(value)&&(!zeroHealth(value)||hp.querySelector('.fdc-note')?.textContent.trim()))continue;
       const explicit=!!name.querySelector(strike)||card.dataset.retired==='1';
       const action=Array.from(card.querySelectorAll('.fdc-stats > :is(.vitesse,.dégâts,.absorption,.soin,.soins)'));
       const full=action.length>=2;

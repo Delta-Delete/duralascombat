@@ -178,7 +178,11 @@
     }
   }
   function archiveExplicitRows(label,first,title,extended=false){
-    const priorLine=line(label.previousSibling)||extended&&label.previousSibling?.nodeType===3&&/^\s*$/.test(label.previousSibling.data)&&line(label.previousSibling.previousSibling);
+    // Dans les fragments d’archives, une seule indentation peut être
+    // répartie entre plusieurs nœuds de texte (espaces, &nbsp;, etc.).
+    let before=label.previousSibling;
+    if(extended)while(before?.nodeType===3&&!before.data.trim())before=before.previousSibling;
+    const priorLine=line(before);
     if(!/^capacités?(?: spéciales?)?$/.test(title)||!is(label,header)||!newFormatAllowed(label)||!priorLine||!first)return;
     const doc=label.ownerDocument,ul=doc.createElement('ul');
     const textOf=ns=>ns.map(n=>n.textContent).join('').trim();
@@ -189,15 +193,25 @@
       !unsafe([n])&&Array.from(n.attributes).every(a=>a.name==='class')&&Array.from(n.querySelectorAll('*')).every(v=>inline(v)||line(v)&&!v.attributes.length||
         is(v,'strong[class],span[class]')&&v.attributes.length===1&&!!stat(v)&&/^\s*\([\d.,% PV+-]{1,50}\)\s*$/i.test(v.textContent)&&!v.children.length);
     function makeRow(parts,continuation=false){
-      const raw=textOf(parts),clean=raw.replace(/^:\s*/,'').replace(/^(?:[\*–—×-]\s*|x\s+)/i,'').replace(/^(?:[×*]\s*|x\s+)/i,prefix=>extended?'':prefix).trim();
+      const raw=textOf(parts).replace(/^:\s*/,'');
+      // Les puces rondes sont conservées dans le texte de la carte.
+      // Exiger un intitulé en italique, même sous la rayure du juge.
+      const round=/^•\s+/.test(raw);
+      const clean=raw.replace(/^(?:[\*–—×-]\s*|[x•]\s+)/i,'').replace(/^(?:[×*]\s*|x\s+)/i,prefix=>extended?'':prefix).trim();
       if(!clean)return null;
+      if(round){
+        const first=parts.find(n=>n.nodeType===1);
+        const heading=is(first,'i,em')?first:first?.querySelector('i,em');
+        if(!heading||!clean.includes(':')||trim(heading.textContent)!==trim(clean.split(':',1)[0]))return null;
+      }
       if(/^\/(?:\s*\.)?$/.test(clean))return {none:true};
       const note=/^(?:\/?\s*\(?n['’]utilise pas de dé\)?\.?|compétences? débloquées?\s*:\s*(?:\.{2,}|…)|grand instrument à corde\s*\(\d{1,2} partitions?\)\s*;?)$/i.test(clean);
       const roll=extended&&/^utilise le dé(?:\s*[-–—])?\s+[\p{L} ’'-]{1,60}[.]?$/iu.test(clean);
       const seal=extended&&/^Sceau (?:de l['’]aventurier|de (?:vitalité|vitesse|dégâts)(?: niveau [IVX]+)?)\s*\([+\d,v %/-]+\)\s*(?:\[Imblocable\]|\(activé\))?\s*$/iu.test(clean);
       const slash=extended&&/^[\p{Lu}][\p{L}\p{N} ’'._,;()\[\]–— /-]{0,88}\s*:\s*\S.{1,1500}$/u.test(clean)&&clean.includes('/')?legacyTextEntry(clean.replace(/^(.*?)\s*:\s*/u,(_,h)=>h.replace(/\//g,'–')+' : ')):null;
       const eau=extended&&/^Eau de Jouvence\s*\+\d{1,3}% de vitalité\/tour\s*\[Imblocable\]\s*\(\d{1,8}\)$/i.test(clean);
-      const speedSkill=extended&&/^Vitesse\s*:\s*(?:Peut (?:attaquer|lancer|taper)|Attaque|Tape)\s+(?:deux|2)\s+(?:fois|dés)\b/i.test(clean);
+      const speedSkill=extended&&(/^Vitesse\s*:\s*(?:Peut (?:attaquer|lancer|taper)|Attaque|Tape)\s+(?:deux|2)\s+(?:fois|dés)\b/i.test(clean)||
+        round&&/^Vitesse\s*:\s*Peut lancer un dé supplémentaire par tour\.?$/i.test(clean));
       const deckLine=extended&&/^Tour [1-9]\d?\s*:\s*(?:invoque|retour au tour)\b/i.test(clean);
       const lower=extended&&/^protecteur\s*:/i.test(clean)?legacyTextEntry(clean[0].toUpperCase()+clean.slice(1)):null;
       const entry=note||roll?{note:true}:eau?{imblocable:true}:speedSkill?{unknown:true}:deckLine?{unknown:true}:seal?{imblocable:/\[imblocable\]/i.test(clean),active:/\(activé\)/i.test(clean),unknown:!/(?:\[imblocable\]|\(activé\))/i.test(clean)}:legacyTextEntry(clean)||slash||lower;
@@ -237,6 +251,10 @@
         for(const c of n.childNodes)visit(c,chain.concat(n));
       }
       for(const n of ns)visit(n);flush();if(invalid||rows.length>60)return;
+      // Sur une ligne simple déjà validée, recopier toute la rayure d'un
+      // seul tenant. Le parcours des balises peut l'avoir fragmentée.
+      if(!wrapped&&rows.length===1&&rows[0].parts&&/^\s*:?\s*•\s+/.test(textOf(ns)))
+        rows[0].parts=ns.map(archiveCopy);
       const out=[];
       for(const r of rows){
         if(r.native){out.push({li:r.native});continue;}
@@ -288,7 +306,7 @@
       const r=scan(ns,wrapped);
       if(!r?.length)return;
       const raw=textOf(ns);
-      if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
+      if(wrapped||/^(?:\s*:\s*)?(?:\*|[-–—×•]|x)\s+/i.test(raw)||r.some(v=>v.none||v.li?.dataset.fdcLegacyNote)||extended&&ns.some(n=>is(n,'i,em')&&!n.attributes.length||is(n,'span,s,strike,del')&&!n.attributes.length&&n.querySelector('i,em'))&&r.every(v=>v.li))proof=true;
       rows.push(...r);last=ns.at(-1);at=step(last);
       if(terminal(at))break;
       // A clearly marked separate legacy note after an already bounded wrapper is not a new effect.
@@ -365,4 +383,39 @@
     }
     if(!proof||!rows.length||!end(cursor))return;
     return {label,last,rows,none:false};
+  }
+
+  function oldDuelProof(root,heads){
+    if(heads.length!==2||!exactTurn(root,'duelVs')||!newFormatAllowed(root))return false;
+    const [a,b]=heads;
+    return range(a,b).some(n=>oldDuelDivider(n,root));
+  }
+  function oldDuelDivider(n,root){
+    return is(n,'div[align="center"]')&&n.attributes.length===1&&n.childNodes.length===1&&
+      is(n.firstChild,'strong')&&!n.firstChild.attributes.length&&!n.firstChild.children.length&&
+      trim(n.textContent)==='vs'&&visibleMarker(n,root);
+  }
+
+  // Les cinq effets avant le VS n'ont pas de classe d'état. Ne pas
+  // extraire leur texte des barres ni assimiler « Vitesse » à une mesure.
+  function oldDuelEffects(root,label){
+    if(!is(label,header)||trim(label.textContent)!=='capacités spéciales'||!exactTurn(root,'duelVs',true)||
+       !newFormatAllowed(label)||!visibleMarker(label,root))return;
+    const rows=[];
+    let next=step(label),last;
+    while(star(next)&&rows.length<12){
+      const title=next.nextSibling,desc=title?.nextSibling;
+      if(!simpleTitle(title)||title.attributes.length||!visibleMarker(title,root)||
+         desc?.nodeType!==3||!/^\s*:/.test(desc.data))return;
+      const parts=[title,desc];
+      for(let n=desc.nextSibling;n&&!line(n);n=n.nextSibling){
+        if(parts.length>6||n.nodeType!==3&&!(is(n,'span')&&!n.attributes.length&&n.childNodes.length===1&&
+           is(n.firstChild,'strike')&&!n.firstChild.attributes.length&&!n.firstChild.children.length))return;
+        parts.push(n);
+      }
+      if(!/^\s*:\s*\S/.test(parts.slice(1).map(n=>n.textContent).join('')))return;
+      rows.push({parts,unknown:true});
+      last=parts.at(-1);next=step(last);
+    }
+    if(rows.length&&oldDuelDivider(next,root))return {label,rows,last};
   }

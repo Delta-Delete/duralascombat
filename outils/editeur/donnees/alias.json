@@ -11,7 +11,8 @@
   "sslozmek-hann": [
     "Le Pèlerin",
     "Sslozmek \"Le Pèlerin\" Hann",
-    "Sslozmek, la revanche"
+    "Sslozmek, la revanche",
+    "Sslozmek"
   ],
   "nymeris": [
     "Nymeris Letterford"
@@ -41,7 +42,11 @@
     "Dame de fer"
   ],
   "garzvorgh-dit-kalevala": [
-    "Le Kalevala"
+    "Le Kalevala",
+    "Garzvorgh dit \"Kalevala\"",
+    "@\"Garzvorgh dit \"kalevala\"\"",
+    "Garzvorgh dit \"Kalevala",
+    "@Garzvorgh dit \"Kalevala\""
   ],
   "tamel-alona": [
     "Tamel"
@@ -50,7 +55,8 @@
     "Elijah"
   ],
   "alyena-ombrenuit": [
-    "Alyenna \"Crépuscule\" Ombrenuit"
+    "Alyenna \"Crépuscule\" Ombrenuit",
+    "Alyena"
   ],
   "rowtag": [
     "Rowtag, la revanche"
@@ -83,7 +89,8 @@
     "chatons démoniaque N°3"
   ],
   "sylhsilscesth": [
-    "Sysilscesth"
+    "Sysilscesth",
+    "Sylh"
   ],
   "dartique": [
     "Dartique, invocation de Sslozmek",
@@ -98,5 +105,200 @@
     "Triple reine dartique A",
     "Triple reine dartique B",
     "Triple reine dartique C"
+  ],
+  "dougal-keane": [
+    "@Dougal Keane"
+  ],
+  "mohana-dharitri": [
+    "Mohana"
+  ],
+  "edward-kidd": [
+    "Kidd"
+  ],
+  "axe": [
+    "@Axe"
+  ],
+  "veronia-pyraethus": [
+    "Veronia"
+  ],
+  "equinoxe": [
+    "@Equinoxe"
+  ],
+  "uma-despina": [
+    "@Uma",
+    "Uma"
+  ],
+  "darro-aldhren": [
+    "Darrö"
+  ],
+  "garran": [
+    "@Garràn"
+  ],
+  "lonann-alhazred": [
+    "Lonann",
+    "Lonnan Alhazred"
+  ],
+  "zayn-awarth": [
+    "Zayn"
+  ],
+  "lashgob": [
+    "Lashgob, la Technophile ivre"
+  ],
+  "charlotte-roseline-iii": [
+    "Roseline"
+  ],
+  "cthonyak-chathoth": [
+    "Chtonyak",
+    "Cthonyak"
+  ],
+  "circe-andirral": [
+    "Circë"
+  ],
+  "kaina-garnet": [
+    "Kaïna",
+    "Kaïna Garnett"
+  ],
+  "svetlana": [
+    "Lana"
+  ],
+  "sielk-morkmane": [
+    "Sielk"
+  ],
+  "eyara-kilab": [
+    "Eyara"
+  ],
+  "jack-moinow": [
+    "Jack"
+  ],
+  "hilda-alfdottir": [
+    "Hilda"
+  ],
+  "nina-lou-knywett": [
+    "Nina-Lou"
+  ],
+  "melhyndil": [
+    "Melyndil"
+  ],
+  "amarie-kaerendil": [
+    "Amarie"
+  ],
+  "ellyra-kelfaren": [
+    "Ellÿra"
+  ],
+  "azariel": [
+    "Azarël"
+  ],
+  "kelpi-des-mers": [
+    "1.Kelpi des mers",
+    "2.Kelpi des mers",
+    "3.Kelpi des mers",
+    "4.Kelpi des mers",
+    "5.Kelpi des mers",
+    "6.Kelpi des mers"
+  ],
+  "arlequine-maudite": [
+    "Ma'ui - L'Arlequine maudite",
+    "Ma'ui - Arlequine maudite",
+    "Arlequine maudite (Niveau 30)",
+    "Arlequine maudit"
+  ],
+  "hurleur-des-lonnes": [
+    "Hurleur des Lonnes :"
+  ],
+  "umber-hulk": [
+    "Umber-Hulk vraiment très affamé"
+  ],
+  "blergh": [
+    "Blerghz"
+  ],
+  "renard-invocation-de-lune": [
+    "Renard (Lune)"
+  ],
+  "valet-des-lames-magalie": [
+    "Magalie"
+  ],
+  "g-l-a-d-i-a-t-o-r": [
+    "G.L.A.D.I.A.T.O.R."
+  ],
+  "noctula-kalaal": [
+    "Noctula"
+  ],
+  "lexshia": [
+    "Lexshia, la Maîtresse d'armes"
+  ],
+  "mercenaire-rabclaw": [
+    "Rabclaw - Mercenaire",
+    "Mercenaire Rabclaw déchiré"
+  ],
+  "le-monarque": [
+    "Monarque",
+    "Monarque d'Azriel"
+  ],
+  "lame-tranchante": [
+    "Lame tranchante de Thauthaudarmafur",
+    "Lame tranchante A de Thauthaudarmafur",
+    "Lame tranchante B de Thauthaudarmafur",
+    "Lame tranchante A",
+    "Lame tranchante B"
+  ],
+  "cantatrice": [
+    "Cantatrice d'Azriel"
+  ],
+  "esprit-de-la-foret": [
+    "Esprit de la forêt d'Azriel"
+  ],
+  "sous-fifre": [
+    "Sous-fifre A d'Azriel",
+    "Sous-fifre B d'Azriel",
+    "Sous-fifre C d'Azriel",
+    "Sous-fifre D d'Azriel",
+    "Sous-fifre E d'Azriel",
+    "Sous-fifre F d'Azriel",
+    "Sous-fifre G d'Azriel",
+    "Sous-fifre H d'Azriel",
+    "Sous-fifre I d'Azriel",
+    "Sous-fifre J d'Azriel",
+    "Sous-fifre K d'Azriel",
+    "Sous-fifre D",
+    "Sous-fifre E",
+    "Sous-fifre F"
+  ],
+  "arkos": [
+    "Arkos Minhem"
+  ],
+  "sournoiserie": [
+    "Sournoiserie 1 d'Azriel",
+    "Sournoiserie 2 d'Azriel",
+    "Sournoiserie 3 d'Azriel",
+    "Sournoiserie 1 de Thauthaudarmafur",
+    "Sournoiserie 2 de Thauthaudarmafur",
+    "Sournoiserie 3 de Thauthaudarmafur",
+    "Sournoiserie 1 d'Hélène",
+    "Sournoiserie 2 d'Hélène",
+    "Sournoiserie 3 d'Hélène",
+    "Sournoiserie A",
+    "Sournoiserie B",
+    "Invocation Sournoiserie"
+  ],
+  "dame-des-lames": [
+    "Dame des Lames de Thauthaudarmafur"
+  ],
+  "dame-des-lames-helene": [
+    "Dame des Lames d'Hélène"
+  ],
+  "valet-des-lames": [
+    "Valet des Lames de Thauthaudarmafur"
+  ],
+  "helene": [
+    "Hélène (compagnon invoqué)"
+  ],
+  "juken-maw": [
+    "@Jûken'Maw"
+  ],
+  "eldarian": [
+    "@Eldariàn"
+  ],
+  "roi-des-lames": [
+    "Invocation Roi des Lames"
   ]
 }

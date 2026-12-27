@@ -32,6 +32,24 @@
   }
   function readField(val,label,kind,fiche=false){
     const after=notes(val);
+    if(!fiche&&!after.length){
+      const details=partitionVariation(val,kind)||discipleNote(val,kind);
+      if(details)after.push(...details);
+    }
+    // Les pertes reprennent parfois la classe de la mesure principale,
+    // les gains des anciennes expéditions utilisent « stats-bonus ».
+    // Ne lire que la note complète sans y ouvrir une deuxième statistique.
+    if(!fiche&&!after.length&&['vitalité','vitesse','dégâts'].includes(kind)){
+      const open=val.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
+      if(open?.nodeType===3&&end?.nodeType===3&&line(end.nextSibling)&&
+         amount?.nodeType===1&&amount.attributes.length===1&&!amount.children.length&&/^\d{1,8}$/.test(amount.textContent)){
+        const loss=is(amount,'strong')&&amount.className===kind&&/^\s*\(\s*[-−]\s*$/.test(open.data)&&
+          /^\s+par\s+tour\s*\)\s*$/i.test(end.data);
+        const gain=kind!=='vitalité'&&is(amount,'span')&&amount.className==='stats-bonus'&&
+          /^\s*\(\s*\+\s*$/.test(open.data)&&/^\s*\/\s*tour\s*\)\s*$/i.test(end.data);
+        if((loss||gain)&&visibleMarker(amount,val.closest('.postbody'))&&newFormatAllowed(val))after.push(open,amount,end);
+      }
+    }
     // Certaines archives utilisent le nom inversé de la classe du bonus.
     // Ne rattacher qu'une variation chiffrée, fermée avant la ligne de vitesse.
     if(!after.length&&kind==='vitalité'&&!fiche){
@@ -176,4 +194,29 @@
           kind==='vitalité'&&/^\s*\([+−-]\d{1,8}\s*\/\s*t(?:our)?\)\s*\[Archi-boss\]\s*$/i.test(n.data)))after.push(n);
     }
     return {val,label,kind,after,end:after[after.length-1]||val};
+  }
+
+  // Garder les quantités temporaires sur la ligne de la statistique.
+  // La valeur de remplacement et sa date de fin ne forment pas un autre acteur.
+  function partitionVariation(value,kind){
+    if(kind!=='vitesse'&&kind!=='dégâts')return;
+    const open=value.nextSibling,amount=open?.nextSibling,end=amount?.nextSibling;
+    if(open?.nodeType!==3||open.data.trim()!=='('||stat(amount)!==kind||amount.attributes.length!==1||amount.children.length||
+       !/^\d+$/.test(amount.textContent)||end?.nodeType!==3||!/^jusqu'au T[59](?: inclut)?\)$/i.test(end.data.trim())||!line(end.nextSibling))return;
+    const root=value.closest('.postbody');
+    if(exactTurn(root,'partitionsHoly',true)&&visibleMarker(amount,root)&&newFormatAllowed(amount))
+      return [open,amount,end];
+  }
+
+  // Les notes de calcul imbriquées sont du texte publié, jamais des
+  // expressions à évaluer. Le signe + introduit une aura autonome.
+  function discipleNote(value,kind){
+    const text=value.nextSibling;
+    if(text?.nodeType!==3||!/^\s*[+(]/.test(text.data)||!exactTurn(value.closest('.postbody'),'auraNeivin',true)||!newFormatAllowed(value))return;
+    if(kind==='vitalité'&&text.data.trim()==='+'&&is(text.nextSibling,header)&&
+       trim(text.nextSibling.textContent)==='aura'&&stat(step(text.nextSibling))==='aura')return [text];
+    if(!line(text.nextSibling))return;
+    if(kind==='vitalité'&&/^\(\d+\+\d+\*\(\d+\+\d+\)\)$/.test(text.data.trim())||
+       kind==='vitesse'&&/^\(1\+moyenne\(\d+,\d+\), \*2 avec la posture du serpent\)$/.test(text.data.trim()))
+      return [text];
   }

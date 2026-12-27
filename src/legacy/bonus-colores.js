@@ -96,7 +96,10 @@
       // identifiable. Ne pas avaler de dialogue ou de commentaire adjacent.
       if(!first.nodes.every(safeSkill)||first.text.length>1000)return;
       const own=first.text,rows=[];
-      const add=row=>rows.push({...(oldBonusEntry(row.text)||legacyStateFlags(row.text)),parts:row.nodes.map(archiveCopy)});
+      const add=row=>{
+        const flags=spentActivation(row.nodes)?{used:true}:oldBonusEntry(row.text)||legacyStateFlags(row.text);
+        rows.push({...flags,parts:row.nodes.map(archiveCopy)});
+      };
       if(/^spécialisation\s*:\s*[^:]{1,65}\s*:\s*\S/i.test(own)&&
          /^capacités? spéciales?\s*:\s*utilise le dé [\p{L}’' -]{1,55}\.?$/iu.test(next?.text)&&next.nodes.every(safeSkill)){
         add(first);add(next);

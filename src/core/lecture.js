@@ -10,6 +10,6 @@
     const vessels=scopedVessels(root);if(vessels)return vessels;
     const archived=root.querySelector('font[color],u')?readColoredArchives(root):0;
     if(archived)return archived;
-    return scopedArchive(root);
+    return readRitournellePlayers(root)||scopedArchive(root);
   }
 

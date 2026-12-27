@@ -236,6 +236,27 @@ function scenarios(document, hud) {
     'enhancePost', '.crossed', '', {strike:true});
   check('deux fiches dans un seul bloc vaincu', postOf(title + defeated(alpha + beta) + versus + gamma),
     'enhancePost', '.combat-vaincu', '', {strike:true});
+  // Les listes des deux camps du tour 102483 sont barrées par le thème.
+  // Les pertes restent à leur place, indépendamment des combattants encore en jeu.
+  const loss = '<li><strong class="bestiaire-nom skarnien">Corsaire A</strong> : ' +
+    '<strong class="vitalité" data-base="2100">0</strong></li>';
+  const losses = items => '<div class="sans_br combat-vaincu"><ul>' + items + '</ul></div>';
+  const post = postOf(title + alpha + losses(loss + loss.replace('A<','B<')) + versus + beta + losses(loss));
+  const groups = [...post.querySelectorAll('.combat-vaincu')];
+  check('listes de vaincus à zéro', post, 'enhancePost', '', '', {cards:2, verify(expect, root) {
+    expect(groups.every(el => root.contains(el) && !el.closest('[data-fdc]') &&
+      getComputedStyle(el).textDecorationLine.includes('line-through')), 'liste déplacée ou barre perdue');
+    expect(root.querySelectorAll('.combat-vaincu [data-base="2100"]').length === 3, 'perte ou valeur altérée');
+  }});
+  for (const [label, invalid] of [
+    ['PV positifs', loss.replace('>0<', '>42<')],
+    ['autre valeur', loss.replace('</li>', '<strong class="vitesse">30</strong></li>')],
+    ['acteur imbriqué', loss + '<li>' + gamma + '</li>'],
+    ['annotation concurrente', loss.replace('>0<', '>0 si échec<')]
+  ]) check(label, postOf(title + alpha + losses(invalid) + versus + beta),
+    'enhancePost', '.combat-vaincu', '', {strike:true});
+  check('perte masquée par le thème', postOf(title + alpha +
+    losses(loss.replace('vitalité', 'vitalité permanent')) + versus + beta), 'enhancePost', '.permanent');
   check('correction sur une capacité utilisée', postOf(title + alpha +
     power('utilisée').replace('vitalité','vitalité crossed') + versus + beta),
     'enhancePost', '.crossed', '', {strike:true});
@@ -290,7 +311,7 @@ test('Visibilité CSS des statistiques avant déplacement et prudence des sommes
       '--headless', '--disable-background-networking', '--no-first-run', '--user-data-dir=' + join(folder, 'profil'),
       '--dump-dom', pathToFileURL(page).href
     ], {encoding: 'utf8', timeout: 45000, stdio: ['ignore', 'pipe', 'pipe']});
-    assert.ok(html.includes('>VISIBILITE/96</body>'), html.slice(-950));
+    assert.ok(html.includes('>VISIBILITE/102</body>'), html.slice(-950));
   } finally {
     rmSync(folder, {recursive: true, force: true, maxRetries: 3});
   }

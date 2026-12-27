@@ -167,3 +167,43 @@ test('Atelier • migration et retrait volontaire de chaque lot du registre rée
     assert.deepEqual(ids(merged.data),Array.from(keep,p => p.id),'Lot '+lot);
   }
 });
+
+test('Atelier • les alias historiques migrent une fois sans écraser réglages ni suppressions', async t => {
+  const {F,R,w} = await open(t);
+  const absolute = registry.portraits.map(p => ({...p, src:p.src ? new URL(p.src,w.location).href : ''}));
+  const online = F.fromSite(R.validate({...registry,portraits:absolute}),R);
+  const additions = {
+    'mohana-dharitri':'Mohana', 'axe':'@Axe', 'kelpi-des-mers':'4.Kelpi des mers',
+    'arlequine-maudite':"Ma'ui - L'Arlequine maudite", 'renard-invocation-de-lune':'Renard (Lune)'
+  };
+  const old = JSON.parse(JSON.stringify(online));
+  const get = (data,id) => data.portraits.find(p => p.id === id);
+  for (const [id,label] of Object.entries(additions)) {
+    const p = get(old,id);
+    p.aliases = p.aliases.filter(s => s !== label);
+    old.seenAdditions = old.seenAdditions.filter(s => s !== 'alias:' + id + ':' + label);
+  }
+  const main = get(old,'mohana-dharitri');
+  main.aliases.push('Surnom local');
+  main.portraitOpacity = 0;
+  main.x = 7;
+  assert.ok(F.pending(old,online));
+  const first = F.combine(old,online,R);
+  assert.equal(first.conflicts.length,0);
+  assert.equal(first.tagged,Object.keys(additions).length);
+  assert.equal(first.added,0);
+  for (const [id,label] of Object.entries(additions))
+    assert.deepEqual([...get(first.data,id).aliases],[...get(old,id).aliases,label]);
+  const local = get(first.data,'mohana-dharitri');
+  assert.equal(local.x,7);
+  assert.equal(local.portraitOpacity,0);
+  local.aliases = local.aliases.filter(s => s !== 'Mohana');
+  const again = F.combine(F.validate(JSON.parse(JSON.stringify(first.data)),R),online,R);
+  assert.equal(again.tagged,0);
+  assert.ok(!get(again.data,'mohana-dharitri').aliases.includes('Mohana'));
+  get(old,'axe').aliases.push('Mohana');
+  const conflict = F.combine(old,online,R);
+  assert.deepEqual([...conflict.conflicts],[main.name]);
+  assert.ok(!get(conflict.data,main.id).aliases.includes('Mohana'));
+  assert.ok(get(conflict.data,'axe').aliases.includes('Mohana'));
+});

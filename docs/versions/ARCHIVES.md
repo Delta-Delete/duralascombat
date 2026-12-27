@@ -6,6 +6,8 @@ Chaque adresse est un couple sujet/message. Un même tour peut nécessiter plusi
 
 La [5.22](PHASE522.md) ajoute cinq couples après la référence 4.20. Le registre passe à **104 adresses dans 41 sujets**, avec 118 associations et 30 règles. Deux duels de Saigo utilisent des enveloppes de ligne, un autre tour affiche deux tourelles hors service et deux tours de Lariela ont des capacités en italique. Chaque règle vérifie aussi la structure du message. La liste de référence reste inchangée.
 
+La [5.25](PHASE525.md) ajoute 61 adresses dans 17 sujets. Le [registre](../../src/legacy/adresses.js) compte désormais **165 adresses dans 58 sujets**, 181 associations et 45 règles. Les deux tours du sujet 3041 combinent l’ordre des statistiques et une séparation en gras. Les [tests de ciblage](../../tests/archives/exceptions.test.mjs) vérifient les associations une par une, y compris les pages suivantes.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |
@@ -31,6 +33,15 @@ Les nombres ci-dessous sont dédupliqués. Le tour 114023 compte dans la ligne d
 | [Vynotyx seul](../../tests/archives/protections.test.mjs) | 4 | Sur cinq tours au total, les lignes de Vynotyx sans indication d’état doivent rester indéterminées. Une extension donnerait le même traitement à des capacités ordinaires. |
 | [Titre bloqué](../../tests/archives/notes.test.mjs) | 1 | Le titre et les états des puces peuvent se contredire. Le lecteur signale le doute au lieu de choisir un état pour tout le groupe. |
 | [Arène et chaloupes](../../tests/archives/arene-et-chaloupes.test.mjs) | 2 | Dans un cas il faut sortir un combat entier d’une puce. Dans l’autre, il faut distinguer l’Esquive d’une Aura et garder les pilotes dans le spoiler. |
+| [Vagues skarniennes](../../tests/archives/expeditions.test.mjs) | 5 | Le trait horizontal et les puces × ne suffisent pas à reconnaître un combat dans un récit. |
+| [Grotte de la Tempête](../../src/legacy/tempete.js) | 19 | Les joueurs, les adversaires en couleur et le butin occupent des sections distinctes. Les chiffres du butin ne sont jamais des combattants. |
+| [Dégâts avant vitesse](../../src/parser/combattant.js) | 7 | Inverser les champs complets évite de déplacer un bonus sur une autre statistique. |
+| [Temple, Kelpis et Raie-Manta](../../tests/archives/roles-anciens.test.mjs) | 7 | La spécialisation précède les PV, une rubrique secondaire peut porter la séparation, une capacité peut contenir le camp suivant. |
+| [Duel du livre enchanté](../../tests/archives/livre.test.mjs) | 5 | La portée d’une puce englobe deux camps et une invocation. Les lectures voisines restent inchangées. |
+| [Ritournelle](../../tests/archives/ritournelle.test.mjs) | 3 | Les deux triplets du duel suivent l’ordre des noms. Le Barde garde les partitions de Virtuose dans leur volet. Une mention de blocage incertaine laisse sa fiche dans le texte. |
+| [Contrat et famille Kelpi](../../tests/archives/contrat-temple.test.mjs) | 2 | Les invocations dépendent de leur porteur. Les Mirage n’ont que des PV. Les mêmes contrôles protègent les trois tours du temple déjà comptés ci-dessus. |
+| [Isonades](../../tests/archives/isonade.test.mjs) | 5 | Les rubriques et les listes ont deux formes différentes. Le joueur, son allié et la créature doivent rester distincts. |
+| [Partitions et aura](../../tests/archives/partitions.test.mjs) | 8 | Six tours avec des partitions imbriquées et deux avec une aura. Les chiffres des volets repliés ne créent aucune fiche. |
 
 Le dernier lecteur partage les [zones réservées](../../src/detection/exclusions.js) avec le moteur principal. Les formulaires, profils, citations, signatures, blocs de code et zones éditables doivent rester intacts. Les puces imbriquées nécessaires aux anciennes réparations gardent un traitement spécifique.
 

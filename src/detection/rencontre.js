@@ -47,7 +47,7 @@
       completeHeads.some(v=>v.compareDocumentPosition(n)&4)&&completeHeads.some(v=>v.compareDocumentPosition(n)&2));
     const centeredArchive=separators.some(n=>
       completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&4))&&completeHeads.some(v=>v.parentNode===n.parentNode&&(v.compareDocumentPosition(n)&2)));
-    const allowed=fiche||proof||heads.length>=2&&captureProof(root)||legacyEncounter||
+    const allowed=fiche||expeditionProof(root,heads,separators)||proof||oldDuelProof(root,heads)||heads.length>=2&&captureProof(root)||legacyEncounter||
       centeredArchive||heads.length>=2&&centeredHunt(root);
     return allowed?{gallery,dividers:centeredArchive?separators:[]}:null;
   }

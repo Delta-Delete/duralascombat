@@ -185,3 +185,29 @@ test('Tourelle hors service • exclue sans inventer de K.O., prudence en cas de
     }
   }
 });
+
+test('PV calculés • seul le zéro écrit par le juge dans un calcul complet prouve la défaite',()=>{
+  for(const hp of ['140-335=0','0 (140-335=0)','1 450 − 90 + 20 - 1 380 = 0 PV',
+    '140-335=<strong>0</strong>','0-200=0','0(-404)','0 PV (−1 202 PV)'])check(hp,305);
+  for(const hp of ['140-335=1','140-335=0 si échec','140-335','140-335=0 % si paralysé',
+    '140-335=0 (ralliement réussi)','0 (+404)','0 (-404/t)','0 (-404%)','0 (140-335=1)',
+    '1 23-335=0','140-335=0=1','340 PV - 400 = 0 au tour 2'])check(hp,495);
+  for(const hp of ['140-335=?','140-335=','140-335=0 %','140-335=<s>0</s>',
+    '140-335=<span hidden>0</span>','140-335=<span style="display:none">1</span>0'])check(hp,null);
+  check('140-335=0',495,'(si échec)');
+});
+
+test('Défaite annotée • préserver le ralliement annoncé et les calculs repliés',()=>{
+  const detail='<dl class="codebox spoiler"><dt class="spoiler_title"><span><b>calc:</b></span></dt>'+
+    '<dd><div class="spoiler_content hidden" hidden="until-found">race : 100, équipement 50</div></dd></dl>';
+  for(const hp of ['0 KO (-404 HIT) Jet de ralliement.','0(-404)','K.O; 0(-350 C.R)']){
+    check(hp,305);
+    check(hp+detail,305);
+  }
+  for(const hp of ['K.O; 0(-350 C.R) au prochain tour','0 KO (-404 HIT) Jet de ralliement réussi.',
+    'KO (-404 HIT) si échec','K.O; 0(+350 C.R)','0 KO (-404 T) Jet de ralliement.','0 KO (-0 HIT)',
+    '0(-404) si échec'])check(hp,495);
+  check('0(-404)'+detail.replace('calc:','condition :'),null);
+  check('0(-404)'+detail+' si échec',null);
+  check('0(-404)<span hidden> si échec</span>',null);
+});

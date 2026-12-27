@@ -53,7 +53,9 @@
       "name": "Eyara Kilab",
       "category": "joueur",
       "race": "Thérianthrope",
-      "aliases": [],
+      "aliases": [
+        "Eyara"
+      ],
       "forumId": "775",
       "src": "webp/eyara-kilab.webp",
       "ratio": 1.995,
@@ -185,7 +187,9 @@
       "name": "Jack Moinow",
       "category": "joueur",
       "race": "Lycanthrope",
-      "aliases": [],
+      "aliases": [
+        "Jack"
+      ],
       "forumId": "781",
       "src": "webp/jack-moinow.webp",
       "ratio": 2,
@@ -235,7 +239,9 @@
       "name": "Melhyndil",
       "category": "joueur",
       "race": "Elfe",
-      "aliases": [],
+      "aliases": [
+        "Melyndil"
+      ],
       "forumId": "819",
       "src": "webp/melhyndil.webp",
       "ratio": 2,
@@ -284,7 +290,8 @@
       "category": "joueur",
       "race": "Demi-elfe",
       "aliases": [
-        "Hilda Alfdottir"
+        "Hilda Alfdottir",
+        "Hilda"
       ],
       "forumId": "804",
       "src": "webp/hilda-alfdottir.webp",
@@ -434,7 +441,8 @@
       "aliases": [
         "Le Pèlerin",
         "Sslozmek \"Le Pèlerin\" Hann",
-        "Sslozmek, la revanche"
+        "Sslozmek, la revanche",
+        "Sslozmek"
       ],
       "forumId": "746",
       "src": "webp/sslozmek-hann.webp",
@@ -636,7 +644,9 @@
       "name": "Lashgob",
       "category": "joueur",
       "race": "Peau-verte",
-      "aliases": [],
+      "aliases": [
+        "Lashgob, la Technophile ivre"
+      ],
       "forumId": "557",
       "src": "webp/lashgob.webp",
       "ratio": 1.465625,
@@ -819,7 +829,11 @@
       "category": "joueur",
       "race": "Orc",
       "aliases": [
-        "Le Kalevala"
+        "Le Kalevala",
+        "Garzvorgh dit \"Kalevala\"",
+        "@\"Garzvorgh dit \"kalevala\"\"",
+        "Garzvorgh dit \"Kalevala",
+        "@Garzvorgh dit \"Kalevala\""
       ],
       "forumId": "56",
       "src": "webp/garzvorgh-dit-kalevala.webp",
@@ -910,7 +924,8 @@
       "category": "joueur",
       "race": "Elfe noir",
       "aliases": [
-        "Alyenna \"Crépuscule\" Ombrenuit"
+        "Alyenna \"Crépuscule\" Ombrenuit",
+        "Alyena"
       ],
       "forumId": "758",
       "src": "webp/alyena-ombrenuit.webp",
@@ -1015,7 +1030,9 @@
       "name": "Mohana Dharitri",
       "category": "joueur",
       "race": "Thérianthrope",
-      "aliases": [],
+      "aliases": [
+        "Mohana"
+      ],
       "forumId": "79",
       "src": "webp/mohana-dharitri.webp",
       "ratio": 1.9801980198019802,
@@ -1130,7 +1147,8 @@
       "category": "joueur",
       "race": "Naga",
       "aliases": [
-        "Sysilscesth"
+        "Sysilscesth",
+        "Sylh"
       ],
       "forumId": "741",
       "src": "webp/sylhsilscesth.webp",
@@ -1147,7 +1165,10 @@
       "name": "Cthonyak Chathoth",
       "category": "joueur",
       "race": "Djöllfulin",
-      "aliases": [],
+      "aliases": [
+        "Chtonyak",
+        "Cthonyak"
+      ],
       "forumId": "601",
       "src": "webp/cthonyak-chathoth.webp",
       "ratio": 1.39,
@@ -1413,7 +1434,9 @@
       "name": "Axe",
       "category": "joueur",
       "race": "Loup-garou",
-      "aliases": [],
+      "aliases": [
+        "@Axe"
+      ],
       "forumId": "291",
       "src": "webp/axe.webp",
       "ratio": 2,
@@ -1657,7 +1680,9 @@
       "name": "Veronia Pyraethus",
       "category": "joueur",
       "race": "Hybride",
-      "aliases": [],
+      "aliases": [
+        "Veronia"
+      ],
       "forumId": "296",
       "src": "webp/veronia-pyraethus.webp",
       "ratio": 1.845,
@@ -1757,7 +1782,9 @@
       "name": "Charlotte Roseline III",
       "category": "joueur",
       "race": "Humain",
-      "aliases": [],
+      "aliases": [
+        "Roseline"
+      ],
       "forumId": "578",
       "src": "webp/charlotte-roseline-iii.webp",
       "ratio": 2,
@@ -2024,7 +2051,8 @@
       "category": "joueur",
       "race": "Vampire",
       "aliases": [
-        "Circe Andirral"
+        "Circe Andirral",
+        "Circë"
       ],
       "forumId": "646",
       "src": "webp/circe-andirral.webp",
@@ -2073,7 +2101,9 @@
       "name": "Dougal Keane",
       "category": "joueur",
       "race": "Humain",
-      "aliases": [],
+      "aliases": [
+        "@Dougal Keane"
+      ],
       "src": "webp/dougal-keane.webp",
       "ratio": 2,
       "x": 58,
@@ -3644,7 +3674,12 @@
       "name": "Arlequine maudite",
       "category": "bestiaire",
       "race": "Humanoïdes",
-      "aliases": [],
+      "aliases": [
+        "Ma'ui - L'Arlequine maudite",
+        "Ma'ui - Arlequine maudite",
+        "Arlequine maudite (Niveau 30)",
+        "Arlequine maudit"
+      ],
       "src": "webp/arlequine-maudite.webp",
       "ratio": 0.624113475177305,
       "x": 70,
@@ -3692,7 +3727,9 @@
       "name": "Umber-Hulk",
       "category": "bestiaire",
       "race": "Abominations",
-      "aliases": [],
+      "aliases": [
+        "Umber-Hulk vraiment très affamé"
+      ],
       "src": "webp/umber-hulk.webp",
       "ratio": 0.6719512195121952,
       "x": 46,
@@ -3966,7 +4003,8 @@
       "category": "bestiaire",
       "race": "Abominations",
       "aliases": [
-        "Hurleur des Lonnes {Boss}"
+        "Hurleur des Lonnes {Boss}",
+        "Hurleur des Lonnes :"
       ],
       "src": "webp/hurleur-des-lonnes.webp",
       "ratio": 1.4645390070921986,
@@ -5066,7 +5104,9 @@
       "name": "Blergh",
       "category": "bestiaire",
       "race": "Bêtes",
-      "aliases": [],
+      "aliases": [
+        "Blerghz"
+      ],
       "src": "webp/blergh.webp",
       "ratio": 1,
       "x": 36,
@@ -5116,7 +5156,14 @@
       "name": "Kelpi des mers",
       "category": "bestiaire",
       "race": "Bêtes",
-      "aliases": [],
+      "aliases": [
+        "1.Kelpi des mers",
+        "2.Kelpi des mers",
+        "3.Kelpi des mers",
+        "4.Kelpi des mers",
+        "5.Kelpi des mers",
+        "6.Kelpi des mers"
+      ],
       "src": "webp/kelpi-des-mers.webp",
       "ratio": 1,
       "x": 69.5,
@@ -6304,7 +6351,9 @@
       "name": "Roi des Lames",
       "category": "invocation",
       "race": "Tarot Toro",
-      "aliases": [],
+      "aliases": [
+        "Invocation Roi des Lames"
+      ],
       "src": "",
       "ratio": 1,
       "x": 50,
@@ -6319,7 +6368,9 @@
       "name": "Dame des Lames",
       "category": "invocation",
       "race": "Tarot Toro",
-      "aliases": [],
+      "aliases": [
+        "Dame des Lames de Thauthaudarmafur"
+      ],
       "src": "",
       "ratio": 1,
       "x": 50,
@@ -6334,7 +6385,9 @@
       "name": "Valet des Lames",
       "category": "invocation",
       "race": "Tarot Toro",
-      "aliases": [],
+      "aliases": [
+        "Valet des Lames de Thauthaudarmafur"
+      ],
       "src": "",
       "ratio": 1,
       "x": 50,
@@ -6349,7 +6402,13 @@
       "name": "Lame tranchante",
       "category": "invocation",
       "race": "Tarot Toro",
-      "aliases": [],
+      "aliases": [
+        "Lame tranchante de Thauthaudarmafur",
+        "Lame tranchante A de Thauthaudarmafur",
+        "Lame tranchante B de Thauthaudarmafur",
+        "Lame tranchante A",
+        "Lame tranchante B"
+      ],
       "src": "",
       "ratio": 1,
       "x": 50,
@@ -6443,7 +6502,9 @@
       "name": "Darrö Aldhren",
       "category": "joueur",
       "race": "Humain",
-      "aliases": [],
+      "aliases": [
+        "Darrö"
+      ],
       "forumId": "396",
       "src": "webp/darro-aldhren.webp",
       "ratio": 2.0,
@@ -6475,7 +6536,9 @@
       "name": "Nina-Lou Knywett",
       "category": "joueur",
       "race": "Thérianthrope",
-      "aliases": [],
+      "aliases": [
+        "Nina-Lou"
+      ],
       "forumId": "814",
       "src": "webp/nina-lou-knywett.webp",
       "ratio": 2.0,
@@ -6491,7 +6554,9 @@
       "name": "Azariël",
       "category": "joueur",
       "race": "Stryge noir",
-      "aliases": [],
+      "aliases": [
+        "Azarël"
+      ],
       "forumId": "878",
       "src": "webp/azariel.webp",
       "ratio": 1.895,
@@ -6507,7 +6572,9 @@
       "name": "Sielk Morkmane",
       "category": "joueur",
       "race": "Thérianthrope",
-      "aliases": [],
+      "aliases": [
+        "Sielk"
+      ],
       "forumId": "705",
       "src": "webp/sielk-morkmane.webp",
       "ratio": 2.0,
@@ -6523,7 +6590,10 @@
       "name": "Kaïna Garnet",
       "category": "joueur",
       "race": "Humain",
-      "aliases": [],
+      "aliases": [
+        "Kaïna",
+        "Kaïna Garnett"
+      ],
       "forumId": "653",
       "src": "webp/kaina-garnet.webp",
       "ratio": 2.0,
@@ -6587,7 +6657,9 @@
       "name": "Ellÿra Kelfaren",
       "category": "joueur",
       "race": "Elfe",
-      "aliases": [],
+      "aliases": [
+        "Ellÿra"
+      ],
       "forumId": "837",
       "src": "webp/ellyra-kelfaren.webp",
       "ratio": 2.0,
@@ -6747,7 +6819,9 @@
       "name": "Amarïe Kaerendïl",
       "category": "joueur",
       "race": "Elfe",
-      "aliases": [],
+      "aliases": [
+        "Amarie"
+      ],
       "forumId": "820",
       "src": "webp/amarie-kaerendil.webp",
       "ratio": 1.995,
@@ -6939,7 +7013,10 @@
       "name": "Uma Despina",
       "category": "joueur",
       "race": "Thérianthrope",
-      "aliases": [],
+      "aliases": [
+        "@Uma",
+        "Uma"
+      ],
       "forumId": "394",
       "src": "webp/uma-despina.webp",
       "ratio": 2.0,
@@ -7356,7 +7433,8 @@
       "category": "compagnon",
       "race": "Humaine",
       "aliases": [
-        "Hélène (Compagnon de Thauthaudarmafur)"
+        "Hélène (Compagnon de Thauthaudarmafur)",
+        "Hélène (compagnon invoqué)"
       ],
       "src": "",
       "ratio": 1.5,
@@ -8683,7 +8761,9 @@
       "name": "Lexshia",
       "category": "pnj",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Lexshia, la Maîtresse d'armes"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -8713,7 +8793,9 @@
       "name": "Eldariàn",
       "category": "pnj",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "@Eldariàn"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -8758,7 +8840,10 @@
       "name": "Mercenaire Rabclaw",
       "category": "pnj",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Rabclaw - Mercenaire",
+        "Mercenaire Rabclaw déchiré"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -8927,7 +9012,8 @@
       "race": "Non précisée",
       "aliases": [
         "Gladiator",
-        "G.L.A.D.I.A.T.O.R]"
+        "G.L.A.D.I.A.T.O.R]",
+        "G.L.A.D.I.A.T.O.R."
       ],
       "src": "",
       "ratio": 1.5,
@@ -9172,7 +9258,8 @@
       "race": "Non précisée",
       "aliases": [
         "Esprit de la forêt A",
-        "Esprit de la forêt B"
+        "Esprit de la forêt B",
+        "Esprit de la forêt d'Azriel"
       ],
       "src": "",
       "ratio": 1.5,
@@ -9191,7 +9278,21 @@
       "aliases": [
         "Sous-fifre A",
         "Sous-fifre B",
-        "Sous-fifre C"
+        "Sous-fifre C",
+        "Sous-fifre A d'Azriel",
+        "Sous-fifre B d'Azriel",
+        "Sous-fifre C d'Azriel",
+        "Sous-fifre D d'Azriel",
+        "Sous-fifre E d'Azriel",
+        "Sous-fifre F d'Azriel",
+        "Sous-fifre G d'Azriel",
+        "Sous-fifre H d'Azriel",
+        "Sous-fifre I d'Azriel",
+        "Sous-fifre J d'Azriel",
+        "Sous-fifre K d'Azriel",
+        "Sous-fifre D",
+        "Sous-fifre E",
+        "Sous-fifre F"
       ],
       "src": "",
       "ratio": 1.5,
@@ -9612,7 +9713,20 @@
       "name": "Sournoiserie",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Sournoiserie 1 d'Azriel",
+        "Sournoiserie 2 d'Azriel",
+        "Sournoiserie 3 d'Azriel",
+        "Sournoiserie 1 de Thauthaudarmafur",
+        "Sournoiserie 2 de Thauthaudarmafur",
+        "Sournoiserie 3 de Thauthaudarmafur",
+        "Sournoiserie 1 d'Hélène",
+        "Sournoiserie 2 d'Hélène",
+        "Sournoiserie 3 d'Hélène",
+        "Sournoiserie A",
+        "Sournoiserie B",
+        "Invocation Sournoiserie"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -10624,7 +10738,10 @@
       "name": "Le Monarque",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Monarque",
+        "Monarque d'Azriel"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -10669,7 +10786,9 @@
       "name": "Cantatrice",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Cantatrice d'Azriel"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -10748,7 +10867,9 @@
       "name": "Renard {Invocation de Lune}",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Renard (Lune)"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -10838,7 +10959,9 @@
       "name": "Valet des Lames, Magalie",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Magalie"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -10883,7 +11006,9 @@
       "name": "Dame des lames (Hélène)",
       "category": "invocation",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Dame des Lames d'Hélène"
+      ],
       "src": "",
       "ratio": 1.5,
       "x": 50,
@@ -11220,7 +11345,9 @@
       "name": "Edward Kidd",
       "category": "joueur",
       "race": "Vampire",
-      "aliases": [],
+      "aliases": [
+        "Kidd"
+      ],
       "forumId": "245",
       "src": "webp/edward-kidd.webp",
       "ratio": 2.0,
@@ -11876,7 +12003,9 @@
       "name": "Noctula Kalâal",
       "category": "joueur",
       "race": "Stryge noir",
-      "aliases": [],
+      "aliases": [
+        "Noctula"
+      ],
       "forumId": "761",
       "src": "",
       "ratio": 1.5,
@@ -12068,7 +12197,9 @@
       "name": "Svetlana",
       "category": "joueur",
       "race": "Géant",
-      "aliases": [],
+      "aliases": [
+        "Lana"
+      ],
       "forumId": "690",
       "src": "webp/svetlana.webp",
       "ratio": 2.0,
@@ -12884,7 +13015,9 @@
       "name": "Garràn",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "@Garràn"
+      ],
       "forumId": "407",
       "src": "webp/garran.webp",
       "ratio": 1.505,
@@ -12916,7 +13049,10 @@
       "name": "Lonann Alhazred",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Lonann",
+        "Lonnan Alhazred"
+      ],
       "forumId": "438",
       "src": "webp/lonann-alhazred.webp",
       "ratio": 1.98,
@@ -12964,7 +13100,9 @@
       "name": "Arkos",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Arkos Minhem"
+      ],
       "forumId": "589",
       "src": "",
       "ratio": 1.5,
@@ -12980,7 +13118,9 @@
       "name": "Equinoxe",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "@Equinoxe"
+      ],
       "forumId": "388",
       "src": "webp/equinoxe.webp",
       "ratio": 2.0,
@@ -13092,7 +13232,9 @@
       "name": "Zayn Awarth",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "Zayn"
+      ],
       "forumId": "442",
       "src": "webp/zayn-awarth.webp",
       "ratio": 2.0,
@@ -13700,7 +13842,9 @@
       "name": "Jûken'Maw",
       "category": "joueur",
       "race": "Non précisée",
-      "aliases": [],
+      "aliases": [
+        "@Jûken'Maw"
+      ],
       "forumId": "349",
       "src": "",
       "ratio": 1.5,

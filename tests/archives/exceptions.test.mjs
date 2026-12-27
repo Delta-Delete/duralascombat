@@ -6,11 +6,32 @@ import { message, preview, read } from '../helpers.mjs';
 
 const initial = JSON.parse(read('tests/fixtures/exceptions-4.20.json'));
 const ref = initial.flatMap(({ topic, posts }) => posts.map(post => topic + '/' + post));
-const additions = [
+const version522 = [
   { topic:2242, posts:[66562,66577], rule:'duelEnveloppe', reason:'Duel coloré avec une enveloppe par ligne' },
   { topic:2249, posts:[66734], rule:'tourellesArretees', reason:'Tourelles hors service sans valeur de PV' },
   { topic:5258, posts:[131146,132321], rule:'capacitesItaliques', reason:'Capacités en italique après le libellé' }
 ];
+const version525 = [
+  { topic:2819, posts:[82635], rule:'joueursRitournelle', reason:'Joueurs et Barde de la Ritournelle' },
+  { topic:2819, posts:[84698,86154], rule:'duelRitournelle', reason:'Duel de la Ritournelle' },
+  { topic:3032, posts:[89499,91349,96775,100330,115303,115306,115318], rule:'donjonTempete', reason:'Grotte, section joueurs sans niveaux' },
+  { topic:3041, posts:[86808,86903], rules:['degatsAvantVitesse','duelVs'], reason:'Dégâts avant vitesse et VS centré' },
+  { topic:3094, posts:[87991,92060,92391], rule:'degatsAvantVitesse', reason:'Dégâts avec bonus avant vitesse' },
+  { topic:3210, posts:[90558,90563,90591,90671,90727], rule:'vaguesSkarniennes', reason:'Vagues en deux camps avec effets sans rubrique' },
+  { topic:3253, posts:[92047,92385], rule:'degatsAvantVitesse', reason:'Dégâts avant vitesse' },
+  { topic:3732, posts:[103854,104378], rule:'auraNeivin', reason:'Aura et sous-listes des disciples' },
+  { topic:3734, posts:[115084,129477,140893], rule:'donjonTempete', reason:'Grotte, invocations et compagnons' },
+  { topic:4141, posts:[113074,115631], rule:'contratKelpis', reason:'Contrat et famille Kelpi' },
+  { topic:4169, posts:[115101,115261,116858,118562,119057,119881,129479,140894,166931], rule:'donjonTempete', reason:'Grotte, niveaux, rôles et Mirage' },
+  { topic:4338, posts:[117612,117804,117945,118019], rule:'libellesIsonade', reason:'Rubriques des Isonades' },
+  { topic:4344, posts:[115896,116072,116149,116846,117138,117438], rule:'partitionsHoly', reason:'Partitions et listes imbriquées' },
+  { topic:4707, posts:[123537,124427,127096], rule:'specialisationsKashay', reason:'Spécialisations du temple' },
+  { topic:4834, posts:[126795], rule:'listesIsonade', reason:'Listes des Isonades' },
+  { topic:5127, posts:[158091], rule:'kelpis', reason:'Séparation des Kelpis' },
+  { topic:5306, posts:[131023,131119,131407,131521,131559], rule:'duelLivre', reason:'Duel dont les adversaires sont pris dans une puce' },
+  { topic:6291, posts:[149706,149776,149787], rule:'captureManta', reason:'Capture aux vies multiples' }
+];
+const additions = [...version522, ...version525];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -22,7 +43,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les cinq ajouts de la 5.22', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22 et 5.25', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -40,14 +61,17 @@ test('Inventaire • préserver la référence 4.20 et distinguer les cinq ajout
     }
   }
   const extra = additions.flatMap(({topic, posts}) => posts.map(id => topic + '/' + id));
-  assert.equal(extra.length, 5);
+  assert.equal(version522.flatMap(g => g.posts).length, 5);
+  assert.equal(version525.flatMap(g => g.posts).length, 61);
+  assert.equal(extra.length, 66);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
 
 // La référence 4.20 regroupait certaines décisions différentes sous la même
 // description. Vérifier aussi les variantes et les cumuls, pas seulement les totaux.
-function expectedRules({topic, reason, rule}) {
+function expectedRules({topic, reason, rule, rules: explicit}) {
+  if (explicit) return explicit;
   if (rule) return [rule];
   if (byFormat.has(topic)) return [];
   const rules = [];
@@ -73,10 +97,10 @@ function expectedRules({topic, reason, rule}) {
   return rules;
 }
 
-test('Ciblage • les 30 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
+test('Ciblage • les 45 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
-  assert.equal(keys.size, 30);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 118);
+  assert.equal(keys.size, 45);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 181);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

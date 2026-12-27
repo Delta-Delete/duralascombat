@@ -17,6 +17,25 @@
     const ratio=/^\/\s*(\d[\d \u00a0\u202f]{0,20})(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*✟?$/i.exec(rest);
     return !!ratio&&integer(ratio[1])>0;
   }
+  // Dans les anciennes fiches, le résultat après « = » est celui du
+  // juge (ex. 140-335=0). Ne jamais exécuter ni recalculer la formule.
+  function postedZero(text){
+    if(text.length>160)return false;
+    const loss=/^0(?:\s*pv)?\s*\(\s*[-−]\s*([\d \u00a0\u202f]{1,21})\s*(?:pv)?\s*\)$/i.exec(text);
+    if(loss)return integer(loss[1])>0;
+    const note=/^0(?:\s*pv)?\s*\(([^()]+)\)$/i.exec(text);
+    const equation=/^([\d +−\u00a0\u202f-]+)=\s*0(?:\s*pv)?$/i.exec(note?note[1].trim():text);
+    if(!equation)return false;
+    const terms=equation[1].split(/[+−-]/);
+    return terms.length>=2&&terms.length<=9&&terms.every(part=>integer(part)!==null);
+  }
+  // Une perte chiffrée explique un K.O. déjà déclaré. Un jet annoncé
+  // n’est pas encore un ralliement réussi. Préserver toute la mention.
+  function postedDefeat(text){
+    if(text.length>110)return false;
+    const report=/^(?:0\s+k\.?\s*o\.?|k\.?\s*o\.?\s*;\s*0)\s*\(\s*[-−]\s*([\d \u00a0\u202f]{1,21})\s*(?:hit|c\.?[rc]\.?)\s*\)(?:\s+jet de ralliement\.?)?$/i.exec(text);
+    return !!report&&integer(report[1])>0;
+  }
   // Ces pertes sont des annotations du juge séparées du zéro d’origine.
   // Une soustraction écrite directement dans les PV ne leur est pas équivalente.
   function reportedLosses(hp){
@@ -48,6 +67,7 @@
     return loss?!base:!!base;
   }
   function ko(text){
+    if(postedDefeat(text.trim()))return true;
     const s=text.trim().replace(/^0(?:\s*(?:pv|points?\s+de\s+vie|vies?))?\s*(?:[-–—]\s*)?/i,'')
       .replace(/✟$/,'').trimEnd().replace(/!+$/,'').trim();
     if(downState.test(s))return true;
@@ -102,7 +122,9 @@
     // vitalité absolue. Un modificateur de tour entre parenthèses reste distinct.
     const rest=afterZero(text)||'';
     const ambiguousZero=/^(?:%|[−–—-]\s*\d)/.test(rest);
-    const uncertain=ambiguousZero&&!(field&&reportedLosses(field))||missingHealth(text)||hidden&&!ko(text)||
+    const pendingResult=/^[\d +−\u00a0\u202f-]{1,140}=\s*(?:[?…]+|0\s*%)?$/u.test(text);
+    const uncertain=pendingResult||ambiguousZero&&!postedZero(text)&&!(field&&reportedLosses(field))||missingHealth(text)||
+      hidden&&(postedDefeat(text)||!ko(text))||
       correction&&missingHealth(text.slice(arrow.index+arrow[0].length).trim())||
       rest.startsWith('/')&&!zeroHealth(text);
     return {text:uncertain?'':text,uncertain};
@@ -122,6 +144,12 @@
         parts[parts.length-1]+=n.data;
       }
       else if(n.nodeType===1){
+        // Seul le volet de calcul terminal et explicitement titré peut
+        // accompagner ce relevé. Son contenu ne participe jamais aux PV.
+        if(!pending.length&&is(n,'dl.codebox.spoiler')&&n.children.length===2&&
+           is(n.firstElementChild,'dt.spoiler_title')&&is(n.lastElementChild,'dd')&&
+           /^calc\s*:?$/i.test(n.firstElementChild.textContent.trim())&&
+           (postedZero(parts[0].trim())||postedDefeat(parts[0].trim())))continue;
         if(n!==hp&&concealed(n,n.parentElement,true)){
           if(n.textContent.trim()){hidden=true;parts.push('')}
         }else if(is(n,'sub,sup')&&n.textContent.trim()){

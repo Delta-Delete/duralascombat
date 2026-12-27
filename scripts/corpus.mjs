@@ -144,7 +144,31 @@ function defeatKey(id) {
   const change = defeats.get(id);
   return change && JSON.stringify([change[0], 1]);
 }
+// Ces 59 fiches employaient une image de créature sauvage pour une
+// invocation. Les archives conservent leur registre et leurs images de
+// référence. Ne valider le retrait que pour le couple et l'ancienne URL.
+const summoned = new Map([
+  ...[
+    65668,76360,76897,76911,77113,77953,79052,79063,80664,86256,
+    86555,92579,92755,97893,97923,99071,99340,103547,103616,103669,
+    103742,103872,107206,107213,107270,107279,113451,113780,114152,114279,
+    114508,114744,118098,118103,118221,118229,118261,118312,118667,132387,
+    132389,132391,141312,141320,141345,141349,152499,153302,153305,153308,
+    153311
+  ].map(id => ['p' + id, 'démon de glace']),
+  ...[112007,112265,112994,114871,116023].map(id => ['p' + id, 'renard (invocation)']),
+  ...[112478,131027,131700].map(id => ['p' + id, 'renard'])
+]);
+function expectedArt(id, name, previous) {
+  const role = summoned.get(id);
+  if (!role || role !== name.toLowerCase().trim()) return previous;
+  const file = role === 'démon de glace' ? 'demon-de-glace' : 'renard';
+  if (previous !== 'https://delta-delete.github.io/duralascombat/webp/' + file + '.webp')
+    throw Error('Portrait sauvage de référence différent pour ' + id);
+  return '';
+}
 function expectedValue(id, k, field, prev) {
+  if (field === 'art') return expectedArt(id, prev.canonical, prev.art);
   if (field === 'ko' && k === defeatKey(id)) {
     if (prev.ko !== '' || !prev.stats.startsWith(defeats.get(id)[1]))
       throw Error('État d’origine différent pour ' + id);
@@ -164,6 +188,15 @@ for (const row of rows) {
   const fail = why => issues.add(id + ' • ' + why);
   const {cards, teams, warnings} = isolated;
   const actual = indexed(cards);
+  // Des cartes absentes des premières références ont été récupérées
+  // depuis. Vérifier également l'absence de substitution sur ces cartes.
+  if (summoned.has(id)) {
+    const matches = cards.filter(c => c.canonical === summoned.get(id));
+    if (matches.length !== 1 || matches[0].art) fail('illustration sauvage sur une invocation');
+  }
+  if (id === 'p65668' && (cards[0]?.canonical !== 'eldariàn' || cards[0].abilities.length !== 4 ||
+      !warnings.includes('Eldariàn · État non renseigné')))
+    fail('bonus historiques manquants ou état inventé');
   if (finalMirages.has(id)) {
     const mirage = cards[2];
     if (cards.length !== 3 || mirage.canonical !== 'mirage' || mirage.stats !== finalMirages.get(id) ||
@@ -209,7 +242,7 @@ for (const row of rows) {
     for (const [i, old] of prev.entries()) {
       const now = retained[i];
       if (!now || now.name !== old.name || now.ko !== old.ko ||
-          now.stats !== old.stats || now.art !== (old.portrait || ''))
+          now.stats !== old.stats || now.art !== expectedArt(id, old.name, old.portrait || ''))
         fail('variation du combattant ' + (i + 1));
     }
   }

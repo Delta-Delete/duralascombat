@@ -124,7 +124,7 @@ for(const [state,cases,total] of [
   });
 }
 test('L’invocation intouchable à zéro conserve son état actif',()=>{
-  for(const hp of ['0','0 PV','0 points de vie']){
+  for(const hp of ['0','0 PV','0 points de vie','140-335=0','0(-404)']){
     duel(v=>title+banner(v)+fighter('Abigaël',hp,0,'invocation',0)+beta,305,['Abigaël','Beta']);
   }
 });

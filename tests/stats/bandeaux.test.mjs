@@ -82,3 +82,33 @@ for(const [name,html] of [
   ['Troisième total',duel.replace(left,left+'<br>'+left)]
 ]) test('Conserver les lignes natives • '+name,()=>verify(html));
 test('Le titre seul n’active pas le HUD',()=>verify(duel.replace(opposition,''),[],0));
+
+test('Totaux historiques • les deux camps conservent leurs libellés, les chiffres et les noms répétés',()=>{
+  const scene=(label,value='164')=>[title,label+' : <strong class="vitesse">'+value+'</strong> ',
+    card('Alpha',12),card('Robot',76),card('Robot',76),opposition,
+    'Vitesse de ÉQUIPE_B : <strong class="vitesse">95</strong>.',card('Beta',34)].join('<br><br>');
+  for(const label of ["Vitesse de l'équipe technologique","Vitesse d’Alpha &amp; Co",
+    "Vitesse cumulée de l’équipe Horeil","Vitesse de ÉQUIPE_A"]){
+    const html=scene(label);
+    const result=verify(html,['164','95'],4);
+    assert.deepEqual(result.totals,[164,34]);
+    assert.deepEqual(result.cards,verify(html.replace(label,'Annonce'),['95'],4).cards);
+  }
+  for(const v of ['?','-64','400 (+2)','<s>120</s> 95','0,3','90 12'])
+    verify(scene("Vitesse d’Alpha &amp; Co",v),['95'],4);
+  for(const l of ["Vitesse d’Autre &amp; Co","Vitesse d’Alpha","Vitesse de l’équipe trop rapide","Sa vitesse de ÉQUIPE_A"])
+    verify(scene(l),['95'],4);
+  const {document,hud}=preview(emptyRegistry,'/t999-test');
+  const post=message(document,scene("Vitesse d’Alpha &amp; Co",'auto'),114023),restore=snapshot(post);
+  assert.equal(hud.enhancePost(post),4);
+  const banners=[...post.querySelectorAll('[data-fdc-team]')];
+  assert.deepEqual(banners.map(b=>b.querySelector('.vitesse').textContent),['164','95']);
+  assert.deepEqual(banners.map(b=>hud.compare(b).published),['auto','95']);
+  assert.ok(banners[1].textContent.endsWith('95.'));
+  hud.restore(post);
+  restore();
+  const old=scene("Vitesse d’Alpha &amp; Co");
+  verify(old.replace('164</strong> ','164</strong> par tour'),['95'],4);
+  verify(old.replace('164</strong> ','164</strong> <br>Texte.'),['95'],4);
+  verify(old.replace(': <strong class="vitesse">164',': <strong hidden class="vitesse">164'),['95'],4);
+});

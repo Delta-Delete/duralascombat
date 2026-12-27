@@ -53,3 +53,32 @@
     list.append(item);
     return true;
   }
+
+  // Un Oracle à zéro PV porte le nom de classe dans un attribut sans
+  // signe égal. La carte suivante, son spoiler et le texte de l’invocation
+  // doivent désigner le même arbre. Ne pas modifier le nom d’attribut illégal.
+  function repairFallenOracle(root){
+    if(!archiveContext(root)||!newFormatAllowed(root))return;
+    for(const hp of root.querySelectorAll('strike > strong.vitalité')){
+      const bar=hp.parentElement,shell=bar.parentElement;
+      if(hp.textContent.trim()!=='0'||hp.children.length||bar.attributes.length||
+         !is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
+         !bareName(bar.firstChild)||step(bar.firstChild)!==hp||!visibleMarker(hp,root)||
+         !bar.querySelector(fast)||!bar.querySelector('.dégâts')||unsafe([bar]))continue;
+      const penalty=bar.lastChild,item=penalty?.previousSibling;
+      if(!is(penalty,'li.capacité_spéciale.active')||!is(item,'li')||item.attributes.length!==1||
+         item.attributes[0].name!=='class"capacité_spéciale"'||item.attributes[0].value||
+         !simpleTitle(item.firstChild)||trim(item.firstChild.textContent)!=='oracle naturel')continue;
+      const desc=item.firstChild.nextSibling,box=step(desc),malus=step(box);
+      if(!abilityText(desc,/^:\s*Invoque automatiquement un Arbre Vert au début du combat\.$/i)||
+         !is(box,'dl.codebox.spoiler')||trim(box.querySelector('dt.spoiler_title')?.textContent||'')!=="stats de l'arbre vert"||
+         !is(malus,header)||trim(malus.textContent)!=='malus'||!abilityText(malus.nextSibling,/^:$/)||
+         step(malus)||!visibleMarker(malus,root))continue;
+      const tree=step(shell)?.firstChild?.firstChild;
+      if(!is(tree,'strong.invocation')||trim(tree.textContent)!=='arbre vert'||
+         !is(tree.parentNode,strike)||stat(step(tree))!=='vitalité'||!visibleMarker(tree,root))continue;
+      saveRepair(root,()=>item.removeAttribute('class'));
+      item.className='capacité_spéciale';
+      decorate(item,'data-fdc-legacy-state','unknown');
+    }
+  }

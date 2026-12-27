@@ -52,12 +52,37 @@
     }
     return true;
   }
+  // Totaux d'archives écrits sur une ligne autonome avant la première
+  // carte d'un camp. Un nom seul ou une mention dans le récit ne suffit pas.
+  function historicalTotal(value,label,combat){
+    if(!combat||label?.nodeType!==3||value.children.length||value.textContent.length>48||
+       (key(value.textContent)!=='auto'&&integer(value.textContent)===null)||
+       value.closest('li,ul,ol,blockquote,code,pre')||label.data.length>90||!/:\s*$/.test(label.data))return;
+    // Un « &amp; » peut séparer le nom, l’esperluette et le suffixe.
+    let text=label.data;
+    while(label.previousSibling?.nodeType===3&&text.length<=90){
+      label=label.previousSibling;
+      text=label.data+text;
+    }
+    if(!line(label.previousSibling)||text.length>90)return;
+    const suffix=value.nextSibling;
+    const end=suffix?.nodeType===3&&/^\s*\.?\s*$/.test(suffix.data)?suffix:value;
+    const card=step(end);
+    if(!line(end.nextSibling)||!is(card,'[data-fdc]')||!originals.has(card)||
+       !card.querySelector('.fdc-head > .fdc-stats > .vitesse'))return;
+    const caption=trim(text);
+    const team=/^vitesse (?:de l'équipe technologique|de équipe_[ab]|cumulée de l'équipe [\p{L}][\p{L}'-]{1,35})$/u.test(caption);
+    const company=/^vitesse d'([\p{L}][\p{L}' -]{1,46}) & co$/u.exec(caption);
+    if(!team&&(!company||company[1]!==card.dataset.personnage))return;
+    if(Array.from(combat.querySelectorAll('[data-fdc-versus]')).some(el=>ornaments.get(el)?.attr==='data-fdc-versus'))
+      return {label,period:end!==value&&end.data.trim()==='.'?end:null};
+  }
   function teamLine(value,root,combat){
     if(stat(value)!=='vitesse'||value.closest(strike)||!visibleMarker(value,root))return;
     const el=value.parentElement;
     if(!el)return;
     const explicit=el.matches('.vitesse-equipe')||value.matches('.vitesse-equipe');
-    let nodes, split=false;
+    let nodes, split=false, period=null;
     const prefix=Array.from(el.childNodes).slice(0,Array.from(el.childNodes).indexOf(value));
     if(el!==root && el.matches('em,i,span,div,p,b,.vitesse-equipe') &&
         el.querySelectorAll(fast).length===1 && !el.querySelector('br,ul,ol,div,hr,img,.vitalité,.dégâts,code,blockquote') &&
@@ -65,7 +90,7 @@
         groupLabel(prefix.map(n=>n.textContent).join(''),explicit,combat)){
       nodes=[el];
     }else{
-      const label=step(value,'previousSibling');
+      let label=step(value,'previousSibling');
       const heading=combat&&is(label,header)&&!label.children.length&&
         (groupLabel(label.textContent,false,combat)||
          /^[Vv]itesse (?:du|des) [\p{L}’' -]{2,45} de (?:la |l['’])?[A-ZÀ-ÖØ-ÞŒ][\p{L}’' -]{1,35}$/u.test(label.textContent.trim())||
@@ -74,7 +99,11 @@
         if(!label||!(is(label,'em,i,b,.vitesse-equipe')||label.nodeType===3))return;
         const marked=is(label,'.vitesse-equipe')||value.matches('.vitesse-equipe');
         if(!groupLabel(label.textContent,marked,combat)&&
-           !(label.nodeType===3&&key(label.data).startsWith('vitesse des ')&&pairedTotals(value,combat)))return;
+           !(label.nodeType===3&&key(label.data).startsWith('vitesse des ')&&pairedTotals(value,combat))){
+          const old=historicalTotal(value,label,combat);
+          if(!old)return;
+          ({label,period}=old);
+        }
       }
       nodes=range(label,value);
       if(nodes.some(line))return;
@@ -87,7 +116,7 @@
     if(caption.some(n=>n.nodeType===1&&(!visibleMarker(n,root)||is(n,strike)||n.querySelector(strike))))return;
     const note=split&&trim(nodes[0].textContent)==='vitesse du groupe'&&value.nextSibling;
     const suffix=note?.nodeType===3&&/^\s*\([+−-]\d+%?(?:\/t(?:our)?)?\)\s*$/i.test(note.data)&&
-      line(note.nextSibling)&&integer(value.textContent)!==null?note:null;
+      line(note.nextSibling)&&integer(value.textContent)!==null?note:period;
     return banner(root,nodes,split,value,null,suffix);
   }
   function banner(root,nodes,split,value,plain,suffix){

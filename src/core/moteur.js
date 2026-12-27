@@ -58,6 +58,13 @@
     // @include legacy/acteurs.js
     // @include legacy/arene.js
     // @include legacy/vaisseaux.js
+    // @include legacy/expeditions.js
+    // @include legacy/tempete.js
+    // @include legacy/roles-anciens.js
+    // @include legacy/livre.js
+    // @include legacy/partitions.js
+    // @include legacy/isonade.js
+    // @include legacy/ritournelle.js
     // @include legacy/preparation.js
     // @include detection/rencontre.js
     // @include core/message.js

@@ -28,12 +28,66 @@
     const profile=getProfile(base);
     if(profile?.src)return {profile,scoped:true,selected:base};
   }
+  // Une mention ne choisit jamais l'identité. Elle peut en revanche contredire
+  // un nom court, même quand son texte correspond exactement à un alias.
+  function conflictingMention(name,profile){
+    if(!profile.forumId)return false;
+    const links=name.querySelectorAll('a.mentiontag');
+    if(!links.length)return false;
+    const link=links[0],href=link.getAttribute('href')||'';
+    const forumId=/^(?:https:\/\/www\.lemondededuralas\.org)?\/u([1-9]\d*)(?:rpg)?(?:[?#]|$)/i.exec(href)?.[1];
+    return links.length!==1||forumId!==profile.forumId||
+      (link.hasAttribute('data-id')&&link.getAttribute('data-id')!==forumId);
+  }
+  // Ne considérer que la fiche précédente que ce lecteur a lui-même construite.
+  // Une séparation de camps ou un autre acteur rompt le lien avec l'invocateur.
+  function summonedPortrait(card,id){
+    const fox=id==='renard (invocation)'||id==='renard'&&card.name.classList.contains('invocation');
+    const ice=id==='démon de glace';
+    if(!fox&&!ice)return;
+    const start=card.nodes[0],spells=[];
+    let prev=step(start,'previousSibling');
+    if(ice&&!prev&&is(start.parentElement,'.combat-vaincu'))
+      prev=step(start.parentElement,'previousSibling');
+    // Les plus anciennes capacités sont quatre lignes en italique hors liste.
+    while(ice&&spells.length<4&&is(prev,'i')){
+      spells.push(prev);
+      prev=step(prev,'previousSibling');
+    }
+    if(!originals.has(prev))return;
+    const owner=prev.dataset.personnage;
+    const announced=pattern=>spells.concat(Array.from(prev.querySelectorAll('li'))).some(el=>
+      !concealed(el,prev.parentElement,true)&&readableChildren(el)&&pattern.test(fold(key(el.textContent))));
+    if(fox&&owner==='lune (compagnon)'&&!card.ownership&&!card.role&&
+       announced(/^abyssal *: *invoque une creature aleatoire du bestiaire de baldorheim pour laquelle la vitesse est inferieure a la moitie de celle de lune\b/)){
+      const selected='renard {invocation de lune}',profile=getProfile(selected);
+      if(profile?.category==='invocation')return {profile,scoped:true,selected};
+    }
+    if(ice&&['eldariàn','@eldariàn'].includes(owner)&&
+       announced(/^(?:[*:] )?(?:th?elepathie(?: \(race\))?|abyssal) *: *(?:\{bloquable\} |lance le de "attaque-abyssal" et )?invoque un demon des? glaces?\b/))
+      return {profile:null,scoped:true};
+  }
   function scopedPortrait(card){
     const name=card.name,id=card.archiveKey||key(name.textContent);
     let base=id;
     if(/^sous-fifre (?:[a-z]|[1-9]\d{0,2})$/u.test(base))base='sous-fifre';
     const rule=scopeRules.get(base);
-    if(!rule)return numberedCreaturePortrait(card,id)||{profile:getProfile(id),scoped:false};
+    if(!rule){
+      const special=numberedCreaturePortrait(card,id)||summonedPortrait(card,id);
+      if(special)return special;
+      const profile=getProfile(id);
+      // Certains comptes ont changé au fil du temps. L'identité exacte établie
+      // par le lecteur d'archives reste prioritaire sur les anciens numéros.
+      const playerAlias=profile?.category==='joueur'&&(key(profile.name)!==id||
+        card.archiveKey&&profile.aliases.some(alias=>key(alias)===key(name.textContent)));
+      if(playerAlias||profile?.category==='bestiaire'&&summonedSpecies.has(key(profile.name))){
+        const role=card.role||card.ownership||Array.from(name.classList).some(c=>extras.has(key(c)))||
+          name.querySelector('.invocation,.compagnon,.familier,.pnj');
+        if(role||playerAlias&&(conflictingMention(name,profile)||Array.from(name.classList).some(c=>scopeCreature.has(key(c)))))
+          return {profile:null,scoped:true};
+      }
+      return {profile,scoped:false};
+    }
     const classes=new Set(Array.from(name.classList,key));
     const explicitRole=key(card.role?.textContent||'');
     const roles=['pnj','invocation','compagnon','familier'].filter(c=>classes.has(c));

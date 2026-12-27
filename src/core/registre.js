@@ -30,6 +30,7 @@
       verifier(Array.isArray(aliases)&&aliases.length<=40);
       aliases.forEach(indexer);
       const profile={name,aliases,category:p.category};
+      if(p.category==='joueur'&&/^[1-9]\d{0,8}$/.test(String(p.forumId)))profile.forumId=String(p.forumId);
       if(Number.isInteger(portraitOpacity)&&entre(portraitOpacity,0,100))profile.portraitOpacity=portraitOpacity;
       if(p.src===''){
         portraits.push({...profile,src:''});

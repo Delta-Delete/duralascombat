@@ -103,7 +103,7 @@
   }
   function readProtections(card){
     if(!originals.has(card)||card.closest('[hidden],[inert],li,ul,ol,s,del,strike'))return;
-    if(directNamedMirage(card))return;
+    if(directNamedMirage(card)||partyMirage(card))return;
     if(archiveMirage(card))return;
     const rows=[];
     let name=step(card);

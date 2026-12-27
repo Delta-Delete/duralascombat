@@ -13,6 +13,8 @@
     if(aliases.has(name))return aliases.get(name);
     return variants.get(words(fold(name)));
   }
+  // Ces deux espèces ont aussi des invocations sans portrait confirmé.
+  const summonedSpecies=new Set(['renard','démon de glace']);
   const extras=new Set(['pnj','invocation','familier','compagnon']);
   const prefix=/^(?:(pnj|invocation|familier|compagnon) *: *|\[ *(pnj|invocation|familier|compagnon) *\] *)/;
   const suffix=/(?:\( *(pnj|invocation|familier|compagnon) *\)|\[ *(pnj|invocation|familier|compagnon) *\])$/;
@@ -57,7 +59,7 @@
       const category=presets.get(id)?.category;
       if(hasLetter&&category!=='pnj'&&category!=='bestiaire')return name;
       if(hasRally&&category!=='pnj')return name;
-      if(category==='bestiaire'&&role!=='pnj')return id;
+      if(category==='bestiaire'&&role!=='pnj'&&!(role&&summonedSpecies.has(id)))return id;
       return extras.has(category)&&(!role||role===category)?id:name;
     }
     return name;

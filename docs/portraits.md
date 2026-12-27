@@ -2,6 +2,8 @@
 
 [Guides](README.md) · [Atelier](https://delta-delete.github.io/duralascombat/editeur/) · [Maintenance](https://delta-delete.github.io/duralascombat/maintenance/)
 
+La [liste des graphies historiques](versions/GRAPHIES525.md) relie les variantes du forum aux fiches existantes et précise quand conserver un portrait vide.
+
 La V4.20 distingue le [registre des identités](../data/portraits.json) et les [relevés utilisés pour les aperçus](../data/fiches.json). Le HUD respecte les statistiques écrites dans le message, y compris pour un personnage sans portrait.
 
 | Catégorie | Identités | Avec image | Avec relevé |

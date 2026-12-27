@@ -9,8 +9,26 @@
       name.nextSibling.nextSibling===hp&&box.querySelectorAll(vital).length===1&&
       !box.querySelector('.titre,.combat-séparation,.vitesse-equipe,.combat-vaincu');
   }
+  // Un bilan de pertes est barré par le thème, comme un vaincu isolé.
+  // Seule la décoration du bloc est admise. Une liste ainsi reconnue
+  // reste dans le message et ne fournit ni combattant ni vitesse.
+  function lossesBlock(box){
+    if(!is(box,'div.sans_br.combat-vaincu')||box.classList.length!==2||box.attributes.length!==1)return false;
+    const list=box.firstElementChild;
+    const padding=n=>line(n)||n.nodeType===3&&!n.data.trim();
+    if(!is(list,'ul')||list.attributes.length||!list.querySelector('li')||
+       !Array.from(box.childNodes).every(n=>n===list||padding(n)))return false;
+    return Array.from(list.childNodes).every(item=>{
+      if(padding(item))return true;
+      if(!is(item,'li')||item.attributes.length||item.childNodes.length!==3)return false;
+      const [name,colon,hp]=item.childNodes;
+      return is(name,'strong[class]')&&!name.children.length&&name.textContent.trim()&&
+        colon.nodeType===3&&/^\s*:\s*$/.test(colon.data)&&is(hp,'strong.vitalité')&&
+        !hp.children.length&&hp.textContent.trim()==='0'&&/^[1-9]\d*$/.test(hp.getAttribute('data-base'));
+    });
+  }
   function stateDecoration(box){
-    if(defeatedBlock(box))return true;
+    if(defeatedBlock(box)||lossesBlock(box))return true;
     // Les vraies listes sont déjà exclues de la recherche des combattants.
     // Une puce libre peut décrire une invocation avec ses propres statistiques.
     if(!is(box,'li.capacité_spéciale:is(.utilisée,.annulée,.bloquée,.non_applicable,.non_réalisable)')||

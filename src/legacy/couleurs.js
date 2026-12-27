@@ -2,6 +2,7 @@
   // porter trois lignes consécutives de statistiques vérifiables.
   function readColoredArchives(root){
     if(!archiveContext(root))return 0;
+    const rival=ritournelleOpponent(root);
     const hasExample=!!root.querySelector('dl.codebox:not(.spoiler),pre.code');
     const doc=root.ownerDocument;
     const exactValue=(s,kind)=>{
@@ -100,7 +101,7 @@
         prefix=m[1].trim();value=m[2];lead=row.nodes.slice();
       }else return null;
       if(kind==='vitalité'){
-        if(!/:\s*$/.test(prefix)||!nameOK(archiveName(prefix.replace(/\s*:\s*$/,'').trim())))return null;
+        if(!/:\s*$/.test(prefix)&&(!rival||source!==rival)||!nameOK(archiveName(prefix.replace(/\s*:\s*$/,'').trim())))return null;
       }else if(labelKind(prefix)!==kind){
         if(hasExample||!typed||known.length!==1||!variantLabel(prefix,kind))return null;
       }
@@ -159,7 +160,7 @@
         !title(first)&&!archiveHealth(first)&&/^[^:]{1,90}:\s*\S/.test(first.text)&&
         !/^(?:vitesse\s+d|vitesse\s+du|vitesse\s+des|équipe|equipe|joueurs?|ennemis?|butins?)/i.test(first.text))};
       const underline=first.sideLabel;
-      if(!implicit&&!underline&&(!first.nodes.length||first.nodes[0].nodeType!==3||!capPrefix.test(first.nodes[0].data)))return {last,none:true,partial:true};
+      if(!implicit&&!underline&&(firstContent?.nodeType!==3||!capPrefix.test(firstContent.data)))return {last,none:true,partial:true};
       const residual=first.text.replace(capPrefix,'').trim();
       if(marker(residual)&&residual)return {last:first.nodes.at(-1),none:true};
       const rows=[];let j=index;
@@ -172,7 +173,11 @@
         if(j===index&&underline){
           contents.shift();
           if(contents[0]?.nodeType===3)contents[0].data=contents[0].data.replace(/^\s*:\s*/,'');
-        }else if(j===index&&!implicit)contents[0].data=contents[0].data.replace(capPrefix,'');
+        }else if(j===index&&!implicit){
+          // Le titre peut suivre plusieurs nœuds de texte exclusivement blancs.
+          const prefix=contents[first.nodes.indexOf(firstContent)];
+          prefix.data=prefix.data.replace(capPrefix,'');
+        }
         const t=text(contents).trim();
         if(!t){if(j===index){last=row.nodes.at(-1);continue}break;}
         // Continuations must look like an explicit ability, never a free RP line.
@@ -183,6 +188,7 @@
         li.append(...contents);
         const state=/[\[{]\s*(utilisé(?:e)?|bloqué(?:e)?(?: par [^\]}]{1,60})?|inacti(?:f|ve)|imblocable)\s*[\]}]\s*$/i.exec(t)?.[1]?.toLowerCase();
         if(state)li.className='capacité_spéciale '+(state.startsWith('utilis')?'utilisée':state.startsWith('bloqu')?'bloquée':state.startsWith('inacti')?'inactive':'imblocable');
+        else if(spentActivation(li.childNodes))li.className='capacité_spéciale utilisée';
         else if(li.querySelector(strike)||li.querySelector('[style*="line-through"]'))li.className='fdc-archive-unclassified';
         rows.push(li);last=row.nodes.at(-1);
       }
@@ -305,7 +311,7 @@
         headings.add(proof);i+=crossed?1:2;
       }
     }
-    if(rows.length<2||!rows.some(r=>r.legacyWitness))return 0;
+    if(rows.length<2||!rows.some(r=>r.legacyWitness)||rival&&!ritournelleBonuses(rows,rival))return 0;
     for(const h of headings){
       const duel=jcjTitle(h.textContent.trim());
       if(duel&&!confirmedDuel(h,duel,rows))return 0;

@@ -79,12 +79,25 @@
   // Une rubrique « Capture » ou « Malus » finale peut suivre, sans devenir une capacité.
   function wrappedAbilities(box,prior){
     const heading=box.firstElementChild,root=box.closest('.postbody');
-    if(!is(heading,header)||!/^capacités? spéciales?$/.test(trim(heading.textContent))||
+    if(!is(heading,header)||!/^(?:capacités? spéciales?|capacités spéciales et malus)$/.test(trim(heading.textContent))||
        !combatDetail(heading)||!visibleMarker(heading,root))return {last:prior,none:true};
     const partial={last:prior,none:true,partial:true};
     const list=step(heading);
+    // Le juge laisse la rubrique vide et range le butin dans la même
+    // boîte. Laisser le bloc entier visible après les statistiques.
+    if(abilityText(list,/^:\s*\/$/)&&!unsafe([box])){
+      const reward=step(list),title=reward?.firstChild;
+      if(is(reward,'li')&&!reward.attributes.length&&reward.childNodes.length===2&&!step(reward)&&
+         is(title,'u')&&!title.attributes.length&&!title.children.length&&/^butin\s*\?$/i.test(title.textContent.trim())&&
+         reward.lastChild.nodeType===3&&/^\s*x\d+\s+\S/.test(reward.lastChild.data)&&visibleMarker(reward,root))
+        return {last:prior,none:true};
+    }
     if(!is(list,'ul,ol')||list.attributes.length||unsafe([box])||
        !range(box.firstChild,heading).every(n=>n===heading||line(n)||blank(n)))return partial;
+    // Dans le libellé combiné du forum, les classes des puces attestent
+    // le rattachement. Une liste libre de malus reste hors de la carte.
+    if(trim(heading.textContent)==='capacités spéciales et malus'&&
+       (!list.querySelector(liSelector)||!Array.from(list.childNodes).every(n=>neutralBreak(n)||is(n,liSelector))))return partial;
     const field=step(list);
     let appendix;
     if(field&&is(field,header)&&trim(field.textContent)==='malus'){
@@ -177,6 +190,17 @@
         const t=next.nextSibling;
         if(t?.nodeType===3&&/^\s*:\s*Maîtrise parfaite\s*:\s*\S/i.test(t.data)&&line(t.nextSibling))
           return {label,last:t,rows:[{text:val,note:true},{parts:[next.cloneNode(true),t.cloneNode(true)],unknown:true}],none:false};
+      }
+      if(/^Utilise le dé naga[.]?$/i.test(val)&&is(next,'li')&&!next.children.length&&
+         /^vitesse\s*:\s*joue en premier[.]?$/i.test(next.textContent.trim())&&line(next.previousSibling)&&
+         line(next.nextSibling)&&visibleMarker(next,label.closest('.postbody'))&&
+         is(step(next),'div.combat-séparation')&&versus(step(next).textContent)&&simpleRule(step(next))){
+        // Dans le dernier tour, les deux mots de la classe sont devenus
+        // deux attributs vides. Une puce sans indication reste indéterminée.
+        const used=next.attributes.length===2&&next.getAttribute('capacité_spéciale')===''&&next.getAttribute('utilisée')==='';
+        if(!next.attributes.length||used)return {label,last:next,rows:[
+          {text:val,note:true},{text:next.textContent.trim(),used,unknown:!used}
+        ]};
       }
       if(/^Utilise le dé naga[.]?$/i.test(val)&&next?.nodeType===3&&
          /^Vitesse\s*:\s*attaque deux fois sur [^<>\n]{1,70}[.]?$/i.test(next.data.trim())&&(!next.nextSibling||line(next.nextSibling)))
