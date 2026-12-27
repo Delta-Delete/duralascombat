@@ -31,6 +31,8 @@ jobs:
             /hud.js
             /moteur.js
             /hud.css
+            /styles/diagnostic.css
+            /simulateur/simulateur.js
           sparse-checkout-cone-mode: false
       - name: Vérifier les clés de cache du HUD
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/develop'

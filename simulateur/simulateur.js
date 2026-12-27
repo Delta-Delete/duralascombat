@@ -229,11 +229,32 @@ const archives=[];
   );
 })();
 
+// Ne reprendre que le chemin d’un sujet et le numéro du message. Les
+// paramètres du lien collé peuvent inclure des informations de session.
+function diagnosticLink(field,link,hint){
+  // Une page mise en cache avant la 5.48 charge aussi les scripts courants.
+  if(!field||!link||!hint)return;
+  const prompt=hint.textContent;
+  field.oninput=()=>{
+    const text=field.value.trim();
+    const match=/^https:\/\/www\.lemondededuralas\.org(\/t[1-9]\d*(?:p[1-9]\d*)?(?:-[a-zA-Z0-9][a-zA-Z0-9-]*)?)(?:\?[^#\s]*)?(#[1-9]\d*)?$/.exec(text);
+    if(match)link.href='https://www.lemondededuralas.org'+match[1]+'?hud=diagnostic'+(match[2]||'');
+    else link.removeAttribute('href');
+    link.hidden=!match;
+    field.setAttribute('aria-invalid',String(!!text&&!match));
+    hint.textContent=!text?prompt:match?
+      'Le sujet s’ouvrira dans un nouvel onglet, sans les paramètres du lien collé.':
+      'Utilise le lien HTTPS d’un sujet de www.lemondededuralas.org, avec ou sans numéro de message.';
+  };
+  field.oninput();
+}
+
 /* Les messages restent des chaînes locales. Le seul rendu inséré vient du lecteur restreint. */
 script.demarrer=function(hud,data,lecture){
   'use strict';
   const registry=new Map(data.portraits.map(p=>[p.name,p.id]));
   const $=id=>document.getElementById(id);
+  diagnosticLink($('topicUrl'),$('topicLink'),$('topicHint'));
   const input=$('source'),paint=$('paint'),choice=$('example'),frame=$('frame'),detail=$('details');
   const versus='<div class="combat-séparation">Contre</div>';
   const team=(v='auto')=>'<em>Vitesse totale de l’équipe : <strong class="vitesse">'+v+'</strong></em>';
@@ -373,30 +394,7 @@ script.demarrer=function(hud,data,lecture){
     groupe:'Aucun groupe de combattants identifiable.',
     fiche:'Une fiche est incomplète.',valeur:'La somme est trop élevée.'
   };
-  const refusals={
-    markup:'Une balise de capacité semble mal fermée. Vérifie ses guillemets.',
-    duel:'Les limites du duel sont ambiguës. Vérifie les deux fiches et leur séparation.',
-    list:'Une liste ne permet pas de séparer les capacités des fiches.',
-    group:'Le lecteur ne peut pas délimiter les groupes de combattants.',
-    divider:'Le séparateur du bestiaire ne délimite pas correctement les deux camps.',
-    emptySide:'Un côté du séparateur ne contient aucune fiche lisible.',
-    earlyArchive:'Un tour antérieur à 2024 doit pouvoir être lu en entier pour recevoir le HUD.',
-    vulture:'Le duel du Vautour exige trois fiches et les effets prévus pour chaque combattant.',
-    hunt:'Des points de vie restent isolés dans le bloc de chasse.',
-    incomplete:'Une ligne de statistiques reste sans fiche. Le HUD conserve le message entier.'
-  };
-  const hints={
-    tag:'Place la vitalité dans une balise strong ou span.',
-    health:'Vérifie la valeur des PV et conserve une seule classe de statistique.',
-    name:'Le nom avant les PV est illisible ou absent. Vérifie aussi les deux-points.',
-    mismatch:'Le libellé et la classe de la statistique ne correspondent pas.',
-    duplicate:'Une même statistique apparaît deux fois.',
-    hidden:'Un libellé ou une valeur est masqué.',
-    speed:'Vitesse non lue. Vérifie le libellé et la classe vitesse.',
-    action:'Après la vitesse, vérifie les dégâts, les soins ou l’absorption.',
-    order:'Place la vitesse avant les dégâts.',
-    tail:'Vérifie la fin de la fiche et les capacités qui suivent les statistiques.'
-  };
+  const {refusals,hints}=hud.diagnosticTexts;
   function report({zones,ignorees,visible},{count,isolated,declined,reader,reason,remaining,labelsLeft,partial,unconverted}){
     diagnostic.hidden=false;
     diagnostic.classList.toggle('review',!count||isolated||partial||!!(remaining.length||labelsLeft||unconverted.length));

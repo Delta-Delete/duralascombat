@@ -39,10 +39,13 @@ test('Aperçu • seul le HUD du sujet prend les fichiers locaux, avec la bonne 
   }
   assert.equal(logs.length, 6);
   assert.ok(logs.every(entry => entry.startsWith(config.revision) && !entry.includes('?')));
+  await request('styles/diagnostic.css' + v, { url: topic + '?hud=diagnostic' });
+  assert.equal(logs.at(-1), config.revision + ' · styles/diagnostic.css');
+  assert.equal(await request('styles/diagnostic.css?v=ancien'), 'refus');
   assert.equal(await request('moteur.js?v=ancien'), 'refus');
   assert.equal(await request('hud.js?v=ancien'), 'refus');
-  assert.equal(logs.length, 8);
-  assert.ok(logs.slice(6).every(entry => entry.startsWith('Révision inattendue')));
+  assert.equal(logs.length, 10);
+  assert.ok(logs.slice(7).every(entry => entry.startsWith('Révision inattendue')));
 });
 
 test('Aperçu • aucune substitution sur les autres pages, sous-cadres, portraits et écritures', async () => {

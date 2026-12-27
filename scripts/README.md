@@ -36,8 +36,8 @@ Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle 
 | `node scripts/cartographie.mjs ../captures ../index.json` | [Rejeu du HUD](cartographie.mjs) et [mesure par année](../docs/versions/PHASE539.md) |
 | `node scripts/familles-archives.mjs` | [Répartition des règles ciblées](../docs/versions/FAMILLES.md) et recoupement optionnel avec les anciens lots |
 
-Avant une publication, actualiser la référence locale avec `git fetch origin main`, reconstruire le site et lancer `node scripts/cache.mjs`. Si le contenu de `hud.js`, `moteur.js` ou `hud.css` change, modifier la révision du moteur dans `config.json` et relancer `npm run build`. Le suffixe d’une retouche de portraits conserve la clé de cache des outils.
+Avant une publication, actualiser la référence locale avec `git fetch origin main`, reconstruire le site et lancer `node scripts/cache.mjs`. Si le contenu de `hud.js`, `moteur.js`, `hud.css`, `styles/diagnostic.css` ou `simulateur/simulateur.js` change, modifier la révision du moteur dans `config.json` et relancer `npm run build`. Le suffixe d’une retouche de portraits conserve la clé de cache des outils.
 
-Sur `develop` et lors d’une demande de fusion, GitHub lit uniquement ces trois ressources et le manifeste de `main` dans un dossier séparé. Pour utiliser une copie de ces quatre fichiers sans Git, passer son dossier en argument, par exemple `node scripts/cache.mjs ../production`.
+Sur `develop` et lors d’une demande de fusion, GitHub lit uniquement ces cinq ressources et le manifeste de `main` dans un dossier séparé. Pour utiliser une copie de ces six fichiers sans Git, passer son dossier en argument, par exemple `node scripts/cache.mjs ../production`.
 
 Garder les [archives privées](../tests/README.md#corpus-privé) hors du dépôt. Si un résultat diffère, identifier le message concerné et reproduire son cas dans les tests avant de modifier une référence.

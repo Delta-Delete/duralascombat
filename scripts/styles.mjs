@@ -12,6 +12,11 @@ const project = fileURLToPath(new URL('../', import.meta.url));
 export function assembleStyles(root = project) {
   const dir = join(root, 'styles');
   const expected = new Set(order.map(name => name + '.css'));
+  // Chargée séparément sur demande, y compris sur une page sans HUD.
+  expected.add('diagnostic.css');
+  const panel = readFileSync(join(dir,'diagnostic.css'),'utf8');
+  if (!panel.includes('[data-fdc-diagnostic]') || /@import|url\s*\(/i.test(panel))
+    throw Error('La feuille diagnostic.css doit rester autonome et sans ressource externe.');
   const extra = readdirSync(dir, {recursive:true}).filter(f => /\.css$/i.test(f) && !expected.has(f));
   if (extra.length) throw Error('Styles non assemblés • ' + extra.join(', '));
   const css = order.map(name => readFileSync(join(dir, name + '.css'), 'utf8')).join('');

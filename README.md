@@ -13,6 +13,8 @@ Le HUD lit les fiches dans les messages de combat. Les arbitres gardent le HTML 
 | Repérer les changements de fiches | [Vérifier le registre](docs/portraits.md#vérifier-le-registre) | [Maintenance](https://delta-delete.github.io/duralascombat/maintenance/) |
 | Installer le lanceur ou suspendre le HUD | [Administration du forum](docs/installation.md) | [Installation](https://delta-delete.github.io/duralascombat/installation/) |
 
+Pour comprendre pourquoi une fiche reste dans le texte, ouvrir le [diagnostic du sujet](docs/combats.md#diagnostic-sur-le-forum) depuis le simulateur ou ajouter `?hud=diagnostic` avant le numéro du message.
+
 Pour voir le message d’origine sur un sujet, ajouter `?hud=off` à son adresse, ou `&hud=off` si elle comporte déjà un paramètre.
 
 ## Développer et vérifier
@@ -39,6 +41,6 @@ Après modification, lancer `npm run build` puis `node scripts/cache.mjs` avec u
 
 ### Versions et publication
 
-[Structure et mesures de la 5.47](docs/versions/PHASE547.md) · [Historique des versions](docs/versions/README.md)
+[Diagnostic de la 5.48](docs/versions/PHASE548.md) · [Structure et mesures de la 5.47](docs/versions/PHASE547.md) · [Historique des versions](docs/versions/README.md)
 
 [Aperçu en session membre](docs/installation.md#vérifier-la-candidate-en-session-membre) · [Suivi avec I.D.A.](https://github.com/Delta-Delete/duralascombat/blob/coordination/SUIVI.md) · [Procédure de publication](https://github.com/Delta-Delete/duralascombat/blob/coordination/coordination/PUBLICATION.md) · [Crédits](docs/portraits.md#crédits)

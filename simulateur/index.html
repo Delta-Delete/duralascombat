@@ -83,6 +83,14 @@ summary{cursor:pointer;list-style:none;padding:11px 1px;flex-wrap:wrap;gap:8px;j
 summary::-webkit-details-marker{display:none}
 summary .chevron{width:15px;transition:transform .15s}
 details[open] .chevron{transform:rotate(180deg)}
+.topic{margin:0 0 12px;border:0}
+.topic summary{padding:9px 2px;color:var(--gold);flex-wrap:nowrap}
+.topic label{display:block;color:var(--paper)}
+.topic input{width:100%;margin:5px 0;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:#0f1115;color:inherit;font:inherit;font-size:16px}
+.topic input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.topic p{margin:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.topic input[aria-invalid=true]+p{color:#f5c18b}
+.topic a{display:inline-block;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:#272523}
 .counts{flex-wrap:wrap;gap:5px 12px;color:#d5c7b1;font-variant-numeric:tabular-nums}
 .counts:before{content:"";background:#93bb99;border-radius:50%;width:7px;height:7px}
 details.warn .counts:before{background:#e2af63}
@@ -177,7 +185,7 @@ header nav{max-width:100%}
 }
 @media(forced-colors:active){#paint{display:none}.code.ready #source{color:CanvasText}}
 </style>
-<script defer src="./demarrage.js?v=5.47"></script>
+<script defer src="./demarrage.js?v=5.48"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
@@ -196,6 +204,13 @@ header nav{max-width:100%}
 <noscript>Active JavaScript pour essayer un message de combat.</noscript>
 <div class="grid">
 <section class="editor" aria-label="Saisie du message">
+  <details class="topic">
+    <summary>Diagnostiquer un sujet du forum <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></summary>
+    <label for="topicUrl">Adresse du sujet ou du message</label>
+    <input id="topicUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.lemondededuralas.org/t…" aria-describedby="topicHint">
+    <p id="topicHint" role="status">Colle un lien de Dùralas. Le sujet ne s’ouvre qu’au clic.</p>
+    <a id="topicLink" target="_blank" rel="noopener noreferrer" hidden>Ouvrir le diagnostic</a>
+  </details>
   <div class="entry-panel">
     <div class="bar"><h2><label for="source">Message de l’arbitre</label></h2><button class="subtle" id="clear" type="button">Effacer</button></div>
     <div class="examples"><select id="example" aria-label="Choisir un exemple de combat"><option value="">Mon message</option></select></div>

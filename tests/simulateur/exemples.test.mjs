@@ -13,8 +13,9 @@ const root = new URL('https://delta-delete.github.io/duralascombat/');
 const location = new URL('simulateur/', root);
 const run = file => new Function('window', 'document', 'location', 'fetch', read(file));
 
-async function simulator(failPath='') {
+async function simulator(failPath='', {oldPage=false}={}) {
   const { document, window } = parseHTML(read('simulateur/index.html'));
+  if(oldPage)document.querySelector('details.topic').remove();
   Object.defineProperty(document, 'location', { value: location });
   const $ = id => document.getElementById(id);
   const choice = $('example');
@@ -87,6 +88,12 @@ async function simulator(failPath='') {
     if (scriptError) throw scriptError;
   } };
 }
+
+test('Simulateur • une page antérieure au diagnostic du forum charge les exemples actuels', async () => {
+  const {select,$}=await simulator('',{oldPage:true});
+  assert.equal($('topicUrl'),null);
+  assert.equal(select('chasse').querySelectorAll('[data-fdc]').length,3);
+});
 
 // Comptages observés dans les 14 exemples publics en 4.20.
 // Les totaux saisis conservent leur valeur même si le calcul diffère.
@@ -287,6 +294,51 @@ test('Tournoi • le secours du HUD remplace une image cassée, le bilan suit un
   await flush();
   assert.match($('counts').textContent, /1 portrait/);
   assert.equal($('source').value, html);
+});
+
+test('Simulateur • préparer le diagnostic du forum sans requête ni perte de saisie', async () => {
+  const { $, calls, expected } = await simulator();
+  const field = $('topicUrl'), link = $('topicLink'), source = $('source');
+  const forum = 'https://www.lemondededuralas.org';
+  const enter = value => {
+    field.value = value;
+    field.oninput();
+  };
+  assert.ok(field.closest('details:not([open])'));
+  assert.equal(field.closest('form'), null);
+  assert.equal(link.getAttribute('target'), '_blank');
+  assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+  assert.ok(link.hidden && !link.hasAttribute('href'));
+  source.value = 'Mon brouillon de combat';
+  source.oninput();
+  $('draw').click();
+  const preview = $('frame').innerHTML;
+  for (const [url, result] of [
+    ['/t6920', '/t6920?hud=diagnostic'],
+    ['/t6920-duel#159929', '/t6920-duel?hud=diagnostic#159929'],
+    ['/t6780p25-combat-entre-amis?sid=exemple&hud=off#162276', '/t6780p25-combat-entre-amis?hud=diagnostic#162276'],
+    ['/t6780p50?hud=essai&retour=exemple', '/t6780p50?hud=diagnostic']
+  ]) {
+    enter(' ' + forum + url + ' ');
+    assert.equal(link.href, forum + result);
+    assert.equal(link.hidden, false);
+    assert.equal(field.getAttribute('aria-invalid'), 'false');
+    assert.doesNotMatch($('topicHint').textContent, /sid|exemple/);
+  }
+  for (const invalid of [
+    '', '/t6920', 'http://www.lemondededuralas.org/t6920', 'https://www.lemondededuralas.org.invalid/t6920',
+    'https://membre@www.lemondededuralas.org/t6920', forum + '@ailleurs.invalid/t6920',
+    forum + ':8080/t6920', forum + '/admin', forum + '/f332', forum + '/t6920/../admin',
+    forum + '/t6920-mal%2Fforme', forum + '/t6920p', forum + '/t6920#texte', forum + '/t6920#5?sid=exemple'
+  ]) {
+    enter(forum + '/t6920');
+    enter(invalid);
+    assert.ok(link.hidden && !link.hasAttribute('href'), invalid);
+    assert.equal(field.getAttribute('aria-invalid'), String(!!invalid));
+  }
+  assert.deepEqual(calls, expected);
+  assert.equal(source.value, 'Mon brouillon de combat');
+  assert.equal($('frame').innerHTML, preview);
 });
 
 test('Simulateur • diagnostic actualisé lors du collage, du changement de vue et de l’effacement', async () => {

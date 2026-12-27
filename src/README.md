@@ -35,7 +35,7 @@ La [feuille du HUD](../styles/README.md) est assemblée depuis `styles/` et `ass
 | [render](render) | Fiches, titres, butins, séparateurs et légende |
 | [formats](formats) | Modèles réutilisables, sans inclusion ni référence directe à un fragment de `legacy/` |
 | [legacy](legacy) | Compatibilité des anciens formats et cas ciblés |
-| [diagnostics](diagnostics) | Validation des conversions, anomalies de lecture et explications du simulateur |
+| [diagnostics](diagnostics) | Validation des conversions, anomalies de lecture et explications du simulateur et du diagnostic sur le forum |
 
 Un bouton ou un libellé de l’atelier appartient à la page de l’atelier. L’apparence reste dans `hud.css`. Le registre et les fiches sont dans `data/`. Ces ressources ne sont pas régénérées par l’assemblage.
 
@@ -52,6 +52,7 @@ Le [pilote](core/pilote.js) construit une instance du [moteur](core/moteur.js) p
 3. La [conversion](core/conversion.js) enchaîne la [normalisation des listes et séparateurs](legacy/normalisation.js), le [rendu](render/combat.js) et la [validation du résultat](diagnostics/validation.js). Une cause de refus déclenche la [restauration](core/restauration.js) des mêmes nœuds. Les marqueurs d’effet et la légende du combat standard viennent après validation.
 4. Si la voie principale échoue sur un combat, la [reprise](legacy/reprise.js) peut essayer les fiches indépendantes après un refus explicite, puis les autres lecteurs dans leur ordre de priorité. Le [duel autonome](formats/tours-structures.js) reste le dernier recours. La première lecture réussie arrête la recherche.
 5. Pour un collage, le [diagnostic](diagnostics/apercu.js) expose le lecteur retenu ou la cause du refus. Utiliser les [tests de conversion](../tests/rendu/conversion.test.mjs) pour contrôler les refus et les nouvelles tentatives sur un même élément.
+6. Pour le diagnostic sur le forum, le [pilote](core/pilote.js) confie une seule lecture à la [collecte](diagnostics/forum.js). Elle conserve les causes du lecteur et les positions visibles. Le [panneau](diagnostics/panneau.js) affiche le bilan en dehors des messages. Les [conseils](diagnostics/conseils.js) sont communs au simulateur et au panneau. Vérifier les [tests d’activation](../tests/activation/diagnostic.test.mjs) lors d’une modification.
 
 ### Assemblage des sources
 

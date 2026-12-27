@@ -6,6 +6,26 @@ Sur la branche de développement, le titre « Hors combat » ne suffit plus à a
 
 Le thème de Dùralas barre certains blocs entiers. Sur la branche de développement, un combattant explicitement vaincu peut garder les PV positifs publiés par le juge. Le HUD conserve alors la vitesse publiée et laisse le calcul automatique en attente si le groupe est incertain. Une statistique barrée individuellement reste une correction à contrôler. Les états absents restent signalés dans la légende.
 
+## Diagnostic sur le forum
+
+À partir de la 5.48, ouvre **Diagnostiquer un sujet du forum** dans le [simulateur](https://delta-delete.github.io/duralascombat/simulateur/). Colle le lien du sujet ou du message puis choisis **Ouvrir le diagnostic**. Le nouvel onglet conserve la page et l’ancre numérique. Le raccourci retire les paramètres du lien collé, notamment les identifiants de session. Le brouillon du simulateur reste en place.
+
+Pour ouvrir le panneau directement, ajoute `?hud=diagnostic` devant le `#` de l’adresse. Avec d’autres paramètres, utilise `&hud=diagnostic`. Remplace tout paramètre `hud` existant. Par exemple, `/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan#159929` devient `/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan?hud=diagnostic#159929`. Le numéro de page doit bien correspondre au message recherché.
+
+| Indication | Point à vérifier |
+| --- | --- |
+| Lu | Les fiches ont été rendues. Les calculs de l’arbitre et les règles du jeu ne sont pas validés par cet indicateur. |
+| Lecture partielle | Certains blocs sont restés dans le texte. Les boutons **Fiche 1**, **Fiche 2** et suivants mènent aux fiches concernées quand le lecteur les a identifiées. Une reprise peut aussi être partielle à l’échelle du tour. |
+| Lecture refusée | Le moteur a rétabli le message. Lis le motif, puis le repère de vitalité s’il existe. |
+| Format d’origine | Le message présente des indices de combat mais aucune fiche n’a été rendue. Vérifie le contexte et les balises signalées avant de modifier le message. |
+| À vérifier | Le rendu est conservé. Relis la légende du combat pour le détail des vitesses, états ou doublons signalés. |
+
+**Voir** réduit le panneau et place le message en haut de la fenêtre. Les numéros suivent l’ordre des messages admissibles sur la page, y compris les récits sans entrée dans le panneau. **Vitalité n° 2** indique la deuxième balise de vitalité visible retenue dans ce message. Elle peut faire partie d’un effet. Les indices ne justifient pas, à eux seuls, une correction.
+
+Quand la liste mélange lectures sans alerte et cas à examiner, le bouton **À vérifier uniquement** est activé au départ. Désactive-le pour tout voir. Clique sur **Diagnostic** pour replier ou rouvrir le panneau. La touche Échap le replie quand le focus est dedans. La croix ferme l’outil et retire son paramètre de l’adresse lorsque le navigateur l’autorise.
+
+Le bilan couvre la page ouverte. Un lecteur qui peut déjà consulter un sujet peut demander ce diagnostic. Il n’accorde aucun accès supplémentaire. Aucune copie des messages n’est envoyée par l’outil, aucun rapport n’est publié. Les zones protégées, les messages datés avec certitude d’avant 2024 et les rubriques identifiées comme Stàralas restent hors bilan. Le mode normal du forum conserve ses règles. Le diagnostic ne s’ouvre pas dans les sections exclues ni sur les annonces de fiches de statistiques. Il dépend du chargement du lanceur et du moteur.
+
 ## Essayer un message d’arbitre
 
 1. Dans le simulateur, choisis un exemple ou colle le HTML d’un seul message dans **Message de l’arbitre**. Le bouton **Effacer** permet de repartir de zéro. **Annuler** rétablit le texte juste après un effacement involontaire.

@@ -10,6 +10,7 @@ La référence de départ est [la V4.20](https://github.com/Delta-Delete/duralas
 
 | Phase | Objet du lot |
 | --- | --- |
+| [5.48](PHASE548.md) | Diagnostic sur demande, repérage des fiches et accès depuis le simulateur |
 | [5.47](PHASE547.md) | Séparation des lecteurs, validation des conversions, contrôle du cache et coût des icônes de statistiques |
 | [5.46](PHASE546.md) | Grands combats, mesures de défilement et contrôle des vitesses en cas de changement du thème |
 | [5.41 à 5.45](PHASE545.md) | Diagnostic des collages, lecteurs communs, chargement conditionnel, duels, apprivoisements et sept tours de Gealbhan |

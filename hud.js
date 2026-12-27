@@ -103,6 +103,13 @@
     return fils;
   }
   const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  function diagnosticRequested(){
+    const values=new URLSearchParams(location.search).getAll('hud');
+    if(values.length!==1||values[0]!=='diagnostic')return false;
+    return !Array.from(document.querySelectorAll('span.nav a[href]')).some(a=>
+      !a.closest('.postbody,'+excluded)&&/\bstaralas\b/.test(
+        (a.textContent+' '+a.getAttribute('href')).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')));
+  }
   const pageSujet=chemin=>/^(\/t\d+(?:p\d+)?)(?:-[^/]+)?\/?$/.exec(chemin)?.[1]||chemin;
   function memeSujet(){
     const actuel=idSujet(location.pathname);
@@ -211,8 +218,8 @@
   let pending=false;
   script.duralasStart=async function(base,revision){
     if(pending||typeof revision!=='string'||!/^[a-zA-Z0-9._-]{1,80}$/.test(revision))return false;
-    const type=typePage();
-    if(!type||!candidat(type==='fiche'))return false;
+    const type=typePage(),diagnostic=diagnosticRequested();
+    if(!type||(!diagnostic&&!candidat(type==='fiche')))return false;
     const original=pageSujet(location.pathname);
     pending=true;
     try{
@@ -236,7 +243,8 @@
         engine.onload=()=>finish(true);
         try{document.head.appendChild(engine)}catch{finish(false)}
       });
-      if(!loaded||typeof engine.duralasStart!=='function'||original!==pageSujet(location.pathname)||typePage()!==type)return false;
+      if(!loaded||typeof engine.duralasStart!=='function'||original!==pageSujet(location.pathname)||
+         typePage()!==type||diagnostic!==diagnosticRequested())return false;
       return await engine.duralasStart(base,revision);
     }catch{return false}
     finally{pending=false}

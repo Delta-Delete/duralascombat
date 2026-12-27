@@ -143,6 +143,8 @@
       if(!originals.has(team))continue;
       issues.push({kind:'Calcul indisponible',name:'Vitesse d’équipe',description:'La somme automatique ne peut pas être vérifiée. Aucune valeur n’est inventée.'});
     }
+    // Garder uniquement les catégories internes, jamais les noms ni les descriptions.
+    if(readingTrace?.root===root)readingTrace.warnings=issues.map(issue=>issue.kind);
     return issues;
   }
 

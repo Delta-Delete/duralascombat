@@ -14,6 +14,7 @@
       prepareArchive(root);
     }
     const encounter=detectEncounter(root,fiche,preview);
+    if(readingTrace?.root===root)readingTrace.encounter=!!encounter||!!readingTrace.encounter;
     if(!encounter){
       if(repairs.has(root))restore(root);
       if(fiche)titresFiche(root);

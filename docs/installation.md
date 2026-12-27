@@ -50,8 +50,9 @@ npm run apercu:forum
 
 La commande ouvre le duel d’Holith dans un profil temporaire distinct. Se connecter directement sur Dùralas et rouvrir le duel **dans le même onglet**. Le forum reste en ligne. Les actions habituelles comme poster une réponse auraient leur effet réel. Une consultation suffit.
 
-Le [script de test](../scripts/apercu-forum.mjs) laisse le lanceur du forum en place. Dans cet onglet seulement, il sert la configuration du clone, le filtre, le moteur, la feuille de style, le registre et le décor de Vahresh. Les portraits individuels, le thème et les autres scripts viennent du site habituel. Le terminal affiche la révision et les fichiers substitués. Si la révision attendue et les cinq premiers fichiers ne s’affichent pas sur le duel, le contrôle est incomplet.
+Le [script de test](../scripts/apercu-forum.mjs) laisse le lanceur du forum en place. Dans cet onglet seulement, il sert la configuration du clone, le filtre, le moteur, la feuille de style, la feuille facultative du diagnostic, le registre et le décor de Vahresh. Les portraits individuels, le thème et les autres scripts viennent du site habituel. Le terminal affiche la révision et les fichiers substitués. Si la révision attendue et les cinq premiers fichiers ne s’affichent pas sur le duel, le contrôle est incomplet.
 
+- Ajouter `?hud=diagnostic` à l’adresse d’un sujet de combat. Vérifier la feuille du panneau, le bouton **Voir** et la fermeture. Comparer les fiches avec celles du même sujet sans le paramètre.
 - Vérifier les six cartes, les deux bandeaux, les quatre portraits et la légende du [duel d’Holith](https://www.lemondededuralas.org/t6920-duel-holith-vs-kyrn-vjaal-et-vladimir-caladan). Vérifier que les commandes du membre fonctionnent toujours.
 - Ouvrir un sujet ordinaire, puis une fiche de statistiques. Vérifier les exclusions et les signatures.
 - Recharger le duel avec `?hud=off`. Le message d’origine doit rester visible et aucun moteur ne doit être chargé.

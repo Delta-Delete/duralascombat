@@ -1,5 +1,5 @@
 // Test manuel. Le lanceur effectivement installé sur le forum reste seul
-// responsable de l’activation. Les six ressources sont figées au démarrage.
+// responsable de l’activation. Les ressources sont figées au démarrage.
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
@@ -11,6 +11,7 @@ const files = new Map([
   ['hud.js', 'text/javascript; charset=utf-8'],
   ['moteur.js', 'text/javascript; charset=utf-8'],
   ['hud.css', 'text/css; charset=utf-8'],
+  ['styles/diagnostic.css', 'text/css; charset=utf-8'],
   ['data/portraits.json', 'application/json'],
   ['assets/vahresh.svg', 'image/svg+xml']
 ]);

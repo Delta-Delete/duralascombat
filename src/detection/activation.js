@@ -20,6 +20,15 @@
     return fils;
   }
   const idSujet=chemin=>/^\/t(\d+)(?:p\d+)?(?:[-/]|$)/.exec(chemin)?.[1];
+  // Le diagnostic est local à la page demandée. Un lien dans un message
+  // ne peut ni l’activer ni classer le sujet dans une autre rubrique.
+  function diagnosticRequested(){
+    const values=new URLSearchParams(location.search).getAll('hud');
+    if(values.length!==1||values[0]!=='diagnostic')return false;
+    return !Array.from(document.querySelectorAll('span.nav a[href]')).some(a=>
+      !a.closest('.postbody,'+excluded)&&/\bstaralas\b/.test(
+        (a.textContent+' '+a.getAttribute('href')).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')));
+  }
   // Après le début de la lecture, seule une normalisation du titre est
   // anodine. Conserver la pagination et tout chemin non standard.
   const pageSujet=chemin=>/^(\/t\d+(?:p\d+)?)(?:-[^/]+)?\/?$/.exec(chemin)?.[1]||chemin;

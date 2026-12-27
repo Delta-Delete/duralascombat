@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,7 @@ function site(revision, fichiers = {}) {
   const contenu = {
     'config.json': JSON.stringify({revision}),
     'hud.js': 'filtre()', 'moteur.js': 'moteur()', 'hud.css': '.hud{}',
+    'styles/diagnostic.css': '.diag{}', 'simulateur/simulateur.js': 'simuler()',
     ...fichiers
   };
   return nom => Buffer.from(contenu[nom]);
@@ -27,7 +28,7 @@ test('Cache • reconstruction identique, correction des portraits et nouvelle r
   assert.doesNotThrow(() => verifierCache(site(publie), site('5.47', {'moteur.js': 'autre()'})));
 });
 
-for (const nom of ['hud.js', 'moteur.js', 'hud.css']) {
+for (const nom of ['hud.js', 'moteur.js', 'hud.css', 'styles/diagnostic.css', 'simulateur/simulateur.js']) {
   test('Cache • une retouche de portraits ne valide pas un changement de ' + nom, () => {
     for (const candidate of ['5.46', publie, retouche]) {
       const modifie = site(candidate, {[nom]: site(publie)(nom).toString() + '\n'});
@@ -44,7 +45,7 @@ test('Cache • refuser les révisions invalides des deux côtés et signaler to
   assert.throws(() => verifierCache(site('5.46'), modifie), /pour hud\.js, hud\.css/);
 });
 
-test('Cache • la commande de la CI fonctionne avec les quatre fichiers et exige une référence complète', t => {
+test('Cache • la commande de la CI exige une référence complète', t => {
   const dir = mkdtempSync(join(tmpdir(), 'duralas-cache-'));
   t.after(() => rmSync(dir, {recursive:true, force:true}));
   const script = fileURLToPath(new URL('../../scripts/cache.mjs', import.meta.url));
@@ -52,5 +53,10 @@ test('Cache • la commande de la CI fonctionne avec les quatre fichiers et exig
   for (const nom of ['config.json', 'hud.js', 'moteur.js']) writeFileSync(join(dir, nom), read(nom));
   assert.throws(lancer, /hud\.css/);
   writeFileSync(join(dir, 'hud.css'), read('hud.css'));
+  assert.throws(lancer, /diagnostic\.css/);
+  for (const nom of ['styles/diagnostic.css', 'simulateur/simulateur.js']) {
+    mkdirSync(join(dir, nom.split('/')[0]));
+    writeFileSync(join(dir,nom), read(nom));
+  }
   assert.ok(lancer().includes('version publiée ' + versionMoteur(config.revision)));
 });

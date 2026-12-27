@@ -19,7 +19,8 @@ export function verifierCache(publie, candidat) {
   const version = lire => versionMoteur(JSON.parse(lire('config.json')).revision);
   const avant = version(publie), apres = version(candidat);
   if (avant === apres) {
-    const modifies = ['hud.js', 'moteur.js', 'hud.css'].filter(nom => !publie(nom).equals(candidat(nom)));
+    const modifies = ['hud.js', 'moteur.js', 'hud.css', 'styles/diagnostic.css', 'simulateur/simulateur.js']
+      .filter(nom => !publie(nom).equals(candidat(nom)));
     if (modifies.length) {
       throw Error('Clé de cache ' + avant + ' réutilisée pour ' + modifies.join(', ') +
         '. Changer la révision du moteur dans config.json puis lancer npm run build.');

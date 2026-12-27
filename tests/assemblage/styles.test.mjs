@@ -47,6 +47,16 @@ function copy(t) {
   return dir;
 }
 
+test('Styles • seul le diagnostic charge sa feuille, sans import ni image distante', t => {
+  const root = copy(t);
+  const panel = join(root, 'styles/diagnostic.css');
+  assert.ok(!css.includes('[data-fdc-diagnostic]'));
+  writeFileSync(panel, read('styles/diagnostic.css') + '\n@import "https://exemple.invalid/a.css";');
+  assert.throws(() => assembleStyles(root), /diagnostic\.css/);
+  rmSync(panel);
+  assert.throws(() => assembleStyles(root), /diagnostic\.css/);
+});
+
 test('Styles • le cache du décor dépend uniquement de son contenu', t => {
   const root = copy(t);
   const file = join(root, 'assets/vahresh.svg');

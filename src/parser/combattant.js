@@ -4,7 +4,7 @@
     if(stat(hp)!=='vitalité'||hp.closest(excluded))return;
     if(concealed(hp,root))return;
     const head=heading(hp,root,hunt)||(!fiche&&(dungeonHeading(hp,root)||specializationHeading(hp,root)))||(round&&roundHead(hp,root));
-    if(!head||!visibleMarker(head.name,root))return previewField(root,hp,'name');
+    if(!head||!visibleMarker(head.name,root))return traceField(root,hp,'name');
     if(siegeEngine(head.name.textContent))return;
     if(head.role&&!visibleMarker(head.role,root))return;
     const health=readField(hp,null,'vitalité',fiche);
@@ -116,8 +116,8 @@
         fields.push(f);prior=f.end;label=step(prior);continue;
       }
       if(!kind)break;
-      if(!labels[kind]?.test(captionText)&&!(fiche&&kind==='aura'&&captionText==='aura solaire'))return previewField(root,hp,'mismatch');
-      if(fields.some(f=>f.kind===kind))return previewField(root,hp,'duplicate');
+      if(!labels[kind]?.test(captionText)&&!(fiche&&kind==='aura'&&captionText==='aura solaire'))return traceField(root,hp,'mismatch');
+      if(fields.some(f=>f.kind===kind))return traceField(root,hp,'duplicate');
       let caption=label;
       if(label.nodeType===3){
         caption=hp.ownerDocument.createElement('span');
@@ -128,12 +128,12 @@
     }
     // Les libellés sont remplacés par des pictogrammes. Une valeur masquée
     // ou un libellé illisible doit conserver sa présentation d'origine.
-    if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return previewField(root,hp,'hidden');
+    if(fields.some(f=>!active(f.val)||f.label?.nodeType===1&&!visibleMarker(f.label,root)))return traceField(root,hp,'hidden');
     const core=fields.filter(f=>f.kind==='vitesse'||f.kind==='dégâts'||f.kind==='absorption'&&!fields.some(x=>x.kind==='dégâts')||f.kind==='soin'&&!fields.some(x=>['dégâts','absorption'].includes(x.kind)));
-    if(core.length!==2)return previewField(root,hp,!core.some(f=>f.kind==='vitesse')?'speed':'action');
+    if(core.length!==2)return traceField(root,hp,!core.some(f=>f.kind==='vitesse')?'speed':'action');
     if(core[0].kind!=='vitesse'){
       if(fiche||fields.length!==2||core[0].kind!=='dégâts'||core[1].kind!=='vitesse'||
-         !newFormatAllowed(hp)||!exactTurn(root,'degatsAvantVitesse',true))return previewField(root,hp,'order');
+         !newFormatAllowed(hp)||!exactTurn(root,'degatsAvantVitesse',true))return traceField(root,hp,'order');
       // Inverser les champs complets. Les notes et les modificateurs restent liés à leur valeur.
       fields.reverse();
     }
@@ -165,7 +165,7 @@
     // une fiche de statistiques valide. Ne jamais absorber la liste de force.
     if(!tail&&is(label,header)&&/^(?:capacités?(?: spéciales?(?: active[s]?)?)?|bonus)$/.test(trim(label.textContent))&&(fiche||legacyAbilityStart(step(label))))
       tail={last:prior,none:true,partial:true};
-    if(!tail||tail.label?.nodeType===1&&!visibleMarker(tail.label,root))return previewField(root,hp,'tail');
+    if(!tail||tail.label?.nodeType===1&&!visibleMarker(tail.label,root))return traceField(root,hp,'tail');
     if([...fields.map(f=>f.label),tail.label].some(n=>n?.querySelector?.('a,img,svg,i.icon,button')))return;
     if(tail.implicit){
       if(![health,...fields].some(f=>f.after.some(n=>is(n,'span.récompense'))))return;

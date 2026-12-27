@@ -1,0 +1,70 @@
+/* Chargée uniquement en mode diagnostic. Aucun sélecteur ne cible un message. */
+body > aside[data-fdc-diagnostic] {
+  --ink:#f7ecdb; --muted:#c9bbaa; --gold:#f3ce88; --rule:#63503b;
+  position:fixed; z-index:10010; inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;
+  max-width:calc(100vw - 24px); width:max-content;
+  max-height:calc(100vh - 60px); max-height:calc(100dvh - 60px);
+  display:flex; flex-direction:column; box-sizing:border-box; overflow:auto;
+  color:var(--ink); background:#171310; text-align:left; text-shadow:none;
+  font:14px/1.45 system-ui,sans-serif; letter-spacing:normal; text-transform:none;
+  border:1px solid #96784a; border-radius:10px; box-shadow:0 6px 26px #000b;
+}
+body > aside[data-fdc-diagnostic] [hidden] {display:none!important}
+body > aside[data-fdc-diagnostic] :is(button,p,section,strong,span,div) {
+  box-sizing:border-box; margin:0; border:0; padding:0; color:inherit; font:inherit;
+  text-shadow:none; letter-spacing:normal; text-transform:none; overflow-wrap:anywhere;
+}
+body > aside[data-fdc-diagnostic] button {
+  appearance:none; cursor:pointer; padding:6px 9px; font-size:13px;
+  color:var(--gold); border:1px solid var(--rule); border-radius:6px; background:#30261c;
+}
+body > aside[data-fdc-diagnostic] button:is(:hover,:focus-visible) {color:white; background:#54402a}
+body > aside[data-fdc-diagnostic] button:focus-visible {outline:2px solid #ffda92; outline-offset:-3px}
+body > aside[data-fdc-diagnostic] button:disabled {opacity:.65; cursor:default}
+body > aside[data-fdc-diagnostic] :is(.diag-bar,.diag-row,.diag-controls) {
+  display:flex; align-items:center; justify-content:space-between; gap:7px; flex-wrap:wrap;
+}
+body > aside[data-fdc-diagnostic] .diag-bar {
+  flex-wrap:nowrap; flex:none; background:linear-gradient(115deg,#392d22,#211911);
+}
+body > aside[data-fdc-diagnostic] .diag-bar button {border:0; border-radius:0}
+body > aside[data-fdc-diagnostic] button[data-fdc-toggle] {
+  display:flex; align-items:center; flex-wrap:wrap; flex:1; gap:5px 10px;
+  padding:13px; font: bold 17px/1.2 Georgia,serif; text-align:left;
+}
+body > aside[data-fdc-diagnostic] [data-fdc-toggle]::before {content:"▸"; font-size:15px}
+body > aside[data-fdc-diagnostic] [data-fdc-toggle][aria-expanded=true]::before {content:"▾"}
+body > aside[data-fdc-diagnostic] [data-fdc-toggle] span {
+  font:600 12px/1.5 system-ui,sans-serif; margin-left:auto; padding:2px 8px; border-radius:12px;
+  background:#24382e; color:#b8e3c9;
+}
+body > aside[data-fdc-diagnostic] [data-fdc-toggle] span.diag-attention {color:#ffd39e; background:#562f1d}
+body > aside[data-fdc-diagnostic] button[data-fdc-dismiss] {font:23px/1 system-ui,sans-serif; width:42px; min-height:44px}
+body > aside[data-fdc-diagnostic] .diag-body {
+  width:min(392px,calc(100vw - 26px)); display:flex; flex-direction:column; min-height:0;
+}
+body > aside[data-fdc-diagnostic] .diag-controls {
+  padding:9px 13px; border-top:1px solid var(--rule); color:var(--muted); font-size:12px;
+}
+body > aside[data-fdc-diagnostic] [data-fdc-filter] {padding:5px 8px; font-size:12px}
+body > aside[data-fdc-diagnostic] [data-fdc-filter][aria-pressed=true] {background:var(--gold); color:#261b10}
+body > aside[data-fdc-diagnostic] [data-fdc-filter][aria-pressed=true]::before {content:"✓ "}
+body > aside[data-fdc-diagnostic] .diag-list {
+  max-height:50vh; max-height:50dvh; overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-color:#8d724e #201a15;
+}
+body > aside[data-fdc-diagnostic] :is(.diag-note,section) {
+  border-top:1px solid var(--rule); padding:12px 14px 14px; background:#201b16;
+}
+body > aside[data-fdc-diagnostic] section:nth-of-type(even) {background:#191512}
+body > aside[data-fdc-diagnostic] .diag-row strong {font:bold 16px Georgia,serif}
+body > aside[data-fdc-diagnostic] .diag-status {font-size:12px; font-weight:650; color:#ffd28a}
+body > aside[data-fdc-diagnostic] [data-fdc-result="ok"] .diag-status {color:#a6e2c1}
+body > aside[data-fdc-diagnostic] [data-fdc-result="refused"] .diag-status {color:#ffb39e}
+body > aside[data-fdc-diagnostic] section p {margin-top:7px; text-align:left}
+body > aside[data-fdc-diagnostic] section .diag-details {margin-top:3px; font-size:13px; color:var(--muted)}
+body > aside[data-fdc-diagnostic] .diag-targets {display:flex; flex-wrap:wrap; gap:5px; margin-top:8px}
+body > aside[data-fdc-diagnostic] [data-fdc-cause] + [data-fdc-cause] {
+  border-left:2px solid #c0944b; padding-left:9px; color:#ffdfab;
+}
+@media print {body > aside[data-fdc-diagnostic] {display:none!important}}

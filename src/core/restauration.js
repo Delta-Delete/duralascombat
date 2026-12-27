@@ -31,7 +31,7 @@
   }
 
   function reject(root,reason=''){
-    previewRejection(root,reason);
+    traceRejection(root,reason);
     restore(root);refused.add(root);
     return 0;
   }

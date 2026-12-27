@@ -1,5 +1,5 @@
   // Une instance par registre. Le pilote choisit le mode une fois, à la création.
-  function moteur(portraits,initialOpacity,preview=false){
+  function moteur(portraits,initialOpacity,preview=false,diagnostic){
     // Les fonctions partagent la portée de cette instance. Les appels
     // de démarrage suivent les déclarations de tous les domaines.
     // @include parser/noeuds.js
@@ -62,14 +62,21 @@
     // @include diagnostics/anomalies.js
     // @include diagnostics/validation.js
     // @include diagnostics/apercu.js
+    // @include diagnostics/forum.js
     // @include core/restauration.js
     // @include core/conversion.js
     // @include core/message.js
     // @include core/lecture.js
     loadPortraits(portraits,initialOpacity);
+    // Le pilote garde la lecture instrumentée hors de l’API publique.
+    if(diagnostic){
+      diagnostic.read=diagnoseForum;
+      diagnostic.cardAt=(post,position)=>ownedCards(post)[position-1];
+    }
     // Ces aides de lecture ne sont exposées qu’aux outils de prévisualisation.
     const previewAPI=preview?{
       diagnose:diagnosePreview,
+      diagnosticTexts,
       isHidden:n=>hiddenElement(n,n.getAttribute('style')||''),
       isReserved:n=>n.matches(untouched),
       isAbilityClass:name=>typeof name==='string'&&powerTokens.has(name.normalize('NFC').toLowerCase()),
