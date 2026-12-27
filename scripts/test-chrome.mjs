@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkPortraits } from './portraits-chrome.mjs';
-import { controlesDOM } from '../tests/controles-dom.mjs';
+import { controlesDOM, scenariosAttendus } from '../tests/controles-dom.mjs';
 
 // Le contrôle standard reste utilisable localement sans navigateur.
 // Le job Linux de GitHub Actions et la commande explicite exigent Chrome.
@@ -51,10 +51,10 @@ try {
   }
   writeFileSync(join(folder, 'mesure.js'), test);
   const dom = render(source);
-  if (!dom.includes('>HUD_OK/29/9</body>')) {
+  if (!dom.includes('>HUD_OK/' + scenariosAttendus + '/9</body>')) {
     throw Error('Contrôle Chrome incomplet • ' + dom.slice(-950));
   }
-  console.log(version + ' • 29 scénarios réversibles, 9 largeurs de 320 à 810 px');
+  console.log(version + ' • ' + scenariosAttendus + ' scénarios réversibles, 9 largeurs de 320 à 810 px');
   // Un clone partiel sans images peut encore servir à contrôler le moteur.
   // La CI et la commande de validation Chrome exigent le jeu complet.
   if (explicit || process.env.GITHUB_ACTIONS === 'true' || existsSync(new URL('../webp/', import.meta.url)))

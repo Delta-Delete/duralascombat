@@ -1,4 +1,5 @@
 // Ce même bloc tourne sous LinkeDOM et sous Chrome, sans appel au forum.
+export const scenariosAttendus = 30;
 export function controlesDOM(document, hud, mesure = false) {
   function check(condition, message) {
     if (!condition) throw new Error(message);
@@ -121,6 +122,37 @@ export function controlesDOM(document, hud, mesure = false) {
     check(n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1,
       label + ' à ' + width + ' px (' + n?.scrollWidth + '/' + n?.clientWidth + ')');
   }
+  // Le forum emploie aussi la classe « dégâts » pour le soin et l’absorption.
+  const protectedStats = first.replace('"vitalité"', '"vitalité all"')
+    .replace('"vitesse"', '"vitesse anti-bonus"').replace('"dégâts"', '"dégâts anti-malus"');
+  const support = second.replace('Dégâts', 'Soins') + '<br>' +
+    perso('Orage', '150', '50').replace('Dégâts', 'Absorption');
+  verify(title + protectedStats + vs + support, 3, (post, [a]) => {
+    const wards = [...a.querySelectorAll('.fdc-ward')];
+    check(wards.map(w => w.dataset.ward).join('/') === 'closed/upper/open', 'Protections des trois valeurs');
+    const labels = [...post.querySelectorAll('.fdc-absorption-label')];
+    check(labels.map(n => n.textContent.trim()).join('/') === 'Soins/Absorption', 'Libellés des actions');
+    if (!mesure) return;
+    document.body.style.width = '320px';
+    const panel = post.querySelector('details');
+    panel.open = true;
+    const values = panel.querySelector('.fdc-values');
+    const icons = wards.map((ward, i) => {
+      const icon = getComputedStyle(ward, '::after').backgroundImage;
+      const key = values.querySelector(['.fdc-v', '.fdc-s', '.fdc-d'][i]);
+      check(icon !== 'none' && icon === getComputedStyle(key, '::before').backgroundImage,
+        'Pictogramme différent entre protection et légende');
+      return icon;
+    });
+    check(new Set(icons).size === 3, 'Pictogrammes de statistiques confondus');
+    for (const n of [...labels.map(label => label.parentElement), values.querySelector('.fdc-soin'),
+      values.querySelector('.fdc-absorption')]) {
+      check(n && getComputedStyle(n, '::before').display === 'none', 'Icône de dégâts sur soin ou absorption');
+    }
+    fits(post, 'Protections et actions', 320);
+    fits(values, 'Légende des actions', 320);
+    document.body.removeAttribute('style');
+  });
   const many = ['', 'imblocable', 'inactive', 'imblocable inactive', 'utilisée',
     'imblocable utilisée', 'bloquée', 'volée'].map(c =>
     '<li class="capacité_spéciale ' + c + '"><em>Charge</em> : Effet.</li>').join('');

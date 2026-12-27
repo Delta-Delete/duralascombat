@@ -15,6 +15,10 @@ Les commandes se lancent à la racine avec Node.js 24 après `npm ci --ignore-sc
 | [Outils](outils.mjs) | [Modèles et fragments](../outils/README.md) | [Éditeur](../editeur/index.html) et [maintenance](../maintenance/index.html) |
 | [Révisions](versions.mjs) | [Manifeste](../config.json) et liste des pages dépendantes | Clés de cache du site et modèle de l’installateur |
 
+Le moteur et le filtre sont préparés ensemble. Si le remplacement de `hud.js` échoue, le script rétablit le moteur précédent ou retire le moteur qu’il vient de créer. Si la restauration échoue aussi, le message d’erreur indique où récupérer la copie de l’ancien moteur. Git ignore les répertoires temporaires `.hud-build-*` à la racine.
+
+Un arrêt brutal peut interrompre les deux remplacements. Après une interruption, vérifier la paire avec `node scripts/build.mjs --check`. En cas d’écart, vérifier les sources, relancer `npm run build` puis `npm run check` avant toute publication.
+
 Pour ajouter une page, conserver des liens relatifs au dossier du site. Si elle charge un script ou une feuille de style locale, la déclarer dans [versions.mjs](versions.mjs) et contrôler la clé de cache après construction. Les [tests du site](../tests/assemblage/site.test.mjs) parcourent aussi les sous-dossiers.
 
 ## Contrôles

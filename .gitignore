@@ -1,5 +1,6 @@
 node_modules/
 coverage/
+/.hud-build-*/
 *.log
 # Archives locales de rejeu
 /corpus/

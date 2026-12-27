@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,15 +87,19 @@ test('Assemblage • deux fonctions locales distinctes peuvent porter le même n
     'function b(){function ko(){}}\n')));
 });
 
-test('Assemblage • vérification sans écriture et conservation du dernier résultat valide', t => {
+const valid = 'function agir(){} agir();\n';
+function project(t) {
   const root = mkdtempSync(join(tmpdir(), 'duralas-build-'));
   t.after(() => rmSync(root, {recursive:true, force:true}));
   mkdirSync(join(root, 'src/core'), {recursive:true});
   const source = join(root, 'src', entry);
   writeFileSync(join(root, 'src/core/filtre.js'), 'console.log(1);\n');
-  const output = join(root, 'moteur.js');
-  const valid = 'function agir(){} agir();\n';
   writeFileSync(source, valid);
+  return { root, source, output: join(root, 'moteur.js'), filter: join(root, 'hud.js') };
+}
+
+test('Assemblage • vérification sans écriture et conservation du dernier résultat valide', t => {
+  const {root, source, output} = project(t);
   writeFileSync(output, 'ancien();\n');
   assert.throws(() => build(root, ['--check']), /diffère/);
   assert.equal(readFileSync(output, 'utf8'), 'ancien();\n');
@@ -106,4 +110,66 @@ test('Assemblage • vérification sans écriture et conservation du dernier ré
   writeFileSync(source, directive);
   assert.throws(() => build(root, []), /introuvable/);
   assert.equal(readFileSync(output, 'utf8'), valid);
+});
+
+test('Assemblage • les deux destinations sont contrôlées avant tout remplacement', t => {
+  const {root, output, filter} = project(t);
+  writeFileSync(output, 'ancien();\n');
+  mkdirSync(filter);
+  const rename = t.mock.method(fs, 'renameSync');
+  assert.throws(() => build(root, []), /Fichier ordinaire attendu pour hud\.js/);
+  assert.equal(rename.mock.callCount(), 0);
+  assert.equal(readFileSync(output, 'utf8'), 'ancien();\n');
+  assert.deepEqual(readdirSync(filter), []);
+});
+
+for (const existing of [true, false]) {
+  test('Assemblage • échec du second renommage • ' + (existing ? 'mise à jour' : 'première construction'), t => {
+    const {root, output, filter} = project(t);
+    if (existing) {
+      writeFileSync(output, 'ancien();\n');
+      writeFileSync(filter, 'filtre();\n');
+    }
+    const before = readdirSync(root).sort();
+    const rename = fs.renameSync;
+    const failure = Error('Filtre occupé');
+    const mock = t.mock.method(fs, 'renameSync', (from, to) => {
+      if (to === filter) {
+        assert.equal(readFileSync(output, 'utf8'), valid);
+        throw failure;
+      }
+      if (existing) assert.ok(fs.existsSync(output), 'Le moteur reste accessible');
+      rename(from, to);
+    });
+    assert.throws(() => build(root, []), error => error === failure);
+    assert.deepEqual(readdirSync(root).sort(), before);
+    if (existing) {
+      assert.equal(readFileSync(output, 'utf8'), 'ancien();\n');
+      assert.equal(readFileSync(filter, 'utf8'), 'filtre();\n');
+    }
+    mock.mock.restore();
+    build(root, []);
+    assert.match(build(root, ['--check']), /vérifié/);
+  });
+}
+
+test('Assemblage • la copie reste récupérable si la restauration échoue aussi', t => {
+  const {root, output, filter} = project(t);
+  writeFileSync(output, 'ancien();\n');
+  writeFileSync(filter, 'filtre();\n');
+  const rename = fs.renameSync;
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (to === filter) throw Error('Filtre occupé');
+    if (fs.existsSync(output) && readFileSync(output, 'utf8') === valid) throw Error('Moteur occupé');
+    rename(from, to);
+  });
+  assert.throws(() => build(root, []), error => {
+    assert.ok(error instanceof AggregateError);
+    assert.match(error.message, /Filtre occupé.*Moteur occupé/);
+    const saved = join(root, readdirSync(root).find(name => name.startsWith('.hud-build-')), 'ancien-moteur.js');
+    assert.ok(error.message.includes(saved));
+    assert.equal(readFileSync(saved, 'utf8'), 'ancien();\n');
+    return true;
+  });
+  assert.equal(readFileSync(filter, 'utf8'), 'filtre();\n');
 });
