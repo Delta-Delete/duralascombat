@@ -21,6 +21,9 @@
 | [Naga primitif de l’Ouest](audits/HUD-6204-147820-identites.md) | 25 mai au 2 août 2025 | En cours | Vérifier l’identité, la source et le cadrage du portrait sur trois tours. La partie Farfadet de 2023 est hors périmètre. |
 | [Dernière fiche avant le code copiable](signalements/HUD-RESERVE-fin-fiche-code.md) | 2024–2026 | En cours | Reconnaître la frontière du dernier effet ancien sans déplacer ni interpréter le code ; exemple fictif reproductible. |
 
+| [Piège de Ma’ui – nouveau témoin](audits/HUD-6870-160629.md#nouveau-témoin-du-10-mai-2026) | 10 mai 2026 | À prendre | Le dernier LI du boss englobe le Butin et deux adversaires malgré le correctif des témoins précédents. Délimiter sur le témoin récent sans toucher les cartes personnalisées. |
+| [Bloc barré de Ma’ui – variante](audits/HUD-5486-134097.md#nouveau-témoin-du-29-juillet-2026) | 29 juillet 2026 | À prendre | En-tête complet barré suivi de son UL, PV 0 avec note périodique ; préserver le statut et le marqueur littéral de fermeture sur le Lion. |
+
 ## Décisions réservées aux arbitres
 
 | Dossier | État | Ce qui manque |
@@ -28,7 +31,7 @@
 | [D106](revues/DOSSIERS-527.md#d106) · 22 avril 2024 | Rendu vérifié 5.31 | Vitesse d’Alyena absente au message 133111. Conserver la valeur manquante. |
 | [D140](revues/DOSSIERS-527.md#d140) · 28 au 30 mars 2025 | Rendu vérifié 5.31 | Sept effets sans propriétaire explicite dans le groupe d’Édouard. Laisser les effets à leur place. |
 
-**Dernier contrôle I.D.A. : 27 décembre 2026, 07 h 45 (CET).** 5.31 réellement servie ; 2 673 tests, 54 pages membre et 299 relectures datées. SOC-018 vérifié dans [l’historique](coordination/HISTORIQUE.md#contrôle-membre-du-27-décembre-2026) ; aucune régression constatée sur les cas contrôlés. Les trois causes d’AUD-043 restent ouvertes.
+**Dernier contrôle I.D.A. : 27 décembre 2026, 08 h 09 (CET).** 5.31 réellement servie ; 79 pages membre, 1 203 occurrences de messages, 817 cartes et 1 918 lignes marquées, 100 K.O., 416 références de portraits (113 décodées, autres différées), zéro intrusion, débordement constaté ou échec d'image chargée. Deux tours partiels (mai/juillet 2026) isolés en complétant les deux dossiers existants, 28 relectures de diagnostic, 63 tests ciblés réussis et 26 scénarios Chromium à neuf largeurs, 727 portraits chargés. SOC-017 D162–D164 restent à retrouver sur les témoins réels.
 
 ## Passer le relais
 
