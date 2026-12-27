@@ -1,0 +1,42 @@
+# HUD-RESERVE · La dernière fiche avec effets en italique reste native devant un bloc de code
+
+[Suivi](../SUIVI.md) · [Règles de classement](../coordination/IDA.md)
+
+## Témoin
+
+- Session membre, 5.31 servie le 27 décembre 2026, thème réel, section réservée de préparation de combats ; messages publiés en 2024–2026. Vérification hors session : connexion requise. Aucun nom, identifiant, adresse de sujet ni HTML réel reproduit.
+- Un duel de 2026 donne une fiche HUD et une fiche autonome complète au format natif, avec alerte de lecture partielle. Un deuxième témoin plus complexe de 2024 présente le même symptôme ; ne pas postuler une cause commune avant test.
+- Les dix blocs de code copiables de la page conservent exactement leur HTML interne et restent hors des cartes, en comparant avec `?hud=off`. Le problème concerne la limite de lecture du dernier combattant, non le contenu du code.
+- Recherche des dossiers précédents par cause : les anciens spoilers de capacités et les listes ouvertes concernent d'autres structures ; aucun doublon identifié pour ce cas précis.
+
+## Reproduction fictive minimale
+
+```html
+<div class="titre">[DUEL] Exemple A - Exemple B</div><br><br>
+<strong class="naga">Exemple A</strong> : <strong class="vitalité">80</strong><br>
+<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">45</strong><br>
+<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">12</strong><br>
+<span class="bestiaire-champ">Capacités spéciales</span> : <i>Voile : Effet fictif.</i><br><br>
+<div class="bestiaire-séparation"></div><br><br>
+<strong class="naga">Exemple B</strong> : <strong class="vitalité">95</strong><br>
+<span class="bestiaire-champ">Vitesse</span> : <strong class="vitesse">45</strong><br>
+<span class="bestiaire-champ">Dégâts</span> : <strong class="dégâts">12</strong><br>
+<span class="bestiaire-champ">Capacités spéciales</span> : <i>Anneau : Autre effet fictif.</i><br><br><br>
+<dl class="codebox"><dt>Code: Sélectionner</dt><dd><code>copie fictive</code></dd></dl>
+```
+
+| Variante isolée | Cartes | Lecture |
+|---|---:|---|
+| Exemple initial | 1 | Dernière fiche native, alerte |
+| Sans le bloc de code | 2 | Deux lignes attribuées |
+| Code avant le titre | 2 | Deux lignes et code conservés |
+| Remplacer code par une note DIV après la dernière capacité | 1 | Même alerte : limite de fin plus générale |
+| Code simple ou codebox sans CODE interne | 1 | Même alerte |
+| Dernière capacité dans une LI explicite | 2 | Deux lignes, code hors carte, aucune alerte |
+| Titre de dernière capacité seul en I, description à côté | 2 | La capacité reste native et une alerte est conservée |
+
+Les dix variantes de diagnostic et quatre variantes initiales ont passé double lecture et restauration du HTML/nœuds. Toutes sont inventées, indépendantes du sujet réservé. Résultat attendu : les trois statistiques par fiche, deux effets lisibles, état non renseigné si rien ne le prouve, bloc de code intact et distinct. Aucun calcul de vitesse ajouté en cas de lecture incomplète. Le texte final ne doit jamais être rattaché à un effet faute de preuve.
+
+## Décision
+
+À prendre par Codex sur develop. Tester la frontière d'une dernière séquence d'effets en italique lorsque les deux triplets et l'opposition sont attestés, avant un code protégé ou une note distincte. Ne pas assouplir les protections du code, des spoilers, des citations ni des modèles seuls. Vérifier en session membre après publication. Aucun changement de moteur, de production ou de message forum par I.D.A.
