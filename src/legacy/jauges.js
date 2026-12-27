@@ -1,7 +1,12 @@
   function readCaptureGauges(root){
     const counter=exactTurn(root,'captureCompteur');
-    if(!counter&&!exactTurn(root,'apprivoisement')||!newFormatAllowed(root))return 0;
     const block=root.firstElementChild,doc=root.ownerDocument;
+    let first=block?.firstChild;
+    while(neutralBreak(first))first=first.nextSibling;
+    const bear=!counter&&is(first,'div[align="center"]')&&first.firstChild?.nodeType===3&&
+      /^\[capture\] ([\p{L} '-]{1,60}) - baloo, tour ([1-4])$/u.exec(key(first.firstChild.data));
+    if((!counter&&!bear&&!exactTurn(root,'apprivoisement'))||!newFormatAllowed(root))return 0;
+    if(bear&&(publishedBefore2024(root)||!archiveContext(root)))return 0;
     if(!is(block,'div')||block.attributes.length||unsafe([block])||rawOpening.test(block.textContent)||
        block.querySelector('blockquote,q,code,pre,form,iframe,.quote,.signature,[data-fdc]')||
        block.querySelectorAll(vital).length!==2||block.querySelectorAll(fast).length!==2)return 0;
@@ -24,17 +29,65 @@
       }
       return readField(value,caption,kind);
     }
+    // La capture de l’ours conserve les opérations du joueur et la
+    // comparaison de vitesse publiée. Seul le libellé de vitesse manque.
+    function bearFields(frame,animal,name,hp,abilities){
+      const [actor,afterName,healthValue,afterHealth,...measures]=frame.childNodes;
+      // Seul le joueur a une étiquette et deux-points devant la vitesse.
+      const speedLabel=animal?doc.createElement('span'):measures.shift();
+      const speedColon=animal?null:measures.shift();
+      const [speed,afterSpeed,damageLabel,colon,damage]=measures;
+      const value=(n,kind)=>is(n,'strong')&&n.className===kind&&show(n);
+      const caption=(n,kind,sep)=>is(n,'span')&&n.className==='bestiaire-champ'&&show(n)&&
+        trim(n.textContent)===kind&&abilityText(sep,/^:$/);
+      const rows=Array.from(abilities.children).filter(n=>!line(n));
+      if(actor!==name||healthValue!==hp||measures.length!==5||
+         ![afterName,afterHealth,afterSpeed].every(n=>line(n)&&!n.attributes.length)||
+         !value(hp,'vitalité')||!value(speed,'vitesse')||!value(damage,'dégâts')||!caption(damageLabel,'dégâts',colon)||
+         !rows.every(n=>simpleTitle(n.firstChild)&&!n.firstChild.attributes.length&&
+           Array.from(n.querySelectorAll('*')).every(child=>is(child,'em,strong')&&!child.attributes.length)))return;
+      let health,out=false;
+      if(animal){
+        if(!value(name,'hybride')||key(name.textContent)!=='baloo'||rows.length!==3||
+           trim(rows[0].firstChild.textContent)!=="frappe de l'ours"||trim(rows[1].firstChild.textContent)!=='monture'||
+           !/^(?:toujours )?beaucoup plus rapide que la gnome$/.test(key(speed.textContent))||
+           integer(damage.textContent)===null)return;
+        // La jauge n’est pas un champ de PV. Son zéro n’atteste la défaite
+        // que si le juge indique KAPUT et confirme la capture après la liste.
+        const lives=key(hp.textContent),result=step(abilities);
+        if(lives==='0 vies kaput'){
+          if(bear[2]!=='4'||!showText(result)||key(result.data)!==bear[1]+' gagne le combat et capture un ours.')return;
+          out=true;
+        }else if(!/^[1-3] vies?$/.test(lives))return;
+        speedLabel.className='bestiaire-champ';speedLabel.textContent='Vitesse';
+        health=captureGauge(hp,'capture','Compteur de capture :',true);
+      }else{
+        const formula=key(hp.textContent).replace(/ /g,'');
+        if(!value(name,'nain')||key(name.textContent)!==bear[1]||!caption(speedLabel,'vitesse',speedColon)||
+           !/^\d{1,8}(?:\+\d{1,8}){0,2}(?:=\d{1,8})?\(\+\d{1,8}(?:%=\d{1,8})?\/tour\)$/.test(formula)||
+           !/^\d{1,8} \(- \d{1,8} \/ tour\)$/.test(key(speed.textContent))||
+           !/^(?:\(\d{1,8} x 0,\d{1,4}\) = )?\d{1,8}$/.test(key(damage.textContent)))return;
+        health=readField(hp,null,'vitalité');
+      }
+      return {out,health,fields:[readField(speed,speedLabel,'vitesse'),readField(damage,damageLabel,'dégâts')]};
+    }
     function centered(frame,animal){
       if(!box(frame))return;
       const name=Array.from(frame.children).find(n=>!line(n)),hp=step(name),label=step(frame),abilities=step(label);
       if(!bareName(name)||!show(name)||!is(hp,vital)||!show(hp)||!line(name.nextSibling)||
          !cap(label)||!list(abilities)||!Array.from(range(frame.firstChild,name)).every(n=>n===name||neutralBreak(n)))return;
+      const card={name,label,list:abilities,nodes:range(frame,abilities),parents:[frame]};
+      if(bear){
+        if(frame.nextSibling!==label||!abilityText(label.nextSibling,/^:$/)||label.nextSibling.nextSibling!==abilities)return;
+        const stats=bearFields(frame,animal,name,hp,abilities);
+        return stats&&{...card,...stats};
+      }
       const speed=measure(hp,'vitesse'),damage=speed&&measure(speed.end,'dégâts');
       if(!damage||damage.end!==frame.lastChild||speed.after.length||damage.after.length)return;
       if(animal?!/^\{(?:3|[0-3]\/3)\}$/.test(hp.textContent.trim())||integer(damage.val.textContent)===null:
          !/^\d{1,8}(?:\s*-\s*\(\d{1,8}-\d{1,8}\)\s*=\s*\d{1,8})?$/.test(hp.textContent.trim()))return;
       const health=animal?captureGauge(hp,'capture','Compteur de capture :'):readField(hp,null,'vitalité');
-      return {name,health,fields:[speed,damage],label,list:abilities,nodes:range(frame,abilities),parents:[frame]};
+      return {...card,health,fields:[speed,damage]};
     }
     function tamer(hp){
       const name=hp.previousElementSibling;
@@ -103,12 +156,15 @@
     }
 
     let pair,rule;
-    if(counter){
+    if(counter||bear){
       const centers=Array.from(block.querySelectorAll('div[align="center"]'));
       const [title,left,versusNode,right]=centers;
       if(centers.length!==4||!centers.every(n=>n.parentElement===block&&box(n))||
-         !show(title)||!/^tour [1-3]$/i.test(title.textContent.trim())||
          !show(versusNode)||!versus(versusNode.textContent)||step(versusNode)!==right)return 0;
+      if(bear){
+        if(title!==first||!visibleMarker(title,root)||step(title)!==left||key(versusNode.textContent)!=='vs'||
+           !Array.from(title.children).every(line))return 0;
+      }else if(!show(title)||!/^tour [1-3]$/i.test(title.textContent.trim()))return 0;
       const player=centered(left,false),animal=centered(right,true);
       if(!player||!animal||step(player.list)!==versusNode)return 0;
       pair=[player,animal];rule=versusNode;

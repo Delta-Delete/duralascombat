@@ -1,6 +1,43 @@
+  // La liste du porteur peut se terminer après l’image. La simple présence
+  // de PV dans une puce ne suffit pas pour découper une liste d’effets.
+  function freeNamedMirage(root,name){
+    const list=name.parentElement,frame=list.parentElement,caption=step(list,'previousSibling');
+    if(list.attributes.length||!is(frame,'div')||frame.attributes.length||frame.parentElement!==root||
+       !abilityHeading(caption)||!visibleMarker(caption,root)||!newFormatAllowed(list)||publishedBefore2024(root)||
+       !archiveContext(root)||unsafe([list])||displayHidden(list)||rawOpening.test(list.textContent)||
+       list.querySelector('li li,ul,ol,[style],[hidden],[inert],[aria-hidden],'+untouched))return;
+    const damage=step(caption,'previousSibling');
+    if(!is(damage,'strong.dégâts'))return;
+    let hp=damage.previousElementSibling;
+    while(hp&&!is(hp,vital))hp=hp.previousElementSibling;
+    const owner=legacyTriplet(hp);
+    if(owner?.last!==damage||!visibleMarker(owner.name,root)||name.children.length||name.classList.length!==1||
+       name.attributes.length!==1||!visibleMarker(name,root)||!line(name.previousSibling)||
+       mirageOwner(name)!==key(owner.name.textContent))return;
+    const before=range(list.firstChild,name).slice(0,-1);
+    if(!before.some(n=>is(n,liSelector)&&mirageAbility(n))||actorExample(before)||
+       !before.every(n=>neutralBreak(n)||is(n,liSelector)&&n.attributes.length===1&&n.textContent.trim()&&
+         !n.querySelector('.bestiaire-champ,.vitalité,.vitesse,.dégâts,.titre,.combat-séparation')))return;
+    const colon=name.nextSibling,value=colon?.nextSibling,lineItem=step(value);
+    if(!abilityText(colon,/^:$/)||!is(value,'strong.vitalité')||value.children.length||
+       value.attributes.length!==1||value.classList.length!==1||!visibleMarker(value,root)||
+       !/^[1-9]\d{0,7}$/.test(value.textContent.trim())||!line(value.nextSibling)||
+       !strictMirageLine(lineItem)||!range(value,lineItem).slice(1,-1).every(neutralBreak))return;
+    const after=step(lineItem),sep=after||step(list);
+    if(sep){
+      const rival=step(sep);
+      if(!mirageDivider(sep,root)||!visibleMarker(rival,root)||!legacyTriplet(step(rival)))return;
+    }else if(!lastMirageLine(list,root))return;
+    let start=name;
+    while(neutralBreak(start.previousSibling))start=start.previousSibling;
+    const nodes=range(start,list.lastChild);
+    saveRepair(root,()=>list.append(...nodes));
+    list.after(...nodes);
+  }
   // La protection est une fiche auxiliaire distincte, sans propriétaire
   // supposé. Ne jamais associer sa ligne de dégâts au combattant suivant.
   function freeIllusion(root){
+    for(const name of root.querySelectorAll('ul > strong.invocation'))freeNamedMirage(root,name);
     if(!root.querySelector('li > div.combat-séparation')||!archiveContext(root)||!archiveProof(root)||!newFormatAllowed(root))return;
     for(const hp of root.querySelectorAll('strong.bestiaire-nom + strong.vitalité')){
       const name=hp.previousElementSibling,holder=name.parentElement,label=step(hp);

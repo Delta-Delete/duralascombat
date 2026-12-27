@@ -28,6 +28,7 @@
       }
       const hunt=centeredHunt(root);
       const count=render(root,hunt,fiche,legacyPartial,vulture);
+      if(count&&!fiche&&rules.length&&narrativeRule(root,rules.at(-1)))rules.pop();
       if(hunt&&count&&Array.from(hunt.block.querySelectorAll(vital)).some(n=>active(n)&&!n.closest('li')&&!effect(n)))return reject(root);
       if((!fiche&&count&&incomplete(root)&&!partialArchives.has(root))||(rules.some(n=>!ornaments.has(n))&&!partialArchives.has(root)))return reject(root);
       const cards=ownedCards(root);

@@ -104,6 +104,28 @@
   // Ces indications n'existent que juste après un intitulé de capacités.
   // Une mention de vitesse dans un effet ne fournit jamais une statistique.
   function oldPowerNote(label,first){
+    // Le type en italique et la phrase qui le suit forment une seule note.
+    // Les deux fermetures orphelines restent dans le message, avant la copie.
+    if(is(first,'i')){
+      const root=label.closest('.postbody'),text=first.nextSibling;
+      if(!root||publishedBefore2024(root)||trim(label.textContent)!=='capacités spéciales'||
+         !abilityText(label.nextSibling,/^:$/)||label.nextSibling.nextSibling!==first||
+         !visibleMarker(first,root)||first.attributes.length||first.children.length||
+         !/^[\p{L}][\p{L} ’'-]{0,59}$/u.test(first.textContent.trim())||
+         !abilityText(text,/^n['’]utilise pas de dé\.?$/i)||rawProtected?.has(text))return;
+      const end=profileNext(text);
+      if(!abilityText(end,/^\[\/i\]\[\/i\]$/i)||rawProtected?.has(end))return;
+      const box=profileNext(end);
+      if(!profileCode(box)||displayHidden(box.lastElementChild)||!box.lastElementChild.textContent.trim()||
+         !/^code\b/i.test(box.firstElementChild.textContent.trim())||
+         Array.from(box.querySelectorAll('code')).some(displayHidden))return;
+      const peers=Array.from(label.parentElement.children);
+      if(!peers.some(divider=>opposition(divider)&&simpleRule(divider)&&visibleMarker(divider,root)&&
+         (versus(divider.textContent)||is(divider,'div.bestiaire-séparation')&&!divider.childNodes.length)&&
+         peers.some(n=>originals.has(n)&&n.compareDocumentPosition(divider)&4)&&
+         peers.some(n=>is(n,vital)&&divider.compareDocumentPosition(n)&4&&n.compareDocumentPosition(label)&4)))return;
+      return {label,last:text,rows:[{parts:[first,text],note:true}],partial:true};
+    }
     if(first.nodeType!==3||rawProtected?.has(first)||first.previousSibling!==label||first.nextSibling&&!line(first.nextSibling))return;
     const value=first.data.trim().replace(/^:\s*/,'');
     const next=step(first);

@@ -1,3 +1,86 @@
+  // Un LI du porteur est resté ouvert après son spoiler. La seule
+  // frontière admise précède la désinvocation et le changement de camp.
+  function freeArenaSpoiler(root){
+    const boxes=root.querySelectorAll('li.capacité_spéciale > dl.codebox.spoiler:first-child');
+    if(!boxes.length||publishedBefore2024(root)||!newFormatAllowed(root)||!archiveContext(root))return;
+    const crossedHead=shell=>{
+      const bar=shell?.firstChild;
+      if(!is(shell,'span')||shell.attributes.length||shell.childNodes.length!==1||
+         !is(bar,'strike')||bar.attributes.length||bar.childNodes.length!==3||
+         !bareName(bar.firstChild)||bar.firstChild.children.length||!abilityText(bar.firstChild.nextSibling,/^:$/)||
+         !is(bar.lastChild,'strong.vitalité')||bar.lastChild.children.length)return;
+      return bar.lastChild;
+    };
+    for(const box of boxes){
+      const item=box.parentElement,frame=item.parentElement,heading=step(item,'previousSibling'),effect=step(item);
+      if(!is(frame,'div')||frame.parentElement!==root||!active(frame)||frame.closest('.notice,.titre,.titre2')||
+         !abilityHeading(heading)||!visibleMarker(heading,root)||!is(effect,liSelector)||displayHidden(effect)||
+         item.firstChild!==box||item.attributes.length!==1||!line(box.nextSibling)||concealed(box,root)||
+         !is(box.firstElementChild,'dt')||!box.querySelector(':scope > dd > .spoiler_content')||
+         rawOpening.test(item.textContent)||unsafe([item]))continue;
+      const owner=Array.from(frame.children).map(crossedHead).find(hp=>hp&&ko(hp.textContent)&&
+        step(legacyTriplet(hp,true)?.last)===heading);
+      const shell=step(box),ally=crossedHead(shell);
+      if(!owner||!ally||!is(ally.previousElementSibling,'strong.invocation')||
+         !/^dé[-‐‑ ]?invoqué(?:e)?$/i.test(ally.textContent.trim()))continue;
+      const tail=range(box.nextSibling,item.lastChild);
+      if(tail.some(n=>n.nodeType===1&&(!is(n,'br,span,strong,div.combat-séparation,em')||
+         n.matches(untouched)||n.querySelector(untouched)||concealed(n,root)||!readableChildren(n))))continue;
+      const divider=item.querySelector('div.combat-séparation');
+      if(!divider||divider.parentElement!==item||divider.attributes.length!==1||divider.children.length||
+         !versus(divider.textContent)||!line(divider.previousSibling))continue;
+      // Le récit reste entre le séparateur et le bandeau écrit.
+      let team=step(divider);
+      if(abilityText(team,/^[^<>:\n]{1,180}$/)&&line(team.previousSibling)&&line(team.nextSibling))team=step(team);
+      const speed=step(team),next=step(speed),foe=crossedHead(next)||step(next);
+      if(!is(team,'em')||team.attributes.length||team.children.length||!/^vitesse (?:de |des |du |d['’])/i.test(team.textContent.trim())||
+         !is(speed,'strong.vitesse')||speed.children.length||integer(speed.textContent)===null||
+         !abilityText(team.nextSibling,/^:$/)||team.nextSibling.nextSibling!==speed||!line(next?.previousSibling)||
+         !is(foe,'strong.vitalité')||foe.children.length||!bareName(foe.previousElementSibling)||
+         !(crossedHead(next)?ko(foe.textContent):foe.previousElementSibling===next&&integer(foe.textContent)>0))continue;
+      // Le lecteur normal valide les trois fiches, y compris les limites
+      // de leurs effets. En cas de doute, rétablir aussitôt la liste.
+      const undo=()=>item.append(...tail);
+      let valid=false;
+      try{
+        item.after(...tail);
+        const [carrier,helper,rival]=[owner,ally,foe].map(hp=>parse(hp,root));
+        valid=[carrier,helper,rival].every(c=>c&&!c.partial&&c.fields.length===2&&
+          c.fields.every(f=>integer(f.val.textContent)!==null))&&carrier.out&&carrier.last===item&&
+          !helper.out&&helper.nodes[0]===shell&&step(helper.last)===divider&&
+          rival.nodes[0]===next&&abilityHeading(rival.label)&&step(rival.label)===effect&&rival.nodes.includes(effect);
+        if(valid)saveRepair(root,undo);
+      }finally{if(!valid)undo()}
+    }
+  }
+
+  // Dans une barre commune, un EM sans attribut peut envelopper
+  // exactement la deuxième fiche à zéro. Exclure les récits en italique.
+  function secondFallenActor(root,bar,separators){
+    const em=bar.lastChild,shell=bar.parentElement;
+    if(!is(em,'em')||em.attributes.length||!line(em.firstChild)||!is(shell,'span')||
+       shell.attributes.length||shell.childNodes.length!==1||!is(bar,'strike')||
+       !newFormatAllowed(bar)||!archiveContext(root)||publishedBefore2024(root)||
+       rawOpening.test(bar.textContent)||concealed(em,root)||bar.querySelector(untouched+',[hidden],[inert],[aria-hidden],[style]'))return;
+    const frame=shell.parentElement;
+    if(frame.parentElement!==root||!separators.some(n=>n.parentElement===frame&&versus(n.textContent)&&
+       visibleMarker(n,root)&&range(n,shell).length&&Array.from(frame.querySelectorAll(vital)).some(hp=>
+         hp.parentElement===frame&&legacyTriplet(hp)&&range(hp,n).length)))return;
+    function complete(first,end){
+      let name=first;
+      while(neutralBreak(name))name=name.nextSibling;
+      const hp=step(name);
+      if(!bareName(name)||!is(hp,'strong.vitalité')||hp.children.length||hp.textContent.trim()!=='0')return false;
+      const row=legacyTriplet(hp,true);
+      if(!row||row.name!==name)return false;
+      const heading=step(row.last),list=abilityHeading(heading)?step(heading):heading;
+      if(!is(list,'ul')||list.attributes.length||!list.children.length||step(list)!==end||
+         list.querySelector('ul,ol,li li,.vitalité,.bestiaire-champ,.combat-séparation,.bestiaire-séparation'))return false;
+      return Array.from(list.childNodes).every(n=>neutralBreak(n)||is(n,liSelector)&&n.textContent.trim());
+    }
+    if(complete(bar.firstChild,em)&&complete(em.firstChild,null))return em;
+  }
+
   // La classe en deux mots est commune aux effets et aux récompenses.
   // Chaque Butin, sauf le dernier, enferme aussi le triplet du loup suivant.
   // Valider toute la chaîne avant de toucher à la moindre puce.

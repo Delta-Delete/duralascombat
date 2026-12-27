@@ -41,13 +41,31 @@
        !visibleMarker(speed,root)||!line(speed.nextSibling))return;
     return speed;
   }
+  function mirageDivider(sep,root){
+    if(sep.nodeType===3)return !rawProtected?.has(sep)&&/^_{8,}$/.test(sep.data.trim());
+    return is(sep,'div.combat-séparation')&&sep.attributes.length===1&&!sep.children.length&&
+      visibleMarker(sep,root)&&versus(sep.textContent);
+  }
+  const mirageOwner=name=>/^(?:mirage|image) d(?:e |')(.+)$/.exec(key(name.textContent))?.[1];
+  const mirageDescription=/^Mirage\s*:\s*subit (?:toutes )?les attaques à l['’]encontre de son porteur\b/i;
+  function strictMirageLine(li){
+    if(!is(li,liSelector)||!mirageAbility(li)||displayHidden(li)||!readableChildren(li)||
+       li.querySelector('li,ul,ol,.bestiaire-champ,.vitalité,.vitesse,.dégâts,'+untouched))return false;
+    const br=li.querySelector('br');
+    return (!br||br.parentElement===li&&range(br,li.lastChild).every(neutralBreak))&&
+      mirageDescription.test(li.textContent.trim())&&li.textContent.indexOf(':')===li.textContent.lastIndexOf(':');
+  }
+  function lastMirageLine(li,root){
+    const frame=li.parentElement,clear=step(frame);
+    return is(frame,'div')&&!frame.attributes.length&&frame.parentElement===root&&
+      (!clear||is(clear,'div.clear')&&!clear.childNodes.length&&!step(clear));
+  }
   function directNamedMirage(card,vulture){
     const name=step(card),colon=name?.nextSibling,hp=colon?.nextSibling;
     if(!is(name,'strong.invocation')||name.attributes.length!==1||!active(name)||!newFormatAllowed(name)||!hasMirage(card)||
        !line(name.previousSibling)||colon?.nodeType!==3||!/^\s*:\s*$/.test(colon.data)||!is(hp,vital)||hp.attributes.length!==1||hp.children.length||
        !active(hp))return false;
-    const match=/^(?:mirage|image) d(?:e |')(.+)$/.exec(key(name.textContent));
-    if(!match||match[1]!==card.dataset.personnage)return false;
+    if(mirageOwner(name)!==card.dataset.personnage)return false;
     // Le premier nombre est la valeur publiée. Une soustraction annotée ne
     // remplace jamais le résultat et ne prouve pas à elle seule une défaite.
     const value=hp.textContent.trim(),loss=/^(\d{1,8})\s*\(\s*\d{1,8}\s*[-−]\s*\d{1,8}\s*\)$/.exec(value);
@@ -58,7 +76,12 @@
        name.firstChild.childNodes.length===1&&is(name.firstChild.firstChild,strike)&&!name.firstChild.firstChild.attributes.length&&
        !name.firstChild.firstChild.children.length&&zero))return false;
     let end=hp,out=ko(value);
-    const suffix=hp.nextSibling;
+    const root=card.closest('.postbody'),suffix=hp.nextSibling;
+    // Le K.O. en gras doit appartenir à la ligne du zéro barré.
+    const marker=neutralBreak(suffix)&&!line(suffix)?suffix.nextSibling:suffix;
+    const strongKO=crossed&&value==='0'&&is(marker,'strong')&&!marker.attributes.length&&!marker.children.length&&
+      /^k\.?\s*o\.?$/i.test(marker.textContent.trim())&&visibleMarker(marker,root)&&!publishedBefore2024(root);
+    if(strongKO){end=marker;out=true}
     if(suffix?.nodeType===3&&/^\s*k\.?\s*o\.?\s*$/i.test(suffix.data)&&zero&&line(suffix.nextSibling)){end=suffix;out=true;}
     if(!line(end.nextSibling)||loss&&zero&&!out&&!crossed)return false;
     const li=step(end);
@@ -73,7 +96,7 @@
       return true;
     }
     if(!is(li,liSelector)||!mirageAbility(li)||li.querySelector('ul,ol,li,blockquote,q,.quote,.spoiler,.spoiler_content,[hidden],[inert],.bestiaire-champ,.vitalité,.vitesse,.dégâts')||!line(li.nextSibling)&&li.nextSibling)return false;
-    const sep=step(li),next=step(sep),root=card.closest('.postbody');
+    const sep=step(li),next=step(sep);
     // Le séparateur du forum peut être centré. N'en faire une frontière
     // qu'entre le Mirage prouvé et une véritable carte adverse.
     const centered=is(sep,'div[align="center"]')&&sep.attributes.length===1&&!sep.children.length&&
@@ -83,14 +106,22 @@
     const rival=team?step(team):next;
     const rule=ruled&&is(rival,'[data-fdc]')&&originals.has(rival)&&
       (!team||rival.querySelector('.fdc-head > .fdc-stats > .vitesse'));
-    if((centered||loss||team)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
+    // Un calcul positif peut terminer le dernier camp. Une annotation
+    // suivie d’un récit ou une séparation sans rival restent ambiguës.
+    const terminal=loss&&!zero&&!sep&&!publishedBefore2024(root)&&li.classList.contains('active')&&
+      lastMirageLine(li,root);
+    if(strongKO||terminal){
+      if(strongKO&&(!rule||effect(rival)))return false;
+      if(!archiveContext(root,true)||name.classList.length!==1||hp.classList.length!==1||
+         !visibleMarker(name,root)||!visibleMarker(hp,root)||rawOpening.test(li.textContent)||!strictMirageLine(li))return false;
+    }else if((centered||loss||team)&&(!rule||effect(rival)||name.classList.length!==1||hp.classList.length!==1||
        !readableChildren(li)||displayHidden(li)||
-       !/^Mirage\s*:\s*subit (?:toutes )?les attaques à l['’]encontre de son porteur\b/i.test(li.textContent.trim())))return false;
+       !mirageDescription.test(li.textContent.trim())))return false;
     const peer=is(sep,'[data-fdc]')&&originals.has(sep);
     if(sep&&!boundary(sep)&&!rule&&!peer)return false;
     const tail=abilities(li,end);if(!tail||tail.partial||tail.last!==li)return false;
     const nodes=range(name,li);if(!nodes.length||unsafe(nodes))return false;
-    const copy=build({name,healthOnly:true,auxiliary:true,noPortrait:true,out:out||crossed,health:{kind:'vitalité',val:hp,after:end===hp?[]:[end]},fields:[],parents:[],nodes,...tail});
+    const copy=build({name,healthOnly:true,auxiliary:true,noPortrait:true,out:out||crossed,health:{kind:'vitalité',val:hp,after:range(hp,end).slice(1)},fields:[],parents:[],nodes,...tail});
     if(rule)originals.get(copy).mirageEnd=sep;
     return true;
   }
@@ -129,6 +160,19 @@
       last=next.nextSibling.nextSibling;rows=[{parts:range(next,last).map(v=>v.cloneNode(true)),unknown:true}];next=step(last);
     }
     if(next&&!boundary(next)&&!is(next,'[data-fdc]')&&!(is(next,'div[align="center"]')&&/^[-–—]{3,}$/.test(next.textContent.trim())&&!next.children.length))return false;
+    // Dans la bataille de l’Est, le titre Avatar doit appartenir à
+    // Dame Ara et la borne doit introduire le Naga déjà lu.
+    if(owner==='dame ara'&&nagaTopics.has(idSujet(root.ownerDocument.location?.pathname))){
+      const rival=step(next);
+      if(publishedBefore2024(root)||crossed||!is(name,'strong.bestiaire-nom')||name.classList.length!==1||
+         key(name.textContent)!=='mirage'||!visibleMarker(name,root)||!visibleMarker(hp,root)||
+         hp.className!=='vitalité'||hp.textContent.trim()!=='1000'||
+         !is(next,'div.combat-séparation')||!mirageDivider(next,root)||!originals.has(rival)||
+         rival.dataset.personnage!=='naga primitif'||!Array.from(card.querySelectorAll(':scope > ul > li')).some(li=>
+           !displayHidden(li)&&readableChildren(li)&&is(li.firstElementChild,'em')&&
+           trim(li.firstElementChild.textContent)==='avatar de la guerrière de magnésie'&&
+           /:\s*Crée une image rémanente du personnage qui possède 50% de la vitalité \(maximum 1000\) de son porteur\./i.test(li.textContent)))return false;
+    }
     const nodes=crossed?[n]:range(name,last);if(!nodes.length||unsafe(nodes))return false;
     const label=name.ownerDocument.createElement('span');label.className='bestiaire-champ';label.textContent='Capacités spéciales';
     build({auxiliary:true,healthOnly:true,noPortrait:true,name,out:crossed||hp.textContent.trim()==='0',health:{kind:'vitalité',val:hp,after:[]},fields:[],parents:crossed?[n,bar]:[],nodes,none:!rows,label,rows});

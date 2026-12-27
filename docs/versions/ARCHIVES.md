@@ -14,6 +14,8 @@ La [5.27](PHASE527.md) ajoute 98 messages sur 42 sujets. Le registre passe à **
 
 La [5.28](PHASE528.md) reconnaît les rubriques Bonus et Malus successives et vérifie certains totaux ennemis d’après la structure du tour. Le registre d’adresses de la 5.27 reste inchangé.
 
+La [5.34](PHASE534.md) réutilise la règle de l’Avatar sur trois messages précis du Naga de l’Est. Le registre compte 400 couples sujet/message, 423 associations et 129 règles. Le choix du portrait des Nagas reste indépendant de cette exception.
+
 ## Ce qui peut désormais fonctionner sur un autre sujet
 
 | Format | Sujets de référence | Tours | Conditions |

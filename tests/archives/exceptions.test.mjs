@@ -138,7 +138,10 @@ const version532 = [
   { topic:6822, posts:[160627], rule:'saltimbanquesLion', reason:'Butin et deux acteurs dans le dernier effet de Ma’ui' },
   { topic:7173, posts:[163862,163864], rule:'pitiponk', reason:'Deux bonus vides et double de Gealbhan en classe humain' }
 ];
-const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532];
+const version534 = [
+  { topic:6207, posts:[147823,150776,152526], rule:'mirageAra', reason:'Avatar de Dame Ara face au Naga de l’Est' }
+];
+const additions = [...version522, ...version525, ...version526, ...version527, ...version530, ...version532, ...version534];
 const reference = [...initial, ...additions];
 
 // La liste de départ est conservée, y compris les formes désormais reconnues
@@ -150,7 +153,7 @@ const { archiveTargets, archiveHas } = new Function(
   "'use strict';\n" + read('src/legacy/adresses.js') + '\nreturn {archiveTargets, archiveHas};'
 )();
 
-test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30 et 5.32', () => {
+test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des 5.22, 5.25, 5.26, 5.27, 5.30, 5.32 et 5.34', () => {
   assert.equal(new Set(initial.map(g => g.topic)).size, 43);
   assert.equal(ref.length, 113);
   assert.equal(new Set(ref).size, ref.length);
@@ -174,7 +177,8 @@ test('Inventaire • préserver la référence 4.20 et distinguer les ajouts des
   assert.equal(version527.flatMap(g => g.posts).length, 98);
   assert.equal(version530.flatMap(g => g.posts).length, 4);
   assert.equal(version532.flatMap(g => g.posts).length, 3);
-  assert.equal(extra.length, 298);
+  assert.equal(version534.flatMap(g => g.posts).length, 3);
+  assert.equal(extra.length, 301);
   assert.equal(seen.size, kept.length + extra.length);
   assert.deepEqual(seen, new Set([...kept, ...extra]));
 });
@@ -211,7 +215,7 @@ function expectedRules({topic, reason, rule, rules: explicit}) {
 test('Ciblage • les 129 règles sélectionnent uniquement leurs adresses, y compris sur les pages suivantes', () => {
   const keys = new Set(archiveTargets.flatMap(g => g.slice(2)));
   assert.equal(keys.size, 129);
-  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 420);
+  assert.equal(archiveTargets.reduce((sum, [, posts, ...rules]) => sum + posts.length * rules.length, 0), 423);
   assert.ok(!keys.has('finAvantFiche'));
   for (const entry of reference) {
     const expected = new Set(expectedRules(entry));

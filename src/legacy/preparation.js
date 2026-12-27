@@ -19,6 +19,7 @@
       repairCaptureTail(root);
     }
     repairPackLists(root);
+    freeArenaSpoiler(root);
     repairAbilityTokens(root);
     if(targeted){
       repairFieldNames(root);

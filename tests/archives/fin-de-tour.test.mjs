@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {datedArchive, replayArchive} from '../archive.mjs';
+
+// Données fictives pour les deux frontières de fin de tour en zone réservée.
+const title='<div class="titre">[DUEL] Équipe A contre B</div><br><br>';
+const label=name=>'<span class="bestiaire-champ">'+name+'</span> : ';
+const value=(kind,n)=>'<strong class="'+kind+'">'+n+'</strong>';
+const team=n=>'<em>Vitesse de l’équipe</em> : '+value('vitesse',n)+'<br><br>';
+const vs='<div class="bestiaire-séparation">Contre</div><br><br>';
+const spoiler='<dl class="codebox spoiler"><dt>Détails</dt><dd><div class="spoiler_content hidden" hidden>Texte fictif.</div></dd></dl>';
+const powers=(n,details=false)=>Array.from({length:n},(_,i)=>
+  '<li class="capacité_spéciale"><em>Effet '+i+'</em> : Exemple.'+(details&&!i?spoiler:'')+'</li>').join('');
+const actor=(name,abilities,hp=80,aura=false)=>value('humain',name)+' : '+value('vitalité',hp)+'<br>'+
+  (aura?label('Aura')+value('aura',20)+'<br>':'')+label('Vitesse')+value('vitesse',45)+'<br>'+
+  label('Dégâts')+value('dégâts',12)+'<br>'+label('Capacités spéciales')+abilities+'<br><br>';
+const code='<dl class="codebox"><dt>Code</dt><dd class="code"><code>Copie fictive.</code></dd></dl>';
+const closing='[/i][/i]';
+const note='<i>Garde</i> n’utilise pas de dé';
+const duel=title+actor('Aube',powers(6))+vs+actor('Lune',note)+'<br>'+closing+'<br>'+code.repeat(10);
+const stamp='Lun 1 Jan 2024 - 00:01',old='Dim 31 Déc 2023 - 23:59';
+
+test('Duel • garder le type en italique dans une note et la fermeture littérale avant le code',()=>{
+  let original,boxes;
+  replayArchive(71,530,(doc,id)=>{
+    const post=datedArchive(duel,stamp)(doc,id);
+    original=post.querySelector('i');
+    boxes=[...post.querySelectorAll('dl')].map(e=>[e,e.outerHTML,e.parentNode]);
+    return post;
+  },(post,[first,last])=>{
+    assert.equal(first.querySelectorAll('li').length,6);
+    const line=last.querySelector('li[data-fdc-legacy-note]');
+    assert.equal(line?.innerHTML,note);
+    assert.ok(line.firstChild===original);
+    assert.equal(line.hasAttribute('data-fdc-state'),false);
+    assert.equal(last.querySelectorAll('li').length,1);
+    assert.ok(!last.textContent.includes(closing)&&post.textContent.includes(closing));
+    assert.equal(boxes.length,10);
+    for(const [e,html,parent] of boxes){
+      assert.ok(e.parentNode===parent&&!e.closest('[data-fdc]'));
+      assert.equal(e.outerHTML,html);
+    }
+    assert.ok(post.querySelector('.fdc-warning-title').textContent.includes('Lecture partielle'));
+  },{expected:2});
+});
+
+test('Duel • ne pas réunir des fragments cachés, ambigus ou sans code copiable',()=>{
+  for(const sample of [
+    duel.replaceAll(code,''),duel.replace(closing,''),duel.replace(closing,'[/i]'),
+    duel.replace('<i>','<i hidden>'),duel.replace('Garde','<b>Garde</b>'),
+    duel.replace('de dé','de dé après un échec'),duel.replace('de dé','de sort'),
+    duel.replaceAll(code,spoiler),duel.replace(note,'<i>Garde :</i> n’utilise pas de dé'),
+    duel.replaceAll('<dd class="code">','<dd class="code" hidden>'),
+    duel.replaceAll('<code>','<code hidden>'),duel.replaceAll('>Code<','>Exemple<'),
+    team(40)+duel.split(vs)[1],datedArchive(duel,old),'<blockquote>'+duel+'</blockquote>'
+  ])replayArchive(71,530,sample,p=>assert.equal(p.querySelector('li[data-fdc-legacy-note] i'),null));
+});
+
+const divider='<div class="bestiaire-séparation"></div>';
+const ending='<br><br><font color="#987654">Récit fictif.</font><br><br><hr>Note fictive.';
+function arena(turn){
+  const card=i=>actor('Unité '+i,powers(i<3?3:2,i<3),turn&&i===5?0:80,turn===2&&i===7);
+  const group=(start,n)=>Array.from({length:n},(_,j)=>card(j+start)).join('');
+  return title+team(270)+group(0,6)+vs+team(315)+group(6,7)+divider+ending;
+}
+for(const turn of [0,1,2])test('Arène • conserver deux bandeaux et le filet final du tour '+(turn+1),()=>{
+  let rule,story,boxes;
+  replayArchive(72,711,(doc,id)=>{
+    const post=datedArchive(arena(turn),stamp)(doc,id);
+    rule=post.querySelectorAll('div.bestiaire-séparation')[1];
+    story=post.querySelector('font');
+    boxes=[...post.querySelectorAll('dl')].map(e=>[e,e.outerHTML]);
+    return post;
+  },(post,cards)=>{
+    assert.deepEqual([...post.querySelectorAll('[data-fdc-team] .vitesse')].map(e=>e.textContent),['270','315']);
+    assert.equal(post.querySelectorAll('[data-fdc]>ul>li').length,29);
+    assert.equal(cards.filter(e=>e.dataset.ko).length,turn?1:0);
+    assert.equal(boxes.length,3);
+    for(const [el,html] of boxes)assert.ok(post.contains(el)&&el.outerHTML===html);
+    assert.ok(post.contains(rule)&&post.contains(story)&&!story.closest('[data-fdc]'));
+    assert.equal(rule.outerHTML,divider);
+    assert.equal(story.textContent,'Récit fictif.');
+    assert.ok(!post.textContent.includes('Tour partiellement converti'));
+  },{expected:13});
+});
+
+test('Arène • conserver les alertes quand la limite est ambiguë ou des données restent hors carte',()=>{
+  const mini=title+team(45)+actor('Aube',powers(1))+vs+team(45)+actor('Lune',powers(1));
+  for(const [fragment,tail] of [
+    [divider.replace('></div>','>Contre</div>'),ending],
+    [divider,ending+value('vitesse',80)],
+    [divider,ending+'<br>Vitesse de l’équipe : 700'],
+    [divider,ending+'<br>'+label('Vitesse')+value('vitesse',65)],
+    [divider,ending+'<br>'+actor('Orme',powers(1)).replace(label('Dégâts')+value('dégâts',12),'')],
+    [divider,ending.replace('Récit fictif.',value('vitalité',30))],
+    [divider,ending.replace('font color','font hidden color')],
+    [divider,ending.replace('<hr>','<br>')],
+    [divider,ending.replace('<hr>','<hr hidden>')],
+    [divider,ending+'<br><em>Vitesse de l’équipe</em> : 700'],
+    [divider,ending+'<br><i>Capacités spéciales</i> : Danse'],
+    [divider,ending+'<strong>Alex</strong> : 80<br>Vitesse : 200<br>Dégâts : 90'],
+    [divider,ending+'<li>Frappe : Coup</li>'],
+    [divider,ending+'</div><div>'+value('vitesse',900)],
+  ])replayArchive(72,711,datedArchive(mini+fragment+tail,stamp),post=>{
+    assert.ok(post.textContent.includes('Tour partiellement converti'),tail);
+    assert.equal(post.querySelectorAll('[data-fdc-team]').length,2);
+  },{expected:2});
+});
+
+test('Arène • ne pas changer le traitement des séparateurs avant 2024',()=>{
+  replayArchive(72,711,datedArchive(arena(1),old),null,{expected:0});
+});

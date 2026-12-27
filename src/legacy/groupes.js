@@ -41,11 +41,12 @@
       let end=frame;
       while(marked(end.nextSibling)||gap(end.nextSibling)&&marked(end.nextSibling.nextSibling))end=end.nextSibling;
       const source=range(frame,end),flat=[],saved=[];
+      const second=end===frame&&!centered&&secondFallenActor(root,bar,separators);
       function collect(n){
         if(enclosed(n)&&n.firstChild.querySelector(vital)&&n.firstChild.querySelector(fast)){
           const children=Array.from(n.firstChild.childNodes);
           saved.push([n.firstChild,children]);flat.push(...children);
-        }else if(gap(n)){
+        }else if(n===second||gap(n)){
           const children=Array.from(n.childNodes);
           saved.push([n,children]);flat.push(...children);
         }else flat.push(n);
