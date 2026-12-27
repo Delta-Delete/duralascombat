@@ -62,3 +62,8 @@ Exemple fictif, valeurs et nom inventés : `<span class="bestiaire-champ">Capaci
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/fin-de-tour.test.mjs)
 
 La fiche de 2024 est reproduite avec un nom fictif. La précision sur le dé conserve son italique et devient une note sans état. Le modèle passe d’une à deux cartes, toujours avec six effets, et les dix zones de copie restent identiques. Les fermetures littérales restent hors carte avec un avertissement. Contrôler la note, les dix copies et le duel de 2026 dans le thème membre.
+
+
+## Contre-audit I.D.A. 5.34 — 27 décembre 2026 à 10 h 48 CET
+
+**Validation du témoin complexe 2024.** Session membre 5.34 réellement servie : 2 cartes, 6 effets sur la première, note de type/sans dé sur la seconde sans effet actif ajouté. Six valeurs, un spoiler et la fermeture littérale conservés ; l'alerte lecture partielle est maintenue comme prévu. Comparaison exacte des 10 blocs copiables de la page, aucun changement. Témoin 2026 déjà validé en 5.32 ; contrôle complémentaire ciblé 5.34 à effectuer si nécessaire. Aucun identifiant ou contenu réservé versé au dépôt.
