@@ -43,3 +43,11 @@ Les témoins réservés restent à contrôler par I.D.A. en session membre. Les 
 - SOC-018 : [revue membre des correctifs 040–041](../revues/AUD-040-041.md#vérification-membre-531). Les 29 tours récents prioritaires (Zev, Rowtag, Holith et Thalwë) sont vérifiés en session membre et comparés à la source native, sans perte détectée ; les quinze Thalwë restent partiels avec texte adverse et K.O. visibles. La Pierre carnivore de février 2024, les deux témoins de mai 2026 de l'alias Archer Rabclaw et les témoins anciens complets sont aussi conservés.
 - D106, D140 : les avertissements sont présents sur la version servie ; aucune valeur ni attribution n'est inventée. Les décisions restent aux arbitres.
 - Nouveau signalement unique : [dernière fiche avant le code copiable](../signalements/HUD-RESERVE-fin-fiche-code.md). Dix blocs de code inchangés ; cause de lecture du dernier combattant reproduite sur exemple fictif, pas de régression de protection. Aucun identifiant réservé publié. Les deux tours réservés à K.O. partiel déjà documentés ont été retrouvés ; [preuve ajoutée au dossier existant](../audits/AUD-017-cycle-1800-v522.md#contrôle-du-27-décembre-2026), sans extrapoler une règle tant que la cause exacte n'est pas isolée.
+
+## Publication du 27 décembre 2026 · 5.32
+
+[État de la candidate et bilan avant diffusion](https://github.com/Delta-Delete/duralascombat/blob/692628371629090578e325ca850053a6fe8225cb/SUIVI.md) · [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/1d451467f8bef55f64dd211bc7f038f9d3bac63c) · [GitHub Pages](https://github.com/Delta-Delete/duralascombat/actions/runs/52079212696)
+
+Le moteur est identique à celui de la seconde candidate. Les vérifications de develop, main et gh-pages ont réussi. Les 31 fichiers servis contrôlés correspondent à la révision publiée. Les 2 789 tests, les 29 scénarios Chromium à neuf largeurs et les 727 portraits passent.
+
+Sur 20 chargements publics sous Chromium à sept largeurs, dont un témoin désactivé, le pilote produit 415 fiches et les 282 images attendues sont décodées. Aucun débordement des fiches, aucune erreur du moteur ni perte de nœud à la restauration. Le premier chargement de t5823 a dépassé le délai de la sonde. La reprise isolée confirme les 18 fiches.
