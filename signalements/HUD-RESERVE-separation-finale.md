@@ -22,3 +22,8 @@ Deux camps avec acteurs complets, deux vitesses d'équipe manuelles, Contre expl
 [Version publiée](https://github.com/Delta-Delete/duralascombat/commit/db1f9d05efe93e145e9689e0776309b90abf6d29) · [Tests de non-régression](https://github.com/Delta-Delete/duralascombat/blob/db1f9d05efe93e145e9689e0776309b90abf6d29/tests/archives/fin-de-tour.test.mjs)
 
 Les trois tours fictifs gardent chacun treize cartes, 29 effets, deux bandeaux et trois spoilers. L’alerte disparaît uniquement devant le filet de récit reconnu. Zéro, un et un K.O. respectivement. Un libellé de vitesse réparti entre plusieurs nœuds, une valeur isolée dans un bloc voisin ou une fiche incomplète conservent le diagnostic. Confirmer sur les trois tours réels, y compris la valeur d’aura et sa note.
+
+
+## Contre-audit I.D.A. 5.34 — 27 décembre 2026 à 10 h 48 CET
+
+**Reste ouvert après publication.** Trois tours réels, 5.34 membre : 13 cartes, 29 effets, deux bandeaux et trois spoilers chacun. K.O. 0/1/1 conformes ; 41/41/42 valeurs sources, neuf spoilers intacts. L'alerte parasite de lecture partielle demeure sur chacun : les modèles de test sont positifs mais ne couvrent pas encore exactement la frontière du dernier DIV dans le contexte réel. Aucun retrait d'alerte sans maintien des bandeaux. Aucun identifiant ni texte réservé publié.
