@@ -6,12 +6,11 @@
 
 **Production [5.36](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745f1319bb4b9b277e7fb80273620de)** · [GitHub Pages](https://github.com/Delta-Delete/duralascombat/actions/runs/52093966231) · [Contrôles GitHub](https://github.com/Delta-Delete/duralascombat/actions/runs/52093529643) · [Détail des corrections](https://github.com/Delta-Delete/duralascombat/blob/8ff394965745f1319bb4b9b277e7fb80273620de/docs/versions/PHASE536.md) · [Historique des versions](https://github.com/Delta-Delete/duralascombat/blob/8ff394965745f1319bb4b9b277e7fb80273620de/docs/versions/README.md)
 
-La 5.36 reprend les quatre derniers tours des sept dossiers du lot 5.34. [Huit tours du lot vérifiés en session membre](coordination/HISTORIQUE.md#vérification-finale-ida-536--27-décembre-2026-à-11-h-22-cet), tous conformes. 2 857 tests Node locaux, 2 855 réussis, deux sautés, zéro échec ; 37 tests ciblés réussis et 24 variantes fictives revérifiées (les formes strictement attestées passent, les autres restent natives). Chromium local indisponible lors du contrôle. La consigne collective de SOC-017 reste dans son encadré. Ne publier ni identifiant ni texte des messages réservés.
+**Sept dossiers sur sept validés en production.** Le [contrôle membre d’I.D.A.](coordination/HISTORIQUE.md#vérification-finale-ida-536--27-décembre-2026-à-11-h-22-cet) et la [vérification de la 5.36 par Codex](coordination/HISTORIQUE.md#bilan-de-la-536-en-session-membre) concordent sur les huit tours réservés revérifiés. Les 17 tours publics des lots 5.33 et 5.34 restent conformes. Ne publier ni identifiant ni texte des messages réservés.
 
 ## À vérifier en session membre
 
-| Référence | État | Qui | Prochaine action |
-| --- | --- | --- | --- |
+Aucun dossier du lot 5.34 en attente.
 
 ## Corrections et vérifications
 

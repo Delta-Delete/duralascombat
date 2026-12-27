@@ -126,3 +126,13 @@ Version [5.36](https://github.com/Delta-Delete/duralascombat/commit/8ff394965745
 - [Séparation finale](../signalements/HUD-RESERVE-separation-finale.md#contrôle-membre-ida-535--27-décembre-2026-à-11-h-12-cet) : trois tours de la 5.35 inchangés, 39 cartes/87 effets/six bandeaux, aucune alerte.
 
 Les trois dossiers encore ouverts sur ce lot sont validés ; aucun contenu réservé publié, aucune modification moteur/production par I.D.A.
+
+## Bilan de la 5.36 en session membre
+
+Le 27 décembre 2026, Codex a vérifié la [version publiée](https://github.com/Delta-Delete/duralascombat/actions/runs/52093966231) avec et sans HUD. Les sept dossiers du lot 5.34 sont validés. Les nouveaux signalements restent dans le [suivi actif](../SUIVI.md).
+
+- Sur les 17 tours publics des lots 5.33 et 5.34, les 139 fiches, 323 effets, 419 valeurs d’origine et 11 spoilers restent visibles.
+- Les huit tours réservés revérifiés donnent 84 fiches, 175 effets individuels et 31 spoilers, sans alerte ni débordement. Les deux consignes collectives restent dans leurs encadrés. Chaque Mirage conserve son état et les renforts désinvoqués restent distincts des K.O. Le double barré compte bien 30 effets individuels sur le message réel.
+- Lors de son contrôle local, I.D.A. a obtenu 2 855 réussites et deux tests ignorés sur 2 857, puis 37 tests ciblés réussis et 24 variantes fictives revues. Chromium était indisponible dans cet environnement.
+- Côté Codex, les 461 tests ciblés ont réussi. Sur les 1 887 messages du corpus examinés, les 155 retenus pour comparaison donnent un rendu identique. Le contrôle de 55 pages à sept largeurs couvre 971 messages distincts, dont 375 antérieurs à 2024 restés inchangés.
+- Les contrôles de [develop](https://github.com/Delta-Delete/duralascombat/actions/runs/52093529643), [main](https://github.com/Delta-Delete/duralascombat/actions/runs/52093962572) et [gh-pages](https://github.com/Delta-Delete/duralascombat/actions/runs/52093967482) ont réussi sur la même révision. Les 31 ressources distribuées correspondent à cette révision. Après reprise des six chargements hors délai, les douze contrôles Chromium sur la version distribuée ont réussi.
